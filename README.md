@@ -50,7 +50,7 @@ Two documentation tools (no bridge needed) and five execution tools (bridge requ
 
 - **[YADE](https://yade-dem.org/doc/installation.html)** installed
 - **[uv](https://docs.astral.sh/uv/getting-started/installation/)** installed. It provides the `uvx` launcher that agent clients use to run `yade-mcp`; without it the client reports `No such file or directory` when starting the server.
-- **An AI agent**: Claude Code, Codex CLI, Gemini CLI, or any MCP-capable client
+- **An AI agent**: Claude Code, Codex CLI, Antigravity CLI, or any MCP-capable client
 
 ### Agentic Setup (Recommended)
 
@@ -72,8 +72,8 @@ claude mcp add yade-mcp -- uvx yade-mcp
 # Codex CLI
 codex mcp add yade-mcp -- uvx yade-mcp
 
-# Gemini CLI
-gemini mcp add yade-mcp uvx yade-mcp
+# Antigravity CLI
+agy mcp add yade-mcp uvx yade-mcp
 ```
 
 Or fill in the MCP config file by hand:
@@ -171,7 +171,7 @@ Publish the port when starting the container (for Docker, `-p 9002:9002`).
 - **Task history across sessions**: every task's script, output, and final state stay on record. A new agent session lists what was run and picks up without being told.
 - **Console input reaches the agent**: lines you type at the YADE console arrive in the agent's context on its next call, so you can work at the console and with the agent at the same time.
 - **API documentation without a bridge**: the class tree and a BM25 search over the YADE Python API work offline, from a corpus refreshed against current YADE releases.
-- **Multi-client**: works with Claude Code, Codex CLI, Gemini CLI, GitHub Copilot CLI, OpenCode, toyoura-nagisa, and other MCP clients.
+- **Multi-client**: works with Claude Code, Codex CLI, Antigravity CLI, GitHub Copilot CLI, OpenCode, toyoura-nagisa, and other MCP clients.
 
 ## Troubleshooting
 

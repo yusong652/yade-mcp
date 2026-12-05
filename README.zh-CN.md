@@ -48,7 +48,7 @@
 
 - 已安装 **[YADE](https://yade-dem.org/doc/installation.html)**
 - 已安装 **[uv](https://docs.astral.sh/uv/getting-started/installation/)**。智能体客户端靠它提供的 `uvx` 启动 `yade-mcp`，没装的话客户端启动服务器时会报 `No such file or directory`。
-- **一个 AI 智能体**：Claude Code、Codex CLI、Gemini CLI，或任意支持 MCP 的客户端
+- **一个 AI 智能体**：Claude Code、Codex CLI、Antigravity CLI，或任意支持 MCP 的客户端
 
 ### 智能体配置（推荐）
 
@@ -70,8 +70,8 @@ claude mcp add yade-mcp -- uvx yade-mcp
 # Codex CLI
 codex mcp add yade-mcp -- uvx yade-mcp
 
-# Gemini CLI
-gemini mcp add yade-mcp uvx yade-mcp
+# Antigravity CLI
+agy mcp add yade-mcp uvx yade-mcp
 ```
 
 或者手动填 MCP 配置文件：
@@ -169,7 +169,7 @@ yade_mcp_bridge.start(host="0.0.0.0")
 - **跨会话的任务历史**：每个任务的脚本、输出和最终状态都留底。新开的智能体会话列出之前跑过什么，不用你重新交代。
 - **控制台输入同步给智能体**：你在 YADE 控制台敲的每一行，智能体下次调用时都能看到，可以一边用控制台一边和智能体协作。
 - **无需 bridge 的 API 文档**：类树浏览和 YADE Python API 的 BM25 搜索离线可用，语料按当前 YADE 版本刷新。
-- **多客户端**：支持 Claude Code、Codex CLI、Gemini CLI、GitHub Copilot CLI、OpenCode、toyoura-nagisa 及其他 MCP 客户端。
+- **多客户端**：支持 Claude Code、Codex CLI、Antigravity CLI、GitHub Copilot CLI、OpenCode、toyoura-nagisa 及其他 MCP 客户端。
 
 ## 排障
 

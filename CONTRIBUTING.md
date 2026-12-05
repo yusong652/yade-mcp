@@ -33,7 +33,7 @@ See [yade-mcp-bridge/README.md](yade-mcp-bridge/README.md) for bridge-specific o
 ## Architecture
 
 ```
-Claude Code / Codex CLI / Gemini CLI
+Claude Code / Codex CLI / Antigravity CLI
     │
     │  MCP (stdio/http)
     ▼
