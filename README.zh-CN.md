@@ -19,6 +19,15 @@
 
 ![yade-mcp 演示](https://raw.githubusercontent.com/yusong652/yade-mcp/assets/assets/demo.gif)
 
+## 为什么用 yade-mcp
+
+- **智能体与 YADE 进程分离**：YADE 不必成为智能体的子进程。它保留自己的控制台和 Qt 视图，同一个仿真可以跨会话、跨智能体使用。
+- **控制台人机交互**：智能体看得到你在 YADE 控制台敲的内容，它的代码也在同一个会话里执行，双方同时在同一个仿真上工作。
+- **任务运行时 REPL 依然可用**：任务运行中，智能体可以随时查看仿真状态和中间结果，无需停止任务。
+- **长时仿真作为后台任务**：智能体提交脚本、跟踪输出，并可在迭代边界停下；仿真状态保留，可以调整后接着算。
+- **可搜索、可浏览的 API 文档**：YADE Python 类树及其关键词搜索，无需 bridge；智能体在写代码前先查清 YADE 支持什么，减少幻觉调用。
+- **多客户端兼容**：支持 Claude Code、Codex CLI、Antigravity CLI、GitHub Copilot CLI、OpenCode、toyoura-nagisa 及其他 MCP 客户端。
+
 ## 工具 (7)
 
 两个文档工具（无需 bridge）加五个执行工具（需要 bridge）：
@@ -32,15 +41,6 @@
 | `yade_check_task_status` | 查看运行中或已结束任务的输出和状态 | 是 |
 | `yade_interrupt_task` | 在迭代边界停下运行中的任务，或撤销排队中的任务 | 是 |
 | `yade_list_tasks` | 列出已提交任务及其元数据 | 是 |
-
-## 提示词示例
-
-- *"在一个密实试样上做三轴压缩试验，画出偏应力随轴向应变的曲线"*
-- *"用 level set 建一个不规则颗粒，让它落到平面上"*
-- *"仿真还在跑，别停，看一下现在的不平衡力"*
-- *"查一下 GlobalStiffnessTimeStepper 是怎么选时间步的，然后把它加到这个模型里"*
-- *"我刚在控制台敲的那条命令报错了，哪里不对？"*
-- *"列一下昨天跑过什么，每个任务的结果各总结一下"*
 
 ## 首次配置
 
@@ -60,6 +60,9 @@ https://raw.githubusercontent.com/yusong652/yade-mcp/master/docs/agentic/yade-mc
 ```
 
 ### 手动配置
+
+<details>
+<summary>三步：注册 MCP 服务器、安装 bridge、启动 bridge</summary>
 
 **1. 注册 MCP 服务器**（按你的客户端选一行）：
 
@@ -114,6 +117,8 @@ yade_mcp_bridge.start()
 
 会打印一行：`YADE MCP Bridge on http://localhost:9002, log: <cwd>/.yade-mcp/bridge.log`。
 
+</details>
+
 ### 验证
 
 重启你的 AI 智能体，让它确认已连上 YADE。它会调用 `yade_execute_code`，返回里的 `ok: true` 表示整条链路通了。
@@ -161,15 +166,6 @@ yade_mcp_bridge.start(host="0.0.0.0")
 ```
 
 启动容器时记得发布端口（Docker 用 `-p 9002:9002`）。
-
-## 功能特性
-
-- **运行中 YADE 进程里的实时 REPL**：`yade_execute_code` 在会话自己的命名空间里执行 Python，状态在调用之间保持。任务运行期间照常可用，不停仿真也能读中间结果。
-- **任务生命周期**：把脚本作为后台任务提交、跟踪输出、在迭代边界停下、改完再交。任务排队依次执行，多阶段流水线可以一次性全部提交。
-- **跨会话的任务历史**：每个任务的脚本、输出和最终状态都留底。新开的智能体会话列出之前跑过什么，不用你重新交代。
-- **控制台输入同步给智能体**：你在 YADE 控制台敲的每一行，智能体下次调用时都能看到，可以一边用控制台一边和智能体协作。
-- **无需 bridge 的 API 文档**：类树浏览和 YADE Python API 的 BM25 搜索离线可用，语料按当前 YADE 版本刷新。
-- **多客户端**：支持 Claude Code、Codex CLI、Antigravity CLI、GitHub Copilot CLI、OpenCode、toyoura-nagisa 及其他 MCP 客户端。
 
 ## 排障
 

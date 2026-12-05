@@ -21,6 +21,15 @@
 
 ![yade-mcp demo](https://raw.githubusercontent.com/yusong652/yade-mcp/assets/assets/demo.gif)
 
+## Why yade-mcp
+
+- **Agent and YADE in separate processes**: YADE does not have to be a subprocess of the agent. It keeps its console and its Qt view, and the same simulation stays reachable across sessions and across agents.
+- **Human-agent interaction at the console**: the agent sees what you type at the YADE console and runs its code in the same session, so both work on the same simulation at the same time.
+- **Live REPL alongside running tasks**: the agent reads the simulation state and intermediate results while a task runs, without stopping it.
+- **Long simulations as background tasks**: the agent submits a script, follows its output, and can stop it at an iteration boundary; the simulation state is kept, so it can adjust and continue.
+- **Searchable and browsable API docs**: the YADE Python class tree and a keyword search over it, with no bridge needed; the agent looks up what YADE supports before writing code, reducing hallucinated calls.
+- **Multi-client compatible**: works with Claude Code, Codex CLI, Antigravity CLI, GitHub Copilot CLI, OpenCode, toyoura-nagisa, and other MCP clients.
+
 ## Tools (7)
 
 Two documentation tools (no bridge needed) and five execution tools (bridge required):
@@ -34,15 +43,6 @@ Two documentation tools (no bridge needed) and five execution tools (bridge requ
 | `yade_check_task_status` | Inspect a running or finished task (output, status) | Yes |
 | `yade_interrupt_task` | Stop a running task at an iteration boundary, or cancel a queued one | Yes |
 | `yade_list_tasks` | List submitted tasks with metadata | Yes |
-
-## Example Prompts
-
-- *"Set up a triaxial compression test on a dense packing and plot deviatoric stress against axial strain"*
-- *"Build an irregular particle as a level set body and drop it onto a plane"*
-- *"The simulation is still running, check the unbalanced force without stopping it"*
-- *"Look up how GlobalStiffnessTimeStepper picks the timestep, then add it to this model"*
-- *"The command I just typed in the console raised an error, what went wrong?"*
-- *"List what was run yesterday and summarize what each task produced"*
 
 ## First-time Setup
 
@@ -62,6 +62,9 @@ https://raw.githubusercontent.com/yusong652/yade-mcp/master/docs/agentic/yade-mc
 ```
 
 ### Manual Setup
+
+<details>
+<summary>Three steps: register the MCP server, install the bridge, start it</summary>
 
 **1. Register the MCP server** with your agent (use the line for yours):
 
@@ -116,6 +119,8 @@ yade_mcp_bridge.start()
 
 It prints one line: `YADE MCP Bridge on http://localhost:9002, log: <cwd>/.yade-mcp/bridge.log`.
 
+</details>
+
 ### Verify
 
 Restart your AI agent and ask it to check that it is connected to YADE. It calls `yade_execute_code`; `ok: true` in the response means the whole chain works.
@@ -163,15 +168,6 @@ yade_mcp_bridge.start(host="0.0.0.0")
 ```
 
 Publish the port when starting the container (for Docker, `-p 9002:9002`).
-
-## Features
-
-- **Live REPL in the running YADE process**: `yade_execute_code` runs Python in the session's own namespace, so state persists between calls. It keeps working while a task runs, for reading intermediate results without stopping the simulation.
-- **Task lifecycle**: submit a script as a background task, tail its output, stop it at an iteration boundary, fix and resubmit. Tasks queue up and run one at a time, so a multi-stage pipeline can be submitted in one go.
-- **Task history across sessions**: every task's script, output, and final state stay on record. A new agent session lists what was run and picks up without being told.
-- **Console input reaches the agent**: lines you type at the YADE console arrive in the agent's context on its next call, so you can work at the console and with the agent at the same time.
-- **API documentation without a bridge**: the class tree and a BM25 search over the YADE Python API work offline, from a corpus refreshed against current YADE releases.
-- **Multi-client**: works with Claude Code, Codex CLI, Antigravity CLI, GitHub Copilot CLI, OpenCode, toyoura-nagisa, and other MCP clients.
 
 ## Troubleshooting
 
