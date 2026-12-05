@@ -23,7 +23,7 @@
 
 ## Why yade-mcp
 
-- **Agent and YADE in separate processes**: YADE does not have to be a subprocess of the agent. It keeps its console and its Qt view, and the same simulation stays reachable across sessions and across agents.
+- **Agent and YADE in separate processes**: YADE does not have to be a subprocess of the agent. It stays an interactive session, with its console and Qt view, and the same simulation is reachable across sessions and across agents.
 - **Human-agent interaction at the console**: the agent sees what you type at the YADE console and runs its code in the same session, so both work on the same simulation at the same time.
 - **Live REPL alongside running tasks**: the agent reads the simulation state and intermediate results while a task runs, without stopping it.
 - **Long simulations as background tasks**: the agent submits a script, follows its output, and can stop it at an iteration boundary; the simulation state is kept, so it can adjust and continue.
