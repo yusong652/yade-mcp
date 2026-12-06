@@ -41,11 +41,11 @@ Claude Code / Codex CLI / Antigravity CLI
 │ yade-mcp │
 │  server  │
 └────┬─────┘
-     │  WebSocket
+     │  HTTP
      ▼
 ┌────────────────┐
 │ yade-mcp-bridge│  (runs inside YADE process)
-│   ws://...:9002│
+│ http://...:9002│
 └────┬───────────┘
      │
      ▼
@@ -57,7 +57,7 @@ Claude Code / Codex CLI / Antigravity CLI
 ```
 yade-mcp/
 ├── src/yade_mcp/          # MCP server (documentation + execution tools)
-├── yade-mcp-bridge/       # WebSocket bridge (runs inside YADE)
+├── yade-mcp-bridge/       # HTTP bridge (runs inside YADE)
 ├── tests/                 # Test suite
 └── assets/                # Header animation and generation script
 ```

@@ -12,7 +12,7 @@
 [![Downloads](https://static.pepy.tech/badge/yade-mcp)](https://pepy.tech/project/yade-mcp)
 [![GitHub stars](https://img.shields.io/github/stars/yusong652/yade-mcp)](https://github.com/yusong652/yade-mcp/stargazers)
 [![Glama](https://glama.ai/mcp/servers/yusong652/yade-mcp/badges/score.svg)](https://glama.ai/mcp/servers/yusong652/yade-mcp)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/yusong652/yade-mcp/blob/master/LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 
 `O.engines += [LLM()]  # yet another engine.`
@@ -27,12 +27,12 @@
 - **Human-agent interaction at the console**: the agent sees what you type at the YADE console and runs its code in the same session, so both work on the same simulation at the same time.
 - **Live REPL alongside running tasks**: the agent reads the simulation state and intermediate results while a task runs, without stopping it.
 - **Long simulations as background tasks**: the agent submits a script, follows its output, and can stop it at an iteration boundary; the simulation state is kept, so it can adjust and continue.
-- **Searchable and browsable API docs**: the YADE Python class tree and a keyword search over it, with no bridge needed; the agent looks up what YADE supports before writing code, reducing hallucinated calls.
+- **Searchable and browsable API docs**: the YADE Python class tree and a keyword search over it, available without YADE running; the agent looks up what YADE supports before writing code, reducing hallucinated calls.
 - **Multi-client compatible**: works with Claude Code, Codex CLI, Antigravity CLI, GitHub Copilot CLI, OpenCode, toyoura-nagisa, and other MCP clients.
 
 ## Tools (7)
 
-Two documentation tools (no bridge needed) and five execution tools (bridge required):
+Two documentation tools, which work without YADE running, and five execution tools, which require the bridge, a small Python package that runs inside YADE:
 
 | Tool | Purpose | Bridge |
 | --- | --- | --- |
@@ -123,7 +123,7 @@ It prints one line: `YADE MCP Bridge on http://localhost:9002, log: <cwd>/.yade-
 
 ### Verify
 
-Restart your AI agent and ask it to check that it is connected to YADE. It calls `yade_execute_code`; `ok: true` in the response means the whole chain works.
+Restart your AI agent and ask it to check that it is connected to YADE. It calls `yade_execute_code`; `ok: true` in the response means the whole chain works. If the call fails, see [Troubleshooting](https://github.com/yusong652/yade-mcp/blob/master/docs/agentic/yade-mcp-bootstrap.md#troubleshooting) in the bootstrap guide.
 
 ## Daily Startup
 
@@ -169,13 +169,9 @@ yade_mcp_bridge.start(host="0.0.0.0")
 
 Publish the port when starting the container (for Docker, `-p 9002:9002`).
 
-## Troubleshooting
-
-See [Troubleshooting](docs/agentic/yade-mcp-bootstrap.md#troubleshooting) in the bootstrap guide.
-
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup and guidelines.
+See [CONTRIBUTING.md](https://github.com/yusong652/yade-mcp/blob/master/CONTRIBUTING.md) for development setup and guidelines.
 
 ## Citation
 
@@ -197,4 +193,4 @@ If you use yade-mcp in your research, please cite the paper that describes it:
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](https://github.com/yusong652/yade-mcp/blob/master/LICENSE).

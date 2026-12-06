@@ -10,7 +10,7 @@
 [![Downloads](https://static.pepy.tech/badge/yade-mcp)](https://pepy.tech/project/yade-mcp)
 [![GitHub stars](https://img.shields.io/github/stars/yusong652/yade-mcp)](https://github.com/yusong652/yade-mcp/stargazers)
 [![Glama](https://glama.ai/mcp/servers/yusong652/yade-mcp/badges/score.svg)](https://glama.ai/mcp/servers/yusong652/yade-mcp)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/yusong652/yade-mcp/blob/master/LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
 
 `O.engines += [LLM()]  # yet another engine.`
@@ -25,12 +25,12 @@
 - **控制台人机交互**：智能体看得到你在 YADE 控制台敲的内容，它的代码也在同一个会话里执行，双方同时在同一个仿真上工作。
 - **任务运行时 REPL 依然可用**：任务运行中，智能体可以随时查看仿真状态和中间结果，无需停止任务。
 - **长时仿真作为后台任务**：智能体提交脚本、跟踪输出，并可在迭代边界停下；仿真状态保留，可以调整后接着算。
-- **可搜索、可浏览的 API 文档**：YADE Python 类树及其关键词搜索，无需 bridge；智能体在写代码前先查清 YADE 支持什么，减少幻觉调用。
+- **可搜索、可浏览的 API 文档**：YADE Python 类树及其关键词搜索，不启动 YADE 也能用；智能体在写代码前先查清 YADE 支持什么，减少幻觉调用。
 - **多客户端兼容**：支持 Claude Code、Codex CLI、Antigravity CLI、GitHub Copilot CLI、OpenCode、toyoura-nagisa 及其他 MCP 客户端。
 
 ## 工具 (7)
 
-两个文档工具（无需 bridge）加五个执行工具（需要 bridge）：
+两个文档工具，不启动 YADE 也能用；五个执行工具需要 bridge，一个在 YADE 内运行的 Python 小包：
 
 | 工具 | 用途 | Bridge |
 | --- | --- | --- |
@@ -121,7 +121,7 @@ yade_mcp_bridge.start()
 
 ### 验证
 
-重启你的 AI 智能体，让它确认已连上 YADE。它会调用 `yade_execute_code`，返回里的 `ok: true` 表示整条链路通了。
+重启你的 AI 智能体，让它确认已连上 YADE。它会调用 `yade_execute_code`，返回里的 `ok: true` 表示整条链路通了。如果调用失败，见 bootstrap 指南的[排障章节](https://github.com/yusong652/yade-mcp/blob/master/docs/agentic/yade-mcp-bootstrap.md#troubleshooting)。
 
 ## 日常启动
 
@@ -167,13 +167,9 @@ yade_mcp_bridge.start(host="0.0.0.0")
 
 启动容器时记得发布端口（Docker 用 `-p 9002:9002`）。
 
-## 排障
-
-见 bootstrap 指南中的 [Troubleshooting](docs/agentic/yade-mcp-bootstrap.md#troubleshooting)。
-
 ## 贡献
 
-参见 [CONTRIBUTING.md](CONTRIBUTING.md) 了解开发环境配置和贡献指南。
+参见 [CONTRIBUTING.md](https://github.com/yusong652/yade-mcp/blob/master/CONTRIBUTING.md) 了解开发环境配置和贡献指南。
 
 ## 引用
 
@@ -195,4 +191,4 @@ yade_mcp_bridge.start(host="0.0.0.0")
 
 ## 许可证
 
-MIT，参见 [LICENSE](LICENSE)。
+MIT，参见 [LICENSE](https://github.com/yusong652/yade-mcp/blob/master/LICENSE)。
