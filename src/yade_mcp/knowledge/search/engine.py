@@ -51,7 +51,7 @@ def _load_all_documents() -> list[SearchDocument]:
             if method_name:
                 keywords.append(method_name)
 
-        rel_path = str(json_path.relative_to(DOCS_ROOT))
+        rel_path = json_path.relative_to(DOCS_ROOT).as_posix()  # "/" on Windows too: split below, shown to the agent
         documents.append(
             SearchDocument(
                 name=name,

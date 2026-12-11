@@ -212,3 +212,11 @@ class TestAPISearch:
         results = APISearch.search("gravity engine", top_k=5)
         match = next(r for r in results if r["name"] == "GravityEngine")
         assert match["browse_path"] == "engine.GlobalEngine.FieldApplier.GravityEngine"
+
+    def test_result_paths_use_forward_slashes_on_every_platform(self):
+        # On Windows the doc path came back "engine\X.json"; the category
+        # split on "/" then failed and browse_path was None for every result.
+        results = APISearch.search("newton integrator", top_k=5)
+        assert results
+        assert all("\\" not in r["path"] for r in results)
+        assert all(r["browse_path"] for r in results)
