@@ -1,0 +1,90 @@
+{
+  "name": "log",
+  "category": "module",
+  "kind": "module",
+  "module": "yade.log",
+  "description": "The yade.log module serves as an interface to yade logging framework implemented on top of boost::log (https://www.boost.org/doc/libs/release/libs/log/). For full documentation see debugging section. Example usage in python is as follows:\n\nimport yade.log yade.log.setLevel('PeriTriaxController',yade.log.TRACE)\n\nExample usage in C++ is as follows:\n\nLOG_WARN(\"Something: \"<<something)",
+  "functions": [
+    {
+      "name": "defaultConfigFileName",
+      "signature": "log.defaultConfigFileName()",
+      "description": ":return: the default log config file, which is loaded at startup, if it exists."
+    },
+    {
+      "name": "getAllLevels",
+      "signature": "log.getAllLevels()",
+      "description": ":return: A python dictionary with all known loggers in yade. Those without a debug level set will have value -1 to indicate that Default filter log level is to be used for them."
+    },
+    {
+      "name": "getDefaultLogLevel",
+      "signature": "log.getDefaultLogLevel()",
+      "description": ":return: The current Default filter log level."
+    },
+    {
+      "name": "getMaxLevel",
+      "signature": "log.getMaxLevel()",
+      "description": ":return: the MAX_LOG_LEVEL of the current yade build."
+    },
+    {
+      "name": "getUsedLevels",
+      "signature": "log.getUsedLevels()",
+      "description": ":return: A python dictionary with all used log levels in yade. Those without a debug level (value -1) are omitted."
+    },
+    {
+      "name": "readConfigFile",
+      "signature": "log.readConfigFile( (str)arg1)",
+      "description": "Loads the given configuration file.\n\n:param str fname: the config file to be loaded."
+    },
+    {
+      "name": "resetOutputStream",
+      "signature": "log.resetOutputStream()",
+      "description": "Resets log output stream to default state: all logs are printed on std::clog channel, which usually redirects to std::cerr."
+    },
+    {
+      "name": "saveConfigFile",
+      "signature": "log.saveConfigFile( (str)arg1)",
+      "description": "Saves log config to specified file.\n\n:param str fname: the config file to be saved."
+    },
+    {
+      "name": "setDefaultLogLevel",
+      "signature": "log.setDefaultLogLevel( (int)arg1)",
+      "description": ":param int level: Sets the Default filter log level, same as calling log.setLevel(\"Default\",level)."
+    },
+    {
+      "name": "setLevel",
+      "signature": "log.setLevel( (str)arg1, (int)arg2)",
+      "description": "Set filter level (constants TRACE (6), DEBUG (5), INFO (4), WARN (3), ERROR (2), FATAL (1), NOFILTER (0)) for given logger. :param str className: The logger name for which the filter level is to be set. Use name Default to change the default filter level. :param int level: The filter level to be set. .. warning:: setting Default log level higher than MAX_LOG_LEVEL provided during compilation will have no effect. Logs will not be printed because they are removed during compilation."
+    },
+    {
+      "name": "setOutputStream",
+      "signature": "log.setOutputStream( (str)arg1, (bool)arg2)",
+      "description": ":param str streamName: sets the output stream, special names cout, cerr, clog use the std::cout, std::cerr, std::clog counterpart (std::clog the is the default output stream). Every other name means that log will be written to a file with name provided in the argument.\n:param bool reset: dictates whether all previously set output streams are to be removed. When set to false: the new output stream is set additionally to the current one."
+    },
+    {
+      "name": "setUseColors",
+      "signature": "log.setUseColors( (bool)arg1)",
+      "description": "Turn on/off colors in log messages. By default is on. If logging to a file then it is better to be turned off."
+    },
+    {
+      "name": "testAllLevels",
+      "signature": "log.testAllLevels()",
+      "description": "This function prints test messages on all log levels. Can be used to see how filtering works and to what streams the logs are written."
+    },
+    {
+      "name": "testOnceLevels",
+      "signature": "log.testOnceLevels()",
+      "description": "This function prints test messages on all log levels using LOG_ONCE_* macro family."
+    },
+    {
+      "name": "testTimedLevels",
+      "signature": "log.testTimedLevels()",
+      "description": "This function prints timed test messages on all log levels. In this test the log levels ∈ [0…2] are timed to print every 2 seconds, levels ∈ [3,4] every 1 second and levels ∈ [5,6] every 0.5 seconds. The loop lasts for 2.1 seconds. Can be used to see how timed filtering works and to what streams the logs are written."
+    },
+    {
+      "name": "unsetLevel",
+      "signature": "log.unsetLevel( (str)arg1)",
+      "description": ":param str className: The logger name for which the filter level is to be unset, so that a Default will be used instead. Unsetting the Default level will change it to max level and print everything."
+    }
+  ],
+  "classes": []
+}

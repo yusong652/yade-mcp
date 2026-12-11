@@ -1,0 +1,189 @@
+{
+  "category": "module",
+  "module": "yade.minieigenHP",
+  "parent": "instance",
+  "name": "Vector2",
+  "description": "3-dimensional float vector.\n\nSupported operations (f if a float/int, v is a Vector3): -v, v+v, v+=v, v-v, v-=v, v*f, f*v, v*=f, v/f, v/=f, v==v, v!=v.\n\nImplicit conversion from sequence (list, tuple, ...) of 2 floats.\n\nStatic attributes: Zero, Ones, UnitX, UnitY.",
+  "attributes": [
+    {
+      "name": "Ones",
+      "type": "Vector2",
+      "default": "Vector2(1,1)",
+      "description": ""
+    },
+    {
+      "name": "Zero",
+      "type": "Vector2",
+      "default": "Vector2(0,0)",
+      "description": ""
+    },
+    {
+      "name": "Identity",
+      "type": "Vector2",
+      "default": "Vector2(1,0)",
+      "description": ""
+    },
+    {
+      "name": "UnitX",
+      "type": "Vector2",
+      "default": "Vector2(1,0)",
+      "description": ""
+    },
+    {
+      "name": "UnitY",
+      "type": "Vector2",
+      "default": "Vector2(0,1)",
+      "description": ""
+    }
+  ],
+  "methods": [
+    {
+      "name": "isApprox",
+      "args": [
+        {
+          "name": "other",
+          "type": "Vector2"
+        },
+        {
+          "name": "prec",
+          "type": "float",
+          "default": "1e-12"
+        }
+      ],
+      "returns": "bool",
+      "description": "Approximate comparison with precision *prec*."
+    },
+    {
+      "name": "rows",
+      "args": [],
+      "returns": "int",
+      "description": "Number of rows."
+    },
+    {
+      "name": "cols",
+      "args": [],
+      "returns": "int",
+      "description": "Number of columns."
+    },
+    {
+      "name": "norm",
+      "args": [],
+      "returns": "float",
+      "description": "Euclidean norm."
+    },
+    {
+      "name": "squaredNorm",
+      "args": [],
+      "returns": "float",
+      "description": "Square of the Euclidean norm."
+    },
+    {
+      "name": "normalize",
+      "args": [],
+      "returns": "None",
+      "description": "Normalize this object in-place."
+    },
+    {
+      "name": "normalized",
+      "args": [],
+      "returns": "Vector2",
+      "description": "Return normalized copy of this object"
+    },
+    {
+      "name": "pruned",
+      "args": [
+        {
+          "name": "absTol",
+          "type": "float",
+          "default": "1e-06"
+        }
+      ],
+      "returns": "Vector2",
+      "description": "Zero all elements which are greater than *absTol*. Negative zeros are not pruned."
+    },
+    {
+      "name": "Random",
+      "args": [],
+      "returns": "Vector2",
+      "description": "Return an object where all elements are randomly set to values between 0 and 1.",
+      "static": true
+    },
+    {
+      "name": "sum",
+      "args": [],
+      "returns": "float",
+      "description": "Sum of all elements."
+    },
+    {
+      "name": "prod",
+      "args": [],
+      "returns": "float",
+      "description": "Product of all elements."
+    },
+    {
+      "name": "mean",
+      "args": [],
+      "returns": "float",
+      "description": "Mean value over all elements."
+    },
+    {
+      "name": "maxAbsCoeff",
+      "args": [],
+      "returns": "float",
+      "description": "Maximum absolute value over all elements."
+    },
+    {
+      "name": "maxCoeff",
+      "args": [],
+      "returns": "float",
+      "description": "Maximum value over all elements."
+    },
+    {
+      "name": "minCoeff",
+      "args": [],
+      "returns": "float",
+      "description": "Minimum value over all elements."
+    },
+    {
+      "name": "dot",
+      "args": [
+        {
+          "name": "other",
+          "type": "Vector2"
+        }
+      ],
+      "returns": "float",
+      "description": "Dot product with *other*."
+    },
+    {
+      "name": "outer",
+      "args": [
+        {
+          "name": "other",
+          "type": "Vector2"
+        }
+      ],
+      "returns": "object",
+      "description": "Outer product with *other*."
+    },
+    {
+      "name": "asDiagonal",
+      "args": [],
+      "returns": "object",
+      "description": "Return diagonal matrix with this vector on the diagonal."
+    },
+    {
+      "name": "Unit",
+      "args": [],
+      "returns": "None",
+      "description": "Vector2",
+      "static": true
+    }
+  ],
+  "constructors": [
+    "Vector2()",
+    "Vector2((Vector2)other)",
+    "Vector2((str)str1, (str)str2)",
+    "Vector2((float)x, (float)y)"
+  ]
+}

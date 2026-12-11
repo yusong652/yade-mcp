@@ -1,0 +1,19 @@
+{
+  "category": "module",
+  "module": "yade.utils",
+  "parent": "object",
+  "name": "TableParamReader",
+  "description": "Class for reading simulation parameters from text file.\n\nEach parameter is represented by one column, each parameter set by one line. Colums are separated by blanks (no quoting).\n\nFirst non-empty line contains column titles (without quotes). You may use special column named 'description' to describe this parameter set; if such colum is absent, description will be built by concatenating column names and corresponding values (param1=34,param2=12.22,param4=foo)\n\n* from columns ending in ! (the ! is not included in the column name)\n* from all columns, if no columns end in !.\n\nEmpty lines within the file are ignored (although counted); # starts comment till the end of line. Number of blank-separated columns must be the same for all non-empty lines.\n\nA special value = can be used instead of parameter value; value from the previous non-empty line will be used instead (works recursively).\n\nThis class is used by yade.utils.readParamsFromTable.",
+  "attributes": [],
+  "methods": [
+    {
+      "name": "paramDict",
+      "args": [],
+      "returns": "auto",
+      "description": "Return dictionary containing data from file given to constructor. Keys are line numbers (which might be non-contiguous and refer to real line numbers that one can see in text editors), values are dictionaries mapping parameter names to their values given in the file. The special value '=' has already been interpreted, ! (bangs) (if any) were already removed from column titles, description column has already been added (if absent)."
+    }
+  ],
+  "constructors": [
+    "TableParamReader(file)"
+  ]
+}

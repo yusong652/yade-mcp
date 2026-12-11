@@ -2,7 +2,7 @@
   "name": "VTKRecorder",
   "category": "engines",
   "parent": "PeriodicEngine",
-  "description": "Engine recording snapshots of simulation into series of \\*.vtu files, readable by VTK-based postprocessing programs such as Paraview. Both bodies (depending on their shapes<Shape>) and interactions can be recorded, with various vector/scalar quantities that are defined on...",
+  "description": "Engine recording snapshots of simulation into series of *.vtu files, readable by VTK-based postprocessing programs such as Paraview. Both bodies (depending on their shapes) and interactions can be recorded, with various vector/scalar quantities that are defined on them.\n\nPeriodicEngine.initRun is initialized to True automatically.",
   "attributes": [
     {
       "name": "compress",
@@ -14,7 +14,7 @@
       "name": "ascii",
       "type": "bool",
       "default": "false",
-      "description": "Store data as readable text in the XML file (sets `vtkXMLWriter <http://www.vtk.org/doc/nightly/html/classvtkXMLWriter.html>`__ data mode to vtkXMLWriter::Ascii, while the default is Appended)"
+      "description": "Store data as readable text in the XML file (sets vtkXMLWriter (http://www.vtk.org/doc/nightly/html/classvtkXMLWriter.html) data mode to vtkXMLWriter::Ascii, while the default is Appended)"
     },
     {
       "name": "skipFacetIntr",

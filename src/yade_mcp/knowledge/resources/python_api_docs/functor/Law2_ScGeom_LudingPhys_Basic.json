@@ -2,7 +2,7 @@
   "name": "Law2_ScGeom_LudingPhys_Basic",
   "category": "interactions",
   "parent": "LawFunctor",
-  "description": "Linear viscoelastic model operating on ScGeom and LudingPhys. See [Luding2008]_ ,[Singh2013]_ for more details.",
+  "description": "Linear viscoelastic model operating on ScGeom and LudingPhys. See (Luding2008) ,(Singh2013) for more details.",
   "attributes": [
     {
       "name": "label",

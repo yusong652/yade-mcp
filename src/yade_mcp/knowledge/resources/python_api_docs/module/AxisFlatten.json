@@ -1,0 +1,43 @@
+{
+  "category": "module",
+  "module": "yade.post2d",
+  "parent": "Flatten",
+  "name": "AxisFlatten",
+  "description": "",
+  "attributes": [],
+  "methods": [
+    {
+      "name": "planar",
+      "args": [
+        {
+          "name": "pos",
+          "type": "auto"
+        },
+        {
+          "name": "vec",
+          "type": "auto"
+        }
+      ],
+      "returns": "auto",
+      "description": "Given position and vector value, project the vector value to the flat plane and return its 2 in-plane components."
+    },
+    {
+      "name": "normal",
+      "args": [
+        {
+          "name": "pos",
+          "type": "auto"
+        },
+        {
+          "name": "vec",
+          "type": "auto"
+        }
+      ],
+      "returns": "auto",
+      "description": "Given position and vector value, return lenght of the vector normal to the flat plane."
+    }
+  ],
+  "constructors": [
+    "AxisFlatten(useRef=False, axis=2)"
+  ]
+}

@@ -8,7 +8,7 @@
       "name": "format",
       "type": "str",
       "default": "\"PNG\"",
-      "description": "Format of snapshots (one of JPEG, PNG, EPS, PS, PPM, BMP) `QGLViewer documentation <http://www.libqglviewer.com/refManual/classQGLViewer.html#abbb1add55632dced395e2f1b78ef491c>`_. File extension will be lowercased *format*. Validity of format is not checked."
+      "description": "Format of snapshots (one of JPEG, PNG, EPS, PS, PPM, BMP) QGLViewer documentation (http://www.libqglviewer.com/refManual/classQGLViewer.html#abbb1add55632dced395e2f1b78ef491c). File extension will be lowercased *format*. Validity of format is not checked."
     },
     {
       "name": "fileBase",

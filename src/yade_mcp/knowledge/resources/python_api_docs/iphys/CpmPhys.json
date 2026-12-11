@@ -2,7 +2,7 @@
   "name": "CpmPhys",
   "category": "interactions",
   "parent": "NormShearPhys",
-  "description": "Representation of a single interaction of the Cpm type: storage for relevant parameters.\n\n Evolution of the contact is governed by Law2_ScGeom_CpmPhys_Cpm, that includes damage effects and chages of parameters inside CpmPhys. See cpm-model<CpmMat> for details.",
+  "description": "Representation of a single interaction of the Cpm type: storage for relevant parameters.\n\nEvolution of the contact is governed by Law2_ScGeom_CpmPhys_Cpm, that includes damage effects and chages of parameters inside CpmPhys. See cpm-model for details.",
   "attributes": [
     {
       "name": "E",
@@ -271,16 +271,64 @@
   ],
   "methods": [
     {
-      "name": "staticmethod",
-      "args": [],
-      "returns": "method\n\nConvert a function to be a static method.\n\nA static method does not receive an implicit first argument.\nTo declare a static method, use this idiom",
-      "description": "class C: @staticmethod def f(arg1, arg2, ...): ... It can be called either on the class (e.g. C.f()) or on an instance (e.g. C().f()). Both the class and the instance are ignored, and neither is passed implicitly as the first argument to the method. Static methods in Python are similar to those found in Java or C++. For a more advanced concept, see the classmethod builtin."
+      "name": "funcG",
+      "args": [
+        {
+          "name": "kappaD",
+          "type": "float"
+        },
+        {
+          "name": "epsCrackOnset",
+          "type": "float"
+        },
+        {
+          "name": "epsFracture",
+          "type": "float"
+        },
+        {
+          "name": "neverDamage",
+          "type": "bool",
+          "default": "False"
+        },
+        {
+          "name": "damLaw",
+          "type": "int",
+          "default": "1"
+        }
+      ],
+      "returns": "float",
+      "description": "Damage evolution law, evaluating the $ omega$ parameter. $ kappa_D$ is historically maximum strain, *epsCrackOnset* ($ varepsilon_0$) = CpmPhys.epsCrackOnset, *epsFracture* = CpmPhys.epsFracture; if *neverDamage* is True, the value returned will always be 0 (no damage). TODO",
+      "static": true
     },
     {
-      "name": "staticmethod",
-      "args": [],
-      "returns": "method\n\nConvert a function to be a static method.\n\nA static method does not receive an implicit first argument.\nTo declare a static method, use this idiom",
-      "description": "class C: @staticmethod def f(arg1, arg2, ...): ... It can be called either on the class (e.g. C.f()) or on an instance (e.g. C().f()). Both the class and the instance are ignored, and neither is passed implicitly as the first argument to the method. Static methods in Python are similar to those found in Java or C++. For a more advanced concept, see the classmethod builtin."
+      "name": "funcGInv",
+      "args": [
+        {
+          "name": "omega",
+          "type": "float"
+        },
+        {
+          "name": "epsCrackOnset",
+          "type": "float"
+        },
+        {
+          "name": "epsFracture",
+          "type": "float"
+        },
+        {
+          "name": "neverDamage",
+          "type": "bool",
+          "default": "False"
+        },
+        {
+          "name": "damLaw",
+          "type": "int",
+          "default": "1"
+        }
+      ],
+      "returns": "float",
+      "description": "Inversion of damage evolution law, evaluating the $ kappa_D$ parameter. $ omega$ is damage, for other parameters see funcG function",
+      "static": true
     },
     {
       "name": "setDamage",

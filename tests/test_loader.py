@@ -2,7 +2,7 @@
 
 Verifies tree navigation, self-class surfacing, metadata promotion
 (parent / attribute_count / method_count), and path resolution against
-the 11-top-level-category YADE structure.
+the YADE structure: 11 class categories plus the Python modules.
 """
 
 from yade_mcp.knowledge.loader import APILoader
@@ -13,7 +13,7 @@ from yade_mcp.knowledge.loader import APILoader
 
 
 class TestListCategories:
-    def test_returns_eleven_top_level_categories(self):
+    def test_returns_the_class_categories_and_module(self):
         cats = APILoader.list_categories()
         names = {c["name"] for c in cats}
         # Every YADE-native category must exist.
@@ -29,6 +29,7 @@ class TestListCategories:
             "bound",
             "runtime",
             "misc",
+            "module",
         }
         assert names == expected, f"missing={expected - names}, extra={names - expected}"
 
@@ -272,3 +273,55 @@ class TestDescriptionCap:
         contents = APILoader.list_node_contents("engine", ["GlobalEngine"])
         for e in contents["entries"]:
             assert len(e["description"]) <= 120
+
+
+# =============================================================================
+# Python modules: functions and their own classes
+# =============================================================================
+
+
+class TestModules:
+    def test_module_is_a_node_listing_its_functions_and_classes(self):
+        contents = APILoader.list_node_contents("module", ["pack"])
+
+        assert contents["self_class"]["name"] == "pack"
+        assert contents["self_class"]["function_count"] == len(contents["functions"])
+        assert "SpherePack" in {e["name"] for e in contents["entries"]}
+        dense = next(f for f in contents["functions"] if f["name"] == "randomDensePack")
+        assert dense["signature"].startswith("pack.randomDensePack(")
+
+    def test_function_resolves_as_a_leaf_of_its_module(self):
+        assert APILoader.resolve_path("module.pack.randomDensePack") == {
+            "level": "function",
+            "category": "module",
+            "tree_path": ["pack"],
+            "function_name": "randomDensePack",
+        }
+
+    def test_class_of_a_module_resolves_as_a_class(self):
+        result = APILoader.resolve_path("module.pack.SpherePack")
+        assert result["level"] == "class"
+        assert result["class_name"] == "SpherePack"
+
+    def test_unknown_name_in_a_module_lists_its_functions(self):
+        result = APILoader.resolve_path("module.geom.noSuchThing")
+        assert result["level"] == "error"
+        assert "facetCylinder" in result["available_functions"]
+
+    def test_nothing_hangs_below_a_function(self):
+        assert APILoader.resolve_path("module.geom.facetCylinder.x")["level"] == "error"
+
+    def test_load_function_names_its_module(self):
+        doc = APILoader.load_function("module", "gridpfacet", "pfacetCreator1")
+        assert doc["module"] == "yade.gridpfacet"
+        assert doc["signature"].startswith("gridpfacet.pfacetCreator1(")
+        assert APILoader.load_function("module", "gridpfacet", "nope") is None
+
+    def test_math_types_are_documented(self):
+        doc = APILoader.load_class("module", "Vector3")
+        assert {"norm", "cross", "dot"} <= {m["name"] for m in doc["methods"]}
+        assert APILoader.build_browse_path("module", "Vector3") == "module.minieigenHP.Vector3"
+
+    def test_utils_moved_from_misc_to_module(self):
+        assert APILoader.resolve_path("module.utils.sphere")["level"] == "function"
+        assert APILoader.resolve_path("misc.utils")["level"] == "error"

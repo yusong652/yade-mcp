@@ -2,7 +2,7 @@
   "name": "SegmentedState",
   "category": "bodies",
   "parent": "State",
-  "description": "State information about body coating map used by CohFrictMatSeg. It allows spheres or facets to store information about the coating thickness. The coating thickness for the facets is stored in two fields (positive and negative side of the facets). In the case of spheres, the surface of sphere is...",
+  "description": "State information about body coating map used by CohFrictMatSeg. It allows spheres or facets to store information about the coating thickness. The coating thickness for the facets is stored in two fields (positive and negative side of the facets). In the case of spheres, the surface of sphere is divided into segments of equal area (controlled by thetaResolution and SegmentedStateUpdater.phiResolution parameters).",
   "attributes": [
     {
       "name": "coatingThickness",

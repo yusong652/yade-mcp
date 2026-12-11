@@ -20,7 +20,10 @@ def register(mcp: FastMCP) -> None:
         """Search YADE API documentation by keywords (like grep).
 
         Returns matching class/function names with descriptions ranked by relevance.
-        Use yade_browse_api for full documentation of a specific class.
+        Covers the C++ classes (engines, functors, materials, shapes, ...) and the
+        functions and classes of the Python modules (utils, pack, geom, gridpfacet,
+        plot, export, ymport, ...). Pass a result's browse_path to yade_browse_api
+        for its full documentation.
 
         When to use:
         - You have keywords but don't know the exact class name

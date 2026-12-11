@@ -1,0 +1,66 @@
+{
+  "category": "module",
+  "module": "yade.pack",
+  "parent": "PredicateBoolean",
+  "name": "PredicateUnion",
+  "description": "Union (non-exclusive disjunction) of 2 predicates. A point has to be inside any of the two predicates to be inside. Can be constructed using the | operator on predicates: pred1 | pred2.",
+  "attributes": [
+    {
+      "name": "A",
+      "type": "auto",
+      "default": "",
+      "description": "",
+      "inherited_from": "PredicateBoolean"
+    },
+    {
+      "name": "B",
+      "type": "auto",
+      "default": "",
+      "description": "",
+      "inherited_from": "PredicateBoolean"
+    }
+  ],
+  "methods": [
+    {
+      "name": "containsPoint",
+      "args": [
+        {
+          "name": "pt",
+          "type": "Vector3"
+        },
+        {
+          "name": "pad",
+          "type": "float",
+          "default": "0"
+        }
+      ],
+      "returns": "bool",
+      "description": "if given point is inside the predicate or not. pred.containsPoint(pt,pad) is equivalent to directly calling predicate itself pred(pt,pad) containsPoint( (Predicate)arg1, (Vector3)arg2, (float)arg3) -> None",
+      "inherited_from": "Predicate"
+    },
+    {
+      "name": "aabb",
+      "args": [],
+      "returns": "tuple",
+      "description": "lower and upper corner of predicate's axis aligned bounding box aabb( (Predicate)arg1) -> None",
+      "inherited_from": "Predicate"
+    },
+    {
+      "name": "dim",
+      "args": [],
+      "returns": "Vector3",
+      "description": "axis aligned dimensions of the predicate",
+      "inherited_from": "Predicate"
+    },
+    {
+      "name": "center",
+      "args": [],
+      "returns": "Vector3",
+      "description": "center of the predicate",
+      "inherited_from": "Predicate"
+    }
+  ],
+  "constructors": [
+    "PredicateUnion((object)arg2, (object)arg3)"
+  ]
+}

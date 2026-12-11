@@ -2,7 +2,7 @@
   "name": "Ip2_PartialSatMat_PartialSatMat_MindlinPhys",
   "category": "engines",
   "parent": "IPhysFunctor",
-  "description": "PartialSat variant of HertzMindlin \n\n Calculate some physical parameters needed to obtain the normal and shear stiffnesses according to the Hertz-Mindlin formulation (as implemented in PFC).\n\nViscous parameters can be specified either using coefficients of restitution ($e_n$, $e_s$) or viscous...",
+  "description": "PartialSat variant of HertzMindlin\n\nCalculate some physical parameters needed to obtain the normal and shear stiffnesses according to the Hertz-Mindlin formulation (as implemented in PFC).\n\nViscous parameters can be specified either using coefficients of restitution ($e_n$, $e_s$) or viscous damping ratio ($ beta_n$, $ beta_s$). The following rules apply:\n#. If the $ beta_n$ ($ beta_s$) ratio is given, it is assigned to MindlinPhys.betan (MindlinPhys.betas) directly.\n#. If $e_n$ is given, MindlinPhys.betan is computed using $ beta_n=-( log e_n)/ sqrt{ pi^2+( log e_n)^2}$. The same applies to $e_s$, MindlinPhys.betas.\n#. It is an error (exception) to specify both $e_n$ and $ beta_n$ ($e_s$ and $ beta_s$).\n#. If neither $e_n$ nor $ beta_n$ is given, zero value for MindlinPhys.betan is used; there will be no viscous effects. #.If neither $e_s$ nor $ beta_s$ is given, the value of MindlinPhys.betan is used for MindlinPhys.betas as well.\n\nThe $e_n$, $ beta_n$, $e_s$, $ beta_s$ are MatchMaker objects; they can be constructed from float values to always return constant value.\n\nSee scripts/test/shots.py for an example of specifying $e_n$ based on combination of parameters.",
   "attributes": [
     {
       "name": "gamma",

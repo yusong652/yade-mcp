@@ -1,0 +1,390 @@
+{
+  "name": "BlockGen",
+  "category": "engines",
+  "parent": "FileGenerator",
+  "description": "Prepare a scene for Block Generation using the Potential Blocks.",
+  "attributes": [
+    {
+      "name": "dampingMomentum",
+      "type": "float",
+      "default": "0.2",
+      "description": "Coefficient of global damping"
+    },
+    {
+      "name": "unitWidth2D",
+      "type": "float",
+      "default": "1.0",
+      "description": "Unit width in 2D (out of plane distance)"
+    },
+    {
+      "name": "density",
+      "type": "float",
+      "default": "2600",
+      "description": "Density of blocks"
+    },
+    {
+      "name": "Kn",
+      "type": "float",
+      "default": "pow(10,9)",
+      "description": "Volumetric contact normal stiffness"
+    },
+    {
+      "name": "Ks",
+      "type": "float",
+      "default": "pow(10,8)",
+      "description": "Volumetric contact shear stiffness"
+    },
+    {
+      "name": "frictionDeg",
+      "type": "float",
+      "default": "30.0",
+      "description": "Friction angle [\u00b0]"
+    },
+    {
+      "name": "globalOrigin",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Global origin (reference point) for the discontinuities to be imposed"
+    },
+    {
+      "name": "inertiaFactor",
+      "type": "float",
+      "default": "1.0",
+      "description": "Scaling of inertia"
+    },
+    {
+      "name": "rForPP",
+      "type": "float",
+      "default": "0.1",
+      "description": "r in Potential Particles"
+    },
+    {
+      "name": "kForPP",
+      "type": "float",
+      "default": "0.0",
+      "description": "k in Potential Particles"
+    },
+    {
+      "name": "RForPP",
+      "type": "float",
+      "default": "0.0",
+      "description": "R in Potential Particles"
+    },
+    {
+      "name": "probabilisticOrientation",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether to generate rock joints randomly"
+    },
+    {
+      "name": "Talesnick",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether to choose the Talesnick contact law, used for validating code previously against model test"
+    },
+    {
+      "name": "neverErase",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether to erase non interacting contacts"
+    },
+    {
+      "name": "calContactArea",
+      "type": "bool",
+      "default": "true",
+      "description": "Whether to calculate jointLength for 2-D contacts and contactArea for 2-D and 3-D contacts"
+    },
+    {
+      "name": "twoDimension",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether the model is 2D"
+    },
+    {
+      "name": "shrinkFactor",
+      "type": "float",
+      "default": "1.0",
+      "description": "Ratio to shrink r"
+    },
+    {
+      "name": "viscousDamping",
+      "type": "float",
+      "default": "0.0",
+      "description": "Viscous damping"
+    },
+    {
+      "name": "intactRockDegradation",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether to activate degradation of parameters for contact"
+    },
+    {
+      "name": "initialOverlap",
+      "type": "float",
+      "default": "0.0",
+      "description": "Initial overlap between blocks"
+    },
+    {
+      "name": "gravity",
+      "type": "Vector3",
+      "default": "Vector3r(0.0,-9.81,0.0)",
+      "description": "Gravity"
+    },
+    {
+      "name": "traceEnergy",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether to calculate energy terms (elastic potential energy (normal and shear), plastic dissipation due to friction and dissipation of energy (normal and tangential) due to viscous damping)"
+    },
+    {
+      "name": "exactRotation",
+      "type": "bool",
+      "default": "true",
+      "description": "Whether to handle the rotational motion of aspherical bodies more accurately"
+    },
+    {
+      "name": "minSize",
+      "type": "float",
+      "default": "50.0",
+      "description": "Minimum size for all blocks"
+    },
+    {
+      "name": "maxRatio",
+      "type": "float",
+      "default": "3.0",
+      "description": "Minimum ratio for all blocks"
+    },
+    {
+      "name": "boundarySizeXmax",
+      "type": "float",
+      "default": "1.0",
+      "description": "Max X of domain"
+    },
+    {
+      "name": "boundarySizeYmax",
+      "type": "float",
+      "default": "1.0",
+      "description": "Max Y of domain"
+    },
+    {
+      "name": "boundarySizeZmax",
+      "type": "float",
+      "default": "1.0",
+      "description": "Max Z of domain"
+    },
+    {
+      "name": "boundarySizeXmin",
+      "type": "float",
+      "default": "1.0",
+      "description": "Min X of domain"
+    },
+    {
+      "name": "boundarySizeYmin",
+      "type": "float",
+      "default": "1.0",
+      "description": "Min Y of domain"
+    },
+    {
+      "name": "boundarySizeZmin",
+      "type": "float",
+      "default": "1.0",
+      "description": "Min Z of domain"
+    },
+    {
+      "name": "directionA",
+      "type": "Vector3",
+      "default": "Vector3r(1,0,0)",
+      "description": "Local x-direction to check minSize"
+    },
+    {
+      "name": "directionB",
+      "type": "Vector3",
+      "default": "Vector3r(0,1,0)",
+      "description": "Local y-direction to check minSize"
+    },
+    {
+      "name": "directionC",
+      "type": "Vector3",
+      "default": "Vector3r(0,0,1)",
+      "description": "Local z-direction to check minSize"
+    },
+    {
+      "name": "useGlobalStiffnessTimeStepper",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether to use GlobalStiffnessTimeStepper"
+    },
+    {
+      "name": "defaultDt",
+      "type": "float",
+      "default": "-1",
+      "description": "Max time-step. Used as initial value if defined. Later adjusted by the time stepper"
+    },
+    {
+      "name": "timeStepUpdateInterval",
+      "type": "int",
+      "default": "50",
+      "description": "Interval for GlobalStiffnessTimeStepper"
+    },
+    {
+      "name": "useFaceProperties",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether to use face properties"
+    },
+    {
+      "name": "joint_a",
+      "type": "list[float]",
+      "default": "[]",
+      "description": "Introduce discontinuities from Python: List of a coefficients of plane normals"
+    },
+    {
+      "name": "joint_b",
+      "type": "list[float]",
+      "default": "[]",
+      "description": "Introduce discontinuities from Python: List of b coefficients of plane normals"
+    },
+    {
+      "name": "joint_c",
+      "type": "list[float]",
+      "default": "[]",
+      "description": "Introduce discontinuities from Python: List of c coefficients of plane normals"
+    },
+    {
+      "name": "joint_d",
+      "type": "list[float]",
+      "default": "[]",
+      "description": "Introduce discontinuities from Python: List of d coefficients of plane equations"
+    },
+    {
+      "name": "persistentPlanes",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether to check persistence"
+    },
+    {
+      "name": "jointProbabilistic",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether to check for filename jointProbabilistic"
+    },
+    {
+      "name": "boundaries",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether to check for filename boundaries"
+    },
+    {
+      "name": "opening",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether to check for filename opening"
+    },
+    {
+      "name": "slopeFace",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether to check for filename slopeFace"
+    },
+    {
+      "name": "sliceBoundaries",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether to check for filename sliceBoundaries"
+    },
+    {
+      "name": "filenamePersistentPlanes",
+      "type": "str",
+      "default": "\"./Tunnel/jointPersistent.csv\"",
+      "description": "filename to look for joint properties"
+    },
+    {
+      "name": "filenameProbabilistic",
+      "type": "str",
+      "default": "\"./Tunnel/jointProbabilistic.csv\"",
+      "description": "filename to look for joint with probabilistic models"
+    },
+    {
+      "name": "filenameBoundaries",
+      "type": "str",
+      "default": "\"./Tunnel/boundaries.csv\"",
+      "description": "filename to look for joint with probabilistic models"
+    },
+    {
+      "name": "filenameOpening",
+      "type": "str",
+      "default": "\"./Tunnel/opening.csv\"",
+      "description": "filename to look for joint outline of joints"
+    },
+    {
+      "name": "filenameSlopeFace",
+      "type": "str",
+      "default": "\"./Tunnel/opening.csv\"",
+      "description": "filename to look for joint outline of joints"
+    },
+    {
+      "name": "filenameSliceBoundaries",
+      "type": "str",
+      "default": "\"./Tunnel/sliceBoundaries.csv\"",
+      "description": "filename to look for joint outline of joints"
+    },
+    {
+      "name": "color",
+      "type": "Vector3",
+      "default": "Vector3r(-1,-1,-1)",
+      "description": "color of generated blocks (random color will be assigned to each sub-block if a color is not specified)"
+    },
+    {
+      "name": "saveBlockGenData",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether to write the data of the block generation in a text file (if true) or display on the terminal (if false)"
+    },
+    {
+      "name": "outputFile",
+      "type": "str",
+      "default": "\"\"",
+      "description": "Filename where the data of the block generation are saved. Leave blank if an output file is not needed"
+    }
+  ],
+  "methods": [
+    {
+      "name": "generate",
+      "args": [
+        {
+          "name": "out",
+          "type": "str"
+        }
+      ],
+      "returns": "None",
+      "description": "Generate scene, save to given file",
+      "inherited_from": "FileGenerator"
+    },
+    {
+      "name": "load",
+      "args": [],
+      "returns": "None",
+      "description": "Generate scene, save to temporary file and load immediately",
+      "inherited_from": "FileGenerator"
+    },
+    {
+      "name": "dict",
+      "args": [],
+      "returns": "dict",
+      "description": "Return dictionary of attributes.",
+      "inherited_from": "Serializable"
+    },
+    {
+      "name": "updateAttrs",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "dict"
+        }
+      ],
+      "returns": "None",
+      "description": "Update object attributes from given dictionary",
+      "inherited_from": "Serializable"
+    }
+  ]
+}

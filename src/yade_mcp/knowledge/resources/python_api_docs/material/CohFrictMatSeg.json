@@ -2,7 +2,7 @@
   "name": "CohFrictMatSeg",
   "category": "materials",
   "parent": "CohFrictMat",
-  "description": "Material extending CohFrictMat to use dual material properties with segmented bodies (transition between properties depends on the coating thickness). Should be used with Ip2_CohFrictMatSeg_CohFrictMatSeg_CohFrictPhys to benefit from dual material capabilites. The other functors can be the same as...",
+  "description": "Material extending CohFrictMat to use dual material properties with segmented bodies (transition between properties depends on the coating thickness). Should be used with Ip2_CohFrictMatSeg_CohFrictMatSeg_CohFrictPhys to benefit from dual material capabilites. The other functors can be the same as for CohFrictMat (e.g. with contact law Law2_ScGeom6D_CohFrictPhys_CohesionMoment). Besides primary set of material parameter of CohFrictMat, some are doubled and called secondary (e.g. secondaryYoung, secondaryNormalCohesion etc.). When this material is used with spheres or facets, a special state (SegmentedState) is assigned to them, allowing to store information about coating thickness.",
   "attributes": [
     {
       "name": "secondaryNormalCohesion",

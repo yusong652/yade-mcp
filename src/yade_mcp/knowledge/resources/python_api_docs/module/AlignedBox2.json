@@ -1,0 +1,107 @@
+{
+  "category": "module",
+  "module": "yade.minieigenHP",
+  "parent": "instance",
+  "name": "AlignedBox2",
+  "description": "Axis-aligned box object in 2d, defined by its minimum and maximum corners",
+  "attributes": [
+    {
+      "name": "min",
+      "type": "Vector2",
+      "default": "(0, 0)",
+      "description": ""
+    },
+    {
+      "name": "max",
+      "type": "Vector2",
+      "default": "(0, 0)",
+      "description": ""
+    }
+  ],
+  "methods": [
+    {
+      "name": "volume",
+      "args": [],
+      "returns": "None",
+      "description": "float"
+    },
+    {
+      "name": "empty",
+      "args": [],
+      "returns": "None",
+      "description": "bool"
+    },
+    {
+      "name": "center",
+      "args": [],
+      "returns": "None",
+      "description": "Vector2"
+    },
+    {
+      "name": "sizes",
+      "args": [],
+      "returns": "None",
+      "description": "Vector2"
+    },
+    {
+      "name": "contains",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "Vector2"
+        }
+      ],
+      "returns": "None",
+      "description": "bool contains( (AlignedBox2)arg1, (AlignedBox2)arg2) -> bool"
+    },
+    {
+      "name": "extend",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "Vector2"
+        }
+      ],
+      "returns": "None",
+      "description": "None extend( (AlignedBox2)arg1, (AlignedBox2)arg2) -> None"
+    },
+    {
+      "name": "clamp",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "AlignedBox2"
+        }
+      ],
+      "returns": "None",
+      "description": "None"
+    },
+    {
+      "name": "intersection",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "AlignedBox2"
+        }
+      ],
+      "returns": "None",
+      "description": "AlignedBox2"
+    },
+    {
+      "name": "merged",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "AlignedBox2"
+        }
+      ],
+      "returns": "None",
+      "description": "AlignedBox2"
+    }
+  ],
+  "constructors": [
+    "AlignedBox2()",
+    "AlignedBox2((AlignedBox2)other)",
+    "AlignedBox2((Vector2)min, (Vector2)max)"
+  ]
+}

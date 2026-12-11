@@ -2,7 +2,7 @@
   "name": "Gl1_GridConnection",
   "category": "engines",
   "parent": "GlShapeFunctor",
-  "description": "Renders Cylinder object\n\n.. ystaticattr:: Gl1_GridConnection.wire(=false)\n\n\tOnly show wireframe (controlled by ``glutSlices`` and ``glutStacks``.\n\n.. ystaticattr:: Gl1_GridConnection.glutNormalize(=true)\n\n\tFix normals for non-wire rendering\n\n.. ystaticattr:: Gl1_GridConnection.glutSlices(=8)\n\n\tNumber of cylinder slices.\n\n.. ystaticattr:: Gl1_GridConnection.glutStacks(=4)\n\n\tNumber of cylinder stacks.",
+  "description": "Renders Cylinder object",
   "attributes": [
     {
       "name": "wire",

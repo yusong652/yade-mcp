@@ -1,0 +1,206 @@
+{
+  "category": "module",
+  "module": "yade.minieigenHP",
+  "parent": "instance",
+  "name": "Vector3i",
+  "description": "3-dimensional integer vector.\n\nSupported operations (i if an int, v is a Vector3i): -v, v+v, v+=v, v-v, v-=v, v*i, i*v, v*=i, v==v, v!=v.\n\nImplicit conversion from sequence (list, tuple, ...) of 3 integers.\n\nStatic attributes: Zero, Ones, UnitX, UnitY, UnitZ.",
+  "attributes": [
+    {
+      "name": "Ones",
+      "type": "Vector3i",
+      "default": "Vector3i(1,1,1)",
+      "description": ""
+    },
+    {
+      "name": "Zero",
+      "type": "Vector3i",
+      "default": "Vector3i(0,0,0)",
+      "description": ""
+    },
+    {
+      "name": "Identity",
+      "type": "Vector3i",
+      "default": "Vector3i(1,0,0)",
+      "description": ""
+    },
+    {
+      "name": "UnitX",
+      "type": "Vector3i",
+      "default": "Vector3i(1,0,0)",
+      "description": ""
+    },
+    {
+      "name": "UnitY",
+      "type": "Vector3i",
+      "default": "Vector3i(0,1,0)",
+      "description": ""
+    },
+    {
+      "name": "UnitZ",
+      "type": "Vector3i",
+      "default": "Vector3i(0,0,1)",
+      "description": ""
+    }
+  ],
+  "methods": [
+    {
+      "name": "isApprox",
+      "args": [
+        {
+          "name": "other",
+          "type": "Vector3i"
+        },
+        {
+          "name": "prec",
+          "type": "int",
+          "default": "0"
+        }
+      ],
+      "returns": "bool",
+      "description": "Approximate comparison with precision *prec*."
+    },
+    {
+      "name": "rows",
+      "args": [],
+      "returns": "int",
+      "description": "Number of rows."
+    },
+    {
+      "name": "cols",
+      "args": [],
+      "returns": "int",
+      "description": "Number of columns."
+    },
+    {
+      "name": "Random",
+      "args": [],
+      "returns": "Vector3i",
+      "description": "Return an object where all elements are randomly set to values between 0 and 1.",
+      "static": true
+    },
+    {
+      "name": "sum",
+      "args": [],
+      "returns": "int",
+      "description": "Sum of all elements."
+    },
+    {
+      "name": "prod",
+      "args": [],
+      "returns": "int",
+      "description": "Product of all elements."
+    },
+    {
+      "name": "mean",
+      "args": [],
+      "returns": "int",
+      "description": "Mean value over all elements."
+    },
+    {
+      "name": "maxAbsCoeff",
+      "args": [],
+      "returns": "int",
+      "description": "Maximum absolute value over all elements."
+    },
+    {
+      "name": "maxCoeff",
+      "args": [],
+      "returns": "int",
+      "description": "Maximum value over all elements."
+    },
+    {
+      "name": "minCoeff",
+      "args": [],
+      "returns": "int",
+      "description": "Minimum value over all elements."
+    },
+    {
+      "name": "dot",
+      "args": [
+        {
+          "name": "other",
+          "type": "Vector3i"
+        }
+      ],
+      "returns": "int",
+      "description": "Dot product with *other*."
+    },
+    {
+      "name": "outer",
+      "args": [
+        {
+          "name": "other",
+          "type": "Vector3i"
+        }
+      ],
+      "returns": "object",
+      "description": "Outer product with *other*."
+    },
+    {
+      "name": "asDiagonal",
+      "args": [],
+      "returns": "object",
+      "description": "Return diagonal matrix with this vector on the diagonal."
+    },
+    {
+      "name": "Unit",
+      "args": [],
+      "returns": "None",
+      "description": "Vector3i",
+      "static": true
+    },
+    {
+      "name": "cross",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "Vector3i"
+        }
+      ],
+      "returns": "None",
+      "description": "Vector3i"
+    },
+    {
+      "name": "xy",
+      "args": [],
+      "returns": "None",
+      "description": "Vector2i"
+    },
+    {
+      "name": "yx",
+      "args": [],
+      "returns": "None",
+      "description": "Vector2i"
+    },
+    {
+      "name": "xz",
+      "args": [],
+      "returns": "None",
+      "description": "Vector2i"
+    },
+    {
+      "name": "zx",
+      "args": [],
+      "returns": "None",
+      "description": "Vector2i"
+    },
+    {
+      "name": "yz",
+      "args": [],
+      "returns": "None",
+      "description": "Vector2i"
+    },
+    {
+      "name": "zy",
+      "args": [],
+      "returns": "None",
+      "description": "Vector2i"
+    }
+  ],
+  "constructors": [
+    "Vector3i()",
+    "Vector3i((Vector3i)other)",
+    "Vector3i((str)str1, (str)str2, (str)str3)",
+    "Vector3i([(int)x=0 [, (int)y=0 [, (int)z=0]]])"
+  ]
+}

@@ -1,0 +1,254 @@
+{
+  "category": "module",
+  "module": "yade.export",
+  "parent": "object",
+  "name": "VTKExporter",
+  "description": "Class for exporting data to VTK Simple Legacy File (https://www.vtk.org/VTK/img/file-formats.pdf) (for example if, for some reason, you are not able to use VTKRecorder). Supported export of:\n\n* spheres\n* facets\n* polyhedra\n* PotentialBlocks\n* interactions\n* contact points\n* periodic cell\n\nUsage:\n\n* create object vtkExporter = VTKExporter('baseFileName'),\n* add to O.engines a PyRunner with command='vtkExporter.exportSomething(...)'\n* alternatively, just use vtkExporter.exportSomething(...) at the end of the script for instance\n\nExample: examples/test/vtk-exporter/vtkExporter.py, examples/test/unv-read/unvReadVTKExport.py.\n\n:param string baseName: name of the exported files. The files would be named, e.g., baseName-spheres-snapNb.vtk or baseName-facets-snapNb.vtk\n:param int startSnap: the numbering of files will start form startSnap",
+  "attributes": [],
+  "methods": [
+    {
+      "name": "exportSpheres",
+      "args": [
+        {
+          "name": "ids",
+          "type": "auto",
+          "default": "'all'"
+        },
+        {
+          "name": "what",
+          "type": "auto",
+          "default": "{}"
+        },
+        {
+          "name": "comment",
+          "type": "auto",
+          "default": "'comment'"
+        },
+        {
+          "name": "numLabel",
+          "type": "auto",
+          "default": "None"
+        },
+        {
+          "name": "useRef",
+          "type": "auto",
+          "default": "False"
+        }
+      ],
+      "returns": "auto",
+      "description": "exports spheres (positions and radius) and defined properties.\n\n:param [int]|\"all\" ids: if \"all\", then export all spheres, otherwise only spheres from integer list\n:param dictionary what: which additional quantities (other than the position and the radius) to export. parameter is name->command dictionary. Name is string under which it is save to vtk, command is string to evaluate. Note that the bodies are labeled as b in this function. Scalar, vector and tensor variables are supported. For example, to export velocity (with name particleVelocity) and the distance form point (0,0,0) (named as dist) you should write: what=dict(particleVelocity='b.state.vel',dist='b.state.pos.norm()', ... )\n:param string comment: comment to add to vtk file\n:param int numLabel: number of file (e.g. time step), if unspecified, the last used value + 1 will be used\n:param bool useRef: if False (default), use current position of the spheres for export, use reference position otherwise"
+    },
+    {
+      "name": "exportFacets",
+      "args": [
+        {
+          "name": "ids",
+          "type": "auto",
+          "default": "'all'"
+        },
+        {
+          "name": "what",
+          "type": "auto",
+          "default": "{}"
+        },
+        {
+          "name": "comment",
+          "type": "auto",
+          "default": "'comment'"
+        },
+        {
+          "name": "numLabel",
+          "type": "auto",
+          "default": "None"
+        }
+      ],
+      "returns": "auto",
+      "description": "exports facets (positions) and defined properties. Facets are exported with multiplicated nodes\n\n:param [int]|\"all\" ids: if \"all\", then export all facets, otherwise only facets from integer list\n:param dictionary what: see exportSpheres\n:param string comment: comment to add to vtk file\n:param int numLabel: number of file (e.g. time step), if unspecified, the last used value + 1 will be used"
+    },
+    {
+      "name": "exportFacetsAsMesh",
+      "args": [
+        {
+          "name": "ids",
+          "type": "auto",
+          "default": "'all'"
+        },
+        {
+          "name": "connectivityTable",
+          "type": "auto",
+          "default": "None"
+        },
+        {
+          "name": "what",
+          "type": "auto",
+          "default": "{}"
+        },
+        {
+          "name": "comment",
+          "type": "auto",
+          "default": "'comment'"
+        },
+        {
+          "name": "numLabel",
+          "type": "auto",
+          "default": "None"
+        }
+      ],
+      "returns": "auto",
+      "description": "exports facets (positions) and defined properties. Facets are exported as mesh (not with multiplicated nodes). Therefore additional parameters connectivityTable is needed\n\n:param [int]|\"all\" ids: if \"all\", then export all facets, otherwise only facets from integer list\n:param dictionary what: see exportSpheres\n:param string comment: comment to add to vtk file\n:param int numLabel: number of file (e.g. time step), if unspecified, the last used value + 1 will be used\n:param [(float,float,float)|Vector3] nodes: list of coordinates of nodes\n:param [(int,int,int)] connectivityTable: list of node ids of individual elements (facets)"
+    },
+    {
+      "name": "exportInteractions",
+      "args": [
+        {
+          "name": "ids",
+          "type": "auto",
+          "default": "'all'"
+        },
+        {
+          "name": "what",
+          "type": "auto",
+          "default": "{}"
+        },
+        {
+          "name": "verticesWhat",
+          "type": "auto",
+          "default": "{}"
+        },
+        {
+          "name": "comment",
+          "type": "auto",
+          "default": "'comment'"
+        },
+        {
+          "name": "numLabel",
+          "type": "auto",
+          "default": "None"
+        },
+        {
+          "name": "useRef",
+          "type": "auto",
+          "default": "False"
+        }
+      ],
+      "returns": "auto",
+      "description": "exports interactions and defined properties.\n\n:param [(int,int)]|\"all\" ids: if \"all\", then export all interactions, otherwise only interactions from (int,int) list\n:param dictionary what: what to export. parameter is a name->command dictionary. Name is string under which it is saved to vtk, command is string to evaluate. Note that the interactions are labeled as i in this function. Scalar, vector and tensor variables are supported. For example, to export the stiffness difference (named as dStiff) from a certain value (1e9) you should write: what=dict(dStiff='i.phys.kn-1e9', ... )\n:param dictionary verticesWhat: what to export on connected bodies. Bodies are labeled as b (or b1 and b2 if you need to treat both bodies differently)\n:param string comment: comment to add to vtk file\n:param int numLabel: number of file (e.g. time step), if unspecified, the last used value + 1 will be used\n:param bool useRef: if False (default), use current position of the bodies for export, use reference position otherwise"
+    },
+    {
+      "name": "exportContactPoints",
+      "args": [
+        {
+          "name": "ids",
+          "type": "auto",
+          "default": "'all'"
+        },
+        {
+          "name": "what",
+          "type": "auto",
+          "default": "{}"
+        },
+        {
+          "name": "useRef",
+          "type": "auto",
+          "default": "{}"
+        },
+        {
+          "name": "comment",
+          "type": "auto",
+          "default": "'comment'"
+        },
+        {
+          "name": "numLabel",
+          "type": "auto",
+          "default": "None"
+        }
+      ],
+      "returns": "auto",
+      "description": "exports contact points (CPs) and defined properties.\n\n:param [(int,int)] ids: see exportInteractions\n:param dictionary what: see exportInteractions\n:param bool useRef: see exportInteractions\n:param string comment: comment to add to vtk file\n:param int numLabel: number of file (e.g. time step), if unspecified, the last used value + 1 will be used"
+    },
+    {
+      "name": "exportPeriodicCell",
+      "args": [
+        {
+          "name": "comment",
+          "type": "auto",
+          "default": "'comment'"
+        },
+        {
+          "name": "numLabel",
+          "type": "auto",
+          "default": "None"
+        }
+      ],
+      "returns": "auto",
+      "description": "exports the Cell geometry for periodic simulations.\n\n:param string comment: comment to add to vtk file\n:param int numLabel: number of file (e.g. time step), if unspecified, the last used value + 1 will be used"
+    },
+    {
+      "name": "exportPolyhedra",
+      "args": [
+        {
+          "name": "ids",
+          "type": "auto",
+          "default": "'all'"
+        },
+        {
+          "name": "what",
+          "type": "auto",
+          "default": "{}"
+        },
+        {
+          "name": "comment",
+          "type": "auto",
+          "default": "'comment'"
+        },
+        {
+          "name": "numLabel",
+          "type": "auto",
+          "default": "None"
+        },
+        {
+          "name": "useRef",
+          "type": "auto",
+          "default": "False"
+        }
+      ],
+      "returns": "auto",
+      "description": "Exports polyhedrons and defined properties.\n\n:param ids: if \"all\", then export all polyhedrons, otherwise only polyhedrons from integer list\n:type ids: [int] | \"all\"\n:param dictionary what: which additional quantities (in addition to the positions) to export. parameter is name->command dictionary. Name is string under which it is saved to vtk, command is string to evaluate. Note that the bodies are labeled as b in this function. Scalar, vector and tensor variables are supported. For example, to export velocity (named as particleVelocity) and the distance from point (0,0,0) (named as dist) you should write: what=dict(particleVelocity='b.state.vel',dist='b.state.pos.norm()', ... )\n:param string comment: comment to add to vtk file\n:param int numLabel: number of file (e.g. time step), if unspecified, the last used value + 1 will be used"
+    },
+    {
+      "name": "exportPotentialBlocks",
+      "args": [
+        {
+          "name": "ids",
+          "type": "auto",
+          "default": "'all'"
+        },
+        {
+          "name": "what",
+          "type": "auto",
+          "default": "{}"
+        },
+        {
+          "name": "comment",
+          "type": "auto",
+          "default": "'comment'"
+        },
+        {
+          "name": "numLabel",
+          "type": "auto",
+          "default": "None"
+        },
+        {
+          "name": "useRef",
+          "type": "auto",
+          "default": "False"
+        }
+      ],
+      "returns": "auto",
+      "description": "Exports Potential Blocks and defined properties.\n\n:param ids: if \"all\", then export all Potential Blocks, otherwise only Potential Blocks from integer list\n:type ids: [int] | \"all\"\n:param dictionary what: which additional quantities (in addition to the positions) to export. parameter is name->command dictionary. Name is string under which it is saved to vtk, command is string to evaluate. Note that the bodies are labeled as b in this function. Scalar, vector and tensor variables are supported. For example, to export velocity (named as particleVelocity) and the distance from point (0,0,0) (named as dist) you should write: what=dict(particleVelocity='b.state.vel',dist='b.state.pos.norm()', ... )\n:param string comment: comment to add to vtk file\n:param int numLabel: number of file (e.g. time step), if unspecified, the last used value + 1 will be used"
+    }
+  ],
+  "constructors": [
+    "VTKExporter(baseName, startSnap=0)"
+  ]
+}

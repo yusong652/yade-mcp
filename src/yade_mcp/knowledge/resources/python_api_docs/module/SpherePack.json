@@ -1,0 +1,319 @@
+{
+  "category": "module",
+  "module": "yade.pack",
+  "parent": "instance",
+  "name": "SpherePack",
+  "description": "Set of spheres represented as centers and radii. This class is returned by yade.pack.randomDensePack, yade.pack.randomPeriPack and others. The object supports iteration over spheres, as in\n\n>>> sp=SpherePack()\n>>> for center,radius in sp: print(center,radius)\n\n>>> for sphere in sp: print(sphere[0],sphere[1]) ## same, but without unpacking the tuple automatically\n\n>>> for i in range(0,len(sp)): print(sp[i][0], sp[i][1]) ## same, but accessing spheres by index\n\nConstruct from list of [(c1,r1),(c2,r2),…]. To convert two same-length lists of centers and radii, construct with zip(centers,radii).",
+  "attributes": [
+    {
+      "name": "cellSize",
+      "type": "Vector3",
+      "default": "Vector3(0,0,0)",
+      "description": "Size of periodic cell; is Vector3(0,0,0) if not periodic. (Change this property only if you know what you're doing)."
+    },
+    {
+      "name": "isPeriodic",
+      "type": "bool",
+      "default": "False",
+      "description": "was the packing generated in periodic boundaries?"
+    },
+    {
+      "name": "appliedPsdScaling",
+      "type": "float",
+      "default": "1.0",
+      "description": "A factor between 0 and 1, uniformly applied on all sizes of of the PSD."
+    }
+  ],
+  "methods": [
+    {
+      "name": "add",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "Vector3"
+        },
+        {
+          "name": "arg3",
+          "type": "float"
+        }
+      ],
+      "returns": "None",
+      "description": "Add single sphere to packing, given center as 3-tuple and radius"
+    },
+    {
+      "name": "toList",
+      "args": [],
+      "returns": "list",
+      "description": "Return packing data as python list."
+    },
+    {
+      "name": "fromList",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "list"
+        }
+      ],
+      "returns": "None",
+      "description": "Make packing from given list, same format as for constructor. Discards current data. fromList( (SpherePack)arg1, (object)centers, (object)radii) -> None : Make packing from given list, same format as for constructor. Discards current data."
+    },
+    {
+      "name": "load",
+      "args": [
+        {
+          "name": "fileName",
+          "type": "str"
+        }
+      ],
+      "returns": "None",
+      "description": "Load packing from external text file (current data will be discarded)."
+    },
+    {
+      "name": "save",
+      "args": [
+        {
+          "name": "fileName",
+          "type": "str"
+        }
+      ],
+      "returns": "None",
+      "description": "Save packing to external text file (will be overwritten) in a 'x y z r clumpId' format."
+    },
+    {
+      "name": "fromSimulation",
+      "args": [],
+      "returns": "None",
+      "description": "Make packing corresponding to the current simulation. Discards current data."
+    },
+    {
+      "name": "makeCloud",
+      "args": [
+        {
+          "name": "minCorner",
+          "type": "Vector3",
+          "default": "Vector3(0"
+        },
+        {
+          "name": "maxCorner",
+          "type": "Vector3",
+          "default": "Vector3(0"
+        },
+        {
+          "name": "rMean",
+          "type": "float",
+          "default": "-1"
+        },
+        {
+          "name": "rRelFuzz",
+          "type": "float",
+          "default": "0"
+        },
+        {
+          "name": "num",
+          "type": "int",
+          "default": "-1"
+        },
+        {
+          "name": "periodic",
+          "type": "bool",
+          "default": "False"
+        },
+        {
+          "name": "porosity",
+          "type": "float",
+          "default": "0.65"
+        },
+        {
+          "name": "psdSizes",
+          "type": "object"
+        },
+        {
+          "name": "psdCumm",
+          "type": "object"
+        },
+        {
+          "name": "distributeMass",
+          "type": "bool",
+          "default": "False"
+        },
+        {
+          "name": "seed",
+          "type": "int",
+          "default": "-1"
+        },
+        {
+          "name": "hSize",
+          "type": "Matrix3",
+          "default": "Matrix3(0"
+        }
+      ],
+      "returns": "int",
+      "description": "Create a random cloud of particles enclosed in a parallelepiped. The resulting packing is a gas-like state with no contacts between particles initially. Usually used as a first step before reaching a dense packing. :param Vector3 minCorner: lower corner of an axis-aligned box :param Vector3 maxCorner: upper corner of an axis-aligned box :param Matrix3 hSize: base vectors of a generalized box (arbitrary parallelepiped, typically hSize), superseeds minCorner and maxCorner if defined. For periodic boundaries only. :param float rMean: mean radius or spheres :param float rRelFuzz: dispersion of radius relative to rMean :param int num: number of spheres to be generated. If negative (default), generate as many as possible with stochastic sizes, ending after a fixed number of tries to place the sphere in space, else generate exactly num spheres with deterministic size distribution. :param bool periodic: whether the packing to be generated should be periodic :param float porosity: initial guess for the iterative generation procedure (if num>1). The algorithm will be retrying until the number of generated spheres is num. The first iteration tries with the provided porosity, but next iterations increase it if necessary (hence an initialy high porosity can speed-up the algorithm). If psdSizes is not defined, rRelFuzz ($z$) and num ($N$) are used so that the porosity given ($ rho$) is approximately achieved at the end of generation, $r_m= sqrt[3]{ frac{V(1- rho)}{ frac{4}{3} pi(1+z^2)N}}$. The default is $ rho$=0.5. The optimal value depends on rRelFuzz or psdSizes. :param psdSizes: sieve sizes (particle diameters) when particle size distribution (PSD) is specified. :param psdCumm: cummulative fractions of particle sizes given by psdSizes; must be the same length as *psdSizes* and should be non-decreasing. :param bool distributeMass: if True, given distribution reflects mass per radius (the most common), else number of spheres per radius. :param seed: number used to initialize the random number generator. :returns: number of created spheres, which can be lower than num depending on the method used. .. note:: - Works in 2D if minCorner[k]=maxCorner[k] for one coordinate. - If num is defined, then sizes generation is deterministic, giving the best fit of target distribution. It enables spheres placement in descending size order, thus giving lower porosity than the random generation. - By default (with distributeMass==False), the distribution is applied to particle count (i.e. particle count percent passing). The typical geomechanics sense of \"particle size distribution\" is the distribution of *mass fraction* (i.e. mass percent passing); this can be achieved with distributeMass=True. - Sphere radius distribution can be specified using one of the following ways: 1. rMean, rRelFuzz and num gives uniform radius distribution in $rMean×(1 pm rRelFuzz)$. Less than num spheres can be generated if it is too high. 2. rRelFuzz, num and (optional) porosity, which estimates mean radius so that porosity is attained at the end. rMean must be less than 0 (default). porosity is only an initial guess for the generation algorithm, which will retry with higher porosity until the prescibed *num* is obtained. 3. psdSizes and psdCumm, two arrays specifying points of the particle size distribution (http://en.wikipedia.org/wiki/Particle_size_distribution) function. As many spheres as possible are generated. 4. psdSizes, psdCumm, num, and (optional) porosity, like above but if num is not obtained, psdSizes will be scaled down uniformly, until num is obtained (see appliedPsdScaling)."
+    },
+    {
+      "name": "psd",
+      "args": [
+        {
+          "name": "bins",
+          "type": "int",
+          "default": "50"
+        },
+        {
+          "name": "mass",
+          "type": "bool",
+          "default": "True"
+        }
+      ],
+      "returns": "tuple",
+      "description": "Return particle size distribution (http://en.wikipedia.org/wiki/Particle_size_distribution) of the packing. :param int bins: number of bins between minimum and maximum diameter :param mass: Compute relative mass rather than relative particle count for each bin. Corresponds to distributeMass parameter for makeCloud. :returns: tuple of (cumm,edges), where cumm are cummulative fractions for respective diameters and edges are those diameter values. Dimension of both arrays is equal to bins+1."
+    },
+    {
+      "name": "makeClumpCloud",
+      "args": [
+        {
+          "name": "minCorner",
+          "type": "Vector3"
+        },
+        {
+          "name": "maxCorner",
+          "type": "Vector3"
+        },
+        {
+          "name": "clumps",
+          "type": "object"
+        },
+        {
+          "name": "periodic",
+          "type": "bool",
+          "default": "False"
+        },
+        {
+          "name": "num",
+          "type": "int",
+          "default": "-1"
+        },
+        {
+          "name": "seed",
+          "type": "int",
+          "default": "-1"
+        }
+      ],
+      "returns": "int",
+      "description": "Create a random (in particles positions and orientations) cloud of clumps the same way makeCloud (https://yade-dem.org/doc/yade.pack.html?highlight=makecloud#yade._packSpheres.SpherePack.makeCloud) does with spheres. The parameters minCorner, maxCorner, periodic, num and seed are the same as in makeCloud_. The parameter clumps is a list containing all the different clumps to be appended as SpherePack objects. Here is an exemple that shows how to create a cloud made of 10 identical clumps : .. code-block:: python clp = SpherePack([((0,0,0), 1e-2), ((1e-2,0,0), 1e-2)]) # The clump we want a cloud of sp = SpherePack() sp.makeClumpCloud((0,0,0), (1,1,1), [clp], num=10, seed=42) sp.toSimulation() # All the particles in the cloud are now appended to O.bodies"
+    },
+    {
+      "name": "aabb",
+      "args": [],
+      "returns": "tuple",
+      "description": "Get axis-aligned bounding box coordinates, as 2 3-tuples."
+    },
+    {
+      "name": "dim",
+      "args": [],
+      "returns": "Vector3",
+      "description": "Return dimensions of the packing in terms of aabb(), as a 3-tuple."
+    },
+    {
+      "name": "center",
+      "args": [],
+      "returns": "Vector3",
+      "description": "Return coordinates of the bounding box center."
+    },
+    {
+      "name": "cellFill",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "Vector3"
+        }
+      ],
+      "returns": "None",
+      "description": "Repeat the packing (if periodic) so that the results has dim() >= given size. The packing retains periodicity, but changes cellSize. Raises exception for non-periodic packing."
+    },
+    {
+      "name": "cellRepeat",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "Vector3i"
+        }
+      ],
+      "returns": "None",
+      "description": "Repeat the packing given number of times in each dimension. Periodicity is retained, cellSize changes. Raises exception for non-periodic packing."
+    },
+    {
+      "name": "relDensity",
+      "args": [],
+      "returns": "float",
+      "description": "Relative packing density, measured as sum of spheres' volumes / aabb volume. (Sphere overlaps are ignored.)"
+    },
+    {
+      "name": "translate",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "Vector3"
+        }
+      ],
+      "returns": "None",
+      "description": "Translate all spheres by given vector."
+    },
+    {
+      "name": "rotate",
+      "args": [
+        {
+          "name": "axis",
+          "type": "Vector3"
+        },
+        {
+          "name": "angle",
+          "type": "float"
+        }
+      ],
+      "returns": "None",
+      "description": "Rotate all spheres around packing center (in terms of aabb()), given axis and angle of the rotation."
+    },
+    {
+      "name": "scale",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "float"
+        }
+      ],
+      "returns": "None",
+      "description": "Scale the packing around its center (in terms of aabb()) by given factor (may be negative)."
+    },
+    {
+      "name": "hasClumps",
+      "args": [],
+      "returns": "bool",
+      "description": "Whether this object contains clumps."
+    },
+    {
+      "name": "getClumps",
+      "args": [],
+      "returns": "tuple",
+      "description": "Return lists of sphere ids sorted by clumps they belong to. The return value is (standalones,[clump1,clump2,…]), where each item is list of id's of spheres."
+    },
+    {
+      "name": "toSimulation",
+      "args": [
+        {
+          "name": "rot",
+          "type": "auto",
+          "default": "Matrix3(1,0,0, 0,1,0, 0,0,1)"
+        },
+        {
+          "name": "kw",
+          "type": "auto"
+        }
+      ],
+      "returns": "auto",
+      "description": "Append spheres directly to the simulation. In addition calling O.bodies.append, this method also appropriately sets periodic cell information of the simulation.\n\n>>> from yade import pack; from math import *\n>>> sp=pack.SpherePack()\n\nCreate random periodic packing with 20 spheres:\n\n>>> sp.makeCloud((0,0,0),(5,5,5),rMean=.5,rRelFuzz=.5,periodic=True,num=20) 20\n\nVirgin simulation is aperiodic:\n\n>>> O.reset()\n>>> O.periodic False\n\nAdd generated packing to the simulation, rotated by 45° along +z\n\n>>> sp.toSimulation(rot=Quaternion((0,0,1),pi/4),color=(0,0,1)) [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]\n\nPeriodic properties are transferred to the simulation correctly, including rotation (this could be avoided by explicitly passing \"hSize=O.cell.hSize\" as an argument):\n\n>>> O.periodic True\n>>> O.cell.refSize Vector3(5,5,5)\n>>> O.cell.hSize # doctest: +SKIP Matrix3(3.53553,-3.53553,0, 3.53553,3.53553,0, 0,0,5)\n\nThe current state (even if rotated) is taken as mechanically undeformed, i.e. with identity transformation:\n\n>>> O.cell.trsf Matrix3(1,0,0, 0,1,0, 0,0,1)\n\n:param Quaternion/Matrix3 rot: rotation of the packing, which will be applied on spheres and will be used to set Cell.trsf as well.\n:param * *kw: passed to yade.utils.sphere\n:return: list of body ids added (like O.bodies.append)"
+    }
+  ],
+  "constructors": [
+    "SpherePack([(list)list])"
+  ]
+}

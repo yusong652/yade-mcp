@@ -1,0 +1,24 @@
+{
+  "name": "minieigenHP",
+  "category": "module",
+  "kind": "module",
+  "module": "yade.minieigenHP",
+  "description": "Vector, matrix and quaternion types (Vector3, Matrix3, Quaternion, ...). They are available without import in a YADE session.",
+  "functions": [],
+  "classes": [
+    "Vector2",
+    "Vector2i",
+    "Vector3",
+    "Vector3i",
+    "Vector4",
+    "Vector6",
+    "Vector6i",
+    "VectorX",
+    "Matrix3",
+    "Matrix6",
+    "MatrixX",
+    "Quaternion",
+    "AlignedBox2",
+    "AlignedBox3"
+  ]
+}

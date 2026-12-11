@@ -2,7 +2,7 @@
   "name": "FastMarchingMethod",
   "category": "engines",
   "parent": "Serializable",
-  "description": "Executes a Fast Marching Method (FMM) to solve $||\\vec \\nabla \\phi|| = c$ for a discrete field $\\phi$ defined on grid<FastMarchingMethod.grid>, with phiIni<FastMarchingMethod.phiIni> serving as boundary condition. Typically, $c=1$ (see speed<FastMarchingMethod.speed>) and $\\phi$ is a distance field. See [Duriez2021b]_ for more details (where the class was coined DistFMM) and pay attention to heapSort<FastMarchingMethod.heapSort> for possibly faster executions.",
+  "description": "Executes a Fast Marching Method (FMM) to solve $|| vec nabla phi|| = c$ for a discrete field $ phi$ defined on grid, with phiIni serving as boundary condition. Typically, $c=1$ (see speed) and $ phi$ is a distance field. See (Duriez2021b) for more details (where the class was coined DistFMM) and pay attention to heapSort for possibly faster executions.",
   "attributes": [
     {
       "name": "known",

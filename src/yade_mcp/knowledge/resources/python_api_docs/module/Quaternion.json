@@ -1,0 +1,137 @@
+{
+  "category": "module",
+  "module": "yade.minieigenHP",
+  "parent": "instance",
+  "name": "Quaternion",
+  "description": "Quaternion representing rotation.\n\nSupported operations (q is a Quaternion, v is a Vector3): q*q (rotation composition), q*=q, q*v (rotating v by q), q==q, q!=q.\n\nStatic attributes: Identity.",
+  "attributes": [
+    {
+      "name": "Identity",
+      "type": "Quaternion",
+      "default": "Quaternion((1,0,0),0)",
+      "description": ""
+    }
+  ],
+  "methods": [
+    {
+      "name": "setFromTwoVectors",
+      "args": [
+        {
+          "name": "u",
+          "type": "Vector3"
+        },
+        {
+          "name": "v",
+          "type": "Vector3"
+        }
+      ],
+      "returns": "None",
+      "description": "None"
+    },
+    {
+      "name": "angularDistance",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "Quaternion"
+        }
+      ],
+      "returns": "None",
+      "description": "float"
+    },
+    {
+      "name": "conjugate",
+      "args": [],
+      "returns": "None",
+      "description": "Quaternion"
+    },
+    {
+      "name": "toAxisAngle",
+      "args": [],
+      "returns": "None",
+      "description": "tuple"
+    },
+    {
+      "name": "toAngleAxis",
+      "args": [],
+      "returns": "None",
+      "description": "tuple"
+    },
+    {
+      "name": "toRotationMatrix",
+      "args": [],
+      "returns": "None",
+      "description": "Matrix3"
+    },
+    {
+      "name": "toRotationVector",
+      "args": [],
+      "returns": "None",
+      "description": "Vector3"
+    },
+    {
+      "name": "Rotate",
+      "args": [
+        {
+          "name": "v",
+          "type": "Vector3"
+        }
+      ],
+      "returns": "None",
+      "description": "Vector3"
+    },
+    {
+      "name": "inverse",
+      "args": [],
+      "returns": "None",
+      "description": "Quaternion"
+    },
+    {
+      "name": "norm",
+      "args": [],
+      "returns": "None",
+      "description": "float"
+    },
+    {
+      "name": "normalize",
+      "args": [],
+      "returns": "None",
+      "description": "None"
+    },
+    {
+      "name": "normalized",
+      "args": [],
+      "returns": "None",
+      "description": "Quaternion"
+    },
+    {
+      "name": "slerp",
+      "args": [
+        {
+          "name": "t",
+          "type": "float"
+        },
+        {
+          "name": "other",
+          "type": "Quaternion"
+        }
+      ],
+      "returns": "None",
+      "description": "Quaternion"
+    }
+  ],
+  "constructors": [
+    "Quaternion()",
+    "Quaternion((Vector3)axis, (object)angle)",
+    "Quaternion((Vector3)axis, (float)angle)",
+    "Quaternion((object)angle, (Vector3)axis)",
+    "Quaternion((float)angle, (Vector3)axis)",
+    "Quaternion((tuple)axis, (str)angle)",
+    "Quaternion((tuple)tuple)",
+    "Quaternion((Vector3)u, (Vector3)v)",
+    "Quaternion((str)str1, (str)str2, (str)str3, (str)str4)",
+    "Quaternion((float)w, (float)x, (float)y, (float)z)",
+    "Quaternion((Matrix3)rotMatrix)",
+    "Quaternion((Quaternion)other)"
+  ]
+}

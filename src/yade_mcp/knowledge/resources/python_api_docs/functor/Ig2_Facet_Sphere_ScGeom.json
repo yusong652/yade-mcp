@@ -2,7 +2,7 @@
   "name": "Ig2_Facet_Sphere_ScGeom",
   "category": "engines",
   "parent": "IGeomFunctor",
-  "description": "Create/update a ScGeom instance representing intersection of Facet and Sphere. Denoting $u_n$ the corresponding overlap<ScGeom.penetrationDepth>, $\\vec{C}$ the contact point<ScGeom.contactPoint> and $\\vec{n}$ the contact normal<ScGeom.normal> while $\\vec{S}$ stands for sphere's center, $\\vec{H}$...",
+  "description": "Create/update a ScGeom instance representing intersection of Facet and Sphere. Denoting $u_n$ the corresponding overlap, $ vec{C}$ the contact point and $ vec{n}$ the contact normal while $ vec{S}$ stands for sphere's center, $ vec{H}$ for its projection into the facet plane, and $R$ for the sphere's radius, we have:\n\n* $u_n = R - || vec{HS}||$\n* $ vec{n} = dfrac{ vec{HS}}{|| vec{HS}||}$ when $ vec{H}$ strictly belongs to the Facet surface (different expressions otherwise) and\n\n* $ vec{C} = vec{S} - (|| vec{HS}||-u_n/2) vec{n}$",
   "attributes": [
     {
       "name": "shrinkFactor",

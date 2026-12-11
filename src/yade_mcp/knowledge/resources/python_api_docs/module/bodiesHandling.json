@@ -1,0 +1,30 @@
+{
+  "name": "bodiesHandling",
+  "category": "module",
+  "kind": "module",
+  "module": "yade.bodiesHandling",
+  "description": "Miscellaneous functions, which are useful for handling bodies.",
+  "functions": [
+    {
+      "name": "facetsDimensions",
+      "signature": "bodiesHandling.facetsDimensions(idFacets=[], mask=-1)",
+      "description": "The function accepts the list of facet id's or list of facets and calculates max and min dimensions, geometrical center.\n\n:param list idFacets: list of spheres\n:param int mask: Body.mask for the checked bodies\n\n:return: dictionary with keys min (minimal dimension, Vector3), max (maximal dimension, Vector3), minId (minimal dimension facet Id, Vector3), maxId (maximal dimension facet Id, Vector3), center (central point of bounding box, Vector3), extends (sizes of bounding box, Vector3), number (number of facets, int),"
+    },
+    {
+      "name": "sphereDuplicate",
+      "signature": "bodiesHandling.sphereDuplicate(idSphere)",
+      "description": "The functions makes a copy of sphere"
+    },
+    {
+      "name": "spheresModify",
+      "signature": "bodiesHandling.spheresModify(idSpheres=[], mask=-1, shift=Vector3(0,0,0), scale=1.0, orientation=Quaternion((1,0,0),0), copy=False)",
+      "description": "The function accepts the list of spheres id's or list of bodies and modifies them: rotating, scaling, shifting. if copy=True copies bodies and modifies them. Also the mask can be given. If idSpheres not empty, the function affects only bodies, where the mask passes. If idSpheres is empty, the function search for bodies, where the mask passes.\n\n:param Vector3 shift: Vector3(X,Y,Z) parameter moves spheres.\n:param float scale: factor scales given spheres.\n:param Quaternion orientation: orientation of spheres\n:param int mask: Body.mask for the checked bodies\n:returns: list of bodies if copy=True, and Boolean value if copy=False"
+    },
+    {
+      "name": "spheresPackDimensions",
+      "signature": "bodiesHandling.spheresPackDimensions(idSpheres=[], mask=-1)",
+      "description": "The function accepts the list of spheres id's or list of bodies and calculates max and min dimensions, geometrical center.\n\n:param list idSpheres: list of spheres\n:param int mask: Body.mask for the checked bodies\n\n:return: dictionary with keys min (minimal dimension, Vector3), max (maximal dimension, Vector3), minId (minimal dimension sphere Id, Vector3), maxId (maximal dimension sphere Id, Vector3), center (central point of bounding box, Vector3), extends (sizes of bounding box, Vector3), volume (volume of spheres, Real), mass (mass of spheres, Real), number (number of spheres, int),"
+    }
+  ],
+  "classes": []
+}

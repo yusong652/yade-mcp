@@ -57,13 +57,13 @@
       "name": "nn11",
       "type": "float",
       "default": "0.",
-      "description": ":math:` iint_A n_1 n_1 , dS = iint_A n_2 n_2 , dS`, $A$ being the liquid-gas surface of the meniscus, $ vec n$ the associated normal, and $(1,2,3)$ a local basis with $3$ the meniscus orientation (ScGeom.normal). NB: $A$ = 2 nn11 + nn33."
+      "description": "iint_A n_1 n_1 , dS = iint_A n_2 n_2 , dS, $A$ being the liquid-gas surface of the meniscus, $ vec n$ the associated normal, and $(1,2,3)$ a local basis with $3$ the meniscus orientation (ScGeom.normal). NB: $A$ = 2 nn11 + nn33."
     },
     {
       "name": "nn33",
       "type": "float",
       "default": "0.",
-      "description": ":math:` iint_A n_3 n_3 , dS`, $A$ being the liquid-gas surface of the meniscus, $ vec n$ the associated normal, and $(1,2,3)$ a local basis with $3$ the meniscus orientation (ScGeom.normal). NB: $A$ = 2 nn11 + nn33."
+      "description": "iint_A n_3 n_3 , dS, $A$ being the liquid-gas surface of the meniscus, $ vec n$ the associated normal, and $(1,2,3)$ a local basis with $3$ the meniscus orientation (ScGeom.normal). NB: $A$ = 2 nn11 + nn33."
     },
     {
       "name": "tangensOfFrictionAngle",

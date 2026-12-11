@@ -1,0 +1,11 @@
+{
+  "category": "module",
+  "module": "yade.utils",
+  "parent": "object",
+  "name": "clumpTemplate",
+  "description": "Create a clump template by a list of relative radii and a list of relative positions. Both lists must have the same length.\n\n:param [float,float,...] relRadii: list of relative radii (minimum length = 2)\n:param [Vector3,Vector3,...] relPositions: list of relative positions (minimum length = 2)",
+  "attributes": [],
+  "constructors": [
+    "clumpTemplate(relRadii=[], relPositions=[[], []])"
+  ]
+}

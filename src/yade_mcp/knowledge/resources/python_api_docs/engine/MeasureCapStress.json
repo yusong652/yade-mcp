@@ -2,7 +2,7 @@
   "name": "MeasureCapStress",
   "category": "engines",
   "parent": "PeriodicEngine",
-  "description": "Post-processing engine giving the capillary stress tensor<MeasureCapStress.sigmaCap> (the fluids mixture contribution to the total stress in unsaturated, i.e. triphasic, conditions) according to the $\\mu$UNSAT expression detailled in [Duriez2017c]_. Although this expression differs in nature from...",
+  "description": "Post-processing engine giving the capillary stress tensor (the fluids mixture contribution to the total stress in unsaturated, i.e. triphasic, conditions) according to the $ mu$UNSAT expression detailled in (Duriez2017c). Although this expression differs in nature from the one of utils.getCapillaryStress (consideration of distributed integrals herein, vs resultant capillary force therein), both are equivalent (Duriez2016b), (Duriez2017), (Duriez2017c). The REV volume $V$ entering the expression is automatically measured, from the Cell for periodic conditions, or from utils.aabbExtrema function otherwise.",
   "attributes": [
     {
       "name": "sigmaCap",

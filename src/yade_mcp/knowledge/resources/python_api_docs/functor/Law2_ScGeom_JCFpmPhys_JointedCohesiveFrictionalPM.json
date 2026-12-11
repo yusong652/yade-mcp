@@ -2,7 +2,7 @@
   "name": "Law2_ScGeom_JCFpmPhys_JointedCohesiveFrictionalPM",
   "category": "interactions",
   "parent": "LawFunctor",
-  "description": "Interaction law for cohesive frictional material, e.g. rock, possibly presenting joint surfaces, that can be mechanically described with a smooth contact logic [Ivars2011]_ (implemented in Yade in [Scholtes2012]_). See examples/jointedCohesiveFrictionalPM for script examples. Joint surface...",
+  "description": "Interaction law for cohesive frictional material, e.g. rock, possibly presenting joint surfaces, that can be mechanically described with a smooth contact logic (Ivars2011) (implemented in Yade in (Scholtes2012)). See examples/jointedCohesiveFrictionalPM for script examples. Joint surface definitions (through stl meshes or direct definition with gts module) are illustrated there.",
   "attributes": [
     {
       "name": "smoothJoint",

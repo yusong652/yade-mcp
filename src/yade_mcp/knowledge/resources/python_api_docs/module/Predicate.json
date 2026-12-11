@@ -1,0 +1,47 @@
+{
+  "category": "module",
+  "module": "yade.pack",
+  "parent": "instance",
+  "name": "Predicate",
+  "description": "Spatial predicate base class. Predicates support boolean operations as described in user's manual (user.html#boolean-operations-on-predicates)",
+  "attributes": [],
+  "methods": [
+    {
+      "name": "containsPoint",
+      "args": [
+        {
+          "name": "pt",
+          "type": "Vector3"
+        },
+        {
+          "name": "pad",
+          "type": "float",
+          "default": "0"
+        }
+      ],
+      "returns": "bool",
+      "description": "if given point is inside the predicate or not. pred.containsPoint(pt,pad) is equivalent to directly calling predicate itself pred(pt,pad) containsPoint( (Predicate)arg1, (Vector3)arg2, (float)arg3) -> None"
+    },
+    {
+      "name": "aabb",
+      "args": [],
+      "returns": "tuple",
+      "description": "lower and upper corner of predicate's axis aligned bounding box aabb( (Predicate)arg1) -> None"
+    },
+    {
+      "name": "dim",
+      "args": [],
+      "returns": "Vector3",
+      "description": "axis aligned dimensions of the predicate"
+    },
+    {
+      "name": "center",
+      "args": [],
+      "returns": "Vector3",
+      "description": "center of the predicate"
+    }
+  ],
+  "constructors": [
+    "Predicate()"
+  ]
+}

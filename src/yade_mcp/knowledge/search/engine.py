@@ -62,12 +62,13 @@ def _load_all_documents() -> list[SearchDocument]:
             )
         )
 
-        # Module-level function collections (yade.utils): index each function as
-        # its own document so a single mega-doc doesn't drown under BM25 length
+        # Module docs (yade.utils, yade.pack, ...): index each function as its
+        # own document so a mega-doc doesn't drown under BM25 length
         # normalization, and function names stay exact-match searchable.
-        if category == "utils":
+        functions = doc.get("functions") or []
+        if functions:
             parent_browse = APILoader.build_browse_path(rel_path.split("/", 1)[0], name)
-            for func in doc.get("functions", []):
+            for func in functions:
                 func_name = func.get("name", "")
                 if not func_name:
                     continue
@@ -75,12 +76,12 @@ def _load_all_documents() -> list[SearchDocument]:
                     SearchDocument(
                         name=func_name,
                         description=func.get("description", ""),
-                        keywords=[func_name, name, category, *func.get("search_keywords", [])],
-                        category=category,
+                        keywords=[func_name, name, *func.get("search_keywords", [])],
+                        category=name,
                         metadata={
                             "path": rel_path,
                             "parent": name,
-                            "browse_path": parent_browse,
+                            "browse_path": f"{parent_browse}.{func_name}" if parent_browse else None,
                             "signature": func.get("signature", ""),
                         },
                     )

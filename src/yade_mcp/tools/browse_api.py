@@ -30,7 +30,12 @@ def register(mcp: FastMCP) -> None:
                 "NewtonIntegrator\n"
                 "- 'functor.LawFunctor.Law2_ScGeom_FrictPhys_CundallStrack': "
                 "full docs for a contact law functor\n"
-                "Every leaf is reached via its parent-class chain."
+                "- 'module': the Python modules (utils, pack, geom, gridpfacet, "
+                "plot, export, ymport, ...) and the math types (minieigenHP)\n"
+                "- 'module.pack': the functions and classes of yade.pack\n"
+                "- 'module.pack.randomDensePack': full docs for one function\n"
+                "- 'module.pack.SpherePack': full docs for a class of the module\n"
+                "Every leaf is reached via its parent-class chain or its module."
             ),
         ),
     ) -> dict[str, Any]:
@@ -38,7 +43,9 @@ def register(mcp: FastMCP) -> None:
 
         The tree is rooted in YADE's real inheritance hierarchy: paths
         mirror the class's __mro__ up to its category root. No
-        shortcuts — always drill through parents.
+        shortcuts — always drill through parents. Functions and helper
+        classes of the Python modules (yade.utils, yade.pack, ...) are
+        under 'module'.
         """
         normalized = (path or "").strip()
         resolved = APILoader.resolve_path(normalized)
@@ -48,7 +55,15 @@ def register(mcp: FastMCP) -> None:
             details = {
                 k: v
                 for k, v in resolved.items()
-                if k in ("category", "tree_path", "available_children", "available_classes", "available")
+                if k
+                in (
+                    "category",
+                    "tree_path",
+                    "available_children",
+                    "available_classes",
+                    "available_functions",
+                    "available",
+                )
             }
             return build_error(
                 code="invalid_path",
@@ -67,6 +82,13 @@ def register(mcp: FastMCP) -> None:
                 resolved["category"],
                 resolved["tree_path"],
                 resolved["class_name"],
+            )
+
+        if level == "function":
+            return await _browse_function(
+                resolved["category"],
+                resolved["tree_path"],
+                resolved["function_name"],
             )
 
         return build_error("unknown_level", f"Unknown path level: {level}")
@@ -113,7 +135,7 @@ async def _browse_tree_node(category: str, tree_path: list[str]) -> dict[str, An
             "description": self_class.get("description", ""),
             "has_docs": self_class.get("has_docs", False),
         }
-        for field in ("parent", "attribute_count", "method_count"):
+        for field in ("parent", "attribute_count", "method_count", "function_count"):
             if field in self_class:
                 self_entry[field] = self_class[field]
         entries.append(self_entry)
@@ -136,9 +158,24 @@ async def _browse_tree_node(category: str, tree_path: list[str]) -> dict[str, An
         for field in ("parent", "attribute_count", "method_count"):
             if field in cls:
                 entry[field] = cls[field]
+        for field in ("function_count",):
+            if field in cls:
+                entry[field] = cls[field]
         if is_subtree:
             entry["descendant_count"] = cls["descendant_count"]
         entries.append(entry)
+
+    functions = contents.get("functions") or []
+    for func in functions:
+        entries.append(
+            {
+                "entry_type": "function",
+                "name": func["name"],
+                "path": f"{display_path}.{func['name']}",
+                "signature": func["signature"],
+                "description": func["description"],
+            }
+        )
 
     return build_ok(
         build_docs_data(
@@ -152,7 +189,8 @@ async def _browse_tree_node(category: str, tree_path: list[str]) -> dict[str, An
                 "display_path": display_path,
                 "sub_node_count": children_count,
                 "leaf_count": leaf_count,
-                "hint": "Drill into a tree_node to see its subtree, or into a class for full docs",
+                "function_count": len(functions),
+                "hint": "Drill into a tree_node to see its subtree, or into a class or function for full docs",
             },
         )
     )
@@ -186,5 +224,26 @@ async def _browse_class(category: str, tree_path: list[str], class_name: str) ->
                 }
             ],
             summary={"count": 1, "class": class_name, "display_path": display_path},
+        )
+    )
+
+
+async def _browse_function(category: str, tree_path: list[str], function_name: str) -> dict[str, Any]:
+    """Return one module function's full documentation."""
+    doc = APILoader.load_function(category, tree_path[-1], function_name)
+    if not doc:
+        return build_error(
+            "function_not_found",
+            f"No documentation for '{function_name}' in {'.'.join([category, *tree_path])}",
+            details={"category": category, "tree_path": tree_path, "function_name": function_name},
+        )
+
+    display_path = ".".join([category, *tree_path, function_name])
+    return build_ok(
+        build_docs_data(
+            source="python_api",
+            action="browse",
+            entries=[{"entry_type": "function_doc", "path": display_path, "doc": doc}],
+            summary={"count": 1, "function": function_name, "display_path": display_path},
         )
     )

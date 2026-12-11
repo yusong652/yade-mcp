@@ -57,10 +57,40 @@
   ],
   "methods": [
     {
-      "name": "staticmethod",
-      "args": [],
-      "returns": "method\n\nConvert a function to be a static method.\n\nA static method does not receive an implicit first argument.\nTo declare a static method, use this idiom",
-      "description": "class C: @staticmethod def f(arg1, arg2, ...): ... It can be called either on the class (e.g. C.f()) or on an instance (e.g. C().f()). Both the class and the instance are ignored, and neither is passed implicitly as the first argument to the method. Static methods in Python are similar to those found in Java or C++. For a more advanced concept, see the classmethod builtin."
+      "name": "computeForce",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "float"
+        },
+        {
+          "name": "arg3",
+          "type": "float"
+        },
+        {
+          "name": "arg4",
+          "type": "int"
+        },
+        {
+          "name": "arg5",
+          "type": "float"
+        },
+        {
+          "name": "arg6",
+          "type": "float"
+        },
+        {
+          "name": "arg7",
+          "type": "float"
+        },
+        {
+          "name": "arg8",
+          "type": "BubblePhys"
+        }
+      ],
+      "returns": "float",
+      "description": "Computes the normal force acting between the two interacting bubbles using the Newton-Rhapson method",
+      "static": true
     },
     {
       "name": "dispHierarchy",

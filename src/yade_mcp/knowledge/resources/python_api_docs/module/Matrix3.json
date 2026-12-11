@@ -1,0 +1,233 @@
+{
+  "category": "module",
+  "module": "yade.minieigenHP",
+  "parent": "instance",
+  "name": "Matrix3",
+  "description": "3x3 float matrix.\n\nSupported operations (m is a Matrix3, f if a float/int, v is a Vector3): -m, m+m, m+=m, m-m, m-=m, m*f, f*m, m*=f, m/f, m/=f, m*m, m*=m, m*v, v*m, m==m, m!=m.\n\nStatic attributes: Zero, Ones, Identity.",
+  "attributes": [
+    {
+      "name": "Ones",
+      "type": "Matrix3",
+      "default": "Matrix3(1,1,1, 1,1,1, 1,1,1)",
+      "description": ""
+    },
+    {
+      "name": "Zero",
+      "type": "Matrix3",
+      "default": "Matrix3(0,0,0, 0,0,0, 0,0,0)",
+      "description": ""
+    },
+    {
+      "name": "Identity",
+      "type": "Matrix3",
+      "default": "Matrix3(1,0,0, 0,1,0, 0,0,1)",
+      "description": ""
+    }
+  ],
+  "methods": [
+    {
+      "name": "isApprox",
+      "args": [
+        {
+          "name": "other",
+          "type": "Matrix3"
+        },
+        {
+          "name": "prec",
+          "type": "float",
+          "default": "1e-12"
+        }
+      ],
+      "returns": "bool",
+      "description": "Approximate comparison with precision *prec*."
+    },
+    {
+      "name": "rows",
+      "args": [],
+      "returns": "int",
+      "description": "Number of rows."
+    },
+    {
+      "name": "cols",
+      "args": [],
+      "returns": "int",
+      "description": "Number of columns."
+    },
+    {
+      "name": "norm",
+      "args": [],
+      "returns": "float",
+      "description": "Euclidean norm."
+    },
+    {
+      "name": "squaredNorm",
+      "args": [],
+      "returns": "float",
+      "description": "Square of the Euclidean norm."
+    },
+    {
+      "name": "normalize",
+      "args": [],
+      "returns": "None",
+      "description": "Normalize this object in-place."
+    },
+    {
+      "name": "normalized",
+      "args": [],
+      "returns": "Matrix3",
+      "description": "Return normalized copy of this object"
+    },
+    {
+      "name": "pruned",
+      "args": [
+        {
+          "name": "absTol",
+          "type": "float",
+          "default": "1e-06"
+        }
+      ],
+      "returns": "Matrix3",
+      "description": "Zero all elements which are greater than *absTol*. Negative zeros are not pruned."
+    },
+    {
+      "name": "Random",
+      "args": [],
+      "returns": "Matrix3",
+      "description": "Return an object where all elements are randomly set to values between 0 and 1.",
+      "static": true
+    },
+    {
+      "name": "sum",
+      "args": [],
+      "returns": "float",
+      "description": "Sum of all elements."
+    },
+    {
+      "name": "prod",
+      "args": [],
+      "returns": "float",
+      "description": "Product of all elements."
+    },
+    {
+      "name": "mean",
+      "args": [],
+      "returns": "float",
+      "description": "Mean value over all elements."
+    },
+    {
+      "name": "maxAbsCoeff",
+      "args": [],
+      "returns": "float",
+      "description": "Maximum absolute value over all elements."
+    },
+    {
+      "name": "maxCoeff",
+      "args": [],
+      "returns": "float",
+      "description": "Maximum value over all elements."
+    },
+    {
+      "name": "minCoeff",
+      "args": [],
+      "returns": "float",
+      "description": "Minimum value over all elements."
+    },
+    {
+      "name": "determinant",
+      "args": [],
+      "returns": "float",
+      "description": "Return matrix determinant."
+    },
+    {
+      "name": "trace",
+      "args": [],
+      "returns": "float",
+      "description": "Return sum of diagonal elements."
+    },
+    {
+      "name": "transpose",
+      "args": [],
+      "returns": "Matrix3",
+      "description": "Return transposed matrix."
+    },
+    {
+      "name": "diagonal",
+      "args": [],
+      "returns": "Vector3",
+      "description": "Return diagonal as vector."
+    },
+    {
+      "name": "row",
+      "args": [
+        {
+          "name": "row",
+          "type": "int"
+        }
+      ],
+      "returns": "Vector3",
+      "description": "Return row as vector."
+    },
+    {
+      "name": "col",
+      "args": [
+        {
+          "name": "col",
+          "type": "int"
+        }
+      ],
+      "returns": "Vector3",
+      "description": "Return column as vector."
+    },
+    {
+      "name": "inverse",
+      "args": [],
+      "returns": "Matrix3",
+      "description": "Return inverted matrix."
+    },
+    {
+      "name": "jacobiSVD",
+      "args": [],
+      "returns": "tuple",
+      "description": "Compute SVD decomposition of square matrix, retuns (U,S,V) such that self=U*S*V.transpose()"
+    },
+    {
+      "name": "svd",
+      "args": [],
+      "returns": "tuple",
+      "description": "Alias for jacobiSVD."
+    },
+    {
+      "name": "computeUnitaryPositive",
+      "args": [],
+      "returns": "tuple",
+      "description": "Compute polar decomposition (unitary matrix U and positive semi-definite symmetric matrix P such that self=U*P)."
+    },
+    {
+      "name": "polarDecomposition",
+      "args": [],
+      "returns": "tuple",
+      "description": "Alias for computeUnitaryPositive."
+    },
+    {
+      "name": "selfAdjointEigenDecomposition",
+      "args": [],
+      "returns": "tuple",
+      "description": "Compute eigen (spectral) decomposition of symmetric matrix, returns (eigVecs,eigVals). eigVecs is orthogonal Matrix3 with columns ar normalized eigenvectors, eigVals is Vector3 with corresponding eigenvalues. self=eigVecs*diag(eigVals)*eigVecs.transpose()."
+    },
+    {
+      "name": "spectralDecomposition",
+      "args": [],
+      "returns": "tuple",
+      "description": "Alias for selfAdjointEigenDecomposition."
+    }
+  ],
+  "constructors": [
+    "Matrix3()",
+    "Matrix3((Quaternion)q)",
+    "Matrix3((Matrix3)other)",
+    "Matrix3((Vector3)diag)",
+    "Matrix3((float)m00, (float)m01, (float)m02, (float)m10, (float)m11, (float)m12, (float)m20, (float)m21, (float)m22)",
+    "Matrix3((str)m00, (str)m01, (str)m02, (str)m10, (str)m11, (str)m12, (str)m20, (str)m21, (str)m22)",
+    "Matrix3((Vector3)r0, (Vector3)r1, (Vector3)r2 [, (bool)cols=False])"
+  ]
+}

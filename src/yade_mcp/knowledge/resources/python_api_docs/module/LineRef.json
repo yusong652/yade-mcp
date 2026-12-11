@@ -1,0 +1,19 @@
+{
+  "category": "module",
+  "module": "yade.plot",
+  "parent": "object",
+  "name": "LineRef",
+  "description": "Holds reference to plot line and to original data arrays (which change during the simulation), and updates the actual line using those data upon request.",
+  "attributes": [],
+  "methods": [
+    {
+      "name": "update",
+      "args": [],
+      "returns": "auto",
+      "description": ""
+    }
+  ],
+  "constructors": [
+    "LineRef(line, scatter, line2, xdata, ydata, dataName=None)"
+  ]
+}

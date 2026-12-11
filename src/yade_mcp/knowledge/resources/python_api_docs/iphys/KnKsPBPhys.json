@@ -1,0 +1,298 @@
+{
+  "name": "KnKsPBPhys",
+  "category": "interactions",
+  "parent": "FrictPhys",
+  "description": "EXPERIMENTAL. IPhys for PotentialBlock.",
+  "attributes": [
+    {
+      "name": "frictionAngle",
+      "type": "float",
+      "default": "0.0",
+      "description": "Friction angle"
+    },
+    {
+      "name": "viscousDamping",
+      "type": "float",
+      "default": "0.0",
+      "description": "Viscous damping"
+    },
+    {
+      "name": "u_elastic",
+      "type": "float",
+      "default": "0.0",
+      "description": "Elastic shear displacement, not fully in use"
+    },
+    {
+      "name": "knVol",
+      "type": "float",
+      "default": "0.0",
+      "description": "Volumetric normal stiffness = Knormal"
+    },
+    {
+      "name": "ksVol",
+      "type": "float",
+      "default": "0.0",
+      "description": "Volumetric shear stiffness = Kshear"
+    },
+    {
+      "name": "kn_i",
+      "type": "float",
+      "default": "5.0",
+      "description": "initial normal stiffness, user must provide input during initialisation"
+    },
+    {
+      "name": "ks_i",
+      "type": "float",
+      "default": "5.0",
+      "description": "initial shear stiffness, user must provide input during initialisation"
+    },
+    {
+      "name": "normalViscous",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Viscous normal force"
+    },
+    {
+      "name": "shearViscous",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Viscous shear force (assumed zero at the moment)"
+    },
+    {
+      "name": "intactRock",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether to consider cohesive force in the Mohr-Coulomb criterion, if Law2_SCG_KnKsPBPhys_KnKsPBLaw.allowBreakage=False and cohesionBroken=False"
+    },
+    {
+      "name": "jointType",
+      "type": "int",
+      "default": "0",
+      "description": "jointType"
+    },
+    {
+      "name": "shearDir",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Shear direction"
+    },
+    {
+      "name": "prevNormal",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Previous contact normal"
+    },
+    {
+      "name": "warmstart",
+      "type": "bool",
+      "default": "false",
+      "description": "Warmstart for SOCP, not fully in use"
+    },
+    {
+      "name": "ptOnP1",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Point on particle 1"
+    },
+    {
+      "name": "ptOnP2",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Point on particle 2"
+    },
+    {
+      "name": "smallerID",
+      "type": "int",
+      "default": "1",
+      "description": "id of particle with smaller plane"
+    },
+    {
+      "name": "cumulative_us",
+      "type": "float",
+      "default": "0.0",
+      "description": "Cumulative translation"
+    },
+    {
+      "name": "mobilizedShear",
+      "type": "float",
+      "default": "0.0",
+      "description": "Percentage of mobilized shear force as the ratio of the current shear force to the current frictional limit. Represents a quantified measure of the isSliding parameter"
+    },
+    {
+      "name": "contactArea",
+      "type": "float",
+      "default": "0.0",
+      "description": "Contact area (auto-updated)",
+      "read_only": true
+    },
+    {
+      "name": "prevSigma",
+      "type": "float",
+      "default": "0.0",
+      "description": "Previous normal stress"
+    },
+    {
+      "name": "jointLength",
+      "type": "float",
+      "default": "1.0",
+      "description": "Approximated contact length"
+    },
+    {
+      "name": "shearIncrementForCD",
+      "type": "float",
+      "default": "0.0",
+      "description": "toSeeWhether it is necessary to update contactArea"
+    },
+    {
+      "name": "useFaceProperties",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether to get face properties from the intersecting particles"
+    },
+    {
+      "name": "cohesion",
+      "type": "float",
+      "default": "0.0",
+      "description": "Cohesion (stress units)"
+    },
+    {
+      "name": "tension",
+      "type": "float",
+      "default": "0.0",
+      "description": "Tension (stress units)"
+    },
+    {
+      "name": "cohesionBroken",
+      "type": "bool",
+      "default": "true",
+      "description": "Whether cohesion is already broken. Considered true for particles with isBoundary=True"
+    },
+    {
+      "name": "tensionBroken",
+      "type": "bool",
+      "default": "true",
+      "description": "Whether tension is already broken. Considered true for particles with isBoundary=True"
+    },
+    {
+      "name": "phi_b",
+      "type": "float",
+      "default": "0.0",
+      "description": "Basic friction angle (degrees)"
+    },
+    {
+      "name": "phi_r",
+      "type": "float",
+      "default": "0.0",
+      "description": "Residual friction angle (degrees)"
+    },
+    {
+      "name": "u_cumulative",
+      "type": "float",
+      "default": "0.0",
+      "description": "Cumulative translation"
+    },
+    {
+      "name": "initialShearDir",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Initial shear direction"
+    },
+    {
+      "name": "effective_phi",
+      "type": "float",
+      "default": "0.0",
+      "description": "Friction angle in clay after displacement"
+    },
+    {
+      "name": "isSliding",
+      "type": "bool",
+      "default": "false",
+      "description": "Check if the contact is sliding (useful to calculate the ratio of sliding contacts)"
+    },
+    {
+      "name": "tangensOfFrictionAngle",
+      "type": "float",
+      "default": "NaN",
+      "description": "tan of angle of friction",
+      "inherited_from": "FrictPhys"
+    },
+    {
+      "name": "frictDissip",
+      "type": "float",
+      "default": "0.0",
+      "description": "frictional energy dissipation in the contact (this value is updated by contact laws applicable to FrictPhys - currently only Law2_ScGeom_FrictPhys_CundallStrack) (auto-updated)",
+      "read_only": true,
+      "inherited_from": "FrictPhys"
+    },
+    {
+      "name": "ks",
+      "type": "float",
+      "default": "0",
+      "description": "Shear stiffness",
+      "inherited_from": "NormShearPhys"
+    },
+    {
+      "name": "shearForce",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Shear force after previous step (in global coordinates), as sustained by particle #2 (from particle #1).",
+      "inherited_from": "NormShearPhys"
+    },
+    {
+      "name": "kn",
+      "type": "float",
+      "default": "0",
+      "description": "Normal stiffness",
+      "inherited_from": "NormPhys"
+    },
+    {
+      "name": "normalForce",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Normal force after previous step (in global coordinates), as sustained by particle #2 (from particle #1).",
+      "inherited_from": "NormPhys"
+    },
+    {
+      "name": "dispIndex",
+      "type": "int",
+      "default": "14",
+      "description": "Return class index of this instance.",
+      "no_save": true,
+      "inherited_from": "IPhys"
+    }
+  ],
+  "methods": [
+    {
+      "name": "dispHierarchy",
+      "args": [
+        {
+          "name": "names",
+          "type": "bool",
+          "default": "True"
+        }
+      ],
+      "returns": "list",
+      "description": "Return list of dispatch classes (from down upwards), starting with the class instance itself, top-level indexable at last. If names is true (default), return class names rather than numerical indices.",
+      "inherited_from": "IPhys"
+    },
+    {
+      "name": "dict",
+      "args": [],
+      "returns": "dict",
+      "description": "Return dictionary of attributes.",
+      "inherited_from": "Serializable"
+    },
+    {
+      "name": "updateAttrs",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "dict"
+        }
+      ],
+      "returns": "None",
+      "description": "Update object attributes from given dictionary",
+      "inherited_from": "Serializable"
+    }
+  ]
+}

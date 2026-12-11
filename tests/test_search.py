@@ -1,5 +1,6 @@
 """Tests for BM25 search: tokenizer, indexer, scorer."""
 
+from yade_mcp.knowledge.loader import APILoader
 from yade_mcp.knowledge.search import APISearch
 from yade_mcp.knowledge.search.document import SearchDocument
 from yade_mcp.knowledge.search.indexing.bm25_indexer import BM25Indexer
@@ -19,6 +20,7 @@ def _make_doc(name, description="", keywords=None, category=None):
 # =========================================================================
 # Tokenizer
 # =========================================================================
+
 
 class TestTextTokenizer:
     def setup_method(self):
@@ -67,6 +69,7 @@ class TestTextTokenizer:
 # SearchDocument
 # =========================================================================
 
+
 class TestSearchDocument:
     def test_keywords_preserved(self):
         doc = _make_doc("Test", keywords=["Sphere", "GRAVITY"])
@@ -85,6 +88,7 @@ class TestSearchDocument:
 # =========================================================================
 # BM25 Indexer
 # =========================================================================
+
 
 class TestBM25Indexer:
     def _build_index(self, docs):
@@ -137,6 +141,7 @@ class TestBM25Indexer:
 # =========================================================================
 # BM25 Scorer
 # =========================================================================
+
 
 class TestBM25Scorer:
     def _score_query(self, docs, query):
@@ -220,3 +225,16 @@ class TestAPISearch:
         assert results
         assert all("\\" not in r["path"] for r in results)
         assert all(r["browse_path"] for r in results)
+
+    def test_function_of_any_module_is_found_with_a_path_to_itself(self):
+        # Only yade.utils used to be indexed: pack, geom, gridpfacet ... were invisible.
+        for query, module in [("randomDensePack", "pack"), ("facetCylinder", "geom"), ("pfacetCreator1", "gridpfacet")]:
+            top = APISearch.search(query, top_k=3)[0]
+            assert top["name"] == query
+            assert top["browse_path"] == f"module.{module}.{query}"
+            assert top["signature"].startswith(f"{module}.{query}(")
+            assert APILoader.resolve_path(top["browse_path"])["level"] == "function"
+
+    def test_class_of_a_module_is_found(self):
+        names = [r["name"] for r in APISearch.search("SpherePack makeCloud", top_k=5)]
+        assert "SpherePack" in names

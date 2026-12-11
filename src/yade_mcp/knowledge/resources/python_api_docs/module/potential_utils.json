@@ -1,0 +1,40 @@
+{
+  "name": "potential_utils",
+  "category": "module",
+  "kind": "module",
+  "module": "yade.potential_utils",
+  "description": "Auxiliary functions for the Potential Blocks",
+  "functions": [
+    {
+      "name": "aabbPlates",
+      "signature": "potential_utils.aabbPlates(material, extrema=None, thickness=0.0, r=0.0, R=0.0, mask=1, isBoundary=False, fixed=True, color=None)",
+      "description": "Return 6 cuboids that will wrap existing packing as walls from all sides. #FIXME: Correct this comment\n\n:param Material material: material of new bodies (FrictMat)\n:param [Vector3, Vector3] extrema: extremal points of the Aabb of the packing, as a list of two Vector3, or any equivalent type (will not be calculated if not specified)\n:param float thickness: wall thickness (equal to 1/10 of the smallest dimension if not specified)\n:param float r: radius of inner Potential Particle (see PotentialBlock docs)\n:param float R: distance R of the Potential Blocks (see PotentialBlock docs)\n:param int mask: groupMask for the new bodies\n\n:returns: a list of 6 PotentialBlock Bodies enclosing the packing, in the order minX,maxX,minY,maxY,minZ,maxZ."
+    },
+    {
+      "name": "cuboid",
+      "signature": "potential_utils.cuboid(material, edges=Vector3(1,1,1), r=0.0, R=0.0, center=[0, 0, 0], mask=1, isBoundary=False, fixed=False, color=[-1, -1, -1])",
+      "description": "creates cuboid using the Potential Blocks\n\n:param Vector3 edges: edges of the cuboid\n:param Material material: material of new body (FrictMat)\n:param Vector3 center: center of the new body"
+    },
+    {
+      "name": "cylindricalPlates",
+      "signature": "potential_utils.cylindricalPlates(material, radius=0.0, height=0.0, thickness=0.0, numFaces=3, r=0.0, R=0.0, mask=1, isBoundary=False, fixed=True, lid=[True, True], color=None)",
+      "description": "Return numFaces cuboids that will wrap existing packing as walls from all sides. #FIXME: Correct this comment\n\n:param Material material: material of new bodies (FrictMat)\n:param float radius: radius of the cylinder\n:param float height: height of cylinder\n:param float thickness: thickness of cylinder faces (equal to 1/10 of the cylinder inradius if not specified)\n:param int numFaces: number of cylinder faces (>3)\n:param float r: radius of inner Potential Particle (see PotentialBlock docs)\n:param float R: distance R of the Potential Blocks (see PotentialBlock docs)\n:param int mask: groupMask for the new bodies\n:param lid [bool]: list of booleans, whether to create the bottom and top lids of the cylindrical plates\n\n:returns: a list of cuboidal Potential Blocks forming a hollow cylinder"
+    },
+    {
+      "name": "platonic_solid",
+      "signature": "potential_utils.platonic_solid(material, numFaces, edge=0.0, ri=0.0, rm=0.0, rc=0.0, volume=0.0, r=0.0, R=None, center=[0, 0, 0], mask=1, isBoundary=False, fixed=False, color=[-1, -1, -1])",
+      "description": ""
+    },
+    {
+      "name": "potentialblock",
+      "signature": "potential_utils.potentialblock(material, a=[], b=[], c=[], d=[], r=0.0, R=0.0, mask=1, isBoundary=False, fixed=False, color=[-1, -1, -1])",
+      "description": "creates potential block.\n\n:param Material material: material of new body\n:param [float] a,b,c,d: lists of plane coefficients of the particle faces (see PotentialBlock docs)\n:param float r: radius of inner Potential Particle (see PotentialBlock docs)\n:param float R: distance R of the Potential Blocks (see PotentialBlock docs)\n:param bool isBoundary: whether this is a boundary body (see PotentialBlock docs)"
+    },
+    {
+      "name": "prism",
+      "signature": "potential_utils.prism(material, radius1=0.0, radius2=-1, thickness=0.0, numFaces=3, r=0.0, R=0.0, center=None, color=[1, 0, 0], mask=1, isBoundary=False, fixed=False)",
+      "description": "Return regular prism with numFaces\n\n:param Material material: material of new bodies (FrictMat)\n:param float radius1: inradius of the start cross-section of the prism\n:param float radius2: inradius of the end cross-section of the prism (equal to radius1 if not specified)\n:param float thickness: thickness of the prism (equal to radius1 if not specified)\n:param int numFaces: number of prisms' faces (>3)\n:param float r: radius of inner Potential Particle (see PotentialBlock docs)\n:param float R: distance R of the Potential Blocks (see PotentialBlock docs)\n:param Vector3 center: center of the Potential Blocks (not currently used)\n:param int mask: groupMask for the new bodies\n\n:returns: an axial-symmetric Potential Block with variable cross-section, which can become either a regular prism (radius1=radius2), a pyramid (radius2=0) or a cylinder or cone respectively, for a large enough numFaces value."
+    }
+  ],
+  "classes": []
+}

@@ -1,0 +1,105 @@
+{
+  "name": "polyhedra_utils",
+  "category": "module",
+  "kind": "module",
+  "module": "yade.polyhedra_utils",
+  "description": "Auxiliary functions for polyhedra",
+  "functions": [
+    {
+      "name": "MaxCoord",
+      "signature": "polyhedra_utils.MaxCoord( (Shape)arg1, (State)arg2)",
+      "description": "returns max coordinates"
+    },
+    {
+      "name": "MinCoord",
+      "signature": "polyhedra_utils.MinCoord( (Shape)arg1, (State)arg2)",
+      "description": "returns min coordinates"
+    },
+    {
+      "name": "PrintPolyhedra",
+      "signature": "polyhedra_utils.PrintPolyhedra( (Shape)arg1)",
+      "description": "Print list of vertices sorted according to polyhedrons facets."
+    },
+    {
+      "name": "PrintPolyhedraActualPos",
+      "signature": "polyhedra_utils.PrintPolyhedraActualPos( (Shape)arg1, (State)arg2)",
+      "description": "Print list of vertices sorted according to polyhedrons facets."
+    },
+    {
+      "name": "SieveCurve",
+      "signature": "polyhedra_utils.SieveCurve()",
+      "description": "save sieve curve coordinates into file"
+    },
+    {
+      "name": "SieveSize",
+      "signature": "polyhedra_utils.SieveSize( (Shape)arg1)",
+      "description": "returns approximate sieve size of polyhedron"
+    },
+    {
+      "name": "SizeOfPolyhedra",
+      "signature": "polyhedra_utils.SizeOfPolyhedra( (Shape)arg1)",
+      "description": "returns max, middle an min size in perpendicular directions"
+    },
+    {
+      "name": "SizeRatio",
+      "signature": "polyhedra_utils.SizeRatio()",
+      "description": "save sizes of polyhedra into file"
+    },
+    {
+      "name": "Split",
+      "signature": "polyhedra_utils.Split( (Body)arg1, (Vector3)arg2, (Vector3)arg3)",
+      "description": "split polyhedron perpendicularly to given direction through given point"
+    },
+    {
+      "name": "convexHull",
+      "signature": "polyhedra_utils.convexHull( (object)arg1)",
+      "description": "TODO"
+    },
+    {
+      "name": "do_Polyhedras_Intersect",
+      "signature": "polyhedra_utils.do_Polyhedras_Intersect( (Shape)arg1, (Shape)arg2, (State)arg3, (State)arg4)",
+      "description": "check polyhedras intersection"
+    },
+    {
+      "name": "fillBox",
+      "signature": "polyhedra_utils.fillBox(mincoord, maxcoord, material, sizemin=[1, 1, 1], sizemax=[1, 1, 1], ratio=[0, 0, 0], seed=None, mask=1)",
+      "description": "fill box [mincoord, maxcoord] by non-overlaping polyhedrons with random geometry and sizes within the range (uniformly distributed)\n:param Vector3 mincoord: first corner\n:param Vector3 maxcoord: second corner\n:param Vector3 sizemin: minimal size of bodies\n:param Vector3 sizemax: maximal size of bodies\n:param Vector3 ratio: scaling ratio\n:param float seed: random seed"
+    },
+    {
+      "name": "fillBoxByBalls",
+      "signature": "polyhedra_utils.fillBoxByBalls(mincoord, maxcoord, material, sizemin=[1, 1, 1], sizemax=[1, 1, 1], ratio=[0, 0, 0], seed=None, mask=1, numpoints=60)",
+      "description": ""
+    },
+    {
+      "name": "fillBoxByBalls_cpp",
+      "signature": "polyhedra_utils.fillBoxByBalls_cpp( (Vector3)arg1, (Vector3)arg2, (Vector3)arg3, (Vector3)arg4, (Vector3)arg5, (int)arg6, (Material)arg7, (int)arg8)",
+      "description": "Generate non-overlaping 'spherical' polyhedrons in box"
+    },
+    {
+      "name": "fillBox_cpp",
+      "signature": "polyhedra_utils.fillBox_cpp( (Vector3)arg1, (Vector3)arg2, (Vector3)arg3, (Vector3)arg4, (Vector3)arg5, (int)arg6, (Material)arg7)",
+      "description": "Generate non-overlaping polyhedrons in box"
+    },
+    {
+      "name": "polyhedra",
+      "signature": "polyhedra_utils.polyhedra(material, size=Vector3(1,1,1), seed=None, v=[], mask=1, fixed=False, color=[-1, -1, -1])",
+      "description": "create polyhedra, one can specify vertices directly, or leave it empty for random shape.\n\n:param Material material: material of new body\n:param Vector3 size: size of new body (see Polyhedra docs)\n:param float seed: seed for random operations\n:param [Vector3] v: list of body vertices (see Polyhedra docs)"
+    },
+    {
+      "name": "polyhedraSnubCube",
+      "signature": "polyhedra_utils.polyhedraSnubCube(radius, material, centre, mask=1)",
+      "description": ""
+    },
+    {
+      "name": "polyhedraTruncIcosaHed",
+      "signature": "polyhedra_utils.polyhedraTruncIcosaHed(radius, material, centre, mask=1)",
+      "description": ""
+    },
+    {
+      "name": "polyhedralBall",
+      "signature": "polyhedra_utils.polyhedralBall(radius, N, material, center, mask=1)",
+      "description": "creates polyhedra having N vertices and resembling sphere\n\n:param float radius: ball radius\n:param int N: number of vertices\n:param Material material: material of new body\n:param Vector3 center: center of the new body"
+    }
+  ],
+  "classes": []
+}

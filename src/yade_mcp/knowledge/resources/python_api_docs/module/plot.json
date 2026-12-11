@@ -1,0 +1,112 @@
+{
+  "name": "plot",
+  "category": "module",
+  "kind": "module",
+  "module": "yade.plot",
+  "description": "Module containing utility functions for plotting inside yade. See examples/simple-scene/simple-scene-plot.py or examples/concrete/uniax.py for example of usage.",
+  "functions": [
+    {
+      "name": "addAutoData",
+      "signature": "plot.addAutoData()",
+      "description": "Add data by evaluating contents of yade.plot.plots. Expressions rasing exceptions will be handled gracefully, but warning is printed for each.\n\n>>> from yade import plot\n>>> from pprint import pprint\n>>> O.reset()\n>>> plot.resetData()\n>>> plot.plots={'O.iter':('O.time',None,'numParticles=len(O.bodies)')}\n>>> plot.addAutoData()\n>>> pprint(plot.data) {'O.iter': [0], 'O.time': [0.0], 'numParticles': [0]}\n\nNote that each item in yade.plot.plots can be\n\n* an expression to be evaluated (using the eval builtin);\n* name=expression string, where name will appear as label in plots, and expression will be evaluated each time;\n* a dictionary-like object -- current keys are labels of plots and current values are added to yade.plot.data. The contents of the dictionary can change over time, in which case new lines will be created as necessary.\n\nA simple simulation with plot can be written in the following way; note how the energy plot is specified.\n\n>>> from yade import plot, utils\n>>> from yade.minieigenHP import * # not needed in actual yade session, but needed for doctests\n>>> from yade.wrapper import * # not needed in actual yade session, but needed for doctests\n>>> plot.plots={'i=O.iter':(O.energy,None,'total energy=O.energy.total()')}\n>>> # we create a simple simulation with one ball falling down\n>>> plot.resetData()\n>>> O.bodies.append(utils.sphere((0,0,0),1)) 0\n>>> O.dt=utils.PWaveTimeStep()\n>>> O.engines=[\n... ForceResetter(),\n... GravityEngine(gravity=(0,0,-10),warnOnce=False),\n... NewtonIntegrator(damping=.4,kinSplit=True),\n... # get data required by plots at every step\n... PyRunner(command='yade.plot.addAutoData()',iterPeriod=1,initRun=True)\n... ]\n>>> O.trackEnergy=True\n>>> O.run(2,True)\n>>> pprint(plot.data) #doctest: +ELLIPSIS {'gravWork': [0.0, -25.13274...], 'i': [0, 1], 'kinRot': [0.0, 0.0], 'kinTrans': [0.0, 7.5398...], 'nonviscDamp': [0.0, 10.0530...], 'total energy': [0.0, -7.5398...]}"
+    },
+    {
+      "name": "addData",
+      "signature": "plot.addData(*d_in, **kw)",
+      "description": "Add data from arguments name1=value1,name2=value2 to yade.plot.data. (the old {'name1':value1,'name2':value2} is deprecated, but still supported)\n\nNew data will be padded with nan's, unspecified data will be nan (nan's don't appear in graphs). This way, equal length of all data is assured so that they can be plotted one against any other.\n\n>>> from yade import plot\n>>> from yade.minieigenHP import * # not needed in actual yade session, but needed for doctests\n>>> from pprint import pprint\n>>> plot.resetData()\n>>> plot.addData(a=1)\n>>> plot.addData(b=2)\n>>> plot.addData(a=3,b=4)\n>>> pprint(plot.data) {'a': [1, nan, 3], 'b': [nan, 2, 4]}\n\nSome sequence types can be given to addData; they will be saved in synthesized columns for individual components.\n\n>>> plot.resetData()\n>>> plot.addData(c=Vector3(5,6,7),d=Matrix3(8,9,10, 11,12,13, 14,15,16))\n>>> pprint(plot.data) {'c_x': [5.0], 'c_y': [6.0], 'c_z': [7.0], 'd_xx': [8.0], 'd_xy': [9.0], 'd_xz': [10.0], 'd_yx': [11.0], 'd_yy': [12.0], 'd_yz': [13.0], 'd_zx': [14.0], 'd_zy': [15.0], 'd_zz': [16.0]}"
+    },
+    {
+      "name": "addDataColumns",
+      "signature": "plot.addDataColumns(dd)",
+      "description": "Add new columns with NaN data, without adding anything to other columns. Does nothing for columns that already exist"
+    },
+    {
+      "name": "addImgData",
+      "signature": "plot.addImgData(**kw)",
+      "description": ""
+    },
+    {
+      "name": "addPointTypeSpecifier",
+      "signature": "plot.addPointTypeSpecifier(o, noSplit=False)",
+      "description": "Add point type specifier to simple variable name; optionally take only the part before '=' from the first item."
+    },
+    {
+      "name": "createPlots",
+      "signature": "plot.createPlots(subPlots=True, scatterSize=60, wider=False)",
+      "description": ""
+    },
+    {
+      "name": "createTitleFrame",
+      "signature": "plot.createTitleFrame(out, size, title)",
+      "description": "create figure with title and save to file; a figure object must be opened to get the right size"
+    },
+    {
+      "name": "liveUpdate",
+      "signature": "plot.liveUpdate(timestamp)",
+      "description": ""
+    },
+    {
+      "name": "plot",
+      "signature": "plot.plot(noShow=False, subPlots=True)",
+      "description": "Do the actual plot, which is either shown on screen (and nothing is returned: if *noShow* is False - note that your yade compilation should present qt4 feature so that figures can be displayed) or, if *noShow* is True, returned as matplotlib's Figure object or list of them. You can use >>> from yade import plot >>> plot.resetData() >>> plot.plots={'foo':('bar',)} >>> plot.plot(noShow=True).savefig('someFile.pdf') >>> import os >>> os.path.exists('someFile.pdf') True >>> os.remove('someFile.pdf') to save the figure to file automatically. .. note:: For backwards compatibility reasons, *noShow* option will return list of figures for multiple figures but a single figure (rather than list with 1 element) if there is only 1 figure."
+    },
+    {
+      "name": "reset",
+      "signature": "plot.reset()",
+      "description": "Reset all plot-related variables (data, plots, labels)"
+    },
+    {
+      "name": "resetData",
+      "signature": "plot.resetData()",
+      "description": "Reset all plot data; keep plots and labels intact."
+    },
+    {
+      "name": "reverseData",
+      "signature": "plot.reverseData()",
+      "description": "Reverse yade.plot.data order.\n\nUseful for tension-compression test, where the initial (zero) state is loaded and, to make data continuous, last part must *end* in the zero state."
+    },
+    {
+      "name": "saveDataTxt",
+      "signature": "plot.saveDataTxt(fileName, vars=None, headers=None)",
+      "description": "Save plot data into a (optionally compressed) text file. The first line contains a comment (starting with #) giving variable name for each of the columns. This format is suitable for being loaded for further processing (outside yade) with numpy.genfromtxt function, which recognizes those variable names (creating numpy array with named entries) and handles decompression transparently.\n\n>>> from yade import plot\n>>> from pprint import pprint\n>>> plot.reset()\n>>> plot.addData(a=1,b=11,c=21,d=31) # add some data here\n>>> plot.addData(a=2,b=12,c=22,d=32)\n>>> pprint(plot.data) {'a': [1, 2], 'b': [11, 12], 'c': [21, 22], 'd': [31, 32]}\n>>> plot.saveDataTxt('/tmp/dataFile.txt.tar.gz',vars=('a','b','c'))\n>>> import numpy\n>>> d=numpy.genfromtxt('/tmp/dataFile.txt.tar.gz',dtype=None,names=True)\n>>> d['a'] array([1, 2])\n>>> d['b'] array([11, 12])\n>>> import os # cleanup\n>>> os.remove('/tmp/dataFile.txt.tar.gz')\n\n:param fileName: file to save data to; if it ends with .bz2 / .gz, the file will be compressed using bzip2 / gzip.\n:param vars: Sequence (tuple/list/set) of variable names to be saved. If None (default), all variables in yade.plot.plot are saved.\n:param headers: Set of parameters to write on header"
+    },
+    {
+      "name": "saveGnuplot",
+      "signature": "plot.saveGnuplot(baseName, term='wxt', extension=None, timestamp=False, comment=None, title=None, varData=False)",
+      "description": "Save data added with yade.plot.addData into (compressed) file and create .gnuplot file that attempts to mimick plots specified with yade.plot.plots.\n\n:param baseName: used for creating baseName.gnuplot (command file for gnuplot), associated baseName.data.bz2 (data) and output files (if applicable) in the form baseName.[plot number].extension\n:param term: specify the gnuplot terminal; defaults to x11, in which case gnuplot will draw persistent windows to screen and terminate; other useful terminals are png, cairopdf and so on\n:param extension: extension for baseName defaults to terminal name; fine for png for example; if you use cairopdf, you should also say extension='pdf' however\n:param bool timestamp: append numeric time to the basename\n:param bool varData: whether file to plot will be declared as variable or be in-place in the plot expression\n:param comment: a user comment (may be multiline) that will be embedded in the control file\n\n:return: name of the gnuplot file created."
+    },
+    {
+      "name": "savePlotSequence",
+      "signature": "plot.savePlotSequence(fileBase, stride=1, imgRatio=(5, 7), title=None, titleFrames=20, lastFrames=30)",
+      "description": "Save sequence of plots, each plot corresponding to one line in history. It is especially meant to be used for yade.utils.makeVideo.\n\n:param stride: only consider every stride-th line of history (default creates one frame per each line)\n:param title: Create title frame, where lines of title are separated with newlines ( n) and optional subtitle is separated from title by double newline.\n:param int titleFrames: Create this number of frames with title (by repeating its filename), determines how long the title will stand in the movie.\n:param int lastFrames: Repeat the last frame this number of times, so that the movie does not end abruptly.\n:return: List of filenames with consecutive frames."
+    },
+    {
+      "name": "savePylab",
+      "signature": "plot.savePylab(baseName, timestamp=False, title=None)",
+      "description": "This function is not finished, do not use it."
+    },
+    {
+      "name": "setLiveForceAlwaysUpdate",
+      "signature": "plot.setLiveForceAlwaysUpdate(forceLiveUpdate)",
+      "description": "The yade.plot.liveInterval and yade.plot.live control live refreshing of the plot during calculations. The refreshing is done in a separate thread, so that it does not interfere with calculations. Drawing the data will not work when at exactly the same time it is being updated in other thread. Use yade.plot.setLiveForceAlwaysUpdate(True) if you want calculations to **PAUSE** during the plot updates. This function returns current bool value of forced updates if the call was a success, otherwise it returns a str with explanation why it failed. It is guaranteed to work if simulation was paused with O.pause() call."
+    },
+    {
+      "name": "splitData",
+      "signature": "plot.splitData()",
+      "description": "Make all plots discontinuous at this point (adds nan's to all data fields)"
+    },
+    {
+      "name": "tuplifyYAxis",
+      "signature": "plot.tuplifyYAxis(pp)",
+      "description": "convert one variable to a 1-tuple"
+    },
+    {
+      "name": "xlateLabel",
+      "signature": "plot.xlateLabel(l)",
+      "description": "Return translated label; return l itself if not in the labels dict."
+    }
+  ],
+  "classes": [
+    "LineRef"
+  ]
+}

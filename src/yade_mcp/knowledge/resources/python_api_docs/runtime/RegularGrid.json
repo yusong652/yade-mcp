@@ -2,7 +2,7 @@
   "name": "RegularGrid",
   "category": "engines",
   "parent": "Serializable",
-  "description": "A rectilinear (aka uniform or regular) grid, for LevelSet shapes or other purposes. A cubic regular grid extending from a min<RegularGrid.min> = (m,m,m) to a max at (M,M,M), with nGP<RegularGrid.nGP> = (n,n,n) ie a spacing<RegularGrid.spacing> = (M-m)/(n-1), can be conveniently obtained from RegularGrid(m,M,n). For more general cases, minimum point min<RegularGrid.min>, spacing<RegularGrid.spacing> and nGP<RegularGrid.nGP> have to be passed as such at instantiation.",
+  "description": "A rectilinear (aka uniform or regular) grid, for LevelSet shapes or other purposes. A cubic regular grid extending from a min = (m,m,m) to a max at (M,M,M), with nGP = (n,n,n) ie a spacing = (M-m)/(n-1), can be conveniently obtained from RegularGrid(m,M,n). For more general cases, minimum point min, spacing and nGP have to be passed as such at instantiation.",
   "attributes": [
     {
       "name": "min",
