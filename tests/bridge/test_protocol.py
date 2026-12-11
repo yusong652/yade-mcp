@@ -1,6 +1,7 @@
 """Protocol tests - spin up a real bridge HTTP + SSE server, test message format and routing."""
 
 import asyncio
+import os
 import threading
 import time
 from concurrent.futures import Future
@@ -101,6 +102,16 @@ class TestHealthEndpoint:
         assert body["ok"] is True
         assert body["runtime_mode"] == "test"
         assert body["version"]
+
+    async def test_health_describes_the_session(self, bridgeServer):
+        url, _ = bridgeServer
+        async with httpx.AsyncClient(base_url=url) as client:
+            first = (await client.get("/health")).json()["session"]
+            second = (await client.get("/health")).json()["session"]
+        assert first["cwd"] == os.getcwd()
+        assert first["logical_cpus"] >= 1
+        # One id per process: a client tells a restarted YADE from the same one by it.
+        assert first["id"] and first["id"] == second["id"]
 
 
 # =========================================================================

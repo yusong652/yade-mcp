@@ -33,4 +33,9 @@ websockify --web=/usr/share/novnc 6080 localhost:5900 >/dev/null 2>&1 &
 
 echo "noVNC ready: http://localhost:6080/vnc.html"
 
+# YADE runs on ONE OpenMP thread unless told otherwise, and the count is fixed
+# for the life of the process: the bridge cannot raise it later. Arguments
+# given after the image name reach yade here, so start with more threads as
+#   docker run ... yade-dev -j8
+# (run.sh passes none, so it starts single-threaded).
 exec yade "$@"

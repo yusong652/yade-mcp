@@ -34,9 +34,11 @@ mcp = FastMCP(
         "When execution tools return a bridge connectivity error, "
         "the user needs to start the bridge, not retry.\n\n"
         "Execution tool responses may include a _context field — "
-        "runtime state from the YADE process (e.g. user console history, "
-        "simulation status). Use this to stay aware of what is happening "
-        "in YADE beyond this session."
+        "what this session would otherwise not see of the YADE process. "
+        "_context.session describes the process itself (YADE version, OpenMP "
+        "threads, GUI or headless, working directory); it comes once, with "
+        "the first response after YADE starts. _context.user_console lists "
+        "what the USER typed in the YADE console since the previous call."
     ),
 )
 
