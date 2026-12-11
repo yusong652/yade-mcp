@@ -8,7 +8,7 @@
       "name": "defaultDt",
       "type": "float",
       "default": "-1",
-      "description": "used as the initial value of the timestep (especially useful in the first steps when no contact exist). If negative, it will be defined by"
+      "description": "used as the initial value of the timestep (especially useful in the first steps when no contact exist). If negative, it will be defined by utils.PWaveTimeStep * timestepSafetyCoefficient"
     },
     {
       "name": "maxDt",
@@ -33,7 +33,7 @@
       "name": "densityScaling",
       "type": "bool",
       "default": "false",
-      "description": "(auto-updated) don't modify this value if you don't plan to modify the scaling factor manually for some bodies. In most cases, it is enough to set",
+      "description": "(auto-updated) don't modify this value if you don't plan to modify the scaling factor manually for some bodies. In most cases, it is enough to set densityScaling and let this one be adjusted automatically.",
       "read_only": true
     },
     {

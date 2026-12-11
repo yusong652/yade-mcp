@@ -45,7 +45,7 @@
       "name": "deadTimeout",
       "type": "float",
       "default": "3",
-      "description": "Timeout for 3d operations (opening new view, saving snapshot); after timing out, throw exception (or only report error if *ignoreErrors*) and make myself"
+      "description": "Timeout for 3d operations (opening new view, saving snapshot); after timing out, throw exception (or only report error if *ignoreErrors*) and make myself dead. [s]"
     },
     {
       "name": "plot",

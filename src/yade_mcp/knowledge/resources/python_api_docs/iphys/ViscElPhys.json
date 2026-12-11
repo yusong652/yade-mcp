@@ -17,16 +17,28 @@
       "description": "Shear viscous constant"
     },
     {
-      "name": "Fn",
+      "name": "normalForceEl",
       "type": "float",
       "default": "0.0",
       "description": "Linear-elastic part of the normal force of the contact"
     },
     {
-      "name": "Fv",
+      "name": "normalForceVisc",
       "type": "float",
       "default": "0.0",
       "description": "Viscous part of the normal force of the contact"
+    },
+    {
+      "name": "shearForceEl",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Tangential-history component; in sliding it is updated from the viscoelastic part of tangential displacement, so that 'shearForceEl + shearForceVisc' equals the Coulomb-limited total tangential force."
+    },
+    {
+      "name": "shearForceVisc",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Instantaneous viscous part of the tangential force, computed from the viscoelastic tangential displacement."
     },
     {
       "name": "mR",
@@ -39,6 +51,20 @@
       "type": "int",
       "default": "1",
       "description": "Rolling resistance type, see [Zhou1999536]_. mRtype=1 - equation (3) in [Zhou1999536]_; mRtype=2 - equation (4) in [Zhou1999536]_"
+    },
+    {
+      "name": "Fn",
+      "type": "float",
+      "default": "0.0",
+      "description": "|ydeprecated| alias for normalForceEl (Deprecation has taken place in Summer 2026. For now, the conversion is automatic but please update your script.)",
+      "no_save": true
+    },
+    {
+      "name": "Fv",
+      "type": "float",
+      "default": "0.0",
+      "description": "|ydeprecated| alias for normalForceVisc (Deprecation has taken place in Summer 2026. For now, the conversion is automatic but please update your script.)",
+      "no_save": true
     },
     {
       "name": "tangensOfFrictionAngle",

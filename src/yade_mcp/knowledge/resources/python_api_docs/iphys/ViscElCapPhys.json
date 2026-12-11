@@ -73,17 +73,31 @@
       "inherited_from": "ViscElPhys"
     },
     {
-      "name": "Fn",
+      "name": "normalForceEl",
       "type": "float",
       "default": "0.0",
       "description": "Linear-elastic part of the normal force of the contact",
       "inherited_from": "ViscElPhys"
     },
     {
-      "name": "Fv",
+      "name": "normalForceVisc",
       "type": "float",
       "default": "0.0",
       "description": "Viscous part of the normal force of the contact",
+      "inherited_from": "ViscElPhys"
+    },
+    {
+      "name": "shearForceEl",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Tangential-history component; in sliding it is updated from the viscoelastic part of tangential displacement, so that 'shearForceEl + shearForceVisc' equals the Coulomb-limited total tangential force.",
+      "inherited_from": "ViscElPhys"
+    },
+    {
+      "name": "shearForceVisc",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Instantaneous viscous part of the tangential force, computed from the viscoelastic tangential displacement.",
       "inherited_from": "ViscElPhys"
     },
     {
@@ -98,6 +112,20 @@
       "type": "int",
       "default": "1",
       "description": "Rolling resistance type, see [Zhou1999536]_. mRtype=1 - equation (3) in [Zhou1999536]_; mRtype=2 - equation (4) in [Zhou1999536]_",
+      "inherited_from": "ViscElPhys"
+    },
+    {
+      "name": "Fn",
+      "type": "float",
+      "default": "0.0",
+      "description": "|ydeprecated| alias for normalForceEl (Deprecation has taken place in Summer 2026. For now, the conversion is automatic but please update your script.)",
+      "inherited_from": "ViscElPhys"
+    },
+    {
+      "name": "Fv",
+      "type": "float",
+      "default": "0.0",
+      "description": "|ydeprecated| alias for normalForceVisc (Deprecation has taken place in Summer 2026. For now, the conversion is automatic but please update your script.)",
       "inherited_from": "ViscElPhys"
     },
     {

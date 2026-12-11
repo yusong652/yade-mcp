@@ -15,7 +15,7 @@
       "name": "corners",
       "type": "list[Vector3]",
       "default": "[]",
-      "description": "The 8 corners of an axis-aligned bounding box, in local axes. It is computed once for all by",
+      "description": "The 8 corners of an axis-aligned bounding box, in local axes. It is computed once for all by Bo1_LevelSet_Aabb and used by the same Functor to get Body.bound.",
       "read_only": true
     },
     {
@@ -63,7 +63,7 @@
       "name": "twoD",
       "type": "bool",
       "default": "false",
-      "description": "True for z-invariant shapes. Serves to restrict the ray tracing of",
+      "description": "True for z-invariant shapes. Serves to restrict the ray tracing of surfNodes in the (x,y) plane.",
       "read_only": true
     },
     {

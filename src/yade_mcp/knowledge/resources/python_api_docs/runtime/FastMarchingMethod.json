@@ -27,7 +27,7 @@
       "name": "grid",
       "type": "RegularGrid",
       "default": "None",
-      "description": "The underlying"
+      "description": "The underlying regular grid."
     },
     {
       "name": "speed",

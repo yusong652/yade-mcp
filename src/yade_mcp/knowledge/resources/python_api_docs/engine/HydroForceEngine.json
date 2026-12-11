@@ -272,7 +272,7 @@
       "name": "velFluct",
       "type": "bool",
       "default": "false",
-      "description": "If true, activate the determination of turbulent fluid velocity fluctuation for the next time step only at the position of each particle, using a simple discrete random walk (DRW) model based on the Reynolds stresses profile ("
+      "description": "If true, activate the determination of turbulent fluid velocity fluctuation for the next time step only at the position of each particle, using a simple discrete random walk (DRW) model based on the Reynolds stresses profile (ReynoldStresses)"
     },
     {
       "name": "vFluctX",
@@ -332,73 +332,73 @@
       "name": "radiusPart1",
       "type": "float",
       "default": "0.",
-      "description": "Radius of the particles of type 1. Useful only when"
+      "description": "Radius of the particles of type 1. Useful only when twoSize is set to True."
     },
     {
       "name": "radiusPart2",
       "type": "float",
       "default": "0.",
-      "description": "Radius of the particles of type 2. Useful only when"
+      "description": "Radius of the particles of type 2. Useful only when twoSize is set to True."
     },
     {
       "name": "phiPart1",
       "type": "list[float]",
       "default": "[]",
-      "description": "Discretized solid volume fraction depth profile of particles of type 1. Evaluated when"
+      "description": "Discretized solid volume fraction depth profile of particles of type 1. Evaluated when twoSize is set to True."
     },
     {
       "name": "phiPart2",
       "type": "list[float]",
       "default": "[]",
-      "description": "Discretized solid volume fraction depth profile of particles of type 2. Evaluated when"
+      "description": "Discretized solid volume fraction depth profile of particles of type 2. Evaluated when twoSize is set to True."
     },
     {
       "name": "averageDrag1",
       "type": "list[float]",
       "default": "[]",
-      "description": "Discretized average drag depth profile of particles of type 1. Evaluated when"
+      "description": "Discretized average drag depth profile of particles of type 1. Evaluated when twoSize is set to True."
     },
     {
       "name": "averageDrag2",
       "type": "list[float]",
       "default": "[]",
-      "description": "Discretized average drag depth profile of particles of type 2. Evaluated when"
+      "description": "Discretized average drag depth profile of particles of type 2. Evaluated when twoSize is set to True."
     },
     {
       "name": "vxPart1",
       "type": "list[float]",
       "default": "[]",
-      "description": "Discretized solid streamwise velocity depth profile of particles of type 1. Evaluated when"
+      "description": "Discretized solid streamwise velocity depth profile of particles of type 1. Evaluated when twoSize is set to True."
     },
     {
       "name": "vxPart2",
       "type": "list[float]",
       "default": "[]",
-      "description": "Discretized solid streamwise velocity depth profile of particles of type 2. Evaluated when"
+      "description": "Discretized solid streamwise velocity depth profile of particles of type 2. Evaluated when twoSize is set to True."
     },
     {
       "name": "vyPart1",
       "type": "list[float]",
       "default": "[]",
-      "description": "Discretized solid spanwise velocity depth profile of particles of type 1. Evaluated when"
+      "description": "Discretized solid spanwise velocity depth profile of particles of type 1. Evaluated when twoSize is set to True."
     },
     {
       "name": "vyPart2",
       "type": "list[float]",
       "default": "[]",
-      "description": "Discretized solid spanwise velocity depth profile of particles of type 2. Evaluated when"
+      "description": "Discretized solid spanwise velocity depth profile of particles of type 2. Evaluated when twoSize is set to True."
     },
     {
       "name": "vzPart1",
       "type": "list[float]",
       "default": "[]",
-      "description": "Discretized solid wall-normal velocity depth profile of particles of type 1. Evaluated when"
+      "description": "Discretized solid wall-normal velocity depth profile of particles of type 1. Evaluated when twoSize is set to True."
     },
     {
       "name": "vzPart2",
       "type": "list[float]",
       "default": "[]",
-      "description": "Discretized solid wall-normal velocity depth profile of particles of type 2. Evaluated when"
+      "description": "Discretized solid wall-normal velocity depth profile of particles of type 2. Evaluated when twoSize is set to True."
     },
     {
       "name": "vxPart",

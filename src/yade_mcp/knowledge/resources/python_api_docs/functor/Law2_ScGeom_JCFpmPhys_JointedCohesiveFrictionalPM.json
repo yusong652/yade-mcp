@@ -32,7 +32,7 @@
       "name": "Key",
       "type": "str",
       "default": "\"\"",
-      "description": "string specifying the name of saved file 'cracks___.txt', when"
+      "description": "string specifying the name of saved file 'cracks___.txt', when recordCracks is true."
     },
     {
       "name": "recordCracks",

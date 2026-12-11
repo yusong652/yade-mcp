@@ -8,7 +8,7 @@
       "name": "isCohesive",
       "type": "bool",
       "default": "true",
-      "description": "Whether this body can form possibly cohesive interactions (if true and depending on other parameters such as"
+      "description": "Whether this body can form possibly cohesive interactions (if true and depending on other parameters such as Ip2_CohFrictMat_CohFrictMat_CohFrictPhys.setCohesionNow)."
     },
     {
       "name": "alphaKr",
@@ -56,7 +56,7 @@
       "name": "momentRotationLaw",
       "type": "bool",
       "default": "false",
-      "description": "Use bending/twisting moment at contact. The contact may have moments only if both bodies have this flag true. See"
+      "description": "Use bending/twisting moment at contact. The contact may have moments only if both bodies have this flag true. See Law2_ScGeom6D_CohFrictPhys_CohesionMoment.always_use_moment_law for details."
     },
     {
       "name": "frictionAngle",

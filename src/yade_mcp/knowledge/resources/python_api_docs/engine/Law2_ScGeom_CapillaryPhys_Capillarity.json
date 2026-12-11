@@ -20,7 +20,7 @@
       "name": "binaryFusion",
       "type": "bool",
       "default": "true",
-      "description": "If true, capillary forces are set to zero as soon as, at least, 1 overlap (menisci fusion) is detected. Otherwise"
+      "description": "If true, capillary forces are set to zero as soon as, at least, 1 overlap (menisci fusion) is detected. Otherwise fCap = fCap / (fusionNumber + 1 ) (experimental)"
     },
     {
       "name": "createDistantMeniscii",

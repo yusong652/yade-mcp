@@ -14,13 +14,13 @@
       "name": "tensileStrength",
       "type": "float",
       "default": "0.",
-      "description": "Defines the maximum admissible normal force in traction in the matrix ("
+      "description": "Defines the maximum admissible normal force in traction in the matrix (FnMax = tensileStrength * crossSection). [Pa]"
     },
     {
       "name": "cohesion",
       "type": "float",
       "default": "0.",
-      "description": "Defines the maximum admissible tangential force in shear, for Fn=0, in the matrix ("
+      "description": "Defines the maximum admissible tangential force in shear, for Fn=0, in the matrix (FsMax = cohesion * crossSection). [Pa]"
     },
     {
       "name": "residualFrictionAngle",
@@ -56,7 +56,7 @@
       "name": "jointDilationAngle",
       "type": "float",
       "default": "0",
-      "description": "Defines the dilatancy of the joint surface (only valid for"
+      "description": "Defines the dilatancy of the joint surface (only valid for smooth contact logic). [rad]"
     },
     {
       "name": "jointFrictionAngle",

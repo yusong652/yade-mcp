@@ -8,13 +8,13 @@
       "name": "dynCell",
       "type": "bool",
       "default": "false",
-      "description": "Imposed stress can be controlled using the packing stiffness (dynCell = False) or by applying the laws of dynamic (dynCell=true). Don't forget to assign a"
+      "description": "Imposed stress can be controlled using the packing stiffness (dynCell = False) or by applying the laws of dynamic (dynCell=true). Don't forget to assign a mass to the cell."
     },
     {
       "name": "goal",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": "Desired stress or strain values (depending on stressMask), strains defined as strain(i)=log(Fii) with Fii the cell transformation matrix. .. warning:: Strains are relative to the"
+      "description": "Desired stress or strain values (depending on stressMask), strains defined as strain(i)=log(Fii) with Fii the cell transformation matrix. .. warning:: Strains are relative to the O.cell.refSize (reference cell size), not the current one (e.g. at the moment when the new strain value is set)."
     },
     {
       "name": "stressMask",
@@ -50,7 +50,7 @@
       "name": "growDamping",
       "type": "float",
       "default": ".25",
-      "description": "Damping of cell resizing (0=perfect control, 1=no control at all); see also wallDamping in"
+      "description": "Damping of cell resizing (0=perfect control, 1=no control at all); see also wallDamping in TriaxialStressController."
     },
     {
       "name": "globUpdate",

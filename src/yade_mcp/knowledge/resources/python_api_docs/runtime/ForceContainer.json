@@ -78,7 +78,7 @@
         }
       ],
       "returns": "None",
-      "description": "Apply force on body (accumulates). The force applies for one iteration, then it is reset by ForceResetter."
+      "description": "Apply force on body (accumulates). The force applies for one iteration, then it is reset by ForceResetter. # permanent parameter is deprecated, instead of addF(...,permanent=True) use setPermF(...)."
     },
     {
       "name": "addT",
@@ -98,7 +98,7 @@
         }
       ],
       "returns": "None",
-      "description": "Apply torque on body (accumulates). The torque applies for one iteration, then it is reset by ForceResetter."
+      "description": "Apply torque on body (accumulates). The torque applies for one iteration, then it is reset by ForceResetter. # permanent parameter is deprecated, instead of addT(...,permanent=True) use setPermT(...)."
     },
     {
       "name": "permF",

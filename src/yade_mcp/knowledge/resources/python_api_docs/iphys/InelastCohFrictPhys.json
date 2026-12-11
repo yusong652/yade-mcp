@@ -217,7 +217,7 @@
       "name": "kDam",
       "type": "float",
       "default": "0",
-      "description": "Damage coefficient on bending, computed from maximum bending moment reached and pure creep behaviour. Its values will vary between",
+      "description": "Damage coefficient on bending, computed from maximum bending moment reached and pure creep behaviour. Its values will vary between kr and kRCrp .",
       "read_only": true
     },
     {

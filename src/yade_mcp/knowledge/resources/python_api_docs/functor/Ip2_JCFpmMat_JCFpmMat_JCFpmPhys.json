@@ -14,13 +14,13 @@
       "name": "xSectionWeibullShapeParameter",
       "type": "float",
       "default": "0",
-      "description": "Shape parameter used to generate interaction radii for the crossSectional areas (changing strength criteria only) according to Weibull distribution. Activated for any value other than 0. Needs to be combined with a"
+      "description": "Shape parameter used to generate interaction radii for the crossSectional areas (changing strength criteria only) according to Weibull distribution. Activated for any value other than 0. Needs to be combined with a scale parameter)"
     },
     {
       "name": "xSectionWeibullScaleParameter",
       "type": "float",
       "default": "1",
-      "description": "Scale parameter used to generate interaction radii for the crosssectional areas (changing strength criteria only) according to Weibull distribution. Activated for any value other than 0. Needs to be combined with a"
+      "description": "Scale parameter used to generate interaction radii for the crosssectional areas (changing strength criteria only) according to Weibull distribution. Activated for any value other than 0. Needs to be combined with a shape parameter"
     },
     {
       "name": "weibullCutOffMin",

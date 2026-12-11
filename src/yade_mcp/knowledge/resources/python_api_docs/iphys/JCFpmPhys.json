@@ -20,7 +20,7 @@
       "name": "isCohesive",
       "type": "bool",
       "default": "false",
-      "description": "If false, particles interact in a frictional way. If true, particles are bonded regarding the given"
+      "description": "If false, particles interact in a frictional way. If true, particles are bonded regarding the given cohesion and tensile strength (or their jointed variants)."
     },
     {
       "name": "more",
@@ -68,19 +68,19 @@
       "name": "jointNormal",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": "normal direction to the joint, deduced from e.g."
+      "description": "normal direction to the joint, deduced from e.g. ."
     },
     {
       "name": "jointCumulativeSliding",
       "type": "float",
       "default": "0.",
-      "description": "sliding distance for particles interacting on a joint. Used, when"
+      "description": "sliding distance for particles interacting on a joint. Used, when is true, to take into account dilatancy due to shearing. [-]"
     },
     {
       "name": "tanDilationAngle",
       "type": "float",
       "default": "0.",
-      "description": "tangent of the angle defining the dilatancy of the joint surface (auto. computed from"
+      "description": "tangent of the angle defining the dilatancy of the joint surface (auto. computed from JCFpmMat.jointDilationAngle). [-]"
     },
     {
       "name": "dilation",

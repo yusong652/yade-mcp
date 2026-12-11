@@ -21,7 +21,7 @@
       "name": "val",
       "type": "float",
       "default": "NaN",
-      "description": "Constant value returned if there is no match and"
+      "description": "Constant value returned if there is no match and algo is val"
     }
   ],
   "methods": [

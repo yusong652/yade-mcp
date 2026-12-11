@@ -21,7 +21,7 @@
       "name": "trsf",
       "type": "Matrix3",
       "default": "Matrix3.Identity",
-      "description": "Transformation (rotation) from global to local coordinates. (the translation part is in"
+      "description": "Transformation (rotation) from global to local coordinates. (the translation part is in GenericSpheresContact.contactPoint)"
     },
     {
       "name": "F",

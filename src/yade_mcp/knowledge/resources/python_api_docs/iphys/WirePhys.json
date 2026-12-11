@@ -61,7 +61,7 @@
       "name": "dL",
       "type": "float",
       "default": "0.",
-      "description": "Additional wire length for considering the distortion for",
+      "description": "Additional wire length for considering the distortion for WireMat type=2 (see (Thoeni2013)).",
       "read_only": true
     },
     {

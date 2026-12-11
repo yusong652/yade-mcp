@@ -8,7 +8,7 @@
       "name": "sigmaCap",
       "type": "Matrix3",
       "default": "Matrix3.Zero",
-      "description": "The capillary stress tensor $ boldsymbol{ sigma^{cap}}$ itself, expressed as $ boldsymbol{ sigma^{cap}} = 1/V , [ u_c ( boldsymbol{ mu_{Vw}} + boldsymbol{ mu_{Ssw}}) + gamma_{nw} ( boldsymbol{ mu_{Snw}} + boldsymbol{ mu_{ Gamma}}) ]$ where the four microstructure tensors $ boldsymbol{ mu_{Vw}}, boldsymbol{ mu_{Ssw}}, boldsymbol{ mu_{Snw}}, boldsymbol{ mu_{ Gamma}}$ correspond to",
+      "description": "The capillary stress tensor $ boldsymbol{ sigma^{cap}}$ itself, expressed as $ boldsymbol{ sigma^{cap}} = 1/V , [ u_c ( boldsymbol{ mu_{Vw}} + boldsymbol{ mu_{Ssw}}) + gamma_{nw} ( boldsymbol{ mu_{Snw}} + boldsymbol{ mu_{ Gamma}}) ]$ where the four microstructure tensors $ boldsymbol{ mu_{Vw}}, boldsymbol{ mu_{Ssw}}, boldsymbol{ mu_{Snw}}, boldsymbol{ mu_{ Gamma}}$ correspond to muVw, muSsw, muSnw and muGamma attributes. (auto-updated)",
       "read_only": true
     },
     {
@@ -43,7 +43,7 @@
       "name": "wettAngle",
       "type": "float",
       "default": "0",
-      "description": "Wetting, i.e. contact, angle value (radians). To be defined consistently with the value upon which the capillary files (used by"
+      "description": "Wetting, i.e. contact, angle value (radians). To be defined consistently with the value upon which the capillary files (used by Law2_ScGeom_CapillaryPhys_Capillarity) rely."
     },
     {
       "name": "capillaryPressure",
@@ -55,7 +55,7 @@
       "name": "surfaceTension",
       "type": "float",
       "default": "0.073",
-      "description": "Fluid-fluid surface tension $ gamma_{nw}$, to be defined equal to"
+      "description": "Fluid-fluid surface tension $ gamma_{nw}$, to be defined equal to Law2_ScGeom_CapillaryPhys_Capillarity.surfaceTension."
     },
     {
       "name": "debug",

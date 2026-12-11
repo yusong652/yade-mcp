@@ -8,7 +8,7 @@
       "name": "maxSubSteps",
       "type": "int",
       "default": "4",
-      "description": "max recursion depth of adaptative timestepping in the theta-method, the minimal time interval is thus"
+      "description": "max recursion depth of adaptative timestepping in the theta-method, the minimal time interval is thus dt$/2^{depth}$. If still not converged the integrator will switch to backward Euler."
     },
     {
       "name": "theta",

@@ -26,6 +26,12 @@ Invoke from a YADE console (interactive or via MCP bridge):
 or (simpler inside the bridged session)::
 
     import refresh_api_docs; refresh_api_docs.main()
+
+Outside the container (a native or WSL YADE), point YADE_MCP_DOCS_ROOT
+at the docs tree and run the script headless::
+
+    YADE_MCP_DOCS_ROOT=<repo>/src/yade_mcp/knowledge/resources/python_api_docs \
+        yade -n -x scripts/refresh_api_docs.py
 """
 
 import json
@@ -36,7 +42,10 @@ import traceback
 
 import yade.wrapper as w  # type: ignore
 
-DOC_ROOT = "/docs_output"
+# The container mounts the docs tree at /docs_output; anywhere else (a
+# native or WSL YADE) point YADE_MCP_DOCS_ROOT at the checkout's
+# src/yade_mcp/knowledge/resources/python_api_docs.
+DOC_ROOT = os.environ.get("YADE_MCP_DOCS_ROOT", "/docs_output")
 
 # --- docstring parsing ---------------------------------------------------
 
@@ -509,6 +518,10 @@ def _merge_list(runtime_items, existing_items, preserve_keys):
     Curated descriptions get run through _clean_desc so that any rST
     artefacts (:ref:/[Foo2005]_/``literal``) that outlived the previous
     scraper's cleaner finally get normalised.
+
+    A prior description that is only the beginning of the runtime one is
+    not curated: it is what an earlier scraper kept after cutting at the
+    first :yref: (or at a length cap), so the runtime text replaces it.
     """
     existing_by_name = {item.get("name"): item for item in existing_items or []}
     merged = []
@@ -518,8 +531,10 @@ def _merge_list(runtime_items, existing_items, preserve_keys):
         if prior:
             prior_desc = prior.get("description") or ""
             runtime_desc = entry.get("description") or ""
-            if prior_desc and len(prior_desc) >= len(runtime_desc) // 2:
-                entry["description"] = _clean_desc(prior_desc)
+            prior_clean = _clean_desc(prior_desc)
+            truncated = len(prior_clean) < len(runtime_desc) and runtime_desc.startswith(prior_clean)
+            if prior_desc and not truncated and len(prior_desc) >= len(runtime_desc) // 2:
+                entry["description"] = prior_clean
             for k, v in prior.items():
                 if k in preserve_keys and k not in entry:
                     entry[k] = v
@@ -538,7 +553,7 @@ def merge(cls_name, runtime_desc, runtime_attrs, runtime_methods, existing):
     out["attributes"] = _merge_list(
         runtime_attrs,
         existing.get("attributes", []),
-        preserve_keys=("examples", "see_also", "units", "notes"),
+        preserve_keys=("examples", "see_also", "units", "notes", "search_keywords"),
     )
 
     # Only rewrite methods if we actually extracted some — otherwise
@@ -547,7 +562,7 @@ def merge(cls_name, runtime_desc, runtime_attrs, runtime_methods, existing):
         out["methods"] = _merge_list(
             runtime_methods,
             existing.get("methods", []),
-            preserve_keys=("examples", "see_also", "notes"),
+            preserve_keys=("examples", "see_also", "notes", "search_keywords"),
         )
 
     return out
@@ -597,7 +612,7 @@ def extract_utils_functions():
             {
                 "name": name,
                 "signature": sig,
-                "description": _clean_desc(doc)[:200],
+                "description": _clean_desc(doc),
             }
         )
     return entries
@@ -620,7 +635,7 @@ def refresh_utils(doc_root=None):
     existing["functions"] = _merge_list(
         runtime,
         existing.get("functions", []),
-        preserve_keys=("examples", "see_also", "notes"),
+        preserve_keys=("examples", "see_also", "notes", "search_keywords"),
     )
     tmp = path + ".tmp"
     with open(tmp, "w") as fh:

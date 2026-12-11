@@ -8,7 +8,7 @@
       "name": "neverErase",
       "type": "bool",
       "default": "false",
-      "description": "Keep interactions even if particles go away from each other (only in case another constitutive law is in the scene, e.g."
+      "description": "Keep interactions even if particles go away from each other (only in case another constitutive law is in the scene, e.g. Law2_ScGeom_CapillaryPhys_Capillarity)"
     },
     {
       "name": "preventGranularRatcheting",

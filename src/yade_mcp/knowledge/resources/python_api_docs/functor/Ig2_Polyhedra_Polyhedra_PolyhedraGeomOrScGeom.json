@@ -14,13 +14,13 @@
       "name": "ig2polyhedraGeom",
       "type": "Ig2_Polyhedra_Polyhedra_PolyhedraGeom",
       "default": "new Ig2_Polyhedra_Polyhedra_PolyhedraGeom",
-      "description": "Helper Ig2 functor responsible for handling"
+      "description": "Helper Ig2 functor responsible for handling PolyhedraGeom."
     },
     {
       "name": "ig2scGeom",
       "type": "Ig2_Polyhedra_Polyhedra_ScGeom",
       "default": "new Ig2_Polyhedra_Polyhedra_ScGeom",
-      "description": "Helper Ig2 functor responsible for handling"
+      "description": "Helper Ig2 functor responsible for handling ScGeom."
     },
     {
       "name": "label",

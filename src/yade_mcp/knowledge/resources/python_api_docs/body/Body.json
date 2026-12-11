@@ -15,13 +15,13 @@
       "name": "groupMask",
       "type": "mask_t",
       "default": "1",
-      "description": "Bitmask for interaction detection purposes: it is required that two bodies have at least one bit in common in their groupMask for their interaction to be possible from the"
+      "description": "Bitmask for interaction detection purposes: it is required that two bodies have at least one bit in common in their groupMask for their interaction to be possible from the Collider point of view."
     },
     {
       "name": "flags",
       "type": "int",
       "default": "FLAG_BOUNDED",
-      "description": "Bits of various body-related flags. *Do not access directly*. In c++, use isDynamic/setDynamic, isBounded/setBounded, isAspherical/setAspherical. In python, use",
+      "description": "Bits of various body-related flags. *Do not access directly*. In c++, use isDynamic/setDynamic, isBounded/setBounded, isAspherical/setAspherical. In python, use Body.dynamic, Body.bounded, Body.aspherical.",
       "read_only": true
     },
     {
@@ -40,13 +40,13 @@
       "name": "state",
       "type": "State",
       "default": "new State",
-      "description": "Physical"
+      "description": "Physical state."
     },
     {
       "name": "shape",
       "type": "Shape",
       "default": "None",
-      "description": "Geometrical"
+      "description": "Geometrical Shape."
     },
     {
       "name": "bound",

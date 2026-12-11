@@ -32,7 +32,7 @@
       "name": "angMom",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": "Current angular momentum"
+      "description": "Current angular momentum (about body center)"
     },
     {
       "name": "inertia",

@@ -15,7 +15,7 @@
       "name": "phi0",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": "Zero rotation, should be always subtracted from *phi* to get the value. See"
+      "description": "Zero rotation, should be always subtracted from *phi* to get the value. See L3Geom.u0."
     },
     {
       "name": "u",
@@ -36,7 +36,7 @@
       "name": "trsf",
       "type": "Matrix3",
       "default": "Matrix3.Identity",
-      "description": "Transformation (rotation) from global to local coordinates. (the translation part is in",
+      "description": "Transformation (rotation) from global to local coordinates. (the translation part is in GenericSpheresContact.contactPoint)",
       "inherited_from": "L3Geom"
     },
     {

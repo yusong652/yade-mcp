@@ -45,7 +45,7 @@
       "name": "shearAdhesion",
       "type": "float",
       "default": "0",
-      "description": "cohesive part of the shear strength (a frictional term might be added depending on"
+      "description": "cohesive part of the shear strength (a frictional term might be added depending on cohesionDisablesFriction)"
     },
     {
       "name": "rollingAdhesion",
@@ -63,13 +63,13 @@
       "name": "unp",
       "type": "float",
       "default": "0",
-      "description": "plastic normal displacement, only used for tensile behaviour and if"
+      "description": "plastic normal displacement, only used for tensile behaviour and if fragile =false."
     },
     {
       "name": "unpMax",
       "type": "float",
       "default": "-1",
-      "description": "maximum value of plastic normal displacement (counted positively), after that the interaction breaks even if"
+      "description": "maximum value of plastic normal displacement (counted positively), after that the interaction breaks even if fragile =false. A negative value (i.e. -1) means no maximum."
     },
     {
       "name": "momentRotationLaw",
@@ -81,7 +81,7 @@
       "name": "initCohesion",
       "type": "bool",
       "default": "false",
-      "description": "Initialize the cohesive behaviour with current state as equilibrium state (same as"
+      "description": "Initialize the cohesive behaviour with current state as equilibrium state (same as setCohesionNow but acting on only one interaction)"
     },
     {
       "name": "creep_viscosity",

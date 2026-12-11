@@ -8,7 +8,7 @@
       "name": "interactionDetectionFactor",
       "type": "float",
       "default": "1",
-      "description": "Enlarge both radii by this factor (if >1), to permit creation of distant interactions. InteractionGeometry will be computed when interactionDetectionFactor*(rad1+rad2) > distance. .. note:: This parameter is functionally coupled with"
+      "description": "Enlarge both radii by this factor (if >1), to permit creation of distant interactions. InteractionGeometry will be computed when interactionDetectionFactor*(rad1+rad2) > distance. .. note:: This parameter is functionally coupled with aabbEnlargeFactor, which will create larger bounding boxes and should be of the same value."
     },
     {
       "name": "avoidGranularRatcheting",

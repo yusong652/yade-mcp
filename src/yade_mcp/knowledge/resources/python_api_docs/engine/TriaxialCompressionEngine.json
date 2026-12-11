@@ -20,7 +20,7 @@
       "name": "currentStrainRate",
       "type": "float",
       "default": "0",
-      "description": "current strain rate - converging to"
+      "description": "current strain rate - converging to strainRate (./s)"
     },
     {
       "name": "UnbalancedForce",
@@ -68,7 +68,7 @@
       "name": "currentState",
       "type": "int",
       "default": "1",
-      "description": "There are 5 possible states in which TriaxialCompressionEngine can be. See above"
+      "description": "There are 5 possible states in which TriaxialCompressionEngine can be. See above yade.wrapper.TriaxialCompressionEngine"
     },
     {
       "name": "previousState",
@@ -92,7 +92,7 @@
       "name": "sigmaLateralConfinement",
       "type": "float",
       "default": "1",
-      "description": "Prescribed confining pressure in the deviatoric loading (< 0 for classical compressive cases); might be different from"
+      "description": "Prescribed confining pressure in the deviatoric loading (< 0 for classical compressive cases); might be different from sigmaIsoCompaction"
     },
     {
       "name": "Key",
@@ -128,7 +128,7 @@
       "name": "fixedPoroCompaction",
       "type": "float",
       "default": "false",
-      "description": "A special type of compaction with imposed final porosity"
+      "description": "A special type of compaction with imposed final porosity fixedPorosity (WARNING : can give unrealistic results!)"
     },
     {
       "name": "fixedPorosity",
@@ -315,42 +315,42 @@
       "name": "height0",
       "type": "float",
       "default": "0",
-      "description": "Reference size for strain definition. See",
+      "description": "Reference size for strain definition. See height",
       "inherited_from": "TriaxialStressController"
     },
     {
       "name": "width0",
       "type": "float",
       "default": "0",
-      "description": "Reference size for strain definition. See",
+      "description": "Reference size for strain definition. See width",
       "inherited_from": "TriaxialStressController"
     },
     {
       "name": "depth0",
       "type": "float",
       "default": "0",
-      "description": "Reference size for strain definition. See",
+      "description": "Reference size for strain definition. See depth",
       "inherited_from": "TriaxialStressController"
     },
     {
       "name": "goal1",
       "type": "float",
       "default": "0",
-      "description": "prescribed stress/strain rate on axis 0, as defined by",
+      "description": "prescribed stress/strain rate on axis 0, as defined by stressMask",
       "inherited_from": "TriaxialStressController"
     },
     {
       "name": "goal2",
       "type": "float",
       "default": "0",
-      "description": "prescribed stress/strain rate on axis 1, as defined by",
+      "description": "prescribed stress/strain rate on axis 1, as defined by stressMask",
       "inherited_from": "TriaxialStressController"
     },
     {
       "name": "goal3",
       "type": "float",
       "default": "0",
-      "description": "prescribed stress/strain rate on axis 2, as defined by",
+      "description": "prescribed stress/strain rate on axis 2, as defined by stressMask",
       "inherited_from": "TriaxialStressController"
     },
     {
@@ -364,21 +364,21 @@
       "name": "maxMultiplier",
       "type": "float",
       "default": "1.001",
-      "description": "max multiplier of diameters during internal compaction (initial fast increase -",
+      "description": "max multiplier of diameters during internal compaction (initial fast increase - finalMaxMultiplier is used in a second stage)",
       "inherited_from": "TriaxialStressController"
     },
     {
       "name": "finalMaxMultiplier",
       "type": "float",
       "default": "1.00001",
-      "description": "max multiplier of diameters during internal compaction (secondary precise adjustment -",
+      "description": "max multiplier of diameters during internal compaction (secondary precise adjustment - maxMultiplier is used in the initial stage)",
       "inherited_from": "TriaxialStressController"
     },
     {
       "name": "max_vel",
       "type": "float",
       "default": "1",
-      "description": "Order of magnitude of maximum allowed walls velocity during stress control [m/s]. The corresponding value superseeds the one assigned by the stress controller if the later is higher. max_vel can be set to infinity in many cases, but sometimes helps stabilizing packings. Based on this value, different maxima are computed for each axis based on the dimensions of the sample (while keeping the average value equal to max_vel) so that if each boundary moves at its maximum velocity, the strain rate will be isotropic (see e.g.",
+      "description": "Order of magnitude of maximum allowed walls velocity during stress control [m/s]. The corresponding value superseeds the one assigned by the stress controller if the later is higher. max_vel can be set to infinity in many cases, but sometimes helps stabilizing packings. Based on this value, different maxima are computed for each axis based on the dimensions of the sample (while keeping the average value equal to max_vel) so that if each boundary moves at its maximum velocity, the strain rate will be isotropic (see e.g. max_vel1).",
       "inherited_from": "TriaxialStressController"
     },
     {
@@ -487,7 +487,7 @@
     {
       "name": "max_vel2",
       "type": "float",
-      "default": "1.160966434774019e-28",
+      "default": "",
       "description": "Order of magnitude of maximum velocity during stress control for boundaries normal to axis 1, see max_vel |ycomp|",
       "no_save": true,
       "inherited_from": "TriaxialStressController"
@@ -495,7 +495,7 @@
     {
       "name": "max_vel3",
       "type": "float",
-      "default": "4.312660857655159e-96",
+      "default": "",
       "description": "Order of magnitude of maximum velocity during stress control for boundaries normal to axis 2, see max_vel |ycomp|",
       "no_save": true,
       "inherited_from": "TriaxialStressController"

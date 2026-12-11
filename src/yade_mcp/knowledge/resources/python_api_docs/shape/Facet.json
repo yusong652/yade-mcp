@@ -14,7 +14,7 @@
       "name": "normal",
       "type": "Vector3",
       "default": "Vector3r(NaN,NaN,NaN)",
-      "description": "Facet's normal $ vec n$ (in local coordinate system) oriented towards $ vec{e_0} times vec {e_1}$ with $ vec {e_0} = vec{V_0V_1}$, $ vec {e_1} = vec{V_1V_2}$ and $ vec {V_i}$ the",
+      "description": "Facet's normal $ vec n$ (in local coordinate system) oriented towards $ vec{e_0} times vec {e_1}$ with $ vec {e_0} = vec{V_0V_1}$, $ vec {e_1} = vec{V_1V_2}$ and $ vec {V_i}$ the vertices",
       "read_only": true,
       "no_save": true
     },

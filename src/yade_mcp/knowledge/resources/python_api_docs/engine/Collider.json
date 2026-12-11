@@ -15,7 +15,7 @@
       "name": "avoidSelfInteractionMask",
       "type": "mask_t",
       "default": "0",
-      "description": "This mask is used to avoid the interactions inside a group of particles. To do so, the particles must have the exact same mask and that mask should have one bit in common with this"
+      "description": "This mask is used to avoid the interactions inside a group of particles. To do so, the particles must have the exact same mask and that mask should have one bit in common with this avoidSelfInteractionMask as for their binary representations."
     },
     {
       "name": "dead",

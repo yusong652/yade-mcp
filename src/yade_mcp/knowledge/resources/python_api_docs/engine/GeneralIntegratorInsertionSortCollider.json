@@ -50,7 +50,7 @@
       "name": "verletDist",
       "type": "float",
       "default": "((void)\"Automatically initialized\",-.5)",
-      "description": "Length by which to enlarge particle bounds, to avoid running collider at every step. Stride disabled if zero. Negative value will trigger automatic computation, so that the real value will be *verletDist* \u00d7 minimum spherical particle radius; if there are no spherical particles, it will be disabled. The actual length added to one bound can be only a fraction of verletDist when",
+      "description": "Length by which to enlarge particle bounds, to avoid running collider at every step. Stride disabled if zero. Negative value will trigger automatic computation, so that the real value will be *verletDist* \u00d7 minimum spherical particle radius; if there are no spherical particles, it will be disabled. The actual length added to one bound can be only a fraction of verletDist when targetInterv is > 0.",
       "inherited_from": "InsertionSortCollider"
     },
     {
@@ -94,7 +94,7 @@
       "name": "keepListsShort",
       "type": "bool",
       "default": "false",
-      "description": "if true remove bounds of non-existent or unbounded bodies from the lists (auto-updated); turned true automatically in MPI mode and if bodies are erased with",
+      "description": "if true remove bounds of non-existent or unbounded bodies from the lists (auto-updated); turned true automatically in MPI mode and if bodies are erased with BodyContainer.enableRedirection=True.",
       "read_only": true,
       "inherited_from": "InsertionSortCollider"
     },
@@ -143,7 +143,7 @@
       "name": "avoidSelfInteractionMask",
       "type": "mask_t",
       "default": "0",
-      "description": "This mask is used to avoid the interactions inside a group of particles. To do so, the particles must have the exact same mask and that mask should have one bit in common with this",
+      "description": "This mask is used to avoid the interactions inside a group of particles. To do so, the particles must have the exact same mask and that mask should have one bit in common with this avoidSelfInteractionMask as for their binary representations.",
       "inherited_from": "Collider"
     },
     {
@@ -197,7 +197,7 @@
       "name": "dumpBounds",
       "args": [],
       "returns": "tuple",
-      "description": "Return representation of the internal sort data. The format is ([...],[...],[...]) for 3 axes, where each ... is a list of entries (bounds). The entry is a tuple with the fllowing items:",
+      "description": "Return representation of the internal sort data. The format is ([...],[...],[...]) for 3 axes, where each ... is a list of entries (bounds). The entry is a tuple with the fllowing items: * coordinate (float) * body id (int), but negated for negative bounds * period numer (int), if the collider is in the periodic regime.",
       "inherited_from": "InsertionSortCollider"
     },
     {

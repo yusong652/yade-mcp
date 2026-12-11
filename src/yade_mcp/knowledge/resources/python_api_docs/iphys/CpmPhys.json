@@ -173,7 +173,7 @@
     {
       "name": "sigmaN",
       "type": "float",
-      "default": "",
+      "default": "0.0",
       "description": "Current normal stress (auto-updated)",
       "read_only": true,
       "no_save": true

@@ -116,7 +116,7 @@
       "name": "radiusMean",
       "type": "float",
       "default": "-1",
-      "description": "Mean radius. If negative (default), autocomputed to as a function of box size and"
+      "description": "Mean radius. If negative (default), autocomputed to as a function of box size and numberOfGrains"
     },
     {
       "name": "sphereYoungModulus",
@@ -140,7 +140,7 @@
       "name": "compactionFrictionDeg",
       "type": "float",
       "default": "sphereFrictionDeg",
-      "description": "Friction angle [\u00b0] of spheres during compaction (different values result in different porosities)]. This value is overridden by"
+      "description": "Friction angle [\u00b0] of spheres during compaction (different values result in different porosities)]. This value is overridden by sphereFrictionDeg before triaxial testing."
     },
     {
       "name": "boxYoungModulus",
@@ -218,7 +218,7 @@
       "name": "sigmaLateralConfinement",
       "type": "float",
       "default": "-50000",
-      "description": "Lateral stress during triaxial loading (< 0 for classical compressive cases). An isotropic unloading is performed if the value is not equal to"
+      "description": "Lateral stress during triaxial loading (< 0 for classical compressive cases). An isotropic unloading is performed if the value is not equal to sigmaIsoCompaction."
     },
     {
       "name": "timeStepUpdateInterval",

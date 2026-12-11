@@ -132,7 +132,7 @@
       "name": "radius",
       "type": "float",
       "default": "NaN",
-      "description": "Contact radius (only computed with",
+      "description": "Contact radius (only computed with calcEnergy)",
       "inherited_from": "MindlinPhys"
     },
     {
@@ -181,7 +181,7 @@
       "name": "prevU",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": "Previous local displacement; only used with",
+      "description": "Previous local displacement; only used with Law2_L3Geom_FrictPhys_HertzMindlin.",
       "inherited_from": "MindlinPhys"
     },
     {

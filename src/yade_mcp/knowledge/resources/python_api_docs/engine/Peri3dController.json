@@ -40,7 +40,7 @@
       "name": "goal",
       "type": "Vector6",
       "default": "(0, 0, 0, 0, 0, 0)",
-      "description": "Goal state; only the upper triangular matrix is considered; each component is either prescribed stress or strain, depending on"
+      "description": "Goal state; only the upper triangular matrix is considered; each component is either prescribed stress or strain, depending on stressMask."
     },
     {
       "name": "stressMask",
@@ -82,37 +82,37 @@
       "name": "yyPath",
       "type": "list[Vector2]",
       "default": "vector<Vector2r>(1,Vector2r::Ones())",
-      "description": "Time function for yy direction, see"
+      "description": "Time function for yy direction, see xxPath"
     },
     {
       "name": "zzPath",
       "type": "list[Vector2]",
       "default": "vector<Vector2r>(1,Vector2r::Ones())",
-      "description": "Time function for zz direction, see"
+      "description": "Time function for zz direction, see xxPath"
     },
     {
       "name": "yzPath",
       "type": "list[Vector2]",
       "default": "vector<Vector2r>(1,Vector2r::Ones())",
-      "description": "Time function for yz direction, see"
+      "description": "Time function for yz direction, see xxPath"
     },
     {
       "name": "zxPath",
       "type": "list[Vector2]",
       "default": "vector<Vector2r>(1,Vector2r::Ones())",
-      "description": "Time function for zx direction, see"
+      "description": "Time function for zx direction, see xxPath"
     },
     {
       "name": "xyPath",
       "type": "list[Vector2]",
       "default": "vector<Vector2r>(1,Vector2r::Ones())",
-      "description": "Time function for xy direction, see"
+      "description": "Time function for xy direction, see xxPath"
     },
     {
       "name": "maxStrainRate",
       "type": "float",
       "default": "1e3",
-      "description": "Maximal absolute value of strain rate (both normal and shear components of"
+      "description": "Maximal absolute value of strain rate (both normal and shear components of strain)"
     },
     {
       "name": "maxStrain",

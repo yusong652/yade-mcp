@@ -33,7 +33,7 @@
       "name": "vDeleted",
       "type": "float",
       "default": "0",
-      "description": "Volume of deleted spheres (clumps not counted, in that case check"
+      "description": "Volume of deleted spheres (clumps not counted, in that case check mDeleted)"
     },
     {
       "name": "mask",

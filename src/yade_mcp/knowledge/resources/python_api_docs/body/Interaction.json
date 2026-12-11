@@ -22,7 +22,7 @@
       "name": "iterMadeReal",
       "type": "int",
       "default": "-1",
-      "description": "Step number at which the interaction was fully (in the sense of geom and phys) created. (Should be touched only by"
+      "description": "Step number at which the interaction was fully (in the sense of geom and phys) created. (Should be touched only by IPhysDispatcher and InteractionLoop, therefore they are made friends of Interaction"
     },
     {
       "name": "geom",

@@ -8,25 +8,25 @@
       "name": "neverErase",
       "type": "bool",
       "default": "false",
-      "description": "Keep interactions even if particles go away from each other (only in case another constitutive law is in the scene, e.g."
+      "description": "Keep interactions even if particles go away from each other (only in case another constitutive law is in the scene, e.g. Law2_ScGeom_CapillaryPhys_Capillarity)"
     },
     {
       "name": "always_use_moment_law",
       "type": "bool",
       "default": "false",
-      "description": "If false, compute moments only for cohesive contacts, broken contacts will have only normal and shear forces. If true, compute bending/twisting moments at all contacts and use the frictional coefficients"
+      "description": "If false, compute moments only for cohesive contacts, broken contacts will have only normal and shear forces. If true, compute bending/twisting moments at all contacts and use the frictional coefficients etaRoll and etaTwist to define the strength of the broken contacts."
     },
     {
       "name": "shear_creep",
       "type": "bool",
       "default": "false",
-      "description": "activate creep on the shear force, using"
+      "description": "activate creep on the shear force, using creep_viscosity."
     },
     {
       "name": "twist_creep",
       "type": "bool",
       "default": "false",
-      "description": "activate creep on the twisting moment, using"
+      "description": "activate creep on the twisting moment, using creep_viscosity."
     },
     {
       "name": "creep_viscosity",

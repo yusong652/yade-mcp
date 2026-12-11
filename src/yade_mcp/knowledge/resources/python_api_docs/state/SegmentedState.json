@@ -20,7 +20,7 @@
       "name": "segmentArea",
       "type": "float",
       "default": "0",
-      "description": "Area of one segment of the body (unit is $1000^2$ smaller than surface unit of the simulation, see",
+      "description": "Area of one segment of the body (unit is $1000^2$ smaller than surface unit of the simulation, see coatingThickness for explanation).",
       "read_only": true
     },
     {
@@ -34,7 +34,7 @@
       "name": "allowMatExchange",
       "type": "bool",
       "default": "true",
-      "description": "If true, material can be exchanged between bodies.This condition needs to be true for material exchange, but also body state needs to be initialized with"
+      "description": "If true, material can be exchanged between bodies.This condition needs to be true for material exchange, but also body state needs to be initialized with SegmentedStateUpdater."
     },
     {
       "name": "se3",
@@ -68,7 +68,7 @@
       "name": "angMom",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": "Current angular momentum",
+      "description": "Current angular momentum (about body center)",
       "inherited_from": "State"
     },
     {

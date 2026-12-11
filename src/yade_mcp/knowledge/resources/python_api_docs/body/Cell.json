@@ -60,7 +60,7 @@
       "name": "velGradChanged",
       "type": "bool",
       "default": "false",
-      "description": "true when velGrad has been changed manually (see also",
+      "description": "true when velGrad has been changed manually (see also Cell.nextVelGrad)",
       "read_only": true
     },
     {

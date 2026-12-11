@@ -62,7 +62,7 @@
       "name": "gravity",
       "type": "Vector3",
       "default": "Vector3r(0,-9.81,0)",
-      "description": "vector corresponding to used gravity (if"
+      "description": "vector corresponding to used gravity (if gravApplied) [$m/s^2$]"
     },
     {
       "name": "timeStepUpdateInterval",
