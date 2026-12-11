@@ -77,3 +77,30 @@ def test_hand_authored_search_keywords_survive_a_refresh(scraper, tmp_path, monk
 
     refreshed = scraper.json.loads(path.read_text(encoding="utf-8"))
     assert refreshed["functions"][0]["search_keywords"] == ["create particle"]
+
+
+def test_default_holding_a_memory_address_is_dropped(scraper):
+    class Engine:
+        def __repr__(self):
+            return "<ForceResetter instance at 0x555556a7f2c0>"
+
+    assert scraper._repr_default([Engine()]) == ""
+    assert scraper._repr_default(0.5) == "0.5"
+
+
+def test_method_argument_default_loses_its_memory_address(scraper):
+    doc = (
+        "\ncountIntsWith( (Subdomain)arg1, (int)body, (Scene)scene=<Scene instance at 0x38e167d0>) -> int :\n    Count."
+    )
+    parsed = scraper._parse_method_doc(doc)
+    assert parsed["args"][-1]["default"] == "<Scene instance at 0x...>"
+
+
+def test_scene_tags_default_does_not_record_who_ran_the_scrape(scraper):
+    class Scene:
+        tags = property(doc="Tags. :ydefault:`` :yattrtype:`vector<string>` :yattrflags:`0` ")
+
+    live = {"tags": ["author=someone~(someone@somehost)", "isoTime=20261211T213719"]}
+    attr = scraper._extract_attr_from_descriptor("tags", Scene, Scene.__dict__["tags"], Scene, live, None)
+    assert "someone" not in attr["default"]
+    assert "isoTime" not in attr["default"]

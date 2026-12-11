@@ -43,7 +43,7 @@
     {
       "name": "realtime",
       "type": "float",
-      "default": "66.515",
+      "default": "",
       "description": "Return clock (human world) time the simulation has been running."
     },
     {
@@ -91,7 +91,7 @@
     {
       "name": "engines",
       "type": "list",
-      "default": "[<PyRunner instance at 0x5555572cb280>, <ForceResetter instance at 0x555556a7...",
+      "default": "",
       "description": "List of engines in the simulation (corresponds to Scene::engines in C++ source code)."
     },
     {

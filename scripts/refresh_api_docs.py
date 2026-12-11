@@ -207,6 +207,18 @@ def _clean_default(raw):
 
 
 _GARBAGE_EXP = re.compile(r"e[+-]\d{3,}")
+_MEMORY_ADDRESS = re.compile(r"\bat 0x[0-9a-f]+")
+
+# Attributes whose value on a fresh instance describes the scrape itself
+# (who ran it, on which host, for how long, with which engines loaded)
+# or is uninitialised memory — not a default worth documenting. Keyed by
+# (defining class, attribute).
+_SCRAPE_DEPENDENT_ATTRS = {
+    ("Scene", "tags"),  # author=user~(user@host), isoTime, id
+    ("Omega", "realtime"),
+    ("Omega", "engines"),
+    ("MPIBodyContainer", "subdomainRank"),
+}
 
 
 def _looks_like_uninitialised(r):
@@ -232,6 +244,9 @@ def _repr_default(v):
     if r.startswith("<") and r.endswith(">"):
         return ""
     if _looks_like_uninitialised(r):
+        return ""
+    # A live object's repr carries its address, different on every run.
+    if _MEMORY_ADDRESS.search(r):
         return ""
     if len(r) > 80:
         r = r[:77] + "..."
@@ -308,7 +323,7 @@ def _parse_method_doc(raw):
             "type": _py_type(am.group("type")) or am.group("type"),
         }
         if am.group("default"):
-            entry["default"] = am.group("default").strip()
+            entry["default"] = _MEMORY_ADDRESS.sub("at 0x...", am.group("default").strip())
         args.append(entry)
     # Drop the boost.python self-arg (first param is the class instance).
     if args and args[0]["name"] in ("arg1", "self"):
@@ -400,6 +415,8 @@ def _extract_attr_from_descriptor(name, klass, descr, cls, dict_defaults, inst):
     if not py_type or py_type == "auto":
         py_type = _ATTR_TYPE_HINTS.get(name, "auto")
 
+    if (klass.__name__, name) in _SCRAPE_DEPENDENT_ATTRS:
+        default = ""
     default = _normalise_default(default, py_type)
 
     attr = {

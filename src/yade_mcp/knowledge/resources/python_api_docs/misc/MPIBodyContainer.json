@@ -13,7 +13,7 @@
     {
       "name": "subdomainRank",
       "type": "int",
-      "default": "-400435728",
+      "default": "",
       "description": "origin rank of this container",
       "no_save": true
     }

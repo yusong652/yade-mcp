@@ -310,7 +310,7 @@
         {
           "name": "someSubDomain",
           "type": "Scene",
-          "default": "<Scene instance at 0x555555f809e0>"
+          "default": "<Scene instance at 0x...>"
         }
       ],
       "returns": "int",
