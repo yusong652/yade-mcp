@@ -31,6 +31,10 @@ def register(mcp: FastMCP) -> None:
         REPL to inspect simulation state in real time — no need to
         pre-script print statements.
 
+        While a simulation is running, the snippet holds it at a step
+        boundary: O.run(), O.wait(), O.reset(), O.load() and similar
+        calls are refused there. Stop the simulation first.
+
         Typical uses:
         - Query simulation state: O.bodies count, current iteration
         - Create/modify bodies, engines, interactions
