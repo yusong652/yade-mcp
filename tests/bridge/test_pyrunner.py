@@ -64,6 +64,9 @@ class FakeOmega:
     def reset(self):
         self.calls.append("reset")
 
+    def resetAllScenes(self):
+        self.calls.append("resetAllScenes")
+
     def load(self, fileName, quiet=False):
         self.calls.append("load")
 
@@ -178,16 +181,26 @@ class TestHooksWhileHolding:
         fake_yade.load("x.yade", quiet=True)
         fake_yade.wait()
         fake_yade.pause()
-        assert fake_yade.calls == ["reset", "load", "wait", "pause"]
+        assert fake_yade.calls == ["resetAllScenes", "reset", "load", "wait", "pause"]
 
-    def test_pause_gives_up_the_hold_then_pauses(self, fake_yade):
+    def test_reset_stops_the_simulation_without_the_gil_first(self, fake_yade):
+        # O.resetAllScenes() waits for the running step with the GIL released;
+        # O.reset() itself keeps it, which deadlocks against any PyRunner.
+        installPyrunner(logging.getLogger("test"))
+        fake_yade.reset()
+        fake_yade.resetAllScenes()
+        assert fake_yade.calls == ["resetAllScenes", "reset", "resetAllScenes"]
+
+    def test_pause_keeps_the_hold(self, fake_yade):
+        # O.pause() does not wait, so it goes through; the hold stays until
+        # the snippet ends, and an O.reset() after it is still refused.
         installPyrunner(logging.getLogger("test"))
         with holdSim(acquireTimeoutS=0.01):
-            assert snippetHoldsSim()
             fake_yade.pause()
-            assert not snippetHoldsSim()
-            fake_yade.reset()  # no hold any more: goes through
-        assert fake_yade.calls == ["pause", "reset"]
+            assert snippetHoldsSim()
+            with pytest.raises(RuntimeError, match=r"^O\.reset\(\) refused"):
+                fake_yade.reset()
+        assert fake_yade.calls == ["pause"]
 
     def test_second_install_does_not_stack_hooks(self, fake_yade):
         installPyrunner(logging.getLogger("test"))
