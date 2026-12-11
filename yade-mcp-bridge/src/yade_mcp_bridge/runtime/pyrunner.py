@@ -11,7 +11,8 @@ into Python each step to check:
 
 A hook around ``O.run()`` keeps the engine installed, re-injecting it before
 every run so it survives ``O.reset()`` and user scripts that reassign
-``O.engines``.
+``O.engines``. Further hooks keep a snippet that holds the cycle from waiting
+on that same cycle (``O.reset()``, ``O.load()``, ``O.pause()``, ...).
 """
 
 from .backgroundRun import isBackgroundRun, markBackgroundRun
@@ -26,6 +27,21 @@ _TICK_NAME = "_mcpPyrunnerTick"
 _PYRUNNER_COMMAND = (
     f'globals().get("{_TICK_NAME}", lambda: None)()'
     "  # yade-mcp bridge tick: a no-op without the bridge; re-added before every O.run()"
+)
+
+# Omega methods that wait for the running simulation to stop before they act
+# (yadeWrapper.cpp: OMEGA.stop() or a wait loop). Refused in a snippet that is
+# holding that simulation.
+_REFUSED_WHILE_HOLDING = (
+    "reset",
+    "resetThisScene",
+    "resetCurrentScene",
+    "resetAllScenes",
+    "load",
+    "loadTmp",
+    "reload",
+    "stringToScene",
+    "wait",
 )
 
 
@@ -50,6 +66,7 @@ def installPyrunner(logger):
         getCurrentTask,
         holdIfWanted,
         isTaskInterruptRequested,
+        releaseHold,
         snippetHoldsSim,
     )
 
@@ -166,6 +183,38 @@ def installPyrunner(logger):
 
         _hookedRun._mcp_hooked = True
         O.run = _hookedRun
+
+    # A snippet holding the cycle must not wait for that cycle to stop: the
+    # cycle is waiting for the snippet. O.reset() even waits with the GIL
+    # held, which freezes the whole bridge for good.
+    def _hookWhileHolding(name, onHold):
+        original = getattr(O, name, None)
+        if original is None or getattr(original, "_mcp_hooked", False):
+            return
+
+        def _hooked(*args, **kwargs):
+            if snippetHoldsSim():
+                onHold(name)
+            return original(*args, **kwargs)
+
+        _hooked._mcp_hooked = True
+        setattr(O, name, _hooked)
+
+    def _refuse(name):
+        raise RuntimeError(
+            f"O.{name}() refused: execute_code is holding the running "
+            f"simulation frozen for a consistent read/edit, and O.{name}() "
+            "waits for that simulation to stop. Stop it first — "
+            "yade_interrupt_task for a task, O.pause() for a run started at "
+            f"the console — then call O.{name}() in a new execute_code."
+        )
+
+    for _name in _REFUSED_WHILE_HOLDING:
+        _hookWhileHolding(_name, _refuse)
+
+    # O.pause() is the way out named above, so it has to work under a hold:
+    # give the hold up, then pause.
+    _hookWhileHolding("pause", lambda name: releaseHold())
 
     try:
         # Idempotent inject: add-if-missing (a second installPyrunner won't

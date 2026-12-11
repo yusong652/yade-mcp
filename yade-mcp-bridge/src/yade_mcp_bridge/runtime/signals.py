@@ -136,6 +136,23 @@ def snippetHoldsSim():
     return bool(getattr(_holdLocal, "active", False))
 
 
+def releaseHold():
+    """Snippet side: let the held cycle go before the snippet ends.
+
+    For a snippet about to stop the simulation it is holding (``O.pause()``):
+    the stop waits for the cycle to finish its step, and the cycle waits here
+    for the snippet, so the hold has to go first. Returns True if this thread
+    was holding. The rest of the snippet runs without a hold; ``holdSim``'s own
+    exit stays safe to run afterwards.
+    """
+    if not snippetHoldsSim():
+        return False
+    _holdLocal.active = False
+    _holdWanted.clear()
+    _snippetReleased.set()
+    return True
+
+
 @contextlib.contextmanager
 def holdSim(acquireTimeoutS=2.0, maxHoldS=None):
     """Snippet side: hold the sim cycle for a consistent snapshot.

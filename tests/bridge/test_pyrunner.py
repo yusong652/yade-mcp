@@ -13,6 +13,7 @@ from yade_mcp_bridge.runtime.pyrunner import (
     installPyrunner,
     isBridgePyrunnerCommand,
 )
+from yade_mcp_bridge.runtime.signals import holdSim, snippetHoldsSim
 
 # Command string written by bridge <= 0.10.0 into saved scenes.
 LEGACY_COMMAND = "_mcpPyrunnerTick()  # mcp bridge: DO NOT MODIFY"
@@ -44,6 +45,7 @@ class FakeOmega:
     def __init__(self):
         self._engines = []
         self.runCalls = 0
+        self.calls = []
 
     @property
     def engines(self):
@@ -57,7 +59,16 @@ class FakeOmega:
         self.runCalls += 1
 
     def pause(self):
-        pass
+        self.calls.append("pause")
+
+    def reset(self):
+        self.calls.append("reset")
+
+    def load(self, fileName, quiet=False):
+        self.calls.append("load")
+
+    def wait(self):
+        self.calls.append("wait")
 
 
 def commands(omega):
@@ -142,3 +153,48 @@ class TestInstall:
     def test_binds_tick_into_main(self, fake_yade):
         installPyrunner(logging.getLogger("test"))
         assert callable(getattr(sys.modules["__main__"], pyrunner._TICK_NAME))
+
+
+class TestHooksWhileHolding:
+    """A snippet that holds the cycle must not wait for that cycle to stop:
+    O.reset() under a hold froze the whole bridge (the cycle waits for the
+    snippet, the reset waits for the cycle, with the GIL held)."""
+
+    @pytest.mark.parametrize("call", [lambda o: o.reset(), lambda o: o.load("x.yade"), lambda o: o.wait()])
+    def test_refused_while_holding(self, fake_yade, call):
+        installPyrunner(logging.getLogger("test"))
+        with holdSim(acquireTimeoutS=0.01), pytest.raises(RuntimeError, match=r"refused.*yade_interrupt_task"):
+            call(fake_yade)
+        assert fake_yade.calls == []  # never reached the engine
+
+    def test_error_names_the_call(self, fake_yade):
+        installPyrunner(logging.getLogger("test"))
+        with holdSim(acquireTimeoutS=0.01), pytest.raises(RuntimeError, match=r"^O\.reset\(\) refused"):
+            fake_yade.reset()
+
+    def test_passes_through_without_a_hold(self, fake_yade):
+        installPyrunner(logging.getLogger("test"))
+        fake_yade.reset()
+        fake_yade.load("x.yade", quiet=True)
+        fake_yade.wait()
+        fake_yade.pause()
+        assert fake_yade.calls == ["reset", "load", "wait", "pause"]
+
+    def test_pause_gives_up_the_hold_then_pauses(self, fake_yade):
+        installPyrunner(logging.getLogger("test"))
+        with holdSim(acquireTimeoutS=0.01):
+            assert snippetHoldsSim()
+            fake_yade.pause()
+            assert not snippetHoldsSim()
+            fake_yade.reset()  # no hold any more: goes through
+        assert fake_yade.calls == ["pause", "reset"]
+
+    def test_second_install_does_not_stack_hooks(self, fake_yade):
+        installPyrunner(logging.getLogger("test"))
+        hooked = fake_yade.reset
+        installPyrunner(logging.getLogger("test"))
+        assert fake_yade.reset is hooked
+
+    def test_skips_methods_this_yade_lacks(self, fake_yade):
+        installPyrunner(logging.getLogger("test"))
+        assert not hasattr(fake_yade, "stringToScene")

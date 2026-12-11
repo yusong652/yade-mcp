@@ -199,6 +199,28 @@ class TestSimHoldRendezvous:
             assert snippetHoldsSim() is True
         assert snippetHoldsSim() is False
 
+    def test_release_hold_resumes_cycle_before_the_snippet_ends(self):
+        from yade_mcp_bridge.runtime.signals import holdSim, releaseHold, snippetHoldsSim
+
+        assert releaseHold() is False  # nothing held
+
+        state, t = self._spawn_cycle()
+        try:
+            with holdSim() as held:
+                assert held is True
+                frozen = state["count"]
+                assert releaseHold() is True
+                assert snippetHoldsSim() is False
+                time.sleep(0.05)
+                assert state["count"] > frozen  # cycle runs again inside the with
+                assert releaseHold() is False  # idempotent
+            time.sleep(0.02)
+            after = state["count"]
+            time.sleep(0.02)
+            assert state["count"] > after  # and keeps running after the exit
+        finally:
+            self._stop_cycle(state, t)
+
     def test_hold_releases_cycle_on_exception(self):
         from yade_mcp_bridge.runtime.signals import holdSim
 
