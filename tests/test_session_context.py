@@ -76,10 +76,7 @@ class TestUnannouncedSession:
         old.json.return_value = {"ok": True, "version": "0.10.2", "runtime_mode": "gui"}
         client = _client_answering(old)
 
-        assert ctx_module._format_session(await client.unannounced_session()) == {
-            "description": ctx_module._format_session({})["description"],
-            "mode": "gui",
-        }
+        assert ctx_module._format_session(await client.unannounced_session()) == {"mode": "gui"}
         assert await client.unannounced_session() is None
 
 
@@ -87,7 +84,7 @@ class TestSessionInContext:
     def test_format_keeps_the_four_facts_and_drops_bridge_internals(self):
         formatted = ctx_module._format_session(_health().json())
 
-        assert {k: v for k, v in formatted.items() if k != "description"} == {
+        assert formatted == {
             "yade_version": "20261209",
             "threads": 1,
             "logical_cpus": 24,

@@ -65,14 +65,7 @@ def with_context(func: Callable[..., Awaitable[dict[str, Any]]]) -> Callable[...
 def _format_session(health: dict[str, Any]) -> dict[str, Any]:
     """Pick the facts an agent should know about the YADE process before working in it."""
     session = health.get("session") or {}
-    formatted: dict[str, Any] = {
-        "description": (
-            "The YADE process behind the bridge. Reported once; fixed until YADE is restarted. "
-            "threads = OpenMP threads YADE was started with (yade -jN, default 1), "
-            "logical_cpus = CPUs available to it, mode = gui (Qt session) or console (headless), "
-            "cwd = its working directory, on its own filesystem."
-        ),
-    }
+    formatted: dict[str, Any] = {}
     for key in ("yade_version", "threads", "logical_cpus"):
         if session.get(key) is not None:
             formatted[key] = session[key]
