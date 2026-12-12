@@ -1,6 +1,6 @@
 {
   "name": "Gl1_Polyhedra",
-  "category": "engines",
+  "category": "functor",
   "parent": "GlShapeFunctor",
   "description": "Renders Polyhedra object",
   "attributes": [

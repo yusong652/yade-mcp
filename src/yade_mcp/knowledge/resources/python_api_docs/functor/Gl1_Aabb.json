@@ -1,6 +1,6 @@
 {
   "name": "Gl1_Aabb",
-  "category": "engines",
+  "category": "functor",
   "parent": "GlBoundFunctor",
   "description": "Render Axis-aligned bounding box (Aabb).",
   "attributes": [

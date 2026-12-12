@@ -1,6 +1,6 @@
 {
   "name": "Shape",
-  "category": "shapes",
+  "category": "shape",
   "parent": "Serializable",
   "description": "Geometry of a body",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "PolyhedraPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "FrictPhys",
   "description": "Simple elastic material with friction for volumetric constitutive laws",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "Ip2_CohFrictMatSeg_CohFrictMatSeg_CohFrictPhys",
-  "category": "engines",
+  "category": "functor",
   "parent": "IPhysFunctor",
   "description": "This is a version of Ip2 to be used with CohFrictMatSeg (material with coating thickness-dependent properties). It generates cohesive-frictional interactions with moments, used in the contact law Law2_ScGeom6D_CohFrictPhys_CohesionMoment. For details regarding the computation of cohesion, twisting, bending, etc. please refer to Ip2_CohFrictMat_CohFrictMat_CohFrictPhys.",
   "attributes": [

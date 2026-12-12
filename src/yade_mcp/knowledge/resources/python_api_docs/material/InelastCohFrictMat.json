@@ -1,6 +1,6 @@
 {
   "name": "InelastCohFrictMat",
-  "category": "materials",
+  "category": "material",
   "parent": "FrictMat",
   "description": "",
   "attributes": [

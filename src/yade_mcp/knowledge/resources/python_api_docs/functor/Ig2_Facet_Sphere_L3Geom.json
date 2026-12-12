@@ -1,6 +1,6 @@
 {
   "name": "Ig2_Facet_Sphere_L3Geom",
-  "category": "engines",
+  "category": "functor",
   "parent": "Ig2_Sphere_Sphere_L3Geom",
   "description": "Incrementally compute L3Geom for contact between Facet and Sphere. Uses attributes of Ig2_Sphere_Sphere_L3Geom.",
   "attributes": [

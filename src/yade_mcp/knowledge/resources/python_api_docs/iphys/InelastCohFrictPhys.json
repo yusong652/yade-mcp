@@ -1,6 +1,6 @@
 {
   "name": "InelastCohFrictPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "RotStiffFrictPhys",
   "description": "",
   "attributes": [

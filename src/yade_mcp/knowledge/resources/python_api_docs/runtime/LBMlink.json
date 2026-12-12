@@ -1,6 +1,6 @@
 {
   "name": "LBMlink",
-  "category": "engines",
+  "category": "runtime",
   "parent": "Serializable",
   "description": "Link class for Lattice Boltzmann Method",
   "attributes": [

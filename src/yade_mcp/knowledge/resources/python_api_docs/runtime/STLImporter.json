@@ -1,6 +1,6 @@
 {
   "name": "STLImporter",
-  "category": "engines",
+  "category": "runtime",
   "parent": "instance",
   "description": "",
   "attributes": [],

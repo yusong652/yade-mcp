@@ -1,6 +1,6 @@
 {
   "name": "Law2_ScGeom_MindlinPhys_MindlinDeresiewitz",
-  "category": "interactions",
+  "category": "functor",
   "parent": "LawFunctor",
   "description": "Hertz-Mindlin contact law with partial slip solution, as described in (Thornton1991).",
   "attributes": [

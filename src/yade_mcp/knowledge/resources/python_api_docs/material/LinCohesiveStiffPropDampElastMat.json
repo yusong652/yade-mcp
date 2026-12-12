@@ -1,6 +1,6 @@
 {
   "name": "LinCohesiveStiffPropDampElastMat",
-  "category": "materials",
+  "category": "material",
   "parent": "LinCohesiveElasticMaterial",
   "description": "Elastic material with Rayleigh Damping.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "Box",
-  "category": "shapes",
+  "category": "shape",
   "parent": "Shape",
   "description": "Box (cuboid) particle geometry. (Avoid using in new code, prefer Facet instead.)",
   "attributes": [

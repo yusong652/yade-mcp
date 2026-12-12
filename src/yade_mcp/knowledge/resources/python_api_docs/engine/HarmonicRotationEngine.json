@@ -1,6 +1,6 @@
 {
   "name": "HarmonicRotationEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "RotationEngine",
   "description": "This engine implements the harmonic-rotation oscillation of bodies, see also the dynamics of harmonic motion (http://en.wikipedia.org/wiki/Simple_harmonic_motion#Dynamics_of_simple_harmonic_motion) ; please, set dynamic=False for bodies, droven by this engine, otherwise amplitude will be 2x more, than awaited.",
   "attributes": [

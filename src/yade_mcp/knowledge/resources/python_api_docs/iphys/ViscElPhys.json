@@ -1,6 +1,6 @@
 {
   "name": "ViscElPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "FrictPhys",
   "description": "IPhys to describe a visco-elastic(-plastic) behaviour, with also possibility for rolling resistance. Used with Law2_ScGeom_ViscElPhys_Basic.",
   "attributes": [

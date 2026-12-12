@@ -1,6 +1,6 @@
 {
   "name": "Scene",
-  "category": "engines",
+  "category": "runtime",
   "parent": "Serializable",
   "description": "Object comprising a stand-alone simulation.",
   "attributes": [

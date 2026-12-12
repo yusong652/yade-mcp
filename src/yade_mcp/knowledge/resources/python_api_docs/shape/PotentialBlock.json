@@ -1,6 +1,6 @@
 {
   "name": "PotentialBlock",
-  "category": "shapes",
+  "category": "shape",
   "parent": "Shape",
   "description": "Geometry of PotentialBlock.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "Bo1_FluidDomainBbox_Aabb",
-  "category": "engines",
+  "category": "functor",
   "parent": "BoundFunctor",
   "description": "creates/updates an Aabb of a FluidDomainBbox.",
   "attributes": [

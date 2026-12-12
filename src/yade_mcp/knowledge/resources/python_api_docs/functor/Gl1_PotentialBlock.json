@@ -1,6 +1,6 @@
 {
   "name": "Gl1_PotentialBlock",
-  "category": "engines",
+  "category": "functor",
   "parent": "GlShapeFunctor",
   "description": "Renders PotentialBlock object",
   "attributes": [

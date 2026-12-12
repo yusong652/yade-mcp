@@ -1,6 +1,6 @@
 {
   "name": "Ip2_FrictMat_FrictMat_FrictPhys",
-  "category": "engines",
+  "category": "functor",
   "parent": "IPhysFunctor",
   "description": "Create a FrictPhys from two FrictMats. The compliance of one sphere under point load is defined here as $1/(E.D)$, with $E$ the stiffness of the sphere and $D$ its diameter. The compliance of the contact itself is taken as the sum of compliances from each sphere, i.e. $1/(E_1.D_1)+1/(E_2.D_2)$ in the general case, or $2/(E.D)$ in the special case of equal sizes and equal stiffness. Note that summing compliances is equivalent to summing the harmonic average of stiffnesses. This reasoning is applied in both the normal and the tangential directions (as in e.g. (Scholtes2009a)), hence the general form of the contact stiffness:\n\n$k = \\frac{E_1D_1*E_2D_2}{E_1D_1+E_2D_2}=\\frac{k_1*k_2}{k_1+k_2}$, with $k_i=E_iD_i$.\n\nIn the above equation $E_i$ is taken equal to FrictMat.young of sphere $i$ for the normal stiffness, and FrictMat.young $\\times$ ElastMat.poisson for the shear stiffness. In the case of a contact between a ViscElMat and a FrictMat, be sure to set FrictMat.young and FrictMat.poisson, otherwise the default value will be used.\n\nThe contact friction is defined according to Ip2_FrictMat_FrictMat_FrictPhys.frictAngle (minimum of the two materials by default).",
   "attributes": [

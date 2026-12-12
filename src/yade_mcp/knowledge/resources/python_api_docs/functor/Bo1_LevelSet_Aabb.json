@@ -1,6 +1,6 @@
 {
   "name": "Bo1_LevelSet_Aabb",
-  "category": "engines",
+  "category": "functor",
   "parent": "BoundFunctor",
   "description": "Creates/updates an Aabb of a LevelSet",
   "attributes": [

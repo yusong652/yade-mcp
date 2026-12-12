@@ -1,6 +1,6 @@
 {
   "name": "ViscElMat",
-  "category": "materials",
+  "category": "material",
   "parent": "FrictMat",
   "description": "Material for simple viscoelastic model of contact from analytical solution of a pair spheres interaction problem (Pournin2001) .",
   "attributes": [

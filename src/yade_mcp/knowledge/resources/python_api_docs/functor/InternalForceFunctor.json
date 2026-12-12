@@ -1,6 +1,6 @@
 {
   "name": "InternalForceFunctor",
-  "category": "engines",
+  "category": "functor",
   "parent": "Functor",
   "description": "Functor for creating/updating Body.bound.",
   "attributes": [

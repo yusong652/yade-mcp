@@ -1,6 +1,6 @@
 {
   "name": "ChainedCylinder",
-  "category": "shapes",
+  "category": "shape",
   "parent": "Cylinder",
   "description": "Geometry of a deformable chained cylinder, using geometry Cylinder.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "CapillaryStressRecorder",
-  "category": "engines",
+  "category": "engine",
   "parent": "Recorder",
   "description": "Records information from capillary meniscii on samples submitted to triaxial compressions. Classical sign convention (tension positiv) is used for capillary stresses. -> New formalism needs to be tested!!!",
   "attributes": [

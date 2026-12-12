@@ -1,6 +1,6 @@
 {
   "name": "Material",
-  "category": "materials",
+  "category": "material",
   "parent": "Serializable",
   "description": "Material properties of a body.",
   "attributes": [

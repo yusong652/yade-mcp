@@ -1,6 +1,6 @@
 {
   "name": "Gl1_LevelSet",
-  "category": "engines",
+  "category": "functor",
   "parent": "GlShapeFunctor",
   "description": "Renders LevelSet object",
   "attributes": [

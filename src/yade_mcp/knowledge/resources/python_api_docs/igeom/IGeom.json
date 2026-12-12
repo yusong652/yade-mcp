@@ -1,6 +1,6 @@
 {
   "name": "IGeom",
-  "category": "interactions",
+  "category": "igeom",
   "parent": "Serializable",
   "description": "Geometrical configuration of interaction",
   "attributes": [

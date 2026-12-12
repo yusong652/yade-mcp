@@ -1,6 +1,6 @@
 {
   "name": "AxialGravityEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "FieldApplier",
   "description": "Apply acceleration (independent of distance) directed towards an axis.",
   "attributes": [

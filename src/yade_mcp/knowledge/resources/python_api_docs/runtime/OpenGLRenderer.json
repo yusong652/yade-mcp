@@ -1,6 +1,6 @@
 {
   "name": "OpenGLRenderer",
-  "category": "engines",
+  "category": "runtime",
   "parent": "Serializable",
   "description": "Class responsible for rendering scene on OpenGL devices.",
   "attributes": [

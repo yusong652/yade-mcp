@@ -60,7 +60,9 @@ DOC_ROOT = os.environ.get("YADE_MCP_DOCS_ROOT", "/docs_output")
 _FLAG = re.compile(r":yattrflags:`(\d+)`")
 _TYPE = re.compile(r":yattrtype:`([^`]*)`")
 _DEFAULT = re.compile(r":ydefault:`([^`]*)`")
-_YREF = re.compile(r":yref:`([^<`]*)(?:<[^>`]*>)?([^`\s]*)`")  # label, <target>, stray text ("=True")
+# label, <target>, stray text ("=True"). YADE also writes the role without its
+# first colon (yref:`GridNode`) and with a space before the backtick.
+_YREF = re.compile(r":?\byref:\s?`([^<`]*)(?:<[^>`]*>)?([^`\s]*)`")
 _YUPDATE = re.compile(r"\|yupdate\|")
 _STRIP_MARKERS = re.compile(r"\s*:y(?:default|attrtype|attrflags):`[^`]*`")
 # Broader rST cleanup (after the YADE-specific markers have been handled).
@@ -695,6 +697,11 @@ _HAND_WRITTEN = {
     ("NewtonIntegrator", "exactAsphericalRot"): (
         "Use exact aspherical body rotation integration. More accurate for non-spherical bodies (clumps)."
     ),
+    "ForceContainer": (
+        "Forces and torques acting on bodies, accessed as O.forces. Read them with f(id) and t(id); "
+        "apply your own with addF and addT (for one step, then reset by ForceResetter) or with "
+        "setPermF and setPermT (kept until changed)."
+    ),
     "Omega": "Central simulation controller, accessed as O. Manages scene, bodies, engines, and simulation lifecycle.",
     "State": "Dynamic state of a body: position, velocity, mass, inertia.",
 }
@@ -966,22 +973,6 @@ _TOP_LEVEL_ROOTS = {
 }
 _BODY_LIKE = {"Body", "Cell", "Interaction", "EnergyTracker", "MatchMaker"}
 _RUNTIME_ROOTS = {"Serializable", "Omega"}
-# The per-doc "category" label of each tree, as the existing docs carry it.
-_DOC_CATEGORY = {
-    "engine": "engines",
-    "functor": "engines",
-    "material": "materials",
-    "shape": "shapes",
-    "iphys": "interactions",
-    "igeom": "interactions",
-    "state": "bodies",
-    "body": "bodies",
-    "bound": "bodies",
-    "runtime": "engines",
-    "misc": "engines",
-}
-
-
 def classify(cls):
     """Return (tree category, ancestor chain) of a wrapper class from its MRO.
 
@@ -1188,7 +1179,7 @@ def main(modules=None, classes=True):
             path = os.path.join(DOC_ROOT, category, name + ".json")
             _write_json(
                 path,
-                {"name": name, "category": _DOC_CATEGORY.get(category, "engines"), "parent": cls.__mro__[1].__name__},
+                {"name": name, "category": category, "parent": cls.__mro__[1].__name__},
             )
             new_classes[name] = (category, chain)
             skipped_no_json += 1
@@ -1209,6 +1200,10 @@ def main(modules=None, classes=True):
         try:
             with open(path) as fh:
                 existing = json.load(fh)
+            # The category is the tree the doc sits in: what a browse path
+            # starts with. (Docs used to carry a coarser label of their own,
+            # "engines" for every functor, "bodies" for ForceContainer.)
+            existing["category"] = os.path.basename(os.path.dirname(path))
             new_doc = merge(name, rt_desc, rt_attrs, rt_methods, existing)
             tmp = path + ".tmp"
             with open(tmp, "w") as fh:

@@ -1,6 +1,6 @@
 {
   "name": "Ip2_FrictMatCDM_FrictMatCDM_MindlinPhysCDM",
-  "category": "engines",
+  "category": "functor",
   "parent": "IPhysFunctor",
   "description": "Create a MindlinPhysCDM from two FrictMatCDMsExts.",
   "attributes": [

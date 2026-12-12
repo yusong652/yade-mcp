@@ -1,6 +1,6 @@
 {
   "name": "Node",
-  "category": "shapes",
+  "category": "shape",
   "parent": "Shape",
   "description": "Geometry of node particle.",
   "attributes": [

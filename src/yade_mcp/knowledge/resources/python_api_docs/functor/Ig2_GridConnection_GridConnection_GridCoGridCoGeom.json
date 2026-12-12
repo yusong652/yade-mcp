@@ -1,6 +1,6 @@
 {
   "name": "Ig2_GridConnection_GridConnection_GridCoGridCoGeom",
-  "category": "engines",
+  "category": "functor",
   "parent": "IGeomFunctor",
   "description": "Create/update a GridCoGridCoGeom instance representing the geometry of a contact point between two GridConnection , including relative rotations.",
   "attributes": [

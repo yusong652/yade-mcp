@@ -1,6 +1,6 @@
 {
   "name": "ResetRandomPosition",
-  "category": "engines",
+  "category": "engine",
   "parent": "PeriodicEngine",
   "description": "Creates spheres during simulation, placing them at random positions. Every time called, one new sphere will be created and inserted in the simulation.",
   "attributes": [

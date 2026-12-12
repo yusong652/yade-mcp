@@ -1,6 +1,6 @@
 {
   "name": "MaterialContainer",
-  "category": "engines",
+  "category": "runtime",
   "parent": "instance",
   "description": "Container for Materials. A material can be accessed using\n\n#. numerical index in range(0,len(cont)), like cont[2];\n#. textual label that was given to the material, like cont['steel']. This entails traversing all materials and should not be used frequently.",
   "attributes": [],

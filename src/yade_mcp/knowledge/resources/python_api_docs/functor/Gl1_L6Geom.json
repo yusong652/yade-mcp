@@ -1,6 +1,6 @@
 {
   "name": "Gl1_L6Geom",
-  "category": "engines",
+  "category": "functor",
   "parent": "Gl1_L3Geom",
   "description": "Render L6Geom geometry.",
   "attributes": [

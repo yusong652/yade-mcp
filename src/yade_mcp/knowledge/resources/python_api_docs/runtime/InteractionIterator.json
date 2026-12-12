@@ -1,6 +1,6 @@
 {
   "name": "InteractionIterator",
-  "category": "engines",
+  "category": "runtime",
   "parent": "instance",
   "description": "",
   "attributes": [],

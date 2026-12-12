@@ -364,7 +364,7 @@
     {
       "name": "phiIniCppPy",
       "signature": "utils.phiIniCppPy( (RegularGrid)grid)",
-      "description": "A possibly handy function to construct a FastMarchingMethod.phiIni after applying on *grid* an inside-outside Python function. The latter necessarily names ioFn and takes three floating numbers (cartesian coordinates) as arguments. Code source of the present function is both C++ and Python, and execution should be faster and heavier in memory than the pure Python version utils.phiIniPy, both being under the second and few MB for grids with ~ $10^4$ gridpoints.\n\n:param RegularGrid grid: the yref:`RegularGrid` instance to operate on with a preexisting ioFn Python function\n:return: an appropriate 3D discrete field for FastMarchingMethod.phiIni"
+      "description": "A possibly handy function to construct a FastMarchingMethod.phiIni after applying on *grid* an inside-outside Python function. The latter necessarily names ioFn and takes three floating numbers (cartesian coordinates) as arguments. Code source of the present function is both C++ and Python, and execution should be faster and heavier in memory than the pure Python version utils.phiIniPy, both being under the second and few MB for grids with ~ $10^4$ gridpoints.\n\n:param RegularGrid grid: the RegularGrid instance to operate on with a preexisting ioFn Python function\n:return: an appropriate 3D discrete field for FastMarchingMethod.phiIni"
     },
     {
       "name": "phiIniPy",

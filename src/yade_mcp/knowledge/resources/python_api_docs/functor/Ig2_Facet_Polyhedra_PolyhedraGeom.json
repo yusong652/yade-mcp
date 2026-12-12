@@ -1,6 +1,6 @@
 {
   "name": "Ig2_Facet_Polyhedra_PolyhedraGeom",
-  "category": "engines",
+  "category": "functor",
   "parent": "IGeomFunctor",
   "description": "Create/update geometry of collision between Facet and Polyhedra",
   "attributes": [

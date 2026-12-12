@@ -1,6 +1,6 @@
 {
   "name": "PotentialParticle2AABB",
-  "category": "engines",
+  "category": "functor",
   "parent": "BoundFunctor",
   "description": "EXPERIMENTAL. Functor creating Aabb from PotentialParticle.",
   "attributes": [

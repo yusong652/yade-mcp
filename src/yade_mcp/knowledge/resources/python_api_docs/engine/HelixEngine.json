@@ -1,6 +1,6 @@
 {
   "name": "HelixEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "RotationEngine",
   "description": "Engine applying both rotation and translation, along the same axis, whence the name HelixEngine",
   "attributes": [

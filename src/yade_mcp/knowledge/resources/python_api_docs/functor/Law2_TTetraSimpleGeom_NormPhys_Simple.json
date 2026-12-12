@@ -1,6 +1,6 @@
 {
   "name": "Law2_TTetraSimpleGeom_NormPhys_Simple",
-  "category": "interactions",
+  "category": "functor",
   "parent": "LawFunctor",
   "description": "EXPERIMENTAL. TODO",
   "attributes": [

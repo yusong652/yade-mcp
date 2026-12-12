@@ -1,6 +1,6 @@
 {
   "name": "GlExtraDrawer",
-  "category": "engines",
+  "category": "runtime",
   "parent": "Serializable",
   "description": "Performing arbitrary OpenGL drawing commands; called from OpenGLRenderer (see OpenGLRenderer.extraDrawers) once regular rendering routines will have finished.\n\nThis class itself does not render anything, derived classes should override the *render* method.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "GlExtra_AlphaGraph",
-  "category": "engines",
+  "category": "runtime",
   "parent": "GlExtraDrawer",
   "description": "Display the outer surface defined by alpha contour. Add it to qt.Renderer().extraDrawers. If no instance of TesselationWrapper is provided, the functor will create its own. See scripts/examples/alphaShapes/GlDrawAlpha.py.",
   "attributes": [

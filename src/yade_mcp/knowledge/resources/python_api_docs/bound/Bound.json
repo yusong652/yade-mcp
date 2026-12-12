@@ -1,6 +1,6 @@
 {
   "name": "Bound",
-  "category": "bodies",
+  "category": "bound",
   "parent": "Serializable",
   "description": "Object bounding part of space taken by associated body; might be larger, used to optimalize collision detection",
   "attributes": [

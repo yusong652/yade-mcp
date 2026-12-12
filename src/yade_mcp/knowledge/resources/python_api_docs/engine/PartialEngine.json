@@ -1,6 +1,6 @@
 {
   "name": "PartialEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "Engine",
   "description": "Engine affecting only particular bodies in the simulation, namely those defined in ids attribute. See also GlobalEngine.",
   "attributes": [

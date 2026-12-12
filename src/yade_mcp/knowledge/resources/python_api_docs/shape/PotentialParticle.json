@@ -1,6 +1,6 @@
 {
   "name": "PotentialParticle",
-  "category": "shapes",
+  "category": "shape",
   "parent": "Shape",
   "description": "EXPERIMENTAL. Geometry of PotentialParticle.",
   "attributes": [

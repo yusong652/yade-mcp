@@ -1,6 +1,6 @@
 {
   "name": "TetraVolumetricLaw",
-  "category": "engines",
+  "category": "engine",
   "parent": "GlobalEngine",
   "description": "Calculate physical response of 2 tetrahedra in interaction, based on penetration configuration given by TTetraGeom.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "TimeStepper",
-  "category": "engines",
+  "category": "engine",
   "parent": "GlobalEngine",
   "description": "Engine defining time-step (fundamental class)",
   "attributes": [

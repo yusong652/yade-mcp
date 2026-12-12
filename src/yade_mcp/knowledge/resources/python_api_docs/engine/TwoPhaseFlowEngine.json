@@ -1,6 +1,6 @@
 {
   "name": "TwoPhaseFlowEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "TwoPhaseFlowEngineT",
   "description": "documentation here",
   "attributes": [

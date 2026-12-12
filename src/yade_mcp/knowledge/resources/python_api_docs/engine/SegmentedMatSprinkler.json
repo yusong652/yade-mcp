@@ -1,6 +1,6 @@
 {
   "name": "SegmentedMatSprinkler",
-  "category": "engines",
+  "category": "engine",
   "parent": "PeriodicEngine",
   "description": "A periodic engine distributing coating material of particles having CohFrictMatSeg. Determines the particles to cover by ray tracing algorithm.",
   "attributes": [

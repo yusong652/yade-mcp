@@ -1,6 +1,6 @@
 {
   "name": "Engine",
-  "category": "engines",
+  "category": "engine",
   "parent": "Serializable",
   "description": "Basic execution unit of simulation, called from the simulation loop (O.engines)",
   "attributes": [

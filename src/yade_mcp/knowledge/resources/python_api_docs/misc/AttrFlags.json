@@ -1,6 +1,6 @@
 {
   "name": "AttrFlags",
-  "category": "engines",
+  "category": "misc",
   "parent": "enum",
   "description": "",
   "attributes": [],

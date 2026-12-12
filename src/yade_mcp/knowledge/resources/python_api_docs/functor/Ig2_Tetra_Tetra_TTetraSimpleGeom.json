@@ -1,6 +1,6 @@
 {
   "name": "Ig2_Tetra_Tetra_TTetraSimpleGeom",
-  "category": "engines",
+  "category": "functor",
   "parent": "IGeomFunctor",
   "description": "EXPERIMANTAL. Create/update geometry of collision between 2 tetrahedra (TTetraSimpleGeom instance)",
   "attributes": [

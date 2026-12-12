@@ -1,6 +1,6 @@
 {
   "name": "FrictViscoPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "FrictPhys",
   "description": "Representation of a single interaction of the FrictViscoPM type, storage for relevant parameters",
   "attributes": [

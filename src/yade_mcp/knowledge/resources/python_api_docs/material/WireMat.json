@@ -1,6 +1,6 @@
 {
   "name": "WireMat",
-  "category": "materials",
+  "category": "material",
   "parent": "FrictMat",
   "description": "Material for use with the Wire classes. In conjunction with the corresponding functors it can be used to model steel wire meshes (Thoeni2014), geotextiles (Cheng2016) and more.",
   "attributes": [

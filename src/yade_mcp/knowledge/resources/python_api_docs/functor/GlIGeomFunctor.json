@@ -1,6 +1,6 @@
 {
   "name": "GlIGeomFunctor",
-  "category": "engines",
+  "category": "functor",
   "parent": "Functor",
   "description": "Abstract functor for rendering IGeom objects.",
   "attributes": [

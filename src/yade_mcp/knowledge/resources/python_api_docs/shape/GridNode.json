@@ -1,6 +1,6 @@
 {
   "name": "GridNode",
-  "category": "shapes",
+  "category": "shape",
   "parent": "Sphere",
   "description": "GridNode shape, component of a grid. To create a Grid, place the nodes first, they will define the spacial discretisation of it. It is highly recommended to use yade.gridpfacet.gridNode to generate correct GridNodes. Note that the GridNodes should only be in an Interaction with other GridNodes. The Sphere-Grid contact is only handled by the GridConnections.",
   "attributes": [

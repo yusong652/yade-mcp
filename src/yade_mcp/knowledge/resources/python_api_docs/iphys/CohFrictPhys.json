@@ -1,6 +1,6 @@
 {
   "name": "CohFrictPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "RotStiffFrictPhys",
   "description": "An interaction physics that extends RotStiffFrictPhys adding a breakable cohesive nature. Used e.g. by Law2_ScGeom6D_CohFrictPhys_CohesionMoment.",
   "attributes": [

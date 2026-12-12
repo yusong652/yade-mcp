@@ -1,6 +1,6 @@
 {
   "name": "Omega",
-  "category": "omega",
+  "category": "runtime",
   "parent": "instance",
   "description": "Central simulation controller, accessed as O. Manages scene, bodies, engines, and simulation lifecycle.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "LBMbody",
-  "category": "engines",
+  "category": "runtime",
   "parent": "Serializable",
   "description": "Body class for Lattice Boltzmann Method",
   "attributes": [

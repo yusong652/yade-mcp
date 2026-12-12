@@ -1,6 +1,6 @@
 {
   "name": "PotentialBlock2AABB",
-  "category": "engines",
+  "category": "functor",
   "parent": "BoundFunctor",
   "description": "Functor creating Aabb from PotentialBlock.",
   "attributes": [

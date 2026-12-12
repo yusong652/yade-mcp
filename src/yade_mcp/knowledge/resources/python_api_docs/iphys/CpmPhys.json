@@ -1,6 +1,6 @@
 {
   "name": "CpmPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "NormShearPhys",
   "description": "Representation of a single interaction of the Cpm type: storage for relevant parameters.\n\nEvolution of the contact is governed by Law2_ScGeom_CpmPhys_Cpm, that includes damage effects and chages of parameters inside CpmPhys. See cpm-model for details.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "Ig2_PB_PB_ScGeom",
-  "category": "engines",
+  "category": "functor",
   "parent": "IGeomFunctor",
   "description": "PB",
   "attributes": [

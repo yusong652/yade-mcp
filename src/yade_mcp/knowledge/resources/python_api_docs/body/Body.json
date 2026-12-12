@@ -1,6 +1,6 @@
 {
   "name": "Body",
-  "category": "bodies",
+  "category": "body",
   "parent": "Serializable",
   "description": "A simulation body with shape, material, state, and bound.",
   "attributes": [

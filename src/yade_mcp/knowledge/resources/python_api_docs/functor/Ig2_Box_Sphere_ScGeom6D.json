@@ -1,6 +1,6 @@
 {
   "name": "Ig2_Box_Sphere_ScGeom6D",
-  "category": "engines",
+  "category": "functor",
   "parent": "Ig2_Box_Sphere_ScGeom",
   "description": "Create an interaction geometry ScGeom6D from Box and Sphere, representing the box with a projected virtual sphere of same radius.",
   "attributes": [

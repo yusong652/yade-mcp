@@ -1,8 +1,8 @@
 {
   "name": "Law2_MultiScGeom_MultiFrictPhys_CundallStrack",
-  "category": "interactions",
+  "category": "functor",
   "parent": "Law2_ScGeom_FrictPhys_CundallStrack",
-  "description": "Applies Law2_ScGeom_FrictPhys_CundallStrack at each contact point of a (yref:`MultiScGeom`;yref:`MultiFrictPhys`) contact (Duriez2023).",
+  "description": "Applies Law2_ScGeom_FrictPhys_CundallStrack at each contact point of a (MultiScGeom;MultiFrictPhys) contact (Duriez2023).",
   "attributes": [
     {
       "name": "neverErase",

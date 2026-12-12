@@ -1,6 +1,6 @@
 {
   "name": "GlIPhysDispatcher",
-  "category": "engines",
+  "category": "engine",
   "parent": "Dispatcher",
   "description": "Dispatcher calling functors based on received argument type(s).",
   "attributes": [

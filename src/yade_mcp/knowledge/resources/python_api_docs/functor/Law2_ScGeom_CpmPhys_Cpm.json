@@ -1,6 +1,6 @@
 {
   "name": "Law2_ScGeom_CpmPhys_Cpm",
-  "category": "interactions",
+  "category": "functor",
   "parent": "LawFunctor",
   "description": "Constitutive law for the cpm-model.",
   "attributes": [

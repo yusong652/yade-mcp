@@ -1,6 +1,6 @@
 {
   "name": "CylScGeom",
-  "category": "interactions",
+  "category": "igeom",
   "parent": "ScGeom",
   "description": "Geometry of a cylinder-sphere contact.",
   "attributes": [

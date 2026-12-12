@@ -1,6 +1,6 @@
 {
   "name": "PhaseCluster",
-  "category": "engines",
+  "category": "runtime",
   "parent": "Serializable",
   "description": "Preliminary.",
   "attributes": [

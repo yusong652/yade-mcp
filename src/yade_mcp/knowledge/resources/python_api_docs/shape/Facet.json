@@ -1,6 +1,6 @@
 {
   "name": "Facet",
-  "category": "shapes",
+  "category": "shape",
   "parent": "Shape",
   "description": "Facet (triangular particle) geometry.",
   "attributes": [

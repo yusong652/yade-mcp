@@ -1,6 +1,6 @@
 {
   "name": "GridConnection",
-  "category": "shapes",
+  "category": "shape",
   "parent": "Sphere",
   "description": "GridConnection shape (see (Effeindzourou2016), (Bourrier2013)). Component of a grid designed to link two GridNodes. It is highly recommended to use yade.gridpfacet.gridConnection to generate correct GridConnections.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "RadialForceEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "PartialEngine",
   "description": "Apply force of given magnitude directed away from spatial axis.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "WirePhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "FrictPhys",
   "description": "Representation of a single interaction of the WirePM type, storage for relevant parameters",
   "attributes": [

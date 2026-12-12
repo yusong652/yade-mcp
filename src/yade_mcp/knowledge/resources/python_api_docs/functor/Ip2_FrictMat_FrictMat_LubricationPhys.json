@@ -1,6 +1,6 @@
 {
   "name": "Ip2_FrictMat_FrictMat_LubricationPhys",
-  "category": "engines",
+  "category": "functor",
   "parent": "IPhysFunctor",
   "description": "Ip2 creating LubricationPhys from two Material instances.",
   "attributes": [

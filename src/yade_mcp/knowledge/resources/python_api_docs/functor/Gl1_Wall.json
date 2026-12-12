@@ -1,6 +1,6 @@
 {
   "name": "Gl1_Wall",
-  "category": "engines",
+  "category": "functor",
   "parent": "GlShapeFunctor",
   "description": "Renders Wall object",
   "attributes": [

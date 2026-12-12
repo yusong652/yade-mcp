@@ -1,6 +1,6 @@
 {
   "name": "TTetraGeom",
-  "category": "interactions",
+  "category": "igeom",
   "parent": "IGeom",
   "description": "Geometry of interaction between 2 tetrahedra, including volumetric characteristics",
   "attributes": [

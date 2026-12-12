@@ -1,6 +1,6 @@
 {
   "name": "CohFrictMat",
-  "category": "materials",
+  "category": "material",
   "parent": "FrictMat",
   "description": "Material description extending FrictMat with cohesive properties and rotational stiffnesses. For use e.g. with Law2_ScGeom6D_CohFrictPhys_CohesionMoment.",
   "attributes": [

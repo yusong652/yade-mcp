@@ -1,6 +1,6 @@
 {
   "name": "UnsaturatedEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "TwoPhaseFlowEngine",
   "description": "Preliminary version engine of a drainage model for unsaturated soils. Note:Air reservoir is on the top; water reservoir is on the bottom.(deprecated engine, use TwoPhaseFlowEngine instead)",
   "attributes": [

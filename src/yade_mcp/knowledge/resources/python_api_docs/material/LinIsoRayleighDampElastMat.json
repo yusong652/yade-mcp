@@ -1,6 +1,6 @@
 {
   "name": "LinIsoRayleighDampElastMat",
-  "category": "materials",
+  "category": "material",
   "parent": "LinIsoElastMat",
   "description": "Elastic material with Rayleigh Damping.",
   "attributes": [

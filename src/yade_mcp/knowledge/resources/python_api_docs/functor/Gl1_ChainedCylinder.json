@@ -1,6 +1,6 @@
 {
   "name": "Gl1_ChainedCylinder",
-  "category": "engines",
+  "category": "functor",
   "parent": "Gl1_Cylinder",
   "description": "Renders ChainedCylinder object including a shift for compensating flexion.",
   "attributes": [

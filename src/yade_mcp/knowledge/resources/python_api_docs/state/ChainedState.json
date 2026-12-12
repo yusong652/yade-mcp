@@ -1,6 +1,6 @@
 {
   "name": "ChainedState",
-  "category": "bodies",
+  "category": "state",
   "parent": "State",
   "description": "State of a chained bodies, containing information on connectivity in order to track contacts jumping over contiguous elements. Chains are 1D lists from which id of chained bodies are retrieved via rank and chainNumber.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "Bo1_ChainedCylinder_Aabb",
-  "category": "engines",
+  "category": "functor",
   "parent": "BoundFunctor",
   "description": "Functor creating Aabb from ChainedCylinder.",
   "attributes": [

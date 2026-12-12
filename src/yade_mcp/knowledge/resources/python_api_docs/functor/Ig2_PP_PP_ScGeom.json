@@ -1,6 +1,6 @@
 {
   "name": "Ig2_PP_PP_ScGeom",
-  "category": "engines",
+  "category": "functor",
   "parent": "IGeomFunctor",
   "description": "EXPERIMENTAL. IGeom functor for PotentialParticle - PotentialParticle pair",
   "attributes": [

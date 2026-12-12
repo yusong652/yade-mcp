@@ -1,6 +1,6 @@
 {
   "name": "JCFpmMat",
-  "category": "materials",
+  "category": "material",
   "parent": "FrictMat",
   "description": "Possibly jointed, cohesive frictional material, for use with other JCFpm classes",
   "attributes": [

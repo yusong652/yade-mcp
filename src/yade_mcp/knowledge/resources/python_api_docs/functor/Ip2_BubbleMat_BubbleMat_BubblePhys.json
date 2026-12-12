@@ -1,6 +1,6 @@
 {
   "name": "Ip2_BubbleMat_BubbleMat_BubblePhys",
-  "category": "engines",
+  "category": "functor",
   "parent": "IPhysFunctor",
   "description": "Generates bubble interactions.Used in the contact law Law2_ScGeom_BubblePhys_Bubble.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "PartialSatState",
-  "category": "bodies",
+  "category": "state",
   "parent": "State",
   "description": "Hertz mindlin state information about each body. Only active if partially saturated clay model is active.",
   "attributes": [

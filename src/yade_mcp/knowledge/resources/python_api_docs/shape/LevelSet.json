@@ -1,6 +1,6 @@
 {
   "name": "LevelSet",
-  "category": "shapes",
+  "category": "shape",
   "parent": "Shape",
   "description": "A level set description of particle shape based on a discrete distance field (denoting $\\phi$ the underlying signed distance function) and surface nodes (Duriez2021a) (Duriez2021b). See examples/levelSet for example scripts.",
   "attributes": [

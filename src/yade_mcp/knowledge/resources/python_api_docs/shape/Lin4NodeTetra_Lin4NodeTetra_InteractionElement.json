@@ -1,6 +1,6 @@
 {
   "name": "Lin4NodeTetra_Lin4NodeTetra_InteractionElement",
-  "category": "shapes",
+  "category": "shape",
   "parent": "DeformableCohesiveElement",
   "description": "Tetrahedral Deformable Element Composed of Nodes",
   "attributes": [

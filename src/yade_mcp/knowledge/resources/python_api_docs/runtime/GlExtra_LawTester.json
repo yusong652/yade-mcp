@@ -1,6 +1,6 @@
 {
   "name": "GlExtra_LawTester",
-  "category": "engines",
+  "category": "runtime",
   "parent": "GlExtraDrawer",
   "description": "Find an instance of LawTester and show visually its data.",
   "attributes": [

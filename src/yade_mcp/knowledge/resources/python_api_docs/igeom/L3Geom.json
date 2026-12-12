@@ -1,6 +1,6 @@
 {
   "name": "L3Geom",
-  "category": "interactions",
+  "category": "igeom",
   "parent": "GenericSpheresContact",
   "description": "Geometry of contact given in local coordinates with 3 degress of freedom: normal and two in shear plane. [experimental]",
   "attributes": [

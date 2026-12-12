@@ -1,6 +1,6 @@
 {
   "name": "Gl1_PotentialParticle",
-  "category": "engines",
+  "category": "functor",
   "parent": "GlShapeFunctor",
   "description": "Renders PotentialParticle object",
   "attributes": [

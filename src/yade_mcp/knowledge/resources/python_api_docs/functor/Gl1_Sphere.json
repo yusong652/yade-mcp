@@ -1,6 +1,6 @@
 {
   "name": "Gl1_Sphere",
-  "category": "engines",
+  "category": "functor",
   "parent": "GlShapeFunctor",
   "description": "Renders Sphere object",
   "attributes": [

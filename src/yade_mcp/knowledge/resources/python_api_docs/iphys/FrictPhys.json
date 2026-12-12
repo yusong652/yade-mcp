@@ -1,6 +1,6 @@
 {
   "name": "FrictPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "NormShearPhys",
   "description": "The simple linear elastic-plastic interaction with friction angle, like in the traditional (CundallStrack1979)",
   "attributes": [

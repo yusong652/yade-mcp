@@ -1,6 +1,6 @@
 {
   "name": "TriaxialStateRecorder",
-  "category": "engines",
+  "category": "engine",
   "parent": "Recorder",
   "description": "Engine recording triaxial variables (see the variables list in the first line of the output file). This recorder needs TriaxialCompressionEngine or ThreeDTriaxialEngine present in the simulation).",
   "attributes": [

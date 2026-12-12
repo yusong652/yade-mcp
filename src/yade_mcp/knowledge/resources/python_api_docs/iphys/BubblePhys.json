@@ -1,6 +1,6 @@
 {
   "name": "BubblePhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "IPhys",
   "description": "Physics of bubble-bubble interactions, for use with BubbleMat",
   "attributes": [

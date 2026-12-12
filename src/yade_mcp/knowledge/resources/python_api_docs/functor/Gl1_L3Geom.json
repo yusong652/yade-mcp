@@ -1,6 +1,6 @@
 {
   "name": "Gl1_L3Geom",
-  "category": "engines",
+  "category": "functor",
   "parent": "GlIGeomFunctor",
   "description": "Render L3Geom geometry.",
   "attributes": [

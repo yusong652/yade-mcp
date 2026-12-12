@@ -1,6 +1,6 @@
 {
   "name": "SplitPolyTauMax",
-  "category": "engines",
+  "category": "engine",
   "parent": "PolyhedraSplitter",
   "description": "Split polyhedra along TauMax.",
   "attributes": [

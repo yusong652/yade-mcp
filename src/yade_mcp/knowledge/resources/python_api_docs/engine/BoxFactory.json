@@ -1,6 +1,6 @@
 {
   "name": "BoxFactory",
-  "category": "engines",
+  "category": "engine",
   "parent": "SpheresFactory",
   "description": "Box geometry of the SpheresFactory region, given by extents and center",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "CylScGeom6D",
-  "category": "interactions",
+  "category": "igeom",
   "parent": "ScGeom6D",
   "description": "Class representing geometry of two bodies in contact. The contact has 6 DOFs (normal, 2\u00d7shear, twist, 2xbending) and uses ScGeom incremental algorithm for updating shear.",
   "attributes": [

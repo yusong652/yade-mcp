@@ -1,6 +1,6 @@
 {
   "name": "Gl1_CpmPhys",
-  "category": "engines",
+  "category": "functor",
   "parent": "GlIPhysFunctor",
   "description": "Render CpmPhys objects of interactions.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "MindlinPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "RotStiffFrictPhys",
   "description": "Representation of an interaction of the Hertz-Mindlin type.",
   "attributes": [

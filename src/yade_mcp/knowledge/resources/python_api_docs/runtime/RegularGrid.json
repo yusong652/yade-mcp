@@ -1,6 +1,6 @@
 {
   "name": "RegularGrid",
-  "category": "engines",
+  "category": "runtime",
   "parent": "Serializable",
   "description": "A rectilinear (aka uniform or regular) grid, for LevelSet shapes or other purposes. A cubic regular grid extending from a min = (m,m,m) to a max at (M,M,M), with nGP = (n,n,n) ie a spacing = (M-m)/(n-1), can be conveniently obtained from RegularGrid(m,M,n). For more general cases, minimum point min, spacing and nGP have to be passed as such at instantiation.",
   "attributes": [

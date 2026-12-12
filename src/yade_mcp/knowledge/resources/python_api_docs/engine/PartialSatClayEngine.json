@@ -1,6 +1,6 @@
 {
   "name": "PartialSatClayEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "PartialSatClayEngineT",
   "description": "Engine designed to simulate the partial saturation of clay and associated swelling.",
   "attributes": [

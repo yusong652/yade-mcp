@@ -1,6 +1,6 @@
 {
   "name": "Bo1_Tetra_Aabb",
-  "category": "engines",
+  "category": "functor",
   "parent": "BoundFunctor",
   "description": "Create/update Aabb of a Tetra",
   "attributes": [

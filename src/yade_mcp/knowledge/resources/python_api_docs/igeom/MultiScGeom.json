@@ -1,6 +1,6 @@
 {
   "name": "MultiScGeom",
-  "category": "interactions",
+  "category": "igeom",
   "parent": "IGeom",
   "description": "A set of ScGeom for describing the kinematics of an interaction with multiple contact points between two LevelSet bodies, as a set of ScGeom items in contacts. To combine with MultiFrictPhys and associated classes.",
   "attributes": [

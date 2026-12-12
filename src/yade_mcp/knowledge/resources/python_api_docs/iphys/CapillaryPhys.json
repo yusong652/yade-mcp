@@ -1,6 +1,6 @@
 {
   "name": "CapillaryPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "FrictPhys",
   "description": "Physics (of interaction) for Law2_ScGeom_CapillaryPhys_Capillarity.",
   "attributes": [

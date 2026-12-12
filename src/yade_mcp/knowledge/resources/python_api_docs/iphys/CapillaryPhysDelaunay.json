@@ -1,6 +1,6 @@
 {
   "name": "CapillaryPhysDelaunay",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "FrictPhys",
   "description": "An extended version of \u0300FrictPhys, adding capillary data for CapillarityEngine.",
   "attributes": [

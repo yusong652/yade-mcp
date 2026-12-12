@@ -1,6 +1,6 @@
 {
   "name": "Ig2_Tetra_Tetra_TTetraGeom",
-  "category": "engines",
+  "category": "functor",
   "parent": "IGeomFunctor",
   "description": "Create/update geometry of collision between 2 tetrahedra (TTetraGeom instance)",
   "attributes": [

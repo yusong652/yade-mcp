@@ -1,6 +1,6 @@
 {
   "name": "IPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "Serializable",
   "description": "Physical (material) properties of interaction.",
   "attributes": [

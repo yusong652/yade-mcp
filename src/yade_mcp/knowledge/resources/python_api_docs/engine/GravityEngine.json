@@ -1,6 +1,6 @@
 {
   "name": "GravityEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "FieldApplier",
   "description": "Engine applying constant acceleration to all bodies. DEPRECATED, use Newton.gravity unless you need energy tracking or selective gravity application using groupMask).",
   "attributes": [

@@ -243,6 +243,18 @@ def test_cross_reference_with_text_after_its_target_is_still_cleaned(scraper):
     assert scraper._clean_desc(doc) == "removal by the law (Law2=True)."
 
 
+def test_cross_reference_written_carelessly_is_still_cleaned(scraper):
+    # as YADE writes them in gridpfacet.cylinder, Law2_MultiScGeom_... and recordMoments
+    doc = (
+        "its nodes (yref:`GridNodes<GridNode>`) of a (yref:`MultiScGeom`;yref:`MultiFrictPhys`) contact, "
+        "combines with :yref: `Key<Law2_X.Key>`"
+    )
+
+    assert scraper._clean_desc(doc) == (
+        "its nodes (GridNodes) of a (MultiScGeom;MultiFrictPhys) contact, combines with Key"
+    )
+
+
 def test_attribute_and_method_descriptions_keep_their_notes(scraper):
     class Cell:
         size = property(

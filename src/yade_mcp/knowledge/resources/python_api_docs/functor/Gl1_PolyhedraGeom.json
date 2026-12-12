@@ -1,6 +1,6 @@
 {
   "name": "Gl1_PolyhedraGeom",
-  "category": "engines",
+  "category": "functor",
   "parent": "GlIGeomFunctor",
   "description": "Render PolyhedraGeom geometry.",
   "attributes": [

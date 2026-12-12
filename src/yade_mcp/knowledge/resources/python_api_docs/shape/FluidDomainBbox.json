@@ -1,6 +1,6 @@
 {
   "name": "FluidDomainBbox",
-  "category": "shapes",
+  "category": "shape",
   "parent": "Shape",
   "description": "The bounding box of a fluid grid from one OpenFOAM/YALES2 proc",
   "attributes": [

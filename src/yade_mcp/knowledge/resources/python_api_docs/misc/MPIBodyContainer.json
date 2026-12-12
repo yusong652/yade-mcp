@@ -1,6 +1,6 @@
 {
   "name": "MPIBodyContainer",
-  "category": "engines",
+  "category": "misc",
   "parent": "",
   "description": "a dummy container to serialize and send.",
   "attributes": [

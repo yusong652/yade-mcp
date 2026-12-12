@@ -1,6 +1,6 @@
 {
   "name": "ChCylGeom6D",
-  "category": "interactions",
+  "category": "igeom",
   "parent": "ScGeom6D",
   "description": "Test",
   "attributes": [

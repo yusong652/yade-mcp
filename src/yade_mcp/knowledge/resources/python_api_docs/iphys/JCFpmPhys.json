@@ -1,6 +1,6 @@
 {
   "name": "JCFpmPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "NormShearPhys",
   "description": "Representation of a single interaction of the JCFpm type, storage for relevant parameters",
   "attributes": [

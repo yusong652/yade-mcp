@@ -1,6 +1,6 @@
 {
   "name": "GlobalStiffnessTimeStepper",
-  "category": "engines",
+  "category": "engine",
   "parent": "TimeStepper",
   "description": "An engine assigning the time-step as a fraction of the minimum eigen-period in the problem. The derivation is detailed in the chapter on DEM formulation . The viscEl option enables to evaluate the timestep in a similar way for the visco-elastic contact law Law2_ScGeom_ViscElPhys_Basic, more detail in GlobalStiffnessTimestepper.viscEl.",
   "attributes": [

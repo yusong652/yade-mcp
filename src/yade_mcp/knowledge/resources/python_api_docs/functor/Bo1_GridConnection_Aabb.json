@@ -1,6 +1,6 @@
 {
   "name": "Bo1_GridConnection_Aabb",
-  "category": "engines",
+  "category": "functor",
   "parent": "BoundFunctor",
   "description": "Functor creating Aabb from a GridConnection.",
   "attributes": [
