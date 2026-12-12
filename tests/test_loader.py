@@ -182,7 +182,8 @@ class TestResolvePath:
         """YADE classes that have their own subclasses (e.g.
         Law2_ScGeom_FrictPhys_CundallStrack → Law2_..._ViscoFrictPhys_...)
         are internal tree nodes. Resolving their path returns tree_node,
-        not class; the class's own docs come via the node's self_class."""
+        not class; yade_browse_api puts the class's own docs on the node's
+        ``self`` entry."""
         r = APILoader.resolve_path("functor.LawFunctor.Law2_ScGeom_FrictPhys_CundallStrack")
         assert r["level"] == "tree_node"
         assert r["tree_path"][-1] == "Law2_ScGeom_FrictPhys_CundallStrack"

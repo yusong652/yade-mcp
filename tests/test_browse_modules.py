@@ -54,3 +54,24 @@ async def test_unknown_function_reports_what_the_module_has():
 
     assert result["ok"] is False
     assert "facetCylinder" in result["error"]["details"]["available_functions"]
+
+
+async def test_class_with_subclasses_shows_its_own_full_documentation():
+    # CohFrictMat has a subclass, so it is a tree node with no leaf path:
+    # its attributes were unreachable.
+    entries = (await _browse("material.ElastMat.FrictMat.CohFrictMat"))["data"]["entries"]
+
+    own = entries[0]
+    assert own["entry_type"] == "self"
+    assert own["doc"]["description"].startswith("Material description extending FrictMat")
+    assert {"momentRotationLaw", "etaRoll", "alphaKr"} <= {a["name"] for a in own["doc"]["attributes"]}
+    assert "CohFrictMatSeg" in {e["name"] for e in entries[1:]}
+
+
+async def test_module_node_keeps_its_functions_as_a_listing():
+    entries = (await _browse("module.utils"))["data"]["entries"]
+
+    own = entries[0]
+    assert own["doc"]["module"] == "yade.utils"
+    assert "functions" not in own["doc"]
+    assert sum(e["entry_type"] == "function" for e in entries) > 100
