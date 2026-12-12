@@ -1,6 +1,6 @@
 {
   "name": "DeformableElementMaterial",
-  "category": "materials",
+  "category": "material",
   "parent": "Material",
   "description": "Deformable Element Material.",
   "attributes": [

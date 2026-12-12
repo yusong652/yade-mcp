@@ -1,6 +1,6 @@
 {
   "name": "Law2_ScGridCoGeom_CohFrictPhys_CundallStrack",
-  "category": "interactions",
+  "category": "functor",
   "parent": "LawFunctor",
   "description": "Law between a cohesive frictional GridConnection and a cohesive frictional Sphere. Almost the same than Law2_ScGeom6D_CohFrictPhys_CohesionMoment, but THE ROTATIONAL MOMENTS ARE NOT COMPUTED.",
   "attributes": [

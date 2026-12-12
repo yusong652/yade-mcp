@@ -1,6 +1,6 @@
 {
   "name": "Ig2_GridConnection_PFacet_ScGeom",
-  "category": "engines",
+  "category": "functor",
   "parent": "Ig2_Sphere_GridConnection_ScGridCoGeom",
   "description": "Create/update a ScGeom instance representing intersection of Facet and GridConnection.",
   "attributes": [

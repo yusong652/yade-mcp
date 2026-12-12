@@ -1,6 +1,6 @@
 {
   "name": "BoundaryController",
-  "category": "engines",
+  "category": "engine",
   "parent": "GlobalEngine",
   "description": "Base for engines controlling boundary conditions of simulations. Not to be used directly.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "Gl1_PFacet",
-  "category": "engines",
+  "category": "functor",
   "parent": "GlShapeFunctor",
   "description": "Renders Facet object",
   "attributes": [

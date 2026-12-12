@@ -1,6 +1,6 @@
 {
   "name": "Bo1_Polyhedra_Aabb",
-  "category": "engines",
+  "category": "functor",
   "parent": "BoundFunctor",
   "description": "Create/update Aabb of a Polyhedra",
   "attributes": [

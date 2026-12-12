@@ -1,6 +1,6 @@
 {
   "name": "KinemCNDEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "KinemSimpleShearBox",
   "description": "To apply a Constant Normal Displacement (CND) shear for a parallelogram box\n\nThis engine, designed for simulations implying a simple shear box (see SimpleShear Preprocessor or the simpleShear.py script), allows one to perform a constant normal displacement shear, by translating horizontally the upper plate, while the lateral ones rotate so that they always keep contact with the lower and upper walls.",
   "attributes": [

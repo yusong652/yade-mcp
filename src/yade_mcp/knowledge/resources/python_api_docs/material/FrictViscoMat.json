@@ -1,6 +1,6 @@
 {
   "name": "FrictViscoMat",
-  "category": "materials",
+  "category": "material",
   "parent": "FrictMat",
   "description": "Material for use with the FrictViscoPM classes",
   "attributes": [

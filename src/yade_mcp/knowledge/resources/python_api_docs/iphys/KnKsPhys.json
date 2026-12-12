@@ -1,6 +1,6 @@
 {
   "name": "KnKsPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "FrictPhys",
   "description": "EXPERIMENTAL. IPhys for PotentialParticle.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "DeformableElement",
-  "category": "shapes",
+  "category": "shape",
   "parent": "Shape",
   "description": "Deformable aggregate of nodes",
   "attributes": [

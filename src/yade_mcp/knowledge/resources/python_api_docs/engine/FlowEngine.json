@@ -1,8 +1,8 @@
 {
   "name": "FlowEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "FlowEngineT",
-  "description": "An engine to solve flow problem in saturated granular media. Model description can be found in (Chareyre2012a) and (Catalano2014a). See the example script FluidCouplingPFV/oedometer.py. More documentation to come.\n\nNote: Multi-threading seems to work fine for Cholesky decomposition, but it fails for the solve phase in which -j1 is the fastest, here we specify thread numbers independently using FlowEngine.numFactorizeThreads and FlowEngine.numSolveThreads. These multhreading settings are only impacting the behaviour of openblas library and are relatively independant of FlowEngine.multithread. However, the settings have to be globally consistent. For instance, multithread =True with yref:`numFactorizeThreads<FlowEngine::numFactorizeThreads>` = yref:`numSolveThreads<FlowEngine::numSolveThreads>` = 4 implies that openblas will mobilize 8 processors at some point. If the system does not have so many procs. it will hurt performance.",
+  "description": "An engine to solve flow problem in saturated granular media. Model description can be found in (Chareyre2012a) and (Catalano2014a). See the example script FluidCouplingPFV/oedometer.py. More documentation to come.\n\nNote: Multi-threading seems to work fine for Cholesky decomposition, but it fails for the solve phase in which -j1 is the fastest, here we specify thread numbers independently using FlowEngine.numFactorizeThreads and FlowEngine.numSolveThreads. These multhreading settings are only impacting the behaviour of openblas library and are relatively independant of FlowEngine.multithread. However, the settings have to be globally consistent. For instance, multithread =True with numFactorizeThreads = numSolveThreads = 4 implies that openblas will mobilize 8 processors at some point. If the system does not have so many procs. it will hurt performance.",
   "attributes": [
     {
       "name": "isActivated",

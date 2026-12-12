@@ -1,6 +1,6 @@
 {
   "name": "L6Geom",
-  "category": "interactions",
+  "category": "igeom",
   "parent": "L3Geom",
   "description": "Geometric of contact in local coordinates with 6 degrees of freedom. [experimental]",
   "attributes": [

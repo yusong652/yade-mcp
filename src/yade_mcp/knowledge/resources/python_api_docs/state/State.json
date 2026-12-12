@@ -1,6 +1,6 @@
 {
   "name": "State",
-  "category": "bodies",
+  "category": "state",
   "parent": "Serializable",
   "description": "Dynamic state of a body: position, velocity, mass, inertia.",
   "attributes": [

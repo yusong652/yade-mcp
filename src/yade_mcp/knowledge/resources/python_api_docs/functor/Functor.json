@@ -1,6 +1,6 @@
 {
   "name": "Functor",
-  "category": "engines",
+  "category": "functor",
   "parent": "Serializable",
   "description": "Function-like object that is called by Dispatcher, if types of arguments match those the Functor declares to accept.",
   "attributes": [

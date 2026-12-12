@@ -1,6 +1,6 @@
 {
   "name": "GlIPhysFunctor",
-  "category": "engines",
+  "category": "functor",
   "parent": "Functor",
   "description": "Abstract functor for rendering IPhys objects.",
   "attributes": [

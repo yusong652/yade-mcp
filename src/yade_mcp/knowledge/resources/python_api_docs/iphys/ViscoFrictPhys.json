@@ -1,6 +1,6 @@
 {
   "name": "ViscoFrictPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "FrictPhys",
   "description": "Temporary version of FrictPhys for compatibility reasons",
   "attributes": [

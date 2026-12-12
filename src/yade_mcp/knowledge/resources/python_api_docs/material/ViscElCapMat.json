@@ -1,6 +1,6 @@
 {
   "name": "ViscElCapMat",
-  "category": "materials",
+  "category": "material",
   "parent": "ViscElMat",
   "description": "Material for extended viscoelastic model of contact with capillary parameters.",
   "attributes": [

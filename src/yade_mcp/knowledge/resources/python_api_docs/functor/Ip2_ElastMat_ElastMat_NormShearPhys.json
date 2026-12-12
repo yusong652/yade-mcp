@@ -1,6 +1,6 @@
 {
   "name": "Ip2_ElastMat_ElastMat_NormShearPhys",
-  "category": "engines",
+  "category": "functor",
   "parent": "IPhysFunctor",
   "description": "Create a NormShearPhys from two ElastMats. TODO. EXPERIMENTAL",
   "attributes": [

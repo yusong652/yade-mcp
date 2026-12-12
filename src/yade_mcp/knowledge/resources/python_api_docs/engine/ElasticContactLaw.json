@@ -1,6 +1,6 @@
 {
   "name": "ElasticContactLaw",
-  "category": "engines",
+  "category": "engine",
   "parent": "GlobalEngine",
   "description": "[DEPRECATED] Loop over interactions applying Law2_ScGeom_FrictPhys_CundallStrack on all interactions.\n\nNote: Use InteractionLoop and Law2_ScGeom_FrictPhys_CundallStrack instead of this class for performance reasons.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "InteractionContainer",
-  "category": "bodies",
+  "category": "runtime",
   "parent": "instance",
   "description": "Access to interactions of simulation, by using\n\n#. id's of both Bodies of the interactions, e.g. O.interactions[23,65]\n#. iteraction over the whole container:\n\nfor i in O.interactions: print i.id1,i.id2\n\nNote: Iteration silently skips interactions that are virtual i.e. not real.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "BlockGen",
-  "category": "engines",
+  "category": "runtime",
   "parent": "FileGenerator",
   "description": "Prepare a scene for Block Generation using the Potential Blocks.",
   "attributes": [

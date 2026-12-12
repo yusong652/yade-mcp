@@ -1,6 +1,6 @@
 {
   "name": "PolyhedraGeom",
-  "category": "interactions",
+  "category": "igeom",
   "parent": "IGeom",
   "description": "Geometry of interaction between 2 Polyhedra, including volumetric characteristics",
   "attributes": [

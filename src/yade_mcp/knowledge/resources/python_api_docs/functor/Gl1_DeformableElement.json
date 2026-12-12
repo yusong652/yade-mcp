@@ -1,6 +1,6 @@
 {
   "name": "Gl1_DeformableElement",
-  "category": "engines",
+  "category": "functor",
   "parent": "GlShapeFunctor",
   "description": "Renders Node object",
   "attributes": [

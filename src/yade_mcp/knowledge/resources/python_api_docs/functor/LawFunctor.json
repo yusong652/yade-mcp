@@ -1,6 +1,6 @@
 {
   "name": "LawFunctor",
-  "category": "engines",
+  "category": "functor",
   "parent": "Functor",
   "description": "Functor for applying constitutive laws on interactions.",
   "attributes": [

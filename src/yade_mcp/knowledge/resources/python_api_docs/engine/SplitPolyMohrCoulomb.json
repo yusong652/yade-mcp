@@ -1,6 +1,6 @@
 {
   "name": "SplitPolyMohrCoulomb",
-  "category": "engines",
+  "category": "engine",
   "parent": "PolyhedraSplitter",
   "description": "Split polyhedra according to Mohr-Coulomb criterion.",
   "attributes": [

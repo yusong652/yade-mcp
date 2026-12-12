@@ -1,6 +1,6 @@
 {
   "name": "Integrator",
-  "category": "engines",
+  "category": "engine",
   "parent": "TimeStepper",
   "description": "Integration Engine Interface.",
   "attributes": [

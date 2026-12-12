@@ -1,6 +1,6 @@
 {
   "name": "IGeomFunctor",
-  "category": "engines",
+  "category": "functor",
   "parent": "Functor",
   "description": "Functor for creating/updating Interaction.geom objects.",
   "attributes": [

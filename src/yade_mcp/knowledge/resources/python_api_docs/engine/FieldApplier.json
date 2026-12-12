@@ -1,6 +1,6 @@
 {
   "name": "FieldApplier",
-  "category": "engines",
+  "category": "engine",
   "parent": "GlobalEngine",
   "description": "Base for engines applying force files on particles. Not to be used directly.",
   "attributes": [

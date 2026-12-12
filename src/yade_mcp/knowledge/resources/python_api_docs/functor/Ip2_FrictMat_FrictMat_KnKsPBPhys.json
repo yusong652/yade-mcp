@@ -1,6 +1,6 @@
 {
   "name": "Ip2_FrictMat_FrictMat_KnKsPBPhys",
-  "category": "engines",
+  "category": "functor",
   "parent": "IPhysFunctor",
   "description": "EXPERIMENTAL. Ip2 functor for KnKsPBPhys",
   "attributes": [

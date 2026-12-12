@@ -1,6 +1,6 @@
 {
   "name": "Law2_ScGeom_VirtualLubricationPhys",
-  "category": "interactions",
+  "category": "functor",
   "parent": "LawFunctor",
   "description": "Virtual class for sheared lubrication functions. This don't do any computation and shouldn't be used directly!",
   "attributes": [

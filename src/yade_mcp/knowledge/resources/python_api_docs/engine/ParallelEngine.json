@@ -1,6 +1,6 @@
 {
   "name": "ParallelEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "Engine",
   "description": "Engine for running other Engine in parallel.",
   "attributes": [

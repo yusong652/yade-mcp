@@ -1,6 +1,6 @@
 {
   "name": "Ig2_Polyhedra_Polyhedra_PolyhedraGeom",
-  "category": "engines",
+  "category": "functor",
   "parent": "IGeomFunctor",
   "description": "Create/update geometry of collision between 2 Polyhedras",
   "attributes": [

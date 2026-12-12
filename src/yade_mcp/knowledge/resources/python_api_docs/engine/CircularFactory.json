@@ -1,6 +1,6 @@
 {
   "name": "CircularFactory",
-  "category": "engines",
+  "category": "engine",
   "parent": "SpheresFactory",
   "description": "Circular geometry of the SpheresFactory region. It can be disk (given by radius and center), or cylinder (given by radius, length and center).",
   "attributes": [

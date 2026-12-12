@@ -1,6 +1,6 @@
 {
   "name": "PartialSatMat",
-  "category": "materials",
+  "category": "material",
   "parent": "FrictMat",
   "description": "Material used for PartialSatClayEngine. Necessary for the custom PartialSatState.",
   "attributes": [

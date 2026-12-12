@@ -1,6 +1,6 @@
 {
   "name": "Law2_VolumeGeom_ViscoFrictPhys_Elastic",
-  "category": "interactions",
+  "category": "functor",
   "parent": "Law2_VolumeGeom_FrictPhys_Elastic",
   "description": "Law similar to Law2_VolumeGeom_FrictPhys_Elastic with the addition of shear creep at contacts.",
   "attributes": [

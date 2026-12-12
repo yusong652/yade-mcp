@@ -1,6 +1,6 @@
 {
   "name": "SegmentedStateUpdater",
-  "category": "engines",
+  "category": "engine",
   "parent": "PeriodicEngine",
   "description": "This class provides methods for setting the coating thickness of bodies and performing the coating material transfer (both interparticle and intraparticle).",
   "attributes": [

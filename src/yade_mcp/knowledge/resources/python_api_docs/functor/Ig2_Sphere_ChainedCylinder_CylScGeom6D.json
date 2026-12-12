@@ -1,6 +1,6 @@
 {
   "name": "Ig2_Sphere_ChainedCylinder_CylScGeom6D",
-  "category": "engines",
+  "category": "functor",
   "parent": "Ig2_Sphere_ChainedCylinder_CylScGeom",
   "description": "Create/update a ScGeom6D instance representing the geometry of a contact point between two Spheres, including relative rotations.",
   "attributes": [

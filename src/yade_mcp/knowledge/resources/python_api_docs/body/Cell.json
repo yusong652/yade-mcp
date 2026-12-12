@@ -1,6 +1,6 @@
 {
   "name": "Cell",
-  "category": "bodies",
+  "category": "body",
   "parent": "Serializable",
   "description": "Parameters of periodic boundary conditions. Only applies if O.isPeriodic==True.",
   "attributes": [

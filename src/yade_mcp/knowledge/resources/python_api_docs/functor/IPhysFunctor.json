@@ -1,6 +1,6 @@
 {
   "name": "IPhysFunctor",
-  "category": "engines",
+  "category": "functor",
   "parent": "Functor",
   "description": "Functor for creating/updating Interaction.phys objects from bodies' material properties.",
   "attributes": [

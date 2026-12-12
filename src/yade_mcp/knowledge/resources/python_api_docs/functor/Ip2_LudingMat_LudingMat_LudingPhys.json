@@ -1,6 +1,6 @@
 {
   "name": "Ip2_LudingMat_LudingMat_LudingPhys",
-  "category": "engines",
+  "category": "functor",
   "parent": "IPhysFunctor",
   "description": "Convert 2 instances of LudingMat to LudingPhys using the rule of consecutive connection.",
   "attributes": [

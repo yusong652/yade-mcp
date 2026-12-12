@@ -1,6 +1,6 @@
 {
   "name": "ScGridCoGeom",
-  "category": "interactions",
+  "category": "igeom",
   "parent": "ScGeom6D",
   "description": "Geometry of a GridConnection-Sphere contact.",
   "attributes": [

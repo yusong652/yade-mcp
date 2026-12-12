@@ -1,6 +1,6 @@
 {
   "name": "Tetra",
-  "category": "shapes",
+  "category": "shape",
   "parent": "Shape",
   "description": "Tetrahedron geometry.",
   "attributes": [

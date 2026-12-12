@@ -1,6 +1,6 @@
 {
   "name": "RotStiffFrictPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "FrictPhys",
   "description": "Version of FrictPhys with a rotational stiffness",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "NormShearPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "NormPhys",
   "description": "Abstract class for interactions that have shear stiffnesses, in addition to normal stiffness. This class is used in the PFC3d-style stiffness timestepper.",
   "attributes": [

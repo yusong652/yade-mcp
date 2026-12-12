@@ -1,6 +1,6 @@
 {
   "name": "Gl1_Tetra",
-  "category": "engines",
+  "category": "functor",
   "parent": "GlShapeFunctor",
   "description": "Renders Tetra object",
   "attributes": [

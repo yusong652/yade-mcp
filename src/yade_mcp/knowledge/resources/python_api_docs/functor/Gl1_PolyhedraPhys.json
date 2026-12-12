@@ -1,6 +1,6 @@
 {
   "name": "Gl1_PolyhedraPhys",
-  "category": "engines",
+  "category": "functor",
   "parent": "GlIPhysFunctor",
   "description": "Renders PolyhedraPhys objects as cylinders of which diameter and color depends on PolyhedraPhys.normForce magnitude.",
   "attributes": [

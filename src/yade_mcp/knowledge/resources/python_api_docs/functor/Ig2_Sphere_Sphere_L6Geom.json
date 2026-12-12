@@ -1,6 +1,6 @@
 {
   "name": "Ig2_Sphere_Sphere_L6Geom",
-  "category": "engines",
+  "category": "functor",
   "parent": "Ig2_Sphere_Sphere_L3Geom",
   "description": "Incrementally compute L6Geom for contact of 2 spheres.",
   "attributes": [

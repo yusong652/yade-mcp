@@ -1,6 +1,6 @@
 {
   "name": "MindlinCapillaryPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "MindlinPhys",
   "description": "Adds capillary physics to Mindlin's interaction physics.",
   "attributes": [

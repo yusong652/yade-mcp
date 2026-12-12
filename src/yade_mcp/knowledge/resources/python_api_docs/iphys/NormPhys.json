@@ -1,6 +1,6 @@
 {
   "name": "NormPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "IPhys",
   "description": "Abstract class for interactions that have normal stiffness.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "FileGenerator",
-  "category": "engines",
+  "category": "runtime",
   "parent": "Serializable",
   "description": "Base class for scene generators, preprocessors.",
   "attributes": [],

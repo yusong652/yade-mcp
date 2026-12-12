@@ -1,6 +1,6 @@
 {
   "name": "MatchMaker",
-  "category": "bodies",
+  "category": "body",
   "parent": "Serializable",
   "description": "Class matching pair of ids to return pre-defined (for a pair of ids defined in matches) or derived value (computed using algo) of a scalar parameter. It can be called (id1, id2, val1=NaN, val2=NaN) in both python and c++.\n\nNote: There is a converter from python number defined for this class, which creates a new MatchMaker returning the value of that number; instead of giving the object instance therefore, you can only pass the number value and it will be converted automatically.",
   "attributes": [

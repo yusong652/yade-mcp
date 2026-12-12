@@ -1,6 +1,6 @@
 {
   "name": "TTetraSimpleGeom",
-  "category": "interactions",
+  "category": "igeom",
   "parent": "IGeom",
   "description": "EXPERIMENTAL. Geometry of interaction between 2 tetrahedra",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "DomainLimiter",
-  "category": "engines",
+  "category": "engine",
   "parent": "PeriodicEngine",
   "description": "Delete particles that are out of axis-aligned box given by *lo* and *hi*.",
   "attributes": [

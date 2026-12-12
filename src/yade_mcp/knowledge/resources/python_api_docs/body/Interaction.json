@@ -1,6 +1,6 @@
 {
   "name": "Interaction",
-  "category": "bodies",
+  "category": "body",
   "parent": "Serializable",
   "description": "Interaction between pair of bodies.",
   "attributes": [

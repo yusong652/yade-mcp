@@ -1,6 +1,6 @@
 {
   "name": "Sphere",
-  "category": "shapes",
+  "category": "shape",
   "parent": "Shape",
   "description": "Geometry of spherical particle.",
   "attributes": [

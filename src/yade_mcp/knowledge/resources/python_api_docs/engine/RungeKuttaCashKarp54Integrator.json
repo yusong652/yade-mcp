@@ -1,6 +1,6 @@
 {
   "name": "RungeKuttaCashKarp54Integrator",
-  "category": "engines",
+  "category": "engine",
   "parent": "Integrator",
   "description": "RungeKuttaCashKarp54Integrator engine.",
   "attributes": [

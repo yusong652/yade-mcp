@@ -1,6 +1,6 @@
 {
   "name": "CombinedKinematicEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "PartialEngine",
   "description": "Engine for applying combined displacements on pre-defined bodies. Constructed using + operator on regular KinematicEngines. The ids operated on are those of the first engine in the combination (assigned automatically).",
   "attributes": [

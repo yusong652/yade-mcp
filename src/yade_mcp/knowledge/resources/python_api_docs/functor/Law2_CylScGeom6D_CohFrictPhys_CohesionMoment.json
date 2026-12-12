@@ -1,6 +1,6 @@
 {
   "name": "Law2_CylScGeom6D_CohFrictPhys_CohesionMoment",
-  "category": "interactions",
+  "category": "functor",
   "parent": "LawFunctor",
   "description": "This law generalises Law2_CylScGeom_FrictPhys_CundallStrack by adding cohesion and moments at contact.",
   "attributes": [

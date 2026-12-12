@@ -1,6 +1,6 @@
 {
   "name": "ViscElCapPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "ViscElPhys",
   "description": "IPhys created from ViscElCapMat, for use with Law2_ScGeom_ViscElCapPhys_Basic.",
   "attributes": [

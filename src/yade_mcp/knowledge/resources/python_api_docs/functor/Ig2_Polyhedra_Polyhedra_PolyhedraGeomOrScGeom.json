@@ -1,6 +1,6 @@
 {
   "name": "Ig2_Polyhedra_Polyhedra_PolyhedraGeomOrScGeom",
-  "category": "engines",
+  "category": "functor",
   "parent": "IGeomFunctor",
   "description": "EXPERIMENTAL. A hacky helper Ig2 functor combining two Polyhedra shapes to give, according to the settings, either ScGeom or PolyhedraGeom, through appropriate use of either Ig2_Polyhedra_Polyhedra_ScGeom (through ig2scGeom attribute) or Ig2_Polyhedra_Polyhedra_PolyhedraGeom (ig2polyhedraGeom attribute).",
   "attributes": [

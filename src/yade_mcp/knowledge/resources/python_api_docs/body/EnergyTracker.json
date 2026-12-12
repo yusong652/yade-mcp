@@ -1,6 +1,6 @@
 {
   "name": "EnergyTracker",
-  "category": "bodies",
+  "category": "body",
   "parent": "Serializable",
   "description": "Storage for tracing energies. Only to be used if O.trackEnergy is True.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "UniaxialStrainer",
-  "category": "engines",
+  "category": "engine",
   "parent": "BoundaryController",
   "description": "Axial displacing two groups of bodies in the opposite direction with given strain rate.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "Bo1_Node_Aabb",
-  "category": "engines",
+  "category": "functor",
   "parent": "BoundFunctor",
   "description": "Functor creating Aabb from Node.",
   "attributes": [

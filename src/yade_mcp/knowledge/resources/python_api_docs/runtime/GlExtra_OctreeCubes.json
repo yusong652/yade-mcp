@@ -1,6 +1,6 @@
 {
   "name": "GlExtra_OctreeCubes",
-  "category": "engines",
+  "category": "runtime",
   "parent": "GlExtraDrawer",
   "description": "Render boxed read from file",
   "attributes": [

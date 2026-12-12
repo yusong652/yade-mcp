@@ -1,6 +1,6 @@
 {
   "name": "Clump",
-  "category": "shapes",
+  "category": "shape",
   "parent": "Shape",
   "description": "Rigid aggregate of bodies whose usage is detailed here",
   "attributes": [

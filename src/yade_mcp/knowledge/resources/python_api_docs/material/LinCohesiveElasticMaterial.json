@@ -1,6 +1,6 @@
 {
   "name": "LinCohesiveElasticMaterial",
-  "category": "materials",
+  "category": "material",
   "parent": "CohesiveDeformableElementMaterial",
   "description": "Linear Isotropic Elastic material",
   "attributes": [

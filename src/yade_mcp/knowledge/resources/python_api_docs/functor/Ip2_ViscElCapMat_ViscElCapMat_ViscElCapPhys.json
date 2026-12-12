@@ -1,6 +1,6 @@
 {
   "name": "Ip2_ViscElCapMat_ViscElCapMat_ViscElCapPhys",
-  "category": "engines",
+  "category": "functor",
   "parent": "Ip2_ViscElMat_ViscElMat_ViscElPhys",
   "description": "Convert 2 instances of ViscElCapMat to ViscElCapPhys using the rule of consecutive connection.",
   "attributes": [

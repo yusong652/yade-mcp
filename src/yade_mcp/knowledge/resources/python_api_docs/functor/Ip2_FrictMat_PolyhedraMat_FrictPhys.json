@@ -1,6 +1,6 @@
 {
   "name": "Ip2_FrictMat_PolyhedraMat_FrictPhys",
-  "category": "engines",
+  "category": "functor",
   "parent": "IPhysFunctor",
   "description": "",
   "attributes": [

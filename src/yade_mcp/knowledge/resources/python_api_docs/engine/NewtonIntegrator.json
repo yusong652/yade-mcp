@@ -1,6 +1,6 @@
 {
   "name": "NewtonIntegrator",
-  "category": "engines",
+  "category": "engine",
   "parent": "GlobalEngine",
   "description": "Integrate acceleration to velocity and velocity to position using Newton's second law. Handles both translational and rotational motion. Most common integrator in YADE simulations.",
   "attributes": [

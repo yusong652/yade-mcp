@@ -1,6 +1,6 @@
 {
   "name": "ForceEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "PartialEngine",
   "description": "Apply contact force on some particles at each step.",
   "attributes": [

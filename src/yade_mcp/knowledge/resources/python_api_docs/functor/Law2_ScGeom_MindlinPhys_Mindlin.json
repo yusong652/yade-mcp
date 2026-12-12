@@ -1,6 +1,6 @@
 {
   "name": "Law2_ScGeom_MindlinPhys_Mindlin",
-  "category": "interactions",
+  "category": "functor",
   "parent": "LawFunctor",
   "description": "Constitutive law for the Hertz-Mindlin formulation. It includes non linear elasticity in the normal direction as predicted by Hertz for two non-conforming elastic contact bodies. In the shear direction, instead, it reseambles the simplified case without slip discussed in Mindlin's paper, where a linear relationship between shear force and tangential displacement is provided. Finally, the Mohr-Coulomb criterion is employed to established the maximum friction force which can be developed at the contact. Moreover, it is also possible to include the effect of linear viscous damping through the definition of the parameters $\\beta_{n}$ and $\\beta_{s}$.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "LubricationPDFEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "PDFEngine",
   "description": "Implementation of PDFEngine for Lubrication law",
   "attributes": [

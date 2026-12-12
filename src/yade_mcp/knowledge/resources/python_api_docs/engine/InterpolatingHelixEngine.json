@@ -1,6 +1,6 @@
 {
   "name": "InterpolatingHelixEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "HelixEngine",
   "description": "Engine applying spiral motion, finding current angular velocity by linearly interpolating in times and velocities and translation by using slope parameter.\n\nThe interpolation assumes the margin value before the first time point and last value after the last time point. If wrap is specified, time will wrap around the last times value to the first one (note that no interpolation between last and first values is done).",
   "attributes": [

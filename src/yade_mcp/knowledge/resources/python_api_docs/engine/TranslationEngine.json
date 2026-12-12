@@ -1,6 +1,6 @@
 {
   "name": "TranslationEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "KinematicEngine",
   "description": "Engine applying translation motion (by setting linear velocity) to subscribed bodies.",
   "attributes": [

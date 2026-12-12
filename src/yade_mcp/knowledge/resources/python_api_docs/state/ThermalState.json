@@ -1,6 +1,6 @@
 {
   "name": "ThermalState",
-  "category": "bodies",
+  "category": "state",
   "parent": "State",
   "description": "State containing quantities for thermal physics.",
   "attributes": [

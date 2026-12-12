@@ -1,6 +1,6 @@
 {
   "name": "DeformableCohesiveElement",
-  "category": "shapes",
+  "category": "shape",
   "parent": "DeformableElement",
   "description": "Tetrahedral Deformable Element Composed of Nodes",
   "attributes": [

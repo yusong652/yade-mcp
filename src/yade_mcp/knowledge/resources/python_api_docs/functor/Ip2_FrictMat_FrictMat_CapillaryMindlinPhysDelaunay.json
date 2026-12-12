@@ -1,6 +1,6 @@
 {
   "name": "Ip2_FrictMat_FrictMat_CapillaryMindlinPhysDelaunay",
-  "category": "engines",
+  "category": "functor",
   "parent": "Ip2_FrictMat_FrictMat_MindlinPhys",
   "description": "Variant of Ip2_(matType)_(matType)_(iPhysType) to be used with CapillarityEngine.",
   "attributes": [

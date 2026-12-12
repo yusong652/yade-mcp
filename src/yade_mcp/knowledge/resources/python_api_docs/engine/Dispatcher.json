@@ -1,6 +1,6 @@
 {
   "name": "Dispatcher",
-  "category": "engines",
+  "category": "engine",
   "parent": "Engine",
   "description": "Engine dispatching control to its associated functors, based on types of argument it receives. This abstract base class provides no functionality in itself.",
   "attributes": [

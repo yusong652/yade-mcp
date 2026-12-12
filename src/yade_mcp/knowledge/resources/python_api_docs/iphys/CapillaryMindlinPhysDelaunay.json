@@ -1,6 +1,6 @@
 {
   "name": "CapillaryMindlinPhysDelaunay",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "MindlinPhys",
   "description": "An extended version of \u0300(iPhysType), adding capillary data for CapillarityEngine.",
   "attributes": [

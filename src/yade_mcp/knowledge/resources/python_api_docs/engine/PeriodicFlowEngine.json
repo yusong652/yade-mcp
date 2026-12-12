@@ -1,6 +1,6 @@
 {
   "name": "PeriodicFlowEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "FlowEngine_PeriodicInfo",
   "description": "A variant of FlowEngine implementing periodic boundary conditions. The API is very similar.",
   "attributes": [

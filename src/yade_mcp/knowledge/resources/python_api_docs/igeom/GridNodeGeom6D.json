@@ -1,6 +1,6 @@
 {
   "name": "GridNodeGeom6D",
-  "category": "interactions",
+  "category": "igeom",
   "parent": "ScGeom6D",
   "description": "Geometry of a GridNode-GridNode contact. Inherits almost everything from ScGeom6D.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "GlStateFunctor",
-  "category": "engines",
+  "category": "functor",
   "parent": "Functor",
   "description": "Abstract functor for rendering State objects.",
   "attributes": [

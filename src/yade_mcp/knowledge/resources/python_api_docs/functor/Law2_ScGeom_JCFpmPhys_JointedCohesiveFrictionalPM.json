@@ -1,6 +1,6 @@
 {
   "name": "Law2_ScGeom_JCFpmPhys_JointedCohesiveFrictionalPM",
-  "category": "interactions",
+  "category": "functor",
   "parent": "LawFunctor",
   "description": "Interaction law for cohesive frictional material, e.g. rock, possibly presenting joint surfaces, that can be mechanically described with a smooth contact logic (Ivars2011) (implemented in Yade in (Scholtes2012)). See examples/jointedCohesiveFrictionalPM for script examples. Joint surface definitions (through stl meshes or direct definition with gts module) are illustrated there.",
   "attributes": [
@@ -44,7 +44,7 @@
       "name": "recordMoments",
       "type": "bool",
       "default": "false",
-      "description": "Combines with :yref: `Key<Law2ScGeom_JCFpmPhys_JointedCohesiveFrictionalPM.Key>` to compute acoustic emissions according to clustered broken bond method? (off by default)"
+      "description": "Combines with Key to compute acoustic emissions according to clustered broken bond method? (off by default)"
     },
     {
       "name": "nbTensCracks",

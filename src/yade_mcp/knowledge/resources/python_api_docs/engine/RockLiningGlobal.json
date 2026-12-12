@@ -1,6 +1,6 @@
 {
   "name": "RockLiningGlobal",
-  "category": "engines",
+  "category": "engine",
   "parent": "PeriodicEngine",
   "description": "Engine recording potential blocks as surfaces into files with given periodicity.",
   "attributes": [

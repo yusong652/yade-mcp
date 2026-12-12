@@ -1,6 +1,6 @@
 {
   "name": "RotationEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "KinematicEngine",
   "description": "Engine applying rotation (by setting angular velocity) to subscribed bodies. If rotateAroundZero is set, then each body is also displaced around zeroPoint.",
   "attributes": [

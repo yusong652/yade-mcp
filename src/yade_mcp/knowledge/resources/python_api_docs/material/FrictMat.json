@@ -1,6 +1,6 @@
 {
   "name": "FrictMat",
-  "category": "materials",
+  "category": "material",
   "parent": "ElastMat",
   "description": "Elastic material with contact friction. See also ElastMat.",
   "attributes": [

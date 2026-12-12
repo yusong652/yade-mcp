@@ -1,6 +1,6 @@
 {
   "name": "Law2_ScGeom_ViscElCapPhys_Basic",
-  "category": "interactions",
+  "category": "functor",
   "parent": "LawFunctor",
   "description": "Extended version of Linear viscoelastic model with capillary parameters.",
   "attributes": [

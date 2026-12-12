@@ -1,8 +1,8 @@
 {
   "name": "ForceContainer",
-  "category": "bodies",
+  "category": "runtime",
   "parent": "instance",
-  "description": "",
+  "description": "Forces and torques acting on bodies, accessed as O.forces. Read them with f(id) and t(id); apply your own with addF and addT (for one step, then reset by ForceResetter) or with setPermF and setPermT (kept until changed).",
   "attributes": [
     {
       "name": "syncCount",

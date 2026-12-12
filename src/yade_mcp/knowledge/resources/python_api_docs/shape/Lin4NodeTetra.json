@@ -1,6 +1,6 @@
 {
   "name": "Lin4NodeTetra",
-  "category": "shapes",
+  "category": "shape",
   "parent": "DeformableElement",
   "description": "Tetrahedral Deformable Element Composed of Nodes",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "LinIsoElastMat",
-  "category": "materials",
+  "category": "material",
   "parent": "DeformableElementMaterial",
   "description": "Linear Isotropic Elastic material",
   "attributes": [

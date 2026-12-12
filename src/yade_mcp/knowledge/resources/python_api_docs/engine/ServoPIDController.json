@@ -1,6 +1,6 @@
 {
   "name": "ServoPIDController",
-  "category": "engines",
+  "category": "engine",
   "parent": "TranslationEngine",
   "description": "PIDController servo-engine for applying prescribed force on bodies. http://en.wikipedia.org/wiki/PID_controller",
   "attributes": [

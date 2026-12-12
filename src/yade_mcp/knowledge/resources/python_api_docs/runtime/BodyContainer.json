@@ -1,6 +1,6 @@
 {
   "name": "BodyContainer",
-  "category": "bodies",
+  "category": "runtime",
   "parent": "instance",
   "description": "Container for all bodies, accessed as O.bodies.",
   "methods": [

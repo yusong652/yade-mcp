@@ -1,6 +1,6 @@
 {
   "name": "TriaxialStressController",
-  "category": "engines",
+  "category": "engine",
   "parent": "BoundaryController",
   "description": "An engine maintaining constant stresses or constant strain rates on some boundaries of a parallepipedic packing. The stress/strain control is defined for each axis using TriaxialStressController.stressMask (a bitMask) and target values are defined by goal1,goal2, and goal3. The sign conventions of continuum mechanics are used for strains and stresses (positive traction).\n\nNote: The algorithms used have been developed initialy for simulations reported in (Chareyre2002a) and (Chareyre2005). They have been ported to Yade in a second step and used in e.g. (Kozicki2008),(Scholtes2009b),[Jerier2010b].",
   "attributes": [

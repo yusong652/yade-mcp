@@ -1,6 +1,6 @@
 {
   "name": "Ip2_WireMat_WireMat_WirePhys",
-  "category": "engines",
+  "category": "functor",
   "parent": "IPhysFunctor",
   "description": "Converts 2 WireMat instances to WirePhys with corresponding parameters.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "MicroMacroAnalyser",
-  "category": "engines",
+  "category": "engine",
   "parent": "GlobalEngine",
   "description": "compute fabric tensor, local porosity, local deformation, and other micromechanicaly defined quantities based on triangulation/tesselation of the packing.",
   "attributes": [

@@ -1,6 +1,6 @@
 {
   "name": "Ip2_ViscElMat_ViscElMat_MultiViscElPhys",
-  "category": "engines",
+  "category": "functor",
   "parent": "IPhysFunctor",
   "description": "Handles the MultiViscElPhys physical description of the contact between two ViscElMats. Contact stiffnesses (for every contact) are directly assigned from below attributes, independent of ViscElMat properties. Contact friction angle is taken as the minimum of the 2 material friction angles (ViscElMat.frictionAngle).",
   "attributes": [

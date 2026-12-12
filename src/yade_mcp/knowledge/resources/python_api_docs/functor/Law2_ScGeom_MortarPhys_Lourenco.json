@@ -1,6 +1,6 @@
 {
   "name": "Law2_ScGeom_MortarPhys_Lourenco",
-  "category": "interactions",
+  "category": "functor",
   "parent": "LawFunctor",
   "description": "Material law for mortar layer according to (Lourenco1994). The contact behaves elastic until brittle failure when reaching strength envelope. The envelope has three parts.\n\nTensile with condition $\\sigma_N-f_t$.\n\nShear part with Mohr-Coulomb condition $|\\sigma_T|+\\sigma_N\\tan\\varphi-c$.\n\nCompressive part with condition $\\sigma_N^2+A^2\\sigma_T^2-f_c^2$\n\nThe main idea is to begin simulation with this model and when the contact is broken, to use standard non-cohesive Law2_PolyhedraGeom_PolyhedraPhys_Volumetric.",
   "attributes": [

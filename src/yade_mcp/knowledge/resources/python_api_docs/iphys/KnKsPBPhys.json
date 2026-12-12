@@ -1,6 +1,6 @@
 {
   "name": "KnKsPBPhys",
-  "category": "interactions",
+  "category": "iphys",
   "parent": "FrictPhys",
   "description": "EXPERIMENTAL. IPhys for PotentialBlock.",
   "attributes": [

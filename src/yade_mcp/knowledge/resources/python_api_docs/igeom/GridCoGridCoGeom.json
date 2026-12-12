@@ -1,6 +1,6 @@
 {
   "name": "GridCoGridCoGeom",
-  "category": "interactions",
+  "category": "igeom",
   "parent": "ScGeom",
   "description": "Geometry of a GridConnection-GridConnection contact.",
   "attributes": [

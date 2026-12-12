@@ -1,6 +1,6 @@
 {
   "name": "TorqueEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "PartialEngine",
   "description": "Apply given torque (momentum) value at every subscribed particle, at every step.",
   "attributes": [

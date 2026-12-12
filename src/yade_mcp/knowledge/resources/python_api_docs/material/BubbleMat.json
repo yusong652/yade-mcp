@@ -1,6 +1,6 @@
 {
   "name": "BubbleMat",
-  "category": "engines",
+  "category": "material",
   "parent": "Material",
   "description": "material for bubble interactions, for use with other Bubble classes",
   "attributes": [

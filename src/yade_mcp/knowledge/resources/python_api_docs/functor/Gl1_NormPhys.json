@@ -1,6 +1,6 @@
 {
   "name": "Gl1_NormPhys",
-  "category": "engines",
+  "category": "functor",
   "parent": "GlIPhysFunctor",
   "description": "Renders NormPhys objects as cylinders of which diameter and color depends on NormPhys.normalForce magnitude.",
   "attributes": [

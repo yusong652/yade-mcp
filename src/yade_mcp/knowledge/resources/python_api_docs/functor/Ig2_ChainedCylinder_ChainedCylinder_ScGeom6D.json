@@ -1,6 +1,6 @@
 {
   "name": "Ig2_ChainedCylinder_ChainedCylinder_ScGeom6D",
-  "category": "engines",
+  "category": "functor",
   "parent": "IGeomFunctor",
   "description": "Create/update a ScGeom instance representing connexion between chained cylinders.",
   "attributes": [

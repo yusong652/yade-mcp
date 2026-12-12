@@ -1,6 +1,6 @@
 {
   "name": "GlobalEngine",
-  "category": "engines",
+  "category": "engine",
   "parent": "Engine",
   "description": "Engine that will generally affect the whole simulation (contrary to PartialEngine).",
   "attributes": [

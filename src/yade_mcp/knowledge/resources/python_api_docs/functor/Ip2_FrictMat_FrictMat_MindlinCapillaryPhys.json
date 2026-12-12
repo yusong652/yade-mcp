@@ -1,6 +1,6 @@
 {
   "name": "Ip2_FrictMat_FrictMat_MindlinCapillaryPhys",
-  "category": "engines",
+  "category": "functor",
   "parent": "IPhysFunctor",
   "description": "RelationShips to use with Law2_ScGeom_CapillaryPhys_Capillarity\n\nIn these RelationShips all the interaction attributes are computed.\n\nWarning: as in the others Ip2 functors, most of the attributes are computed only once, when the interaction is new.",
   "attributes": [

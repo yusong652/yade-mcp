@@ -1,6 +1,6 @@
 {
   "name": "CundallStrackPotential",
-  "category": "engines",
+  "category": "runtime",
   "parent": "GenericPotential",
   "description": "Potential with only Cundall-and-Strack-like contact.",
   "attributes": [

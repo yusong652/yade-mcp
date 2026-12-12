@@ -1,6 +1,6 @@
 {
   "name": "Cylinder",
-  "category": "engines",
+  "category": "shape",
   "parent": "Sphere",
   "description": "Geometry of a cylinder, as Minkowski sum of line and sphere.",
   "attributes": [

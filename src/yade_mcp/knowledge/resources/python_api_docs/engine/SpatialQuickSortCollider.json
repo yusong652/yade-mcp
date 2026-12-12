@@ -1,6 +1,6 @@
 {
   "name": "SpatialQuickSortCollider",
-  "category": "engines",
+  "category": "engine",
   "parent": "Collider",
   "description": "Collider using quicksort along axes at each step, using Aabb bounds.\n\nIts performance is lower than that of InsertionSortCollider (see Colliders' performance (https://yade-dem.org/wiki/Colliders_performace)), but the algorithm is simple enought to make it good for checking other collider's correctness.",
   "attributes": [
