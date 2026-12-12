@@ -50,8 +50,18 @@ class TextTokenizer:
         "ly",
         "er",
         "ed",
-        "es",
     ]
+
+    # Plurals whose singular no suffix rule gives.
+    _IRREGULAR_PLURALS: dict[str, str] = {
+        "vertices": "vertex",
+        "indices": "index",
+        "matrices": "matrix",
+        "axes": "axis",
+        "radii": "radius",
+        "polyhedra": "polyhedron",
+        "tetrahedra": "tetrahedron",
+    }
 
     def __init__(self, remove_stopwords: bool = True, min_length: int = 2):
         self.remove_stopwords = remove_stopwords
@@ -108,6 +118,18 @@ class TextTokenizer:
                 tokens.append(part)
                 self._add_stem(part, tokens)
 
+    def _singular(self, word: str) -> str | None:
+        """Singular of a plural word, or None when the word does not look plural."""
+        if word in self._IRREGULAR_PLURALS:
+            return self._IRREGULAR_PLURALS[word]
+        if len(word) < 4 or not word.endswith("s") or word.endswith(("ss", "us", "is")):
+            return None
+        if word.endswith("ies"):
+            return word[:-3] + "y"
+        if word.endswith(("sses", "xes", "zes", "ches", "shes")):
+            return word[:-2]
+        return word[:-1]
+
     def _stem(self, word: str) -> str | None:
         """Simple suffix-stripping stemmer for search matching."""
         for suffix in self._SUFFIX_RULES:
@@ -116,7 +138,13 @@ class TextTokenizer:
         return None
 
     def _add_stem(self, word: str, tokens: list[str]) -> None:
-        """Add stemmed form and abbreviation expansion if applicable."""
+        """Add singular, stemmed form and abbreviation expansion if applicable."""
+        # A plural carries its singular and the singular's stem, so both
+        # forms of a word share a token whichever one the query uses.
+        singular = self._singular(word)
+        if singular and self._is_valid(singular):
+            tokens.append(singular)
+            word = singular
         stem = self._stem(word)
         if stem and stem != word and self._is_valid(stem):
             tokens.append(stem)

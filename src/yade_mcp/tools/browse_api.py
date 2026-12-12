@@ -23,9 +23,9 @@ def register(mcp: FastMCP) -> None:
                 "material / shape / ...)\n"
                 "- 'engine': list direct sub-trees of Engine (Dispatcher, "
                 "GlobalEngine, PartialEngine, ...)\n"
-                "- 'engine.GlobalEngine': list GlobalEngine's sub-trees "
-                "(BoundaryController, Collider, PeriodicEngine, ...) plus its "
-                "direct leaf classes (NewtonIntegrator, InteractionLoop, ...)\n"
+                "- 'engine.GlobalEngine': full docs for GlobalEngine itself, then "
+                "its sub-trees (BoundaryController, Collider, PeriodicEngine, ...) "
+                "and direct leaf classes (NewtonIntegrator, InteractionLoop, ...)\n"
                 "- 'engine.GlobalEngine.NewtonIntegrator': full docs for "
                 "NewtonIntegrator\n"
                 "- 'functor.LawFunctor.Law2_ScGeom_FrictPhys_CundallStrack': "
@@ -125,19 +125,20 @@ async def _browse_tree_node(category: str, tree_path: list[str]) -> dict[str, An
     entries: list[dict[str, Any]] = []
 
     # Self class as the first entry, so the browse response is "here is the
-    # node itself, and here is what hangs under it".
+    # node itself, and here is what hangs under it". A class with subclasses
+    # has no leaf path of its own, so its full docs come here.
     self_class = contents.get("self_class")
     if self_class is not None:
         self_entry: dict[str, Any] = {
             "entry_type": "self",
             "name": self_class["name"],
             "path": display_path,
-            "description": self_class.get("description", ""),
             "has_docs": self_class.get("has_docs", False),
         }
-        for field in ("parent", "attribute_count", "method_count", "function_count"):
-            if field in self_class:
-                self_entry[field] = self_class[field]
+        self_doc = APILoader.load_class(category, self_class["name"])
+        if self_doc:
+            # A module's functions follow as entries of their own.
+            self_entry["doc"] = {key: value for key, value in self_doc.items() if key != "functions"}
         entries.append(self_entry)
 
     children_count = 0
