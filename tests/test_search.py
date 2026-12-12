@@ -64,6 +64,25 @@ class TestTextTokenizer:
         assert "open" in tokens
         assert "source" in tokens
 
+    def test_plural_carries_its_singular(self):
+        # "membranes" used to stem to "membran" and "facets" to nothing, so
+        # neither met its singular.
+        for plural, singular in [
+            ("membranes", "membrane"),
+            ("spheres", "sphere"),
+            ("facets", "facet"),
+            ("interactions", "interaction"),
+            ("boxes", "box"),
+            ("stresses", "stress"),
+            ("bodies", "body"),
+            ("vertices", "vertex"),
+        ]:
+            assert set(self.tok.tokenize(singular)) <= set(self.tok.tokenize(plural))
+
+    def test_words_that_only_end_in_s_are_left_alone(self):
+        for word in ["stress", "radius", "axis", "mass"]:
+            assert self.tok.tokenize(word) == [word]
+
 
 # =========================================================================
 # SearchDocument
@@ -249,6 +268,15 @@ class TestAPISearch:
         results = [r for r in APISearch.search("plot", top_k=20) if r["name"] == "plot"]
         assert {r["browse_path"] for r in results} == {"module.plot", "module.plot.plot", "module.post2d.plot"}
         assert len({r["score"] for r in results}) == 3
+
+    def test_singular_and_plural_queries_find_the_same_thing(self):
+        # "membrane" found nothing while "membranes" found yade.gridpfacet;
+        # "facets" and "interactions" lost the class of that name.
+        assert "gridpfacet" in [r["name"] for r in APISearch.search("membrane", top_k=5)]
+        assert "Facet" in [r["name"] for r in APISearch.search("facets", top_k=5)]
+        assert "Interaction" in [r["name"] for r in APISearch.search("interactions", top_k=5)]
+        assert "sphere" in [r["name"] for r in APISearch.search("spheres", top_k=5)]
+        assert APISearch.search("bodies", top_k=1)[0]["name"] == "Body"
 
     def test_class_of_a_module_is_found(self):
         names = [r["name"] for r in APISearch.search("SpherePack makeCloud", top_k=5)]
