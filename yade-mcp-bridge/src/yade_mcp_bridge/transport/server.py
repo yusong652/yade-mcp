@@ -178,13 +178,19 @@ class _BridgeRequestHandler(http.server.BaseHTTPRequestHandler):
             self._writeJson(404, _jsonBytes({"ok": False, "error": {"code": "not_found", "message": "Not found"}}))
 
     def _serveHealth(self):
-        """Liveness probe for curl / Docker HEALTHCHECK / pre-flight checks."""
+        """Liveness probe for curl / Docker HEALTHCHECK / pre-flight checks.
+
+        Also carries ``session``: what a client should know about this YADE
+        process before it sends work (see ``runtime.session``).
+        """
         from .. import __version__  # lazy: the package __init__ imports this module
+        from ..runtime.session import sessionInfo
 
         payload = {
             "ok": True,
             "version": __version__,
             "runtime_mode": self._bridge.context.runtimeMode,
+            "session": sessionInfo(),
         }
         self._writeJson(200, _jsonBytes(payload))
 

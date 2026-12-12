@@ -17,6 +17,14 @@ async def fetch_bridge_context() -> dict[str, Any] | None:
 
     try:
         client = await get_bridge_client()
+        health = await client.unannounced_session()
+        if health is not None:
+            context["session"] = _format_session(health)
+    except Exception as exc:
+        logger.warning("Session context unavailable: %s", exc)
+
+    try:
+        client = await get_bridge_client()
         response = await client.consume_console_history()
         data = response.get("data") or {}
         entries = data.get("entries", [])
@@ -27,8 +35,6 @@ async def fetch_bridge_context() -> dict[str, Any] | None:
             }
     except Exception as exc:
         logger.warning("Console context unavailable: %s", exc)
-
-    # Future: add more context sources here
 
     return context if context else None
 
@@ -54,6 +60,20 @@ def with_context(func: Callable[..., Awaitable[dict[str, Any]]]) -> Callable[...
         return envelope
 
     return wrapper
+
+
+def _format_session(health: dict[str, Any]) -> dict[str, Any]:
+    """Pick the facts an agent should know about the YADE process before working in it."""
+    session = health.get("session") or {}
+    formatted: dict[str, Any] = {}
+    for key in ("yade_version", "threads", "logical_cpus"):
+        if session.get(key) is not None:
+            formatted[key] = session[key]
+    if health.get("runtime_mode"):
+        formatted["mode"] = health["runtime_mode"]
+    if session.get("cwd"):
+        formatted["cwd"] = session["cwd"]
+    return formatted
 
 
 def _format_entry(entry: dict[str, Any]) -> dict[str, Any]:

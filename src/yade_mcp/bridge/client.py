@@ -12,6 +12,8 @@ from yade_mcp.config import get_bridge_config
 
 logger = logging.getLogger("yade-mcp.bridge")
 
+_NO_SESSION_ANNOUNCED = object()
+
 
 class YADEBridgeClient:
     """Async request/response client for the yade-mcp-bridge HTTP + SSE protocol."""
@@ -30,6 +32,11 @@ class YADEBridgeClient:
         self._sse_task: asyncio.Task[Any] | None = None
         self._task_events: dict[str, asyncio.Event] = {}
         self._lock = asyncio.Lock()
+
+        # The YADE session is described to the agent once. A new SSE stream
+        # is the cue that the process behind the URL may have been replaced.
+        self._session_check_due = True
+        self._announced_session_id: Any = _NO_SESSION_ANNOUNCED
 
     @property
     def connected(self) -> bool:
@@ -74,6 +81,7 @@ class YADEBridgeClient:
                 return
             try:
                 async with client.stream("GET", "/events", timeout=sse_timeout) as response:
+                    self._session_check_due = True
                     async for line in response.aiter_lines():
                         # SSE frames: "data: {json}" lines; ":" comment lines
                         # are keepalives; blank lines separate events.
@@ -210,6 +218,25 @@ class YADEBridgeClient:
             operation_name="interrupt_task",
             timeout_s=5.0,
         )
+
+    async def unannounced_session(self) -> dict[str, Any] | None:
+        """Return the bridge's ``/health`` payload when it describes a YADE session not reported yet.
+
+        Costs a request only on first use and after the SSE stream reconnects;
+        the same YADE process is never returned twice.
+        """
+        if not self._session_check_due or self._client is None:
+            return None
+        response = await self._client.get("/health", timeout=3.0)
+        response.raise_for_status()
+        health: dict[str, Any] = response.json()
+        self._session_check_due = False
+
+        session_id = (health.get("session") or {}).get("id")
+        if session_id == self._announced_session_id:
+            return None
+        self._announced_session_id = session_id
+        return health
 
     async def consume_console_history(self, limit: int = 20) -> dict[str, Any]:
         return await self._request(

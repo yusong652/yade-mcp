@@ -45,6 +45,10 @@ fi
 # --platform makes docker fail local resolution and attempt a pull.
 # The harmless "platform mismatch" warning at startup is expected on
 # Apple Silicon.
+#
+# Threads: YADE starts with ONE OpenMP thread and the count cannot be changed
+# once it is running. Whatever follows the image name is passed to yade by the
+# entrypoint, so append e.g. -j8 after "yade-dev" below for 8 threads.
 $DOCKER run -it --rm -p 9002:9002 -p 6080:6080 \
     -v "${REPO_ROOT}/yade-mcp-bridge/src/yade_mcp_bridge:/usr/local/lib/python3.10/dist-packages/yade_mcp_bridge" \
     -v "${REPO_ROOT}/src/yade_mcp/knowledge/resources/python_api_docs:/docs_output" \
