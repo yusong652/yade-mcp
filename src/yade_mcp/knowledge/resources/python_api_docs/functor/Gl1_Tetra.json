@@ -2,7 +2,7 @@
   "name": "Gl1_Tetra",
   "category": "engines",
   "parent": "GlShapeFunctor",
-  "description": "Renders Tetra object\n\n.. ystaticattr:: Gl1_Tetra.wire(=true)\n\n\tTODO",
+  "description": "Renders Tetra object",
   "attributes": [
     {
       "name": "wire",

@@ -2,7 +2,7 @@
   "name": "WireMat",
   "category": "materials",
   "parent": "FrictMat",
-  "description": "Material for use with the Wire classes. In conjunction with the corresponding functors it can be used to model steel wire meshes [Thoeni2014]_, geotextiles [Cheng2016]_ and more.",
+  "description": "Material for use with the Wire classes. In conjunction with the corresponding functors it can be used to model steel wire meshes (Thoeni2014), geotextiles (Cheng2016) and more.",
   "attributes": [
     {
       "name": "diameter",
@@ -14,7 +14,7 @@
       "name": "type",
       "type": "int",
       "default": "0",
-      "description": "Three different types are considered: == =============================================================== 0 Corresponds to Bertrand's approach (see (Bertrand2008)): only one stress-strain curve is used 1 New approach: two separate stress-strain curves can be used (see (Thoeni2013)) 2 New approach with stochastically distorted contact model: two separate stress-strain curves with changed initial stiffness and horizontal shift (shift is random if $ text{seed} geq0$, for more details see (Thoeni2013)) == =============================================================== By default the type is 0."
+      "description": "Three different types are considered:\n\n== =============================================================== 0 Corresponds to Bertrand's approach (see (Bertrand2008)): only one stress-strain curve is used 1 New approach: two separate stress-strain curves can be used (see (Thoeni2013)) 2 New approach with stochastically distorted contact model: two separate stress-strain curves with changed initial stiffness and horizontal shift (shift is random if $\\text{seed}\\geq0$, for more details see (Thoeni2013)) == ===============================================================\n\nBy default the type is 0."
     },
     {
       "name": "strainStressValues",
@@ -44,7 +44,7 @@
       "name": "lambdak",
       "type": "float",
       "default": "0.73",
-      "description": "Parameter between 0 and 1 to compute the elastic stiffness of a double-twisted wire (as used by (Bertrand2008)): $k^D=2( lambda_k k_h + (1- lambda_k)k^S)$. [-]"
+      "description": "Parameter between 0 and 1 to compute the elastic stiffness of a double-twisted wire (as used by (Bertrand2008)): $k^D=2(\\lambda_k k_h + (1-\\lambda_k)k^S)$. [-]"
     },
     {
       "name": "seed",
@@ -56,13 +56,13 @@
       "name": "lambdau",
       "type": "float",
       "default": "0.2",
-      "description": "Parameter between 0 and 1 introduced by (Thoeni2013) which defines the maximum shift of the force-displacement curve in order to take an additional initial elongation (e.g. wire distortion/imperfections, slipping, system flexibility) into account: $ Delta l^*= lambda_u l_0 text{rnd(seed)}$. [-]"
+      "description": "Parameter between 0 and 1 introduced by (Thoeni2013) which defines the maximum shift of the force-displacement curve in order to take an additional initial elongation (e.g. wire distortion/imperfections, slipping, system flexibility) into account: $\\Delta l^*=\\lambda_u l_0 \\text{rnd(seed)}$. [-]"
     },
     {
       "name": "lambdaF",
       "type": "float",
       "default": "1.0",
-      "description": "Parameter between 0 and 1 introduced by (Thoeni2013) which defines where the shifted force-displacement curve intersects with the new initial stiffness: $F^*= lambda_F F_{ text{elastic}}$. [-]"
+      "description": "Parameter between 0 and 1 introduced by (Thoeni2013) which defines where the shifted force-displacement curve intersects with the new initial stiffness: $F^*=\\lambda_F F_{\\text{elastic}}$. [-]"
     },
     {
       "name": "as",
@@ -128,7 +128,7 @@
       "name": "newAssocState",
       "args": [],
       "returns": "State",
-      "description": "Return new State instance, which is associated with this Material. Some materials have special requirement on state type and calling this function when the body is created will ensure that they match. (This is done automatically if you use utils.sphere, \u2026 functions from python).",
+      "description": "Return new State instance, which is associated with this Material. Some materials have special requirement on Body.state type and calling this function when the body is created will ensure that they match. (This is done automatically if you use utils.sphere, \u2026 functions from python).",
       "inherited_from": "Material"
     },
     {

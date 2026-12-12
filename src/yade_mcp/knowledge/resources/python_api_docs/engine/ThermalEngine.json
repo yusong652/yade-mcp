@@ -2,7 +2,7 @@
   "name": "ThermalEngine",
   "category": "engines",
   "parent": "PartialEngine",
-  "description": "An engine typically used in combination with FlowEngine to simulate thermal-hydraulic-mechanical processes. Framework description and demonstration presented within the following paper (Caulk2019a) :Caulk, R.A. and Chareyre, B. (2019) An open framework for the simulation of...",
+  "description": "An engine typically used in combination with FlowEngine to simulate thermal-hydraulic-mechanical processes. Framework description and demonstration presented within the following paper (Caulk2019a) :Caulk, R.A. and Chareyre, B. (2019) An open framework for the simulation of thermal-hydraulic-mechanical processes in discrete element systems. Thermal Process Engineering: Proceedings of DEM8 International Conference for Discrete Element Methods, Enschede Netherlands, July 2019.",
   "attributes": [
     {
       "name": "advection",
@@ -56,7 +56,7 @@
       "name": "bndCondIsTemperature",
       "type": "list[bool]",
       "default": "vector<bool>(6,false)",
-      "description": "defines the type of boundary condition for each side of particle packing. True if temperature is imposed, False for no heat-flux. Indices can be retrieved with"
+      "description": "defines the type of boundary condition for each side of particle packing. True if temperature is imposed, False for no heat-flux. Indices can be retrieved with FlowEngine.xmin and friends."
     },
     {
       "name": "thermalBndCondValue",
@@ -206,7 +206,7 @@
       "name": "tempDependentFluidBeta",
       "type": "bool",
       "default": "false",
-      "description": "If true, fluid volumetric thermal expansion coefficient, fluidBeta, is temperature dependent (linear model between 20-70 degC)"
+      "description": "If true, fluid volumetric thermal expansion coefficient, ThermalEngine.fluidBeta, is temperature dependent (linear model between 20-70 degC)"
     },
     {
       "name": "minimumFluidCondDist",

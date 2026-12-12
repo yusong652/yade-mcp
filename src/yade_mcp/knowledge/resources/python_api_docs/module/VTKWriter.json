@@ -1,0 +1,19 @@
+{
+  "category": "module",
+  "module": "yade.export",
+  "parent": "object",
+  "name": "VTKWriter",
+  "description": "USAGE: create object vtk_writer = VTKWriter('base_file_name'), add to engines PyRunner with command='vtk_writer.snapshot()'",
+  "attributes": [],
+  "methods": [
+    {
+      "name": "snapshot",
+      "args": [],
+      "returns": "auto",
+      "description": ""
+    }
+  ],
+  "constructors": [
+    "VTKWriter(baseName='snapshot', startSnap=0)"
+  ]
+}

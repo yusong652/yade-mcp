@@ -1,0 +1,292 @@
+{
+  "name": "PotentialBlock",
+  "category": "shapes",
+  "parent": "Shape",
+  "description": "Geometry of PotentialBlock.",
+  "attributes": [
+    {
+      "name": "isLining",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether particle is part of tunnel lining (used in the RockLining.cpp script)"
+    },
+    {
+      "name": "liningStiffness",
+      "type": "float",
+      "default": "pow(10.0,8)",
+      "description": "Lining stiffness"
+    },
+    {
+      "name": "liningFriction",
+      "type": "float",
+      "default": "20.0",
+      "description": "Lining friction"
+    },
+    {
+      "name": "liningLength",
+      "type": "float",
+      "default": "0.0",
+      "description": "Lining spacing between nodes"
+    },
+    {
+      "name": "liningTensionGap",
+      "type": "float",
+      "default": "0.0",
+      "description": "Numerical gap between lining and block to allowing tension to be calculated"
+    },
+    {
+      "name": "liningNormalPressure",
+      "type": "Vector3",
+      "default": "Vector3r(0,0,0)",
+      "description": "Normal pressure acting on lining"
+    },
+    {
+      "name": "liningTotalPressure",
+      "type": "Vector3",
+      "default": "Vector3r(0,0,0)",
+      "description": "Total pressure acting on lining"
+    },
+    {
+      "name": "isBoundary",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether the particle is part of a boundary block"
+    },
+    {
+      "name": "isBolt",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether a block is part of a bolt (used in the Rockbolt.cpp script)"
+    },
+    {
+      "name": "fixedNormal",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether to fix the contact normal at a boundary, using boundaryNormal"
+    },
+    {
+      "name": "boundaryNormal",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Normal direction of boundary if fixedNormal=True"
+    },
+    {
+      "name": "AabbMinMax",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether the exact Aabb should be calculated. If false, an approximate cubic Aabb is defined with edges of 2R"
+    },
+    {
+      "name": "minAabb",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Min from box centre: Used for visualisation in vtk"
+    },
+    {
+      "name": "maxAabb",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Max from box centre: Used for visualisation in vtk"
+    },
+    {
+      "name": "r",
+      "type": "float",
+      "default": "0.0",
+      "description": "r in Potential Particles"
+    },
+    {
+      "name": "R",
+      "type": "float",
+      "default": "0.0",
+      "description": "R in Potential Particles. If left zero, a default value is calculated as half the distance of the farthest vertices"
+    },
+    {
+      "name": "k",
+      "type": "float",
+      "default": "0.0",
+      "description": "k in Potential Particles (not used)"
+    },
+    {
+      "name": "volume",
+      "type": "float",
+      "default": "-1",
+      "description": "Volume (auto-updated)",
+      "read_only": true
+    },
+    {
+      "name": "inertia",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Principal inertia tensor (auto-updated)",
+      "read_only": true
+    },
+    {
+      "name": "position",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": "Initial position of the particle, if initially defined eccentrically to the centroid (auto-updated)",
+      "read_only": true
+    },
+    {
+      "name": "orientation",
+      "type": "Quaternion",
+      "default": "Quaternion.Identity",
+      "description": "Principal orientation"
+    },
+    {
+      "name": "id",
+      "type": "int",
+      "default": "-1",
+      "description": "Particle id (for graphics in vtk output)"
+    },
+    {
+      "name": "erase",
+      "type": "bool",
+      "default": "false",
+      "description": "Parameter to mark particles to be removed (for excavation)"
+    },
+    {
+      "name": "intactRock",
+      "type": "list[bool]",
+      "default": "false",
+      "description": "Property for plane"
+    },
+    {
+      "name": "phi_b",
+      "type": "list[float]",
+      "default": "[]",
+      "description": "Basic friction angle of each face (property for plane, rock joint)"
+    },
+    {
+      "name": "phi_r",
+      "type": "list[float]",
+      "default": "[]",
+      "description": "Residual friction angle of each face (property for plane, rock joint)"
+    },
+    {
+      "name": "cohesion",
+      "type": "list[float]",
+      "default": "[]",
+      "description": "Cohesion (stress) of each face (property for plane, rock joint)"
+    },
+    {
+      "name": "tension",
+      "type": "list[float]",
+      "default": "[]",
+      "description": "Tension (stress) of each face (property for plane, rock joint)"
+    },
+    {
+      "name": "jointType",
+      "type": "list[int]",
+      "default": "[]",
+      "description": "jointType"
+    },
+    {
+      "name": "vertices",
+      "type": "list[Vector3]",
+      "default": "[]",
+      "description": "Vertices (auto-updated)",
+      "read_only": true
+    },
+    {
+      "name": "a",
+      "type": "list[float]",
+      "default": "[]",
+      "description": "List of a coefficients of plane normals"
+    },
+    {
+      "name": "b",
+      "type": "list[float]",
+      "default": "[]",
+      "description": "List of b coefficients of plane normals"
+    },
+    {
+      "name": "c",
+      "type": "list[float]",
+      "default": "[]",
+      "description": "List of c coefficients of plane normals"
+    },
+    {
+      "name": "d",
+      "type": "list[float]",
+      "default": "[]",
+      "description": "List of d coefficients of plane equations"
+    },
+    {
+      "name": "connectivity",
+      "type": "list[list[int]]",
+      "default": "[]",
+      "description": "Connectivity of vertices for each plane (auto-updated)",
+      "read_only": true
+    },
+    {
+      "name": "color",
+      "type": "Vector3",
+      "default": "Vector3r(1,1,1)",
+      "description": "Color for rendering (normalized RGB).",
+      "inherited_from": "Shape"
+    },
+    {
+      "name": "wire",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether this Shape is rendered using color surfaces, or only wireframe (can still be overridden by global config of the renderer).",
+      "inherited_from": "Shape"
+    },
+    {
+      "name": "highlight",
+      "type": "bool",
+      "default": "false",
+      "description": "Whether this Shape will be highlighted when rendered.",
+      "inherited_from": "Shape"
+    },
+    {
+      "name": "dispIndex",
+      "type": "int",
+      "default": "17",
+      "description": "Return class index of this instance.",
+      "no_save": true,
+      "inherited_from": "Shape"
+    }
+  ],
+  "methods": [
+    {
+      "name": "getVolume",
+      "args": [],
+      "returns": "float",
+      "description": "Returns the shape volume."
+    },
+    {
+      "name": "dispHierarchy",
+      "args": [
+        {
+          "name": "names",
+          "type": "bool",
+          "default": "True"
+        }
+      ],
+      "returns": "list",
+      "description": "Return list of dispatch classes (from down upwards), starting with the class instance itself, top-level indexable at last. If names is true (default), return class names rather than numerical indices.",
+      "inherited_from": "Shape"
+    },
+    {
+      "name": "dict",
+      "args": [],
+      "returns": "dict",
+      "description": "Return dictionary of attributes.",
+      "inherited_from": "Serializable"
+    },
+    {
+      "name": "updateAttrs",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "dict"
+        }
+      ],
+      "returns": "None",
+      "description": "Update object attributes from given dictionary",
+      "inherited_from": "Serializable"
+    }
+  ]
+}

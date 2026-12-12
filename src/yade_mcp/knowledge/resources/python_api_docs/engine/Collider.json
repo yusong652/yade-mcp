@@ -2,7 +2,7 @@
   "name": "Collider",
   "category": "engines",
   "parent": "GlobalEngine",
-  "description": "Abstract class for finding spatial collisions between bodies. \n\n.. admonition:: Special constructor\n\n\tDerived colliders (unless they override ``pyHandleCustomCtorArgs``) can be given list of BoundFunctors <BoundFunctor> which is used to initialize the internal boundDispatcher...",
+  "description": "Abstract class for finding spatial collisions between bodies.\n\nSpecial constructor:\n\nDerived colliders (unless they override pyHandleCustomCtorArgs) can be given list of BoundFunctors which is used to initialize the internal boundDispatcher instance.",
   "attributes": [
     {
       "name": "boundDispatcher",
@@ -15,7 +15,7 @@
       "name": "avoidSelfInteractionMask",
       "type": "mask_t",
       "default": "0",
-      "description": "This mask is used to avoid the interactions inside a group of particles. To do so, the particles must have the exact same mask and that mask should have one bit in common with this"
+      "description": "This mask is used to avoid the interactions inside a group of particles. To do so, the particles must have the exact same mask and that mask should have one bit in common with this avoidSelfInteractionMask as for their binary representations."
     },
     {
       "name": "dead",

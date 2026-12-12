@@ -1,0 +1,183 @@
+{
+  "category": "module",
+  "module": "yade.qt",
+  "parent": "instance",
+  "name": "GLViewer",
+  "description": "",
+  "attributes": [
+    {
+      "name": "upVector",
+      "type": "auto",
+      "default": "",
+      "description": "Vector that will be shown oriented up on the screen."
+    },
+    {
+      "name": "lookAt",
+      "type": "auto",
+      "default": "",
+      "description": "Point at which camera is directed."
+    },
+    {
+      "name": "viewDir",
+      "type": "auto",
+      "default": "",
+      "description": "Camera orientation (as vector)."
+    },
+    {
+      "name": "eyePosition",
+      "type": "auto",
+      "default": "",
+      "description": "Camera position."
+    },
+    {
+      "name": "grid",
+      "type": "auto",
+      "default": "",
+      "description": "Display square grid in zero planes, as 3-tuple of bools for yz, xz, xy planes."
+    },
+    {
+      "name": "fps",
+      "type": "auto",
+      "default": "",
+      "description": "Show frames per second indicator."
+    },
+    {
+      "name": "axes",
+      "type": "auto",
+      "default": "",
+      "description": "Show arrows for axes."
+    },
+    {
+      "name": "scale",
+      "type": "auto",
+      "default": "",
+      "description": "Scale of the view (?)"
+    },
+    {
+      "name": "sceneRadius",
+      "type": "auto",
+      "default": "",
+      "description": "Visible scene radius."
+    },
+    {
+      "name": "ortho",
+      "type": "auto",
+      "default": "",
+      "description": "Whether orthographic projection is used; if false, use perspective projection."
+    },
+    {
+      "name": "screenSize",
+      "type": "auto",
+      "default": "",
+      "description": "Size of the viewer's window, in screen pixels"
+    },
+    {
+      "name": "timeDisp",
+      "type": "auto",
+      "default": "",
+      "description": "Time displayed on in the vindow; is a string composed of characters *r*, *v*, *i* standing respectively for real time, virtual time, iteration number."
+    },
+    {
+      "name": "selection",
+      "type": "auto",
+      "default": "",
+      "description": ""
+    }
+  ],
+  "methods": [
+    {
+      "name": "fitAABB",
+      "args": [
+        {
+          "name": "mn",
+          "type": "Vector3"
+        },
+        {
+          "name": "mx",
+          "type": "Vector3"
+        }
+      ],
+      "returns": "None",
+      "description": "Adjust scene bounds so that Axis-aligned bounding box given by its lower and upper corners *mn*, *mx* fits in."
+    },
+    {
+      "name": "fitSphere",
+      "args": [
+        {
+          "name": "center",
+          "type": "Vector3"
+        },
+        {
+          "name": "radius",
+          "type": "float"
+        }
+      ],
+      "returns": "None",
+      "description": "Adjust scene bounds so that sphere given by *center* and *radius* fits in."
+    },
+    {
+      "name": "showEntireScene",
+      "args": [],
+      "returns": "None",
+      "description": "None"
+    },
+    {
+      "name": "center",
+      "args": [
+        {
+          "name": "median",
+          "type": "bool",
+          "default": "True"
+        },
+        {
+          "name": "suggestedRadius",
+          "type": "float",
+          "default": "-1.0"
+        }
+      ],
+      "returns": "None",
+      "description": "Center view. View is centered either so that all bodies fit inside (*median* = False), or so that 75% of bodies fit inside (*median* = True). If radius cannot be determined automatically then suggestedRadius is used."
+    },
+    {
+      "name": "saveState",
+      "args": [
+        {
+          "name": "stateFilename",
+          "type": "str",
+          "default": "'.qglviewer.xml'"
+        }
+      ],
+      "returns": "None",
+      "description": "Save display parameters into a file. Saves state for both GLViewer and associated OpenGLRenderer."
+    },
+    {
+      "name": "loadState",
+      "args": [
+        {
+          "name": "stateFilename",
+          "type": "str",
+          "default": "'.qglviewer.xml'"
+        }
+      ],
+      "returns": "None",
+      "description": "Load display parameters from file saved previously into."
+    },
+    {
+      "name": "close",
+      "args": [],
+      "returns": "None",
+      "description": "None"
+    },
+    {
+      "name": "saveSnapshot",
+      "args": [
+        {
+          "name": "filename",
+          "type": "str"
+        }
+      ],
+      "returns": "None",
+      "description": "Save the current view to image file"
+    }
+  ]
+}

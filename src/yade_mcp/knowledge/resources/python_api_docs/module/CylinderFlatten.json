@@ -1,0 +1,43 @@
+{
+  "category": "module",
+  "module": "yade.post2d",
+  "parent": "Flatten",
+  "name": "CylinderFlatten",
+  "description": "Class for converting 3d point to 2d based on projection onto plane from circle. The y-axis in the projection corresponds to the rotation axis; the x-axis is distance form the axis.",
+  "attributes": [],
+  "methods": [
+    {
+      "name": "planar",
+      "args": [
+        {
+          "name": "b",
+          "type": "auto"
+        },
+        {
+          "name": "vec",
+          "type": "auto"
+        }
+      ],
+      "returns": "auto",
+      "description": "Given position and vector value, project the vector value to the flat plane and return its 2 in-plane components."
+    },
+    {
+      "name": "normal",
+      "args": [
+        {
+          "name": "b",
+          "type": "auto"
+        },
+        {
+          "name": "vec",
+          "type": "auto"
+        }
+      ],
+      "returns": "auto",
+      "description": "Given position and vector value, return lenght of the vector normal to the flat plane."
+    }
+  ],
+  "constructors": [
+    "CylinderFlatten(useRef, axis=2)"
+  ]
+}

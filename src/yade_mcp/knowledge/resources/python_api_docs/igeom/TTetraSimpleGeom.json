@@ -2,7 +2,7 @@
   "name": "TTetraSimpleGeom",
   "category": "interactions",
   "parent": "IGeom",
-  "description": "EXPERIMENTAL. Geometry of interaction between 2 tetrahedra<Tetra>",
+  "description": "EXPERIMENTAL. Geometry of interaction between 2 tetrahedra",
   "attributes": [
     {
       "name": "penetrationVolume",

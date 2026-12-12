@@ -2,7 +2,7 @@
   "name": "Ig2_Polyhedra_Polyhedra_PolyhedraGeomOrScGeom",
   "category": "engines",
   "parent": "IGeomFunctor",
-  "description": "EXPERIMENTAL. A hacky helper Ig2 functor combining two Polyhedra shapes to give, according to the settings, either ScGeom or PolyhedraGeom, through appropriate use of either Ig2_Polyhedra_Polyhedra_ScGeom (through ig2scGeom<Ig2_Polyhedra_Polyhedra_PolyhedraGeomOrScGeom.ig2scGeom> attribute) or...",
+  "description": "EXPERIMENTAL. A hacky helper Ig2 functor combining two Polyhedra shapes to give, according to the settings, either ScGeom or PolyhedraGeom, through appropriate use of either Ig2_Polyhedra_Polyhedra_ScGeom (through ig2scGeom attribute) or Ig2_Polyhedra_Polyhedra_PolyhedraGeom (ig2polyhedraGeom attribute).",
   "attributes": [
     {
       "name": "createScGeom",
@@ -14,13 +14,13 @@
       "name": "ig2polyhedraGeom",
       "type": "Ig2_Polyhedra_Polyhedra_PolyhedraGeom",
       "default": "new Ig2_Polyhedra_Polyhedra_PolyhedraGeom",
-      "description": "Helper Ig2 functor responsible for handling"
+      "description": "Helper Ig2 functor responsible for handling PolyhedraGeom."
     },
     {
       "name": "ig2scGeom",
       "type": "Ig2_Polyhedra_Polyhedra_ScGeom",
       "default": "new Ig2_Polyhedra_Polyhedra_ScGeom",
-      "description": "Helper Ig2 functor responsible for handling"
+      "description": "Helper Ig2 functor responsible for handling ScGeom."
     },
     {
       "name": "label",

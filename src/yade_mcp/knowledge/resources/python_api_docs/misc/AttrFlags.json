@@ -46,6 +46,13 @@
       "returns": "auto",
       "description": "",
       "inherited_from": "int"
+    },
+    {
+      "name": "is_integer",
+      "args": [],
+      "returns": "auto",
+      "description": "",
+      "inherited_from": "int"
     }
   ]
 }

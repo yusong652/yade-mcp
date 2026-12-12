@@ -1,0 +1,49 @@
+{
+  "category": "module",
+  "module": "yade.utils",
+  "parent": "object",
+  "name": "YadeColorStyle",
+  "description": "Parameters for default colors and 3D view parameters. Switch between styles with `colorStyle.setStyle(\"styleName\")`. See also the rendering section of user manual.",
+  "attributes": [],
+  "methods": [
+    {
+      "name": "setBackgroundColor",
+      "args": [],
+      "returns": "auto",
+      "description": ""
+    },
+    {
+      "name": "randomColor",
+      "args": [],
+      "returns": "auto",
+      "description": "Generate a random RGB color between rgbMin and rgbMax."
+    },
+    {
+      "name": "applyBodyStyle",
+      "args": [
+        {
+          "name": "ids",
+          "type": "auto",
+          "default": "None"
+        }
+      ],
+      "returns": "auto",
+      "description": ""
+    },
+    {
+      "name": "applyAll",
+      "args": [
+        {
+          "name": "ids",
+          "type": "auto",
+          "default": "None"
+        }
+      ],
+      "returns": "auto",
+      "description": ""
+    }
+  ],
+  "constructors": [
+    "YadeColorStyle(bgColor=(0.2, 0.2, 0.2), rgbMin=Vector3(0.4050000000000000266,0.3599999999999999867,0.1350000000000000089), rgbRange=Vector3(0.2399999999999999911,0.2399999999999999911,0.3599999999999999867), uniScale=False, wallColor=Vector3(0.8000000000000000444,0.8000000000000000444,0.5999999999999999778), stripes=True, quality=1)"
+  ]
+}

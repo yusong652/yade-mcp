@@ -2,7 +2,7 @@
   "name": "Ip2_CohFrictMatSeg_CohFrictMatSeg_CohFrictPhys",
   "category": "engines",
   "parent": "IPhysFunctor",
-  "description": "This is a version of Ip2 to be used with CohFrictMatSeg (material with coating thickness-dependent properties). It generates cohesive-frictional interactions with moments, used in the contact law Law2_ScGeom6D_CohFrictPhys_CohesionMoment. For details regarding the computation of cohesion, twisting,...",
+  "description": "This is a version of Ip2 to be used with CohFrictMatSeg (material with coating thickness-dependent properties). It generates cohesive-frictional interactions with moments, used in the contact law Law2_ScGeom6D_CohFrictPhys_CohesionMoment. For details regarding the computation of cohesion, twisting, bending, etc. please refer to Ip2_CohFrictMat_CohFrictMat_CohFrictPhys.",
   "attributes": [
     {
       "name": "setCohesionNow",
@@ -14,7 +14,7 @@
       "name": "setCohesionOnNewContacts",
       "type": "bool",
       "default": "false",
-      "description": "If true, assign cohesion at all new contacts. If false, only existing contacts can be cohesive (also see"
+      "description": "If true, assign cohesion at all new contacts. If false, only existing contacts can be cohesive (also see Ip2_CohFrictMatSeg_CohFrictMatSeg_CohFrictPhys.setCohesionNow), and new contacts are only frictional."
     },
     {
       "name": "label",

@@ -18,5 +18,12 @@ class SearchDocument:
         # Preserve original case for CamelCase splitting in tokenizer
         self.keywords = list(self.keywords)
 
+    @property
+    def doc_id(self) -> str:
+        """What the index files the document under. Names repeat (plot.plot and
+        post2d.plot, export.text and ymport.text), so the loader gives each
+        document an id of its own; a document built by hand falls back to its name."""
+        return str(self.metadata.get("id") or self.name)
+
     def matches_filters(self, filters: dict[str, Any]) -> bool:
         return all(not (key == "category" and self.category != value) for key, value in filters.items())

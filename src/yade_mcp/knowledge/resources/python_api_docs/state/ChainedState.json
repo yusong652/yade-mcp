@@ -2,7 +2,7 @@
   "name": "ChainedState",
   "category": "bodies",
   "parent": "State",
-  "description": "State of a chained bodies, containing information on connectivity in order to track contacts jumping over contiguous elements. Chains are 1D lists from which id of chained bodies are retrieved via rank<ChainedState::rank> and chainNumber<ChainedState::chainNumber>.",
+  "description": "State of a chained bodies, containing information on connectivity in order to track contacts jumping over contiguous elements. Chains are 1D lists from which id of chained bodies are retrieved via rank and chainNumber.",
   "attributes": [
     {
       "name": "rank",
@@ -61,7 +61,7 @@
       "name": "angMom",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": "Current angular momentum",
+      "description": "Current angular momentum (about body center)",
       "inherited_from": "State"
     },
     {
@@ -161,14 +161,14 @@
       "name": "displ",
       "args": [],
       "returns": "Vector3",
-      "description": "Displacement from reference position<State.refPos> (pos<State.pos> - refPos<State.refPos>)",
+      "description": "Displacement from reference position (pos - refPos)",
       "inherited_from": "State"
     },
     {
       "name": "rot",
       "args": [],
       "returns": "Vector3",
-      "description": "Rotation from reference orientation<State.refOri> (as rotation vector)",
+      "description": "Rotation from reference orientation (as rotation vector)",
       "inherited_from": "State"
     },
     {

@@ -2,13 +2,13 @@
   "name": "Cell",
   "category": "bodies",
   "parent": "Serializable",
-  "description": "Parameters of periodic boundary conditions<sect-PBC>. Only applies if O.isPeriodic==True.",
+  "description": "Parameters of periodic boundary conditions. Only applies if O.isPeriodic==True.",
   "attributes": [
     {
       "name": "trsf",
       "type": "Matrix3",
       "default": "Matrix3(1,0,0, 0,1,0, 0,0,1)",
-      "description": "Current transformation matrix of the cell $ mat{F}$ giving current Cell vector $d vec{x}$ from its reference state $d vec{X}$ as per $d vec{x} = mat{F} d vec{X}$. Obtained from time integration of velGrad$ times mat{F}$ as detailed in the documentation during the prologue of a YADE iteration (before the O.engines loop). (auto-updated)",
+      "description": "Current transformation matrix of the cell $\\mat{F}$ giving current Cell vector $d\\vec{x}$ from its reference state $d\\vec{X}$ as per $d\\vec{x} = \\mat{F} d\\vec{X}$. Obtained from time integration of velGrad$\\times\\mat{F}$ as detailed in the documentation during the prologue of a YADE iteration (before the O.engines loop). (auto-updated)",
       "read_only": true
     },
     {
@@ -34,7 +34,7 @@
       "name": "velGrad",
       "type": "Matrix3",
       "default": "Matrix3(0,0,0, 0,0,0, 0,0,0)",
-      "description": "Velocity gradient of the transformation of the Cell; used in NewtonIntegrator. Values of velGrad accumulate in trsf at every step. note: changing velGrad at the beginning of a timestep would lead to inaccurate integration for that step, as it should normally be changed after the contact laws (but before Newton). To avoid this problem, assignment is deferred automatically. The assigned value is internaly stored in Cell.nextVelGrad and will be applied right in time by Newton integrator. .. warning:: Assigning individual components as in `O.cell.velGrad[0,0]=1` is not possible (it will not return any error but it will have no effect). Instead, the whole matrix should be assigned, as in `O.cell.velGrad=Matrix3(...)`. Alternatively nextVelGrad can be assigned directly (both per-component or as a whole) and the effect should be the same."
+      "description": "Velocity gradient of the transformation of the Cell; used in NewtonIntegrator. Values of velGrad accumulate in trsf at every step.\n\nnote: changing velGrad at the beginning of a timestep would lead to inaccurate integration for that step, as it should normally be changed after the contact laws (but before Newton). To avoid this problem, assignment is deferred automatically. The assigned value is internaly stored in Cell.nextVelGrad and will be applied right in time by Newton integrator.\n\nWarning: Assigning individual components as in `O.cell.velGrad[0,0]=1` is not possible (it will not return any error but it will have no effect). Instead, the whole matrix should be assigned, as in `O.cell.velGrad=Matrix3(...)`."
     },
     {
       "name": "nextVelGrad",
@@ -60,7 +60,7 @@
       "name": "velGradChanged",
       "type": "bool",
       "default": "false",
-      "description": "true when velGrad has been changed manually (see also",
+      "description": "true when velGrad has been changed manually (see also Cell.nextVelGrad)",
       "read_only": true
     },
     {
@@ -81,7 +81,7 @@
       "name": "refSize",
       "type": "Vector3",
       "default": "Vector3(1,1,1)",
-      "description": "Reference size of the cell (lengths of initial cell vectors, i.e. column norms of hSize). .. note:: Modifying this value is deprecated, use setBox instead.",
+      "description": "Reference size of the cell (lengths of initial cell vectors, i.e. column norms of hSize).\n\nNote: Modifying this value is deprecated, use setBox instead.",
       "no_save": true
     },
     {
@@ -123,7 +123,7 @@
         }
       ],
       "returns": "None",
-      "description": "Set Cell shape to be rectangular, with dimensions along axes specified by given argument. Shorthand for assigning diagonal matrix with respective entries to hSize. setBox( (Cell)arg1, (float)arg2, (float)arg3, (float)arg4) -> None : Set Cell shape to be rectangular, with dimensions along $x$, $y$, $z$ specified by arguments. Shorthand for assigning diagonal matrix with the respective entries to hSize."
+      "description": "Set Cell shape to be rectangular, with dimensions along axes specified by given argument. Shorthand for assigning diagonal matrix with respective entries to hSize.\n\nsetBox( (Cell)arg1, (float)arg2, (float)arg3, (float)arg4) -> None : Set Cell shape to be rectangular, with dimensions along $x$, $y$, $z$ specified by arguments. Shorthand for assigning diagonal matrix with the respective entries to hSize."
     },
     {
       "name": "flipCell",
@@ -184,73 +184,73 @@
         }
       ],
       "returns": "Vector3",
-      "description": "get velocity fluctuation of a body, i.e. the velocity relative to mean field velocity: $ tilde{ vec{v} }= vec{v} - ( nabla vec{v}_m) cdot vec{x}$"
+      "description": "get velocity fluctuation of a body, i.e. the velocity relative to mean field velocity: $\\tilde{\\vec{v} }= \\vec{v} - (\\nabla \\vec{v}_m)\\cdot \\vec{x}$"
     },
     {
       "name": "getDefGrad",
       "args": [],
       "returns": "Matrix3",
-      "description": "Returns trsf<Cell.trsf> = deformation gradient tensor $ mat{F}$ of the cell deformation (http://en.wikipedia.org/wiki/Finite_strain_theory)"
+      "description": "Returns trsf = deformation gradient tensor $\\mat{F}$ of the cell deformation (http://en.wikipedia.org/wiki/Finite_strain_theory)"
     },
     {
       "name": "getSmallStrain",
       "args": [],
       "returns": "Matrix3",
-      "description": "Returns small strain tensor $ mat{ varepsilon}= frac{1}{2}( mat{F}+ mat{F}^T)- mat{I}$ of the cell (http://en.wikipedia.org/wiki/Finite_strain_theory)"
+      "description": "Returns small strain tensor $\\mat{\\varepsilon}=\\frac{1}{2}(\\mat{F}+\\mat{F}^T)-\\mat{I}$ of the cell (http://en.wikipedia.org/wiki/Finite_strain_theory)"
     },
     {
       "name": "getRCauchyGreenDef",
       "args": [],
       "returns": "Matrix3",
-      "description": "Returns right Cauchy-Green deformation tensor $ mat{C}= mat{F}^T mat{F}$ of the cell (http://en.wikipedia.org/wiki/Finite_strain_theory)"
+      "description": "Returns right Cauchy-Green deformation tensor $\\mat{C}=\\mat{F}^T\\mat{F}$ of the cell (http://en.wikipedia.org/wiki/Finite_strain_theory)"
     },
     {
       "name": "getLCauchyGreenDef",
       "args": [],
       "returns": "Matrix3",
-      "description": "Returns left Cauchy-Green deformation tensor $ mat{b}= mat{F} mat{F}^T$ of the cell (http://en.wikipedia.org/wiki/Finite_strain_theory)"
+      "description": "Returns left Cauchy-Green deformation tensor $\\mat{b}=\\mat{F}\\mat{F}^T$ of the cell (http://en.wikipedia.org/wiki/Finite_strain_theory)"
     },
     {
       "name": "getLagrangianStrain",
       "args": [],
       "returns": "Matrix3",
-      "description": "Returns Lagrangian strain tensor $ mat{E}= frac{1}{2}( mat{C}- mat{I})= frac{1}{2}( mat{F}^T mat{F}- mat{I})= frac{1}{2}( mat{U}^2- mat{I})$ of the cell (http://en.wikipedia.org/wiki/Finite_strain_theory)"
+      "description": "Returns Lagrangian strain tensor $\\mat{E}=\\frac{1}{2}(\\mat{C}-\\mat{I})=\\frac{1}{2}(\\mat{F}^T\\mat{F}-\\mat{I})=\\frac{1}{2}(\\mat{U}^2-\\mat{I})$ of the cell (http://en.wikipedia.org/wiki/Finite_strain_theory)"
     },
     {
       "name": "getEulerianAlmansiStrain",
       "args": [],
       "returns": "Matrix3",
-      "description": "Returns Eulerian-Almansi strain tensor $ mat{e}= frac{1}{2}( mat{I}- mat{b}^{-1})= frac{1}{2}( mat{I}-( mat{F} mat{F}^T)^{-1})$ of the cell (http://en.wikipedia.org/wiki/Finite_strain_theory)"
+      "description": "Returns Eulerian-Almansi strain tensor $\\mat{e}=\\frac{1}{2}(\\mat{I}-\\mat{b}^{-1})=\\frac{1}{2}(\\mat{I}-(\\mat{F}\\mat{F}^T)^{-1})$ of the cell (http://en.wikipedia.org/wiki/Finite_strain_theory)"
     },
     {
       "name": "getPolarDecOfDefGrad",
       "args": [],
       "returns": "tuple",
-      "description": "Returns orthogonal matrix $ mat{R}$ and symmetric positive semi-definite matrix $ mat{U}$ as polar decomposition of deformation gradient $ mat{F}$ of the cell ( $ mat{F}= mat{RU}$ )"
+      "description": "Returns orthogonal matrix $\\mat{R}$ and symmetric positive semi-definite matrix $\\mat{U}$ as polar decomposition of deformation gradient $\\mat{F}$ of the cell ( $\\mat{F}=\\mat{RU}$ )"
     },
     {
       "name": "getRotation",
       "args": [],
       "returns": "Matrix3",
-      "description": "Returns rotation of the cell (orthogonal matrix $ mat{R}$ from polar decomposition $ mat{F}= mat{RU}$ )"
+      "description": "Returns rotation of the cell (orthogonal matrix $\\mat{R}$ from polar decomposition $\\mat{F}=\\mat{RU}$ )"
     },
     {
       "name": "getLeftStretch",
       "args": [],
       "returns": "Matrix3",
-      "description": "Returns left (spatial) stretch tensor of the cell (matrix $ mat{U}$ from polar decomposition $ mat{F}= mat{RU}$ )"
+      "description": "Returns left (spatial) stretch tensor of the cell (matrix $\\mat{U}$ from polar decomposition $\\mat{F}=\\mat{RU}$ )"
     },
     {
       "name": "getRightStretch",
       "args": [],
       "returns": "Matrix3",
-      "description": "Returns right (material) stretch tensor of the cell (matrix $ mat{V}$ from polar decomposition $ mat{F}= mat{RU}= mat{VR} rightarrow mat{V}= mat{FR}^T$ )"
+      "description": "Returns right (material) stretch tensor of the cell (matrix $\\mat{V}$ from polar decomposition $\\mat{F}=\\mat{RU}=\\mat{VR} \\rightarrow \\mat{V}=\\mat{FR}^T$ )"
     },
     {
       "name": "getSpin",
       "args": [],
       "returns": "Vector3",
-      "description": "Returns the spin defined by the skew symmetric part of velGrad<Cell.velGrad>"
+      "description": "Returns the spin defined by the skew symmetric part of velGrad"
     },
     {
       "name": "dict",

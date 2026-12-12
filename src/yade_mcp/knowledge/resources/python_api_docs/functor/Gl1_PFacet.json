@@ -2,7 +2,7 @@
   "name": "Gl1_PFacet",
   "category": "engines",
   "parent": "GlShapeFunctor",
-  "description": "Renders Facet object\n\n.. ystaticattr:: Gl1_PFacet.wire(=false)\n\n\tOnly show wireframe (controlled by ``glutSlices`` and ``glutStacks``.",
+  "description": "Renders Facet object",
   "attributes": [
     {
       "name": "wire",

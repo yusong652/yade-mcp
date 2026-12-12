@@ -2,7 +2,7 @@
   "name": "VESupportEngine",
   "category": "engines",
   "parent": "BoundaryController",
-  "description": "Engine that constraints given bodies in place (refPos) with a visco-elastic constrain according to the Burgers model. .. figure:: fig/rheological-scheme.* :width: 3cm Burger's rheological scheme with adopted designations. The model of applied constraint can be degenerated to simpler models....",
+  "description": "Engine that constraints given bodies in place (refPos) with a visco-elastic constrain according to the Burgers model.\n\nBurger's rheological scheme with adopted designations.\n\nThe model of applied constraint can be degenerated to simpler models. Passing negative value of the damping coefficient turns off the corresponding dashpot. A negative value of c2, turns off the whole Kelvin-Voigt branch. By default c1=c2=-1, and model is simplified to an elastic boundary condition. Hence, it can be used as Winkler foundation.\n\nPotential applicatons are presented in (Brzezinski2022), and examples section (see examples/viscoelastic-supports/single-element.py, and examples/viscoelastic-supports/discrete-foundation.py",
   "attributes": [
     {
       "name": "k1",

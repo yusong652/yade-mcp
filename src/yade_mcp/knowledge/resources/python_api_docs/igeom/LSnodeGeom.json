@@ -2,7 +2,7 @@
   "name": "LSnodeGeom",
   "category": "interactions",
   "parent": "ScGeom",
-  "description": "Extends ScGeom for faster LevelSet-based simulations of convex bodies while storing previous closest node in surfNodeIdx<LSnodeGeom.surfNodeIdx>, for an optimal contact detection.",
+  "description": "Extends ScGeom for faster LevelSet-based simulations of convex bodies while storing previous closest node in surfNodeIdx, for an optimal contact treatment in Ig2_LevelSet_LevelSet_LSnodeGeom (Duriez2025).",
   "attributes": [
     {
       "name": "surfNodeIdx",

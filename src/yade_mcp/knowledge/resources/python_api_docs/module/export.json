@@ -1,0 +1,48 @@
+{
+  "name": "export",
+  "category": "module",
+  "kind": "module",
+  "module": "yade.export",
+  "description": "Export (not only) geometry to various formats.",
+  "functions": [
+    {
+      "name": "gmshGeo",
+      "signature": "export.gmshGeo(filename, comment='', mask=-1, accuracy=-1)",
+      "description": "Save spheres in geo-file for the following using in GMSH (http://www.geuz.org/gmsh/doc/texinfo/) program. The spheres can be there meshed.\n\n:param string filename: the name of the file, where sphere coordinates will be exported.\n:param int mask: export only spheres with the corresponding mask export only spheres with the corresponding mask\n:param float accuracy: the accuracy parameter, which will be set for the poinst in geo-file. By default: 1./10. of the minimal sphere diameter.\n:return: number of spheres which were exported.\n:rtype: int"
+    },
+    {
+      "name": "text",
+      "signature": "export.text(filename, mask=-1)",
+      "description": "Save sphere coordinates into a text file; the format of the line is: x y z r. Non-spherical bodies are silently skipped. Example added to examples/regular-sphere-pack/regular-sphere-pack.py\n\n:param string filename: the name of the file, where sphere coordinates will be exported.\n:param int mask: export only spheres with the corresponding mask\n:return: number of spheres which were written.\n:rtype: int"
+    },
+    {
+      "name": "text2vtk",
+      "signature": "export.text2vtk(inFileName, outFileName, comment='comment')",
+      "description": "Converts text file (created by yade.export.textExt function) into vtk file. See examples/test/paraview-spheres-solid-section/export_text.py example\n\n:param str inFileName: name of input text file\n:param str outFileName: name of output vtk file\n:param str comment: optional comment in vtk file"
+    },
+    {
+      "name": "text2vtkSection",
+      "signature": "export.text2vtkSection(inFileName, outFileName, point, normal=(1, 0, 0))",
+      "description": "Converts section through spheres from text file (created by yade.export.textExt function) into vtk file. See examples/test/paraview-spheres-solid-section/export_text.py example\n\n:param str inFileName: name of input text file\n:param str outFileName: name of output vtk file\n:param Vector3|(float,float,float) point: coordinates of a point lying on the section plane\n:param Vector3|(float,float,float) normal: normal vector of the section plane"
+    },
+    {
+      "name": "textClumps",
+      "signature": "export.textClumps(filename, format='x_y_z_r_clumpId', comment='', mask=-1)",
+      "description": "Save clumps-members into a text file. Non-clumps members are bodies are silently skipped.\n\n:param string filename: the name of the file, where sphere coordinates will be exported.\n:param string comment: the text, which will be added as a comment at the top of file. If you want to create several lines of text, please use '\\\\n#' for next lines.\n:param int mask: export only spheres with the corresponding mask export only spheres with the corresponding mask\n:return: number of clumps, number of spheres which were written.\n:rtype: int"
+    },
+    {
+      "name": "textExt",
+      "signature": "export.textExt(filename, format='x_y_z_r', comment='', mask=-1, attrs=[])",
+      "description": "Save sphere coordinates and other parameters into a text file in specific format. Non-spherical bodies are silently skipped. Users can add here their own specific format, giving meaningful names. The first file row will contain the format name. Be sure to add the same format specification in ymport.textExt.\n\n:param string filename: the name of the file, where sphere coordinates will be exported.\n:param string format: the name of output format. Supported 'x_y_z_r'(default), 'x_y_z_r_matId', 'x_y_z_r_attrs' (use proper comment)\n:param string comment: the text, which will be added as a comment at the top of file. If you want to create several lines of text, please use '\\\\n#' for next lines. With 'x_y_z_r_attrs' format, the last (or only) line should consist of column headers of quantities passed as attrs (1 comment word for scalars, 3 comment words for vectors and 9 comment words for matrices)\n:param int mask: export only spheres with the corresponding mask export only spheres with the corresponding mask\n:param [str] attrs: attributes to be exported with 'x_y_z_r_attrs' format. Each str in the list is evaluated for every body exported with body=b (i.e. 'b.state.pos.norm()' would stand for distance of body from coordinate system origin)\n:return: number of spheres which were written.\n:rtype: int"
+    },
+    {
+      "name": "textPolyhedra",
+      "signature": "export.textPolyhedra(fileName, comment='', mask=-1, explanationComment=True, attrs=[])",
+      "description": "Save polyhedra into a text file. Non-polyhedra bodies are silently skipped.\n\n:param string filename: the name of the output file\n:param string comment: the text, which will be added as a comment at the top of file. If you want to create several lines of text, please use '\\\\n#' for next lines.\n:param int mask: export only polyhedra with the corresponding mask\n:param str explanationComment: inclde explanation of format to the beginning of file\n:return: number of polyhedra which were written.\n:rtype: int"
+    }
+  ],
+  "classes": [
+    "VTKExporter",
+    "VTKWriter"
+  ]
+}

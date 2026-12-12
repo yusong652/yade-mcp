@@ -2,13 +2,13 @@
   "name": "Law2_ScGeom_ImplicitLubricationPhys",
   "category": "interactions",
   "parent": "Law2_ScGeom_VirtualLubricationPhys",
-  "description": "Material law for lubrication and contact between two spheres, solved using implicit method. The full description of this contact law is available in [Chevremont2020]_ . Several resolution methods are available. Iterative exact, solving the 2nd order polynomia. Other resolutions methods are...",
+  "description": "Material law for lubrication and contact between two spheres, solved using implicit method. The full description of this contact law is available in (Chevremont2020) . Several resolution methods are available. Iterative exact, solving the 2nd order polynomia. Other resolutions methods are numerical (Newton-Rafson and Dichotomy) with a variable change $\\delta=\\log(u)$, solved in dimentionless coordinates.",
   "attributes": [
     {
       "name": "maxSubSteps",
       "type": "int",
       "default": "4",
-      "description": "max recursion depth of adaptative timestepping in the theta-method, the minimal time interval is thus"
+      "description": "max recursion depth of adaptative timestepping in the theta-method, the minimal time interval is thus Omega.dt$/2^{depth}$. If still not converged the integrator will switch to backward Euler."
     },
     {
       "name": "theta",
@@ -88,17 +88,19 @@
   ],
   "methods": [
     {
-      "name": "staticmethod",
+      "name": "getStressForEachBody",
       "args": [],
-      "returns": "method\n\nConvert a function to be a static method.\n\nA static method does not receive an implicit first argument.\nTo declare a static method, use this idiom",
-      "description": "class C: @staticmethod def f(arg1, arg2, ...): ... It can be called either on the class (e.g. C.f()) or on an instance (e.g. C().f()). Both the class and the instance are ignored, and neither is passed implicitly as the first argument to the method. Static methods in Python are similar to those found in Java or C++. For a more advanced concept, see the classmethod builtin.",
+      "returns": "tuple",
+      "description": "Get stresses tensors for each bodies: normal contact stress, shear contact stress, normal lubrication stress, shear lubrication stress, stress from additionnal potential forces.",
+      "static": true,
       "inherited_from": "Law2_ScGeom_VirtualLubricationPhys"
     },
     {
-      "name": "staticmethod",
+      "name": "getTotalStresses",
       "args": [],
-      "returns": "method\n\nConvert a function to be a static method.\n\nA static method does not receive an implicit first argument.\nTo declare a static method, use this idiom",
-      "description": "class C: @staticmethod def f(arg1, arg2, ...): ... It can be called either on the class (e.g. C.f()) or on an instance (e.g. C().f()). Both the class and the instance are ignored, and neither is passed implicitly as the first argument to the method. Static methods in Python are similar to those found in Java or C++. For a more advanced concept, see the classmethod builtin.",
+      "returns": "tuple",
+      "description": "Get total stresses tensors: normal contact stress, shear contact stress, normal lubrication stress, shear lubrication stress, stress from additionnal potential forces.",
+      "static": true,
       "inherited_from": "Law2_ScGeom_VirtualLubricationPhys"
     },
     {

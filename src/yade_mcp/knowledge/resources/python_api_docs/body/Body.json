@@ -15,13 +15,13 @@
       "name": "groupMask",
       "type": "mask_t",
       "default": "1",
-      "description": "Bitmask for interaction detection purposes: it is required that two bodies have at least one bit in common in their groupMask for their interaction to be possible from the"
+      "description": "Bitmask for interaction detection purposes: it is required that two bodies have at least one bit in common in their groupMask for their interaction to be possible from the Collider point of view."
     },
     {
       "name": "flags",
       "type": "int",
       "default": "FLAG_BOUNDED",
-      "description": "Bits of various body-related flags. *Do not access directly*. In c++, use isDynamic/setDynamic, isBounded/setBounded, isAspherical/setAspherical. In python, use",
+      "description": "Bits of various body-related flags. *Do not access directly*. In c++, use isDynamic/setDynamic, isBounded/setBounded, isAspherical/setAspherical. In python, use Body.dynamic, Body.bounded, Body.aspherical.",
       "read_only": true
     },
     {
@@ -40,13 +40,13 @@
       "name": "state",
       "type": "State",
       "default": "new State",
-      "description": "Physical"
+      "description": "Physical state."
     },
     {
       "name": "shape",
       "type": "Shape",
       "default": "None",
-      "description": "Geometrical"
+      "description": "Geometrical Shape."
     },
     {
       "name": "bound",
@@ -58,7 +58,7 @@
       "name": "clumpId",
       "type": "Body::id_t",
       "default": "Body::ID_NONE",
-      "description": "Id of clump this body makes part of; invalid number if not part of clump; see isStandalone, isClump, isClumpMember properties. Not meant to be modified directly from Python, use O.bodies.appendClumped instead.",
+      "description": "Id of clump this body makes part of; invalid number if not part of clump; see Body.isStandalone, Body.isClump, Body.isClumpMember properties.\n\nNot meant to be modified directly from Python, use O.bodies.appendClumped instead.",
       "read_only": true
     },
     {
@@ -79,7 +79,7 @@
       "name": "mat",
       "type": "NoneType",
       "default": "None",
-      "description": "Shorthand for material",
+      "description": "Shorthand for Body.material",
       "no_save": true
     },
     {
@@ -121,7 +121,7 @@
       "name": "mask",
       "type": "int",
       "default": "1",
-      "description": "Shorthand for groupMask",
+      "description": "Shorthand for Body.groupMask",
       "no_save": true
     },
     {

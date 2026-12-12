@@ -1,0 +1,346 @@
+{
+  "name": "RockBolt",
+  "category": "engines",
+  "parent": "PeriodicEngine",
+  "description": "Engine recording potential blocks as surfaces into files with given periodicity.",
+  "attributes": [
+    {
+      "name": "normalStiffness",
+      "type": "float",
+      "default": "0.0",
+      "description": "EA/L"
+    },
+    {
+      "name": "shearStiffness",
+      "type": "float",
+      "default": "0.0",
+      "description": "stiffness"
+    },
+    {
+      "name": "axialStiffness",
+      "type": "float",
+      "default": "0.0",
+      "description": "EA"
+    },
+    {
+      "name": "useMidPoint",
+      "type": "bool",
+      "default": "false",
+      "description": "large length"
+    },
+    {
+      "name": "halfActiveLength",
+      "type": "float",
+      "default": "0.02",
+      "description": "stiffness"
+    },
+    {
+      "name": "resetLengthInit",
+      "type": "bool",
+      "default": "false",
+      "description": "reset length for pretension"
+    },
+    {
+      "name": "startingPoint",
+      "type": "Vector3",
+      "default": "Vector3r(0,0,0)",
+      "description": "startingPt"
+    },
+    {
+      "name": "boltLength",
+      "type": "float",
+      "default": "0.0",
+      "description": "startingPt"
+    },
+    {
+      "name": "boltDirection",
+      "type": "Vector3",
+      "default": "Vector3r(0,0,0)",
+      "description": "direction"
+    },
+    {
+      "name": "blockIDs",
+      "type": "list[int]",
+      "default": "[]",
+      "description": "ids"
+    },
+    {
+      "name": "displacements",
+      "type": "float",
+      "default": "0.0",
+      "description": "ids"
+    },
+    {
+      "name": "localCoordinates",
+      "type": "list[Vector3]",
+      "default": "[]",
+      "description": "local coordinates of intersection"
+    },
+    {
+      "name": "initialLength",
+      "type": "list[float]",
+      "default": "[]",
+      "description": "initial length"
+    },
+    {
+      "name": "initialDirection",
+      "type": "list[Vector3]",
+      "default": "[]",
+      "description": "initial length"
+    },
+    {
+      "name": "nodeDistanceVec",
+      "type": "list[Vector3]",
+      "default": "[]",
+      "description": "nodeDistance"
+    },
+    {
+      "name": "nodePosition",
+      "type": "list[Vector3]",
+      "default": "[]",
+      "description": "nodePosition"
+    },
+    {
+      "name": "distanceFrCentre",
+      "type": "list[float]",
+      "default": "[]",
+      "description": "nodePosition"
+    },
+    {
+      "name": "forces",
+      "type": "list[float]",
+      "default": "[]",
+      "description": "force"
+    },
+    {
+      "name": "axialForces",
+      "type": "list[float]",
+      "default": "[]",
+      "description": "force"
+    },
+    {
+      "name": "shearForces",
+      "type": "list[float]",
+      "default": "[]",
+      "description": "force"
+    },
+    {
+      "name": "openingRad",
+      "type": "float",
+      "default": "5.0",
+      "description": "estimated opening radius"
+    },
+    {
+      "name": "preTension",
+      "type": "float",
+      "default": "0.0",
+      "description": "prestressed tension"
+    },
+    {
+      "name": "averageForce",
+      "type": "float",
+      "default": "0.0",
+      "description": "averageForce"
+    },
+    {
+      "name": "maxForce",
+      "type": "float",
+      "default": "0.0",
+      "description": "maxForce"
+    },
+    {
+      "name": "installed",
+      "type": "bool",
+      "default": "false",
+      "description": "installed?"
+    },
+    {
+      "name": "openingCreated",
+      "type": "bool",
+      "default": "false",
+      "description": "opening created?"
+    },
+    {
+      "name": "ruptured",
+      "type": "list[bool]",
+      "default": "[]",
+      "description": "ruptured"
+    },
+    {
+      "name": "axialMax",
+      "type": "float",
+      "default": "1000000000",
+      "description": "maximum axial force"
+    },
+    {
+      "name": "shearMax",
+      "type": "float",
+      "default": "1000000000",
+      "description": "maximum shear force"
+    },
+    {
+      "name": "vtkIteratorInterval",
+      "type": "int",
+      "default": "10000",
+      "description": "how often to print vtk"
+    },
+    {
+      "name": "vtkRefTimeStep",
+      "type": "int",
+      "default": "1",
+      "description": "first timestep to print vtk"
+    },
+    {
+      "name": "fileName",
+      "type": "str",
+      "default": "''",
+      "description": "File prefix to save to"
+    },
+    {
+      "name": "name",
+      "type": "str",
+      "default": "''",
+      "description": "File prefix to save to"
+    },
+    {
+      "name": "virtPeriod",
+      "type": "float",
+      "default": "((void)\"deactivated\",0)",
+      "description": "Periodicity criterion using virtual (simulation) time (deactivated if <= 0)",
+      "inherited_from": "PeriodicEngine"
+    },
+    {
+      "name": "realPeriod",
+      "type": "float",
+      "default": "((void)\"deactivated\",0)",
+      "description": "Periodicity criterion using real (wall clock, computation, human) time in seconds (deactivated if <=0)",
+      "inherited_from": "PeriodicEngine"
+    },
+    {
+      "name": "iterPeriod",
+      "type": "int",
+      "default": "((void)\"deactivated\",0)",
+      "description": "Periodicity criterion using step number (deactivated if <= 0)",
+      "inherited_from": "PeriodicEngine"
+    },
+    {
+      "name": "nDo",
+      "type": "int",
+      "default": "((void)\"deactivated\",-1)",
+      "description": "Limit number of executions by this number (deactivated if negative)",
+      "inherited_from": "PeriodicEngine"
+    },
+    {
+      "name": "initRun",
+      "type": "bool",
+      "default": "false",
+      "description": "Run the first time we are called as well.",
+      "inherited_from": "PeriodicEngine"
+    },
+    {
+      "name": "firstIterRun",
+      "type": "int",
+      "default": "0",
+      "description": "Sets the step number, at each an engine should be executed for the first time (disabled by default).",
+      "inherited_from": "PeriodicEngine"
+    },
+    {
+      "name": "virtLast",
+      "type": "float",
+      "default": "0",
+      "description": "Tracks virtual time of last run (auto-updated).",
+      "read_only": true,
+      "inherited_from": "PeriodicEngine"
+    },
+    {
+      "name": "realLast",
+      "type": "float",
+      "default": "0",
+      "description": "Tracks real time of last run (auto-updated).",
+      "read_only": true,
+      "inherited_from": "PeriodicEngine"
+    },
+    {
+      "name": "iterLast",
+      "type": "int",
+      "default": "0",
+      "description": "Tracks step number of last run (auto-updated).",
+      "read_only": true,
+      "inherited_from": "PeriodicEngine"
+    },
+    {
+      "name": "nDone",
+      "type": "int",
+      "default": "0",
+      "description": "Track number of executions (cummulative) (auto-updated).",
+      "read_only": true,
+      "inherited_from": "PeriodicEngine"
+    },
+    {
+      "name": "dead",
+      "type": "bool",
+      "default": "false",
+      "description": "If true, this engine will not run at all; can be used for making an engine temporarily deactivated and only resurrect it at a later point.",
+      "inherited_from": "Engine"
+    },
+    {
+      "name": "ompThreads",
+      "type": "int",
+      "default": "-1",
+      "description": "Number of threads to be used in the engine. If ompThreads<0 (default), the number will be typically OMP_NUM_THREADS or the number N defined by 'yade -jN' (this behavior can depend on the engine though). This attribute will only affect engines whose code includes openMP parallel regions (e.g. InteractionLoop). This attribute is mostly useful for experiments or when combining ParallelEngine with engines that run parallel regions, resulting in nested OMP loops with different number of threads at each level.",
+      "inherited_from": "Engine"
+    },
+    {
+      "name": "label",
+      "type": "str",
+      "default": "''",
+      "description": "Textual label for this object; must be valid python identifier, you can refer to it directly from python.",
+      "inherited_from": "Engine"
+    },
+    {
+      "name": "execTime",
+      "type": "int",
+      "default": "0",
+      "description": "Cumulative time in nanoseconds this Engine took to run (only used if O.timingEnabled == True).",
+      "no_save": true,
+      "inherited_from": "Engine"
+    },
+    {
+      "name": "execCount",
+      "type": "int",
+      "default": "0",
+      "description": "Cumulative count this engine was run (only used if O.timingEnabled == True).",
+      "no_save": true,
+      "inherited_from": "Engine"
+    },
+    {
+      "name": "timingDeltas",
+      "type": "NoneType",
+      "default": "None",
+      "description": "Detailed information about timing inside the Engine itself. Empty unless enabled in the source code and O.timingEnabled == True.",
+      "no_save": true,
+      "inherited_from": "Engine"
+    }
+  ],
+  "methods": [
+    {
+      "name": "dict",
+      "args": [],
+      "returns": "dict",
+      "description": "Return dictionary of attributes.",
+      "inherited_from": "Serializable"
+    },
+    {
+      "name": "updateAttrs",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "dict"
+        }
+      ],
+      "returns": "None",
+      "description": "Update object attributes from given dictionary",
+      "inherited_from": "Serializable"
+    }
+  ]
+}

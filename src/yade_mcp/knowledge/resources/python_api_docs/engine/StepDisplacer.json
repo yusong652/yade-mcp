@@ -8,19 +8,19 @@
       "name": "mov",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": "Linear displacement step to be applied per iteration, by addition to"
+      "description": "Linear displacement step to be applied per iteration, by addition to State.pos."
     },
     {
       "name": "rot",
       "type": "Quaternion",
       "default": "Quaternion.Identity",
-      "description": "Rotation step to be applied per iteration (via rotation composition with"
+      "description": "Rotation step to be applied per iteration (via rotation composition with State.ori)."
     },
     {
       "name": "setVelocities",
       "type": "bool",
       "default": "false",
-      "description": "If false, positions and orientations are directly updated, without changing the speeds of concerned bodies. If true, only velocity and angularVelocity are modified. In this second case"
+      "description": "If false, positions and orientations are directly updated, without changing the speeds of concerned bodies. If true, only velocity and angularVelocity are modified. In this second case integrator is supposed to be used, so that, thanks to this Engine, the bodies will have the prescribed jump over one iteration (dt)."
     },
     {
       "name": "ids",

@@ -2,7 +2,7 @@
   "name": "KinemCNLEngine",
   "category": "engines",
   "parent": "KinemSimpleShearBox",
-  "description": "To apply a constant normal stress shear (i.e. Constant Normal Load : CNL) for a parallelogram box (simple shear box : SimpleShear Preprocessor or scripts/simpleShear.py)\n\nThis engine allows one to translate horizontally the upper plate while the lateral ones rotate so that they always keep contact...",
+  "description": "To apply a constant normal stress shear (i.e. Constant Normal Load : CNL) for a parallelogram box (simple shear box : SimpleShear Preprocessor or scripts/simpleShear.py)\n\nThis engine allows one to translate horizontally the upper plate while the lateral ones rotate so that they always keep contact with the lower and upper walls.\n\nIn fact the upper plate can move not only horizontally but also vertically, so that the normal stress acting on it remains constant (this constant value is not chosen by the user but is the one that exists at the beginning of the simulation)\n\nThe right vertical displacements which will be allowed are computed from the rigidity Kn of the sample over the wall (so to cancel a deltaSigma, a normal dplt deltaSigma*S/(Kn) is set)\n\nThe movement is moreover controlled by the user via a shearSpeed which will be the speed of the upper wall, and by a maximum value of horizontal displacement gammalim, after which the shear stops.\n\nNote: Not only the positions of walls are updated but also their speeds, which is all but useless considering the fact that in the contact laws these velocities of bodies are used to compute values of tangential relative displacements.\n\nWarning: Because of this last point, if you want to use later saves of simulations executed with this Engine, but without that stopMovement was executed, your boxes will keep their speeds => you will have to cancel them 'by hand' in the .xml.",
   "attributes": [
     {
       "name": "shearSpeed",
@@ -89,14 +89,14 @@
       "name": "max_vel",
       "type": "float",
       "default": "1.0",
-      "description": "to limit the speed of the vertical displacements done to control $ sigma$ (CNL or CNS cases) [$m/s$]",
+      "description": "to limit the speed of the vertical displacements done to control $\\sigma$ (CNL or CNS cases) [$m/s$]",
       "inherited_from": "KinemSimpleShearBox"
     },
     {
       "name": "wallDamping",
       "type": "float",
       "default": "0.2",
-      "description": "the vertical displacements done to to control $ sigma$ (CNL or CNS cases) are in fact damped, through this wallDamping",
+      "description": "the vertical displacements done to to control $\\sigma$ (CNL or CNS cases) are in fact damped, through this wallDamping",
       "inherited_from": "KinemSimpleShearBox"
     },
     {
@@ -111,7 +111,7 @@
       "name": "f0",
       "type": "float",
       "default": "0.0",
-      "description": "the (vertical) force acting on the upper plate on the very first time step (determined by the Engine). Controls of the loadings in case of",
+      "description": "the (vertical) force acting on the upper plate on the very first time step (determined by the Engine). Controls of the loadings in case of KinemCNSEngine or KinemCNLEngine will be done according to this initial value [$N$].",
       "read_only": true,
       "inherited_from": "KinemSimpleShearBox"
     },

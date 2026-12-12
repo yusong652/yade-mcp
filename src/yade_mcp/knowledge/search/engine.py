@@ -34,11 +34,14 @@ def _load_all_documents() -> list[SearchDocument]:
         # plus any hand-authored search_keywords (the words a user says for something the
         # documentation never spells out that way).
         keywords: list[str] = [name, category, parent]
+        members: set[str] = set()  # the class's own attributes and methods, for exact-name matching
         keywords.extend(doc.get("search_keywords", []))
         for attr in doc.get("attributes", []):
             attr_name = attr.get("name", "")
             if attr_name:
                 keywords.append(attr_name)
+                if not attr.get("inherited_from"):
+                    members.add(attr_name.lower())
             attr_desc = attr.get("description", "")
             if attr_desc:
                 keywords.append(attr_desc)
@@ -50,6 +53,7 @@ def _load_all_documents() -> list[SearchDocument]:
             method_name = method.get("name", "")
             if method_name:
                 keywords.append(method_name)
+                members.add(method_name.lower())
 
         rel_path = json_path.relative_to(DOCS_ROOT).as_posix()  # "/" on Windows too: split below, shown to the agent
         documents.append(
@@ -58,16 +62,17 @@ def _load_all_documents() -> list[SearchDocument]:
                 description=description,
                 keywords=keywords,
                 category=category,
-                metadata={"path": rel_path, "parent": parent},
+                metadata={"id": rel_path, "path": rel_path, "parent": parent, "members": members},
             )
         )
 
-        # Module-level function collections (yade.utils): index each function as
-        # its own document so a single mega-doc doesn't drown under BM25 length
+        # Module docs (yade.utils, yade.pack, ...): index each function as its
+        # own document so a mega-doc doesn't drown under BM25 length
         # normalization, and function names stay exact-match searchable.
-        if category == "utils":
+        functions = doc.get("functions") or []
+        if functions:
             parent_browse = APILoader.build_browse_path(rel_path.split("/", 1)[0], name)
-            for func in doc.get("functions", []):
+            for func in functions:
                 func_name = func.get("name", "")
                 if not func_name:
                     continue
@@ -75,12 +80,13 @@ def _load_all_documents() -> list[SearchDocument]:
                     SearchDocument(
                         name=func_name,
                         description=func.get("description", ""),
-                        keywords=[func_name, name, category, *func.get("search_keywords", [])],
-                        category=category,
+                        keywords=[func_name, name, *func.get("search_keywords", [])],
+                        category=name,
                         metadata={
+                            "id": f"{rel_path}#{func_name}",
                             "path": rel_path,
                             "parent": name,
-                            "browse_path": parent_browse,
+                            "browse_path": f"{parent_browse}.{func_name}" if parent_browse else None,
                             "signature": func.get("signature", ""),
                         },
                     )

@@ -56,14 +56,14 @@
       "name": "betan",
       "type": "MatchMaker",
       "default": "None",
-      "description": "Normal viscous damping ratio $ beta_n$.",
+      "description": "Normal viscous damping ratio $\\beta_n$.",
       "inherited_from": "Ip2_FrictMat_FrictMat_MindlinPhys"
     },
     {
       "name": "betas",
       "type": "MatchMaker",
       "default": "None",
-      "description": "Shear viscous damping ratio $ beta_s$.",
+      "description": "Shear viscous damping ratio $\\beta_s$.",
       "inherited_from": "Ip2_FrictMat_FrictMat_MindlinPhys"
     },
     {

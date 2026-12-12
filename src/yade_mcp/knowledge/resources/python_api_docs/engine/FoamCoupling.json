@@ -2,7 +2,7 @@
   "name": "FoamCoupling",
   "category": "engines",
   "parent": "GlobalEngine",
-  "description": "An engine for coupling Yade with the finite volume fluid solver OpenFOAM in parallel. Requirements : Yade compiled with MPI libs, OpenFOAM-6 (openfoam is not required for compilation).Yade is executed under MPI environment with OpenFOAM simultaneously, and using MPI communication routines data...",
+  "description": "An engine for coupling Yade with the finite volume fluid solver OpenFOAM in parallel. Requirements : Yade compiled with MPI libs, OpenFOAM-6 (openfoam is not required for compilation).Yade is executed under MPI environment with OpenFOAM simultaneously, and using MPI communication routines data is exchanged between the solvers.\n\n1. Yade broadcasts the particle data -> position, velocity, ang-velocity, radius to all the foam processes as in castParticle\n2. In each foam process, particle is searched.Yade keeps a vector(cpp) of the rank of the openfoam process containing that particular particle (FoamCoupling::procList), using updateProcList\n3. In simple lagrangian point force coupling Yade recieves the particle hydrodynamic force and torque from the openfoam process, the sender is identified from the vector FoamCoupling.procList. In the case of Gaussian interpolation, contribution from every process is summed using function sumHydroForce.\n4. The interval (substepping) is set automatically (FoamCoupling.dataExchangeInterval) based on dtfoam/dtYade, calculated in function exchangeDeltaT",
   "attributes": [
     {
       "name": "numParticles",
@@ -117,13 +117,13 @@
         }
       ],
       "returns": "None",
-      "description": "list of body ids in hydroForce coupling. (links to :yref: `FoamCoupling::bodyList` vector, used to build particle data FoamCoupling::particleData. FoamCoupling::particleData contains the particle pos, vel, angvel, radius and this is sent to foam. )"
+      "description": "list of body ids in hydroForce coupling. (links to :yref: `FoamCoupling::bodyList` vector, used to build particle data FoamCoupling.particleData. FoamCoupling.particleData contains the particle pos, vel, angvel, radius and this is sent to foam. )"
     },
     {
       "name": "killMPI",
       "args": [],
       "returns": "None",
-      "description": "Destroy MPI, to be called at the end of the simulation, from killMPI<FoamCoupling::killMPI>"
+      "description": "Destroy MPI, to be called at the end of the simulation, from killMPI"
     },
     {
       "name": "setNumParticles",

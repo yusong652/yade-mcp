@@ -2,7 +2,7 @@
   "name": "Ig2_LevelSet_LevelSet_ScGeom",
   "category": "engines",
   "parent": "IGeomFunctor",
-  "description": "Creates or updates a ScGeom instance representing the contact of two convex LevelSet-shaped bodies after executing a master-slave algorithm that combines distance function $\\phi$ (LevelSet.distField) with surface nodes $\\vec{N}$ (LevelSet.surfNodes) [Duriez2021a]_ [Duriez2021b]_. Denoting $S$,...",
+  "description": "Creates or updates a ScGeom instance representing the contact of two convex LevelSet-shaped bodies after executing a master-slave algorithm that combines distance function $\\phi$ (LevelSet.distField) with surface nodes $\\vec{N}$ (LevelSet.surfNodes) (Duriez2021a) (Duriez2021b). Denoting $S$, resp. $B$, the smallest, resp. biggest, contacting body, $\\vec{N_c}$ the surface node of $S$ with the greatest penetration depth into $B$ (its current position), $u_n$ the corresponding overlap, $\\vec{C}$ the contact point and $\\vec{n}$ the contact normal, we have:\n\n* $u_n = - \\phi_B(\\vec{N_c})$\n* $\\vec{n} = \\pm \\vec{\\nabla} \\phi_S(\\vec{N_c})$ chosen to be oriented from 1 to 2\n* $\\vec{C} = \\vec{N_c} - \\dfrac{u_n}{2} \\vec{n}$\n\nNote: in case the two LevelSet grids no longer overlap for a previously existing interaction, the above workflow does not apply and $u_n$ is assigned an infinite tensile value that should insure interaction removal in the same DEM iteration (for sure with Law2_ScGeom_FrictPhys_CundallStrack).\n\nWhile Ig2_LevelSet_LevelSet_MultiScGeom accomodates non-convex cases, Ig2_LevelSet_LevelSet_LSnodeGeom might be a better choice, towards faster simulations, when handling convex bodies.",
   "attributes": [
     {
       "name": "label",

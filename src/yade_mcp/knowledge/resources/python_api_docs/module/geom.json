@@ -1,0 +1,60 @@
+{
+  "name": "geom",
+  "category": "module",
+  "kind": "module",
+  "module": "yade.geom",
+  "description": "Creates geometry objects from facets.",
+  "functions": [
+    {
+      "name": "facetBox",
+      "signature": "geom.facetBox(center, extents, orientation=Quaternion((1,0,0),0), wallMask=63, **kw)",
+      "description": "Create arbitrarily-aligned box composed of facets, with given center, extents and orientation. If any of the box dimensions is zero, corresponding facets will not be created. The facets are oriented outwards from the box.\n\n:param Vector3 center: center of the box\n:param Vector3 extents: half lengths of the box sides\n:param Quaternion orientation: orientation of the box\n:param bitmask wallMask: determines which walls will be created, in the order -x (1), +x (2), -y (4), +y (8), -z (16), +z (32). The numbers are ANDed; the default 63 means to create all walls\n:param **kw: (unused keyword arguments) passed to yade.utils.facet\n:returns: list of facets forming the box"
+    },
+    {
+      "name": "facetBunker",
+      "signature": "geom.facetBunker(center, dBunker, dOutput, hBunker, hOutput, hPipe=0.0, orientation=Quaternion((1,0,0),0), segmentsNumber=10, wallMask=4, angleRange=None, closeGap=False, **kw)",
+      "description": "Create arbitrarily-aligned bunker, composed of facets, with given center, radii, heights and orientation. Return List of facets forming the bunker;\n\n   dBunker\n______________\n|            |\n|            |\n|            | hBunker\n|            |\n|            |\n|            |\n|____________|\n\\            /\n \\          /\n  \\        /   hOutput\n   \\      /\n    \\____/\n    |    |\n    |____|     hPipe\n    dOutput\n\n:param Vector3 center: center of the created bunker\n:param float dBunker: bunker diameter, top\n:param float dOutput: bunker output diameter\n:param float hBunker: bunker height\n:param float hOutput: bunker output height\n:param float hPipe: bunker pipe height\n:param Quaternion orientation: orientation of the bunker; the reference orientation has axis along the $+x$ axis.\n:param int segmentsNumber: number of edges on the bunker surface (>=5)\n:param bitmask wallMask: determines which walls will be created, in the order up (1), down (2), side (4). The numbers are ANDed; the default 7 means to create all walls\n:param (θmin,Θmax) angleRange: allows one to create only part of bunker by specifying range of angles; if None, (0,2*pi) is assumed.\n:param bool closeGap: close range skipped in angleRange with triangular facets at cylinder bases.\n:param **kw: (unused keyword arguments) passed to utils.facet;"
+    },
+    {
+      "name": "facetCone",
+      "signature": "geom.facetCone(center, radiusTop, radiusBottom, height, orientation=Quaternion((1,0,0),0), segmentsNumber=10, wallMask=7, angleRange=None, closeGap=False, radiusTopInner=-1, radiusBottomInner=-1, **kw)",
+      "description": "Create arbitrarily-aligned cone composed of facets, with given center, radius, height and orientation. Return List of facets forming the cone;\n\n:param Vector3 center: center of the created cylinder\n:param float radiusTop: cone top radius\n:param float radiusBottom: cone bottom radius\n:param float radiusTopInner: inner radius of cones top, -1 by default\n:param float radiusBottomInner: inner radius of cones bottom, -1 by default\n:param float height: cone height\n:param Quaternion orientation: orientation of the cone; the reference orientation has axis along the $+x$ axis.\n:param int segmentsNumber: number of edges on the cone surface (>=5)\n:param bitmask wallMask: determines which walls will be created, in the order up (1), down (2), side (4). The numbers are ANDed; the default 7 means to create all walls\n:param (θmin,Θmax) angleRange: allows one to create only part of cone by specifying range of angles; if None, (0,2*pi) is assumed.\n:param bool closeGap: close range skipped in angleRange with triangular facets at cylinder bases.\n:param **kw: (unused keyword arguments) passed to utils.facet;"
+    },
+    {
+      "name": "facetCylinder",
+      "signature": "geom.facetCylinder(center, radius, height, orientation=Quaternion((1,0,0),0), segmentsNumber=10, wallMask=7, angleRange=None, closeGap=False, radiusTopInner=-1, radiusBottomInner=-1, **kw)",
+      "description": "Create arbitrarily-aligned cylinder composed of facets, with given center, radius, height and orientation. Return List of facets forming the cylinder;\n\n:param Vector3 center: center of the created cylinder\n:param float radius: cylinder radius\n:param float height: cylinder height\n:param float radiusTopInner: inner radius of cylinders top, -1 by default\n:param float radiusBottomInner: inner radius of cylinders bottom, -1 by default\n:param Quaternion orientation: orientation of the cylinder; the reference orientation has axis along the $+x$ axis.\n:param int segmentsNumber: number of edges on the cylinder surface (>=5)\n:param bitmask wallMask: determines which walls will be created, in the order up (1), down (2), side (4). The numbers are ANDed; the default 7 means to create all walls\n:param (θmin,Θmax) angleRange: allows one to create only part of bunker by specifying range of angles; if None, (0,2*pi) is assumed.\n:param bool closeGap: close range skipped in angleRange with triangular facets at cylinder bases.\n:param **kw: (unused keyword arguments) passed to utils.facet;"
+    },
+    {
+      "name": "facetCylinderConeGenerator",
+      "signature": "geom.facetCylinderConeGenerator(center, radiusTop, height, orientation=Quaternion((1,0,0),0), segmentsNumber=10, wallMask=7, angleRange=None, closeGap=False, radiusBottom=-1, radiusTopInner=-1, radiusBottomInner=-1, **kw)",
+      "description": "Please, do not use this function directly! Use geom.facetCylinder and geom.facetCone instead. This is the base function for generating cylinders and cones from facets.\n\n:param float radiusTop: top radius\n:param float radiusBottom: bottom radius\n:param **kw: (unused keyword arguments) passed to utils.facet;"
+    },
+    {
+      "name": "facetHelix",
+      "signature": "geom.facetHelix(center, radiusOuter, pitch, orientation=Quaternion((1,0,0),0), segmentsNumber=10, angleRange=None, radiusInner=0, **kw)",
+      "description": "Create arbitrarily-aligned helix composed of facets, with given center, radius (outer and inner), pitch and orientation. Return List of facets forming the helix;\n\n:param Vector3 center: center of the created cylinder\n:param float radiusOuter: outer radius\n:param float radiusInner: inner height (can be 0)\n:param Quaternion orientation: orientation of the helix; the reference orientation has axis along the $+x$ axis.\n:param int segmentsNumber: number of edges on the helix surface (>=3)\n:param (θmin,Θmax) angleRange: range of angles; if None, (0,2*pi) is assumed.\n:param **kw: (unused keyword arguments) passed to utils.facet;"
+    },
+    {
+      "name": "facetParallelepiped",
+      "signature": "geom.facetParallelepiped(center, extents, height, orientation=Quaternion((1,0,0),0), wallMask=63, **kw)",
+      "description": "Create arbitrarily-aligned Parallelepiped composed of facets, with given center, extents, height and orientation. If any of the parallelepiped dimensions is zero, corresponding facets will not be created. The facets are oriented outwards from the parallelepiped.\n\n:param Vector3 center: center of the parallelepiped\n:param Vector3 extents: half lengths of the parallelepiped sides\n:param Real height: height of the parallelepiped (along axis z)\n:param Quaternion orientation: orientation of the parallelepiped\n:param bitmask wallMask: determines which walls will be created, in the order -x (1), +x (2), -y (4), +y (8), -z (16), +z (32). The numbers are ANDed; the default 63 means to create all walls\n:param **kw: (unused keyword arguments) passed to yade.utils.facet\n:returns: list of facets forming the parallelepiped"
+    },
+    {
+      "name": "facetPolygon",
+      "signature": "geom.facetPolygon(center, radiusOuter, orientation=Quaternion((1,0,0),0), segmentsNumber=10, angleRange=None, radiusInner=0, **kw)",
+      "description": "Create arbitrarily-aligned polygon composed of facets, with given center, radius (outer and inner) and orientation. Return List of facets forming the polygon;\n\n:param Vector3 center: center of the created cylinder\n:param float radiusOuter: outer radius\n:param float radiusInner: inner height (can be 0)\n:param Quaternion orientation: orientation of the polygon; the reference orientation has axis along the $+x$ axis.\n:param int segmentsNumber: number of edges on the polygon surface (>=3)\n:param (θmin,Θmax) angleRange: allows one to create only part of polygon by specifying range of angles; if None, (0,2*pi) is assumed.\n:param **kw: (unused keyword arguments) passed to utils.facet;"
+    },
+    {
+      "name": "facetPolygonHelixGenerator",
+      "signature": "geom.facetPolygonHelixGenerator(center, radiusOuter, pitch=0, orientation=Quaternion((1,0,0),0), segmentsNumber=10, angleRange=None, radiusInner=0, **kw)",
+      "description": "Please, do not use this function directly! Use geom.facetPloygon and geom.facetHelix instead. This is the base function for generating polygons and helixes from facets."
+    },
+    {
+      "name": "facetSphere",
+      "signature": "geom.facetSphere(center, radius, thetaResolution=8, phiResolution=8, returnElementMap=False, **kw)",
+      "description": "Create arbitrarily-aligned sphere composed of facets, with given center, radius and orientation. Return List of facets forming the sphere. Parameters inspired by ParaView sphere glyph\n\n:param Vector3 center: center of the created sphere\n:param float radius: sphere radius\n:param int thetaResolution: number of facets around \"equator\"\n:param int phiResolution: number of facets between \"poles\" + 1\n:param bool returnElementMap: returns also tuple of nodes ((x1,y1,z1),(x2,y2,z2),...) and elements ((id01,id02,id03),(id11,id12,id13),...) if true, only facets otherwise\n:param **kw: (unused keyword arguments) passed to utils.facet;"
+    }
+  ],
+  "classes": []
+}

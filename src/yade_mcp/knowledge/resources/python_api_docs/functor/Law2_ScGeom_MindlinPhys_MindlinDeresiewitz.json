@@ -2,13 +2,13 @@
   "name": "Law2_ScGeom_MindlinPhys_MindlinDeresiewitz",
   "category": "interactions",
   "parent": "LawFunctor",
-  "description": "Hertz-Mindlin contact law with partial slip solution, as described in [Thornton1991]_.",
+  "description": "Hertz-Mindlin contact law with partial slip solution, as described in (Thornton1991).",
   "attributes": [
     {
       "name": "neverErase",
       "type": "bool",
       "default": "false",
-      "description": "Keep interactions even if particles go away from each other (only in case another constitutive law is in the scene, e.g."
+      "description": "Keep interactions even if particles go away from each other (only in case another constitutive law is in the scene, e.g. Law2_ScGeom_CapillaryPhys_Capillarity)"
     },
     {
       "name": "label",

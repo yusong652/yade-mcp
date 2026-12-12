@@ -2,27 +2,27 @@
   "name": "LevelSet",
   "category": "shapes",
   "parent": "Shape",
-  "description": "A level set description of particle shape based on a discrete distance field<LevelSet.distField> (denoting $\\phi$ the underlying signed distance function) and surface nodes<LevelSet.surfNodes> [Duriez2021a]_ [Duriez2021b]_. See :ysrc:`examples/levelSet` for example scripts.",
+  "description": "A level set description of particle shape based on a discrete distance field (denoting $\\phi$ the underlying signed distance function) and surface nodes (Duriez2021a) (Duriez2021b). See examples/levelSet for example scripts.",
   "attributes": [
     {
       "name": "distField",
       "type": "list[list[list[float]]]",
       "default": "[]",
-      "description": "The signed (< 0 when inside) distance-to-surface function as a discrete scalar field on lsGrid, with distField[i][j][k] corresponding to lsGrid.gridPoint(i,j,k). From Python, slice this multi-dimensional list with care: while distField[i][:][:] corresponds to values on a x-cst plane, distField[:][:][k] is not at z-constant (use [[distField[i][j][k] for j in ..] for i in ..] instead)",
+      "description": "The signed (< 0 when inside) distance-to-surface function as a discrete scalar field on lsGrid, with `distField[i][j][k]` corresponding to `lsGrid.gridPoint(i,j,k)`. From Python, slice this multi-dimensional list with care: while `distField[i][:][:]` corresponds to values on a x-cst plane, `distField[:][:][k]` is not at z-constant (use `[[distField[i][j][k] for j in ..] for i in ..]` instead)",
       "read_only": true
     },
     {
       "name": "corners",
       "type": "list[Vector3]",
       "default": "[]",
-      "description": "The 8 corners of an axis-aligned bounding box, in local axes. It is computed once for all by",
+      "description": "The 8 corners of an axis-aligned bounding box, in local axes. It is computed once for all by Bo1_LevelSet_Aabb and used by the same Functor to get Body.bound.",
       "read_only": true
     },
     {
       "name": "surfNodes",
       "type": "list[Vector3]",
       "default": "[]",
-      "description": "Surface discretization nodes (the list of) used for exact contact treatment in Ig2_LevelSet_LevelSet_ScGeom, previously coined boundNodes in (Duriez2021b). Expressed in local frame. Getting them back after a save/load cycle requires to launch one iteration or to first ask for shape.center.",
+      "description": "Surface discretization in terms of (a list of) nodes, for the master-slave refined contact treatment in Ig2_LevelSet_LevelSet_ScGeom, previously coined boundNodes in (Duriez2021b). Expressed in local frame.",
       "read_only": true
     },
     {
@@ -63,14 +63,14 @@
       "name": "twoD",
       "type": "bool",
       "default": "false",
-      "description": "True for z-invariant shapes. Serves to restrict the ray tracing of",
+      "description": "True for z-invariant shapes. Serves to restrict the ray tracing of surfNodes in the (x,y) plane.",
       "read_only": true
     },
     {
       "name": "smearCoeff",
       "type": "float",
       "default": "1.5",
-      "description": "Rules the smearing coefficient $ varepsilon > 0$ of the Heaviside step function for a smooth integration of the particle's volume close to its surface (the higher $ varepsilon$ the smoother, i.e. the more diffuse the surface in terms of volume integration). Given in reciprocal multiples of $R_{cell} = sqrt{3}/2 g_{grid}$ the half diagonal of the cells of the lsGrid with $g_{grid}$ the cell length: $ varepsilon = R_{cell} times 1/$ *smearCoeff* (smearing is deactivated if negative)."
+      "description": "Rules the smearing coefficient $\\varepsilon > 0$ of the Heaviside step function for a smooth integration of the particle's volume close to its surface (the higher $\\varepsilon$ the smoother, i.e. the more diffuse the surface in terms of volume integration). Given in reciprocal multiples of $R_{cell} = \\sqrt{3}/2 g_{grid}$ the half diagonal of the cells of the lsGrid with $g_{grid}$ the cell length: $\\varepsilon = R_{cell}\\times 1/$ *smearCoeff* (smearing is deactivated if negative)."
     },
     {
       "name": "hasAABE",
@@ -125,31 +125,31 @@
         }
       ],
       "returns": "object",
-      "description": "Returns (for any user-defined purpose) a voxellised description of the shape volume. Selection (as being part of the particle) of voxels associated with a strictly zero value of distance depends on *surface*. :param bool surface: whether to consider particle surface voxels (with a zero distance value) as being part of the volume (if True) or not (if False) :returns: a 3D grid of 0/1 integers whose [i][j][k] term is 1, resp. 0, when the voxel associated to lsGrid.gridPoint(i,j,k) (see volume for an exact definition of that association) is inside, resp. outside, the particle. Modulo *surface* considerations, the returned 0/1 values actually correspond to $( phi-| phi|)/(2 phi)$"
+      "description": "Returns (for any user-defined purpose) a voxellised description of the shape volume. Selection (as being part of the particle) of voxels associated with a strictly zero value of distance depends on *surface*.\n\n:param bool surface: whether to consider particle surface voxels (with a zero distance value) as being part of the volume (if True) or not (if False)\n:returns: a 3D grid of 0/1 integers whose [i][j][k] term is 1, resp. 0, when the voxel associated to lsGrid.gridPoint(i,j,k) (see volume for an exact definition of that association) is inside, resp. outside, the particle. Modulo *surface* considerations, the returned 0/1 values actually correspond to $(\\phi-|\\phi|)/(2 \\phi)$"
     },
     {
       "name": "volume",
       "args": [],
       "returns": "float",
-      "description": "A 2025/09-deprecated version of getVolume<LevelSet.getVolume>. Please use the latter instead."
+      "description": "A 2025/09-deprecated version of getVolume. Please use the latter instead."
     },
     {
       "name": "getVolume",
       "args": [],
       "returns": "float",
-      "description": "Returns the shape volume as the negative domain of the level set function, in a voxellised fashion, where a negative value of the level set, distField[i][j][k] $ leq$ 0, is considered to correspond to a material cubic voxel of side lsGrid.spacing and centered at lsGrid.gridPoint(i,j,k). Smearing considerations may apply as per smearCoeff."
+      "description": "Returns the shape volume as the negative domain of the level set function, in a voxellised fashion, where a negative value of the level set, distField[i][j][k] $\\leq$ 0, is considered to correspond to a material cubic voxel of side lsGrid.spacing and centered at lsGrid.gridPoint(i,j,k). Smearing considerations may apply as per smearCoeff."
     },
     {
       "name": "center",
       "args": [],
       "returns": "Vector3",
-      "description": "The center of mass of the volume<LevelSet.volume> (considering obviously an uniform density for this volume), in local axes (for verification purposes, by comparison with the origin)."
+      "description": "The center of mass of the volume (considering obviously an uniform density for this volume), in local axes (for verification purposes, by comparison with the origin)."
     },
     {
       "name": "inertia",
       "args": [],
       "returns": "Vector3",
-      "description": "The diagonal coefficients (i.e., eigenvalues, in a consistent workflow) of the geometric inertia matrix (the one considering the infinitesimal volume as the integrand, instead of infinitesimal mass) of the particle volume<LevelSet.getVolume>, as a (xx,yy,zz) Vector3r."
+      "description": "The diagonal coefficients (i.e., eigenvalues, in a consistent workflow) of the geometric inertia matrix (the one considering the infinitesimal volume as the integrand, instead of infinitesimal mass) of the particle volume, as a (xx,yy,zz) Vector3r."
     },
     {
       "name": "distance",
@@ -165,7 +165,7 @@
         }
       ],
       "returns": "float",
-      "description": "Distance to surface at *pt*, with pt being expressed in the local frame. The 'unbound' flag (if True) allows the computation of distance values outside of the grid<LevelSet.lsGrid> extents, which otherwise returns NaN together with an error."
+      "description": "Distance to surface at *pt*, with pt being expressed in the local frame. The 'unbound' flag (if True) allows the computation of distance values outside of the grid extents, which otherwise returns NaN together with an error."
     },
     {
       "name": "normal",
@@ -181,7 +181,7 @@
         }
       ],
       "returns": "Vector3",
-      "description": "Unit normal vector to the surface, at some pt. Local frame applies to both output normal and input pt. Has an 'unbound' flag signaling whether to allow (if True) the computation of the normal outside of the grid<LevelSet.lsGrid> extents."
+      "description": "Unit normal vector to the surface, at some pt. Local frame applies to both output normal and input pt. Has an 'unbound' flag signaling whether to allow (if True) the computation of the normal outside of the grid extents."
     },
     {
       "name": "assignSurfNodes",
@@ -208,7 +208,7 @@
         }
       ],
       "returns": "object",
-      "description": "Performs one ray tracing along *ray* (to be given in cartesian coordinates, see spher2cart() if a conversion is useful from spherical ones; norm should not matter) and returns the obtained surface points (without modifying surfNodes<LevelSet.surfNodes>). Argument *nodesTol* has the same meaning as in rayTraceSurfNodes<LevelSet.rayTraceSurfNodes>, see therein. Provided for debugging or shape analysis purposes."
+      "description": "Performs one ray tracing along *ray* (to be given in cartesian coordinates, see spher2cart() if a conversion is useful from spherical ones; norm should not matter) and returns the obtained surface points (without modifying surfNodes). Argument *nodesTol* has the same meaning as in rayTraceSurfNodes, see therein. Provided for debugging or shape analysis purposes."
     },
     {
       "name": "rayTraceSurfNodes",
@@ -230,7 +230,7 @@
         }
       ],
       "returns": "None",
-      "description": "Defines all surface nodes (i.e., surfNodes) by ray tracing, erasing pre-existing ones if any, according to given arguments :param int nSurfNodes: how many rays are to be launched. Please use a perfect square + 2 if not twoD and if *nodesPath* = 1. Previously coined nNodes in (Duriez2021b) :param int nodesPath: defines how the space of spherical coordinates $( theta in [0; pi] , varphi in [0;2 pi])$ is discretized when ray tracing the boundary nodes: 1 gives a rectangular partition of that space, plus two nodes at $ theta = 0 [ pi]$; 2 locates the nodes along a spiral path (Duriez2021a) :param real nodesTol: tolerance coefficient for accepting (if $| phi| / L <$ nodesTol $ times$ numeric precision with $ phi$ the return value of distance and $L$ a body-characteristic length taken as $ sqrt[3]{V}$ with $V$ the volume, or $ sqrt{V/g_{grid}}$ with $g_{grid}$ the grid spacing if twoD) surface nodes proposed by the ray tracing algorithm"
+      "description": "Defines all surface nodes (i.e., surfNodes) by ray tracing, erasing pre-existing ones if any, according to given arguments\n\n:param int nSurfNodes: how many rays are to be launched. Please use a perfect square + 2 if not twoD and if *nodesPath* = 1. Previously coined nNodes in (Duriez2021b)\n:param int nodesPath: defines how the space of spherical coordinates $(\\theta \\in [0;\\pi] ,\\varphi\\in [0;2 \\pi])$ is discretized when ray tracing the boundary nodes: 1 gives a rectangular partition of that space, plus two nodes at $\\theta = 0 [\\pi]$; 2 locates the nodes along a spiral path (Duriez2021a)\n:param real nodesTol: tolerance coefficient for accepting (if $|\\phi| / L <$ nodesTol $\\times$ numeric precision with $\\phi$ the return value of distance and $L$ a body-characteristic length taken as $\\sqrt[3]{V}$ with $V$ the volume, or $\\sqrt{V/g_{grid}}$ with $g_{grid}$ the grid spacing if twoD) surface nodes proposed by the ray tracing algorithm"
     },
     {
       "name": "getSurface",
@@ -242,7 +242,7 @@
         }
       ],
       "returns": "float",
-      "description": "Compute particle surface by differentiation of Level Set volume around $ phi = 0$, where best results have usually been obtained using smearCoeff = 1. Given argument *epsilon* (as a length quantity) serves to initialize the recursive limit search in the derivative expression (see (Duriez2025))"
+      "description": "Compute particle surface by differentiation of Level Set volume around $\\phi = 0$, where best results have usually been obtained using smearCoeff = 1. Given argument *epsilon* (as a length quantity) serves to initialize the recursive limit search in the derivative expression (see (Duriez2025))"
     },
     {
       "name": "computeMarchingCubes",

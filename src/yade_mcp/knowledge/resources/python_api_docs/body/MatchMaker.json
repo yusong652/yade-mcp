@@ -2,7 +2,7 @@
   "name": "MatchMaker",
   "category": "bodies",
   "parent": "Serializable",
-  "description": "Class matching pair of ids to return pre-defined (for a pair of ids defined in matches<MatchMaker.matches>) or derived value (computed using algo<MatchMaker.algo>) of a scalar parameter. It can be called (``id1``, ``id2``, ``val1=NaN``, ``val2=NaN``) in both python and c++. \n\n.. note:: There is a...",
+  "description": "Class matching pair of ids to return pre-defined (for a pair of ids defined in matches) or derived value (computed using algo) of a scalar parameter. It can be called (id1, id2, val1=NaN, val2=NaN) in both python and c++.\n\nNote: There is a converter from python number defined for this class, which creates a new MatchMaker returning the value of that number; instead of giving the object instance therefore, you can only pass the number value and it will be converted automatically.",
   "attributes": [
     {
       "name": "matches",
@@ -15,13 +15,13 @@
       "name": "algo",
       "type": "str",
       "default": "\"avg\"",
-      "description": "Algorithm used to compute value when no match for ids is found. Possible values are * 'avg' (arithmetic average) * 'min' (minimum value) * 'max' (maximum value) * 'harmAvg' (harmonic average) The following algo algorithms do *not* require meaningful input values in order to work: * 'val' (return value specified by val) * 'zero' (always return 0.)"
+      "description": "Algorithm used to compute value when no match for ids is found within matches. Possible values are\n\n* 'avg' (arithmetic average)\n* 'min' (minimum value)\n* 'max' (maximum value)\n* 'harmAvg' (harmonic average)\n\nThe other following algo algorithms do *not* require meaningful input values in order to work:\n\n* 'val' (return value specified by val)\n* 'zero' (always return 0.)"
     },
     {
       "name": "val",
       "type": "float",
       "default": "NaN",
-      "description": "Constant value returned if there is no match and"
+      "description": "Constant value returned if there is no match and algo is val"
     }
   ],
   "methods": [
@@ -38,7 +38,7 @@
         }
       ],
       "returns": "float",
-      "description": "Compute algo value for *val1* and *val2*, using algorithm specified by algo<MatchMaker.algo>."
+      "description": "Compute algo value for *val1* and *val2*, using algorithm specified by algo."
     },
     {
       "name": "dict",

@@ -2,37 +2,37 @@
   "name": "LawTester",
   "category": "engines",
   "parent": "PartialEngine",
-  "description": "Prescribe and apply deformations of an interaction in terms of local mutual displacements and rotations. The loading path is specified either using path<LawTester.path> (as sequence of 6-vectors containing generalized displacements $u_x$, $u_y$, $u_z$, $\\phi_x$, $\\phi_y$, $\\phi_z$) or...",
+  "description": "Prescribe and apply deformations of an interaction in terms of local mutual displacements and rotations. The loading path is specified either using path (as sequence of 6-vectors containing generalized displacements $u_x$, $u_y$, $u_z$, $\\phi_x$, $\\phi_y$, $\\phi_z$) or disPath ($u_x$, $u_y$, $u_z$) and rotPath ($\\phi_x$, $\\phi_y$, $\\phi_z$). Time function with time values (step numbers) corresponding to points on loading path is given by pathSteps. Loading values are linearly interpolated between given loading path points, and starting zero-value (the initial configuration) is assumed for both path and pathSteps. hooks can specify python code to run when respective point on the path is reached; when the path is finished, doneHook will be run.\n\nLawTester should be placed between InteractionLoop and NewtonIntegrator in the simulation loop, since it controls motion via setting linear/angular velocities on particles; those velocities are integrated by NewtonIntegrator to yield an actual position change, which in turn causes IGeom to be updated (and contact law applied) when InteractionLoop is executed. Constitutive law generating forces on particles will not affect prescribed particle motion, since both particles have all DoFs blocked when first used with LawTester.\n\nLawTester uses, as much as possible, IGeom to provide useful data (such as local coordinate system), but is able to compute those independently if absent in the respective IGeom:\n\n=================== ===== ================================== IGeom #DoFs LawTester support level =================== ===== ================================== L3Geom 3 full L6Geom 6 full ScGeom 3 emulate local coordinate system ScGeom6D 6 emulate local coordinate system =================== ===== ==================================\n\nDepending on IGeom, 3 ($u_x$, $u_y$, $u_z$) or 6 ($u_x$, $u_y$, $u_z$, $\\phi_x$, $\\phi_y$, $\\phi_z$) degrees of freedom (DoFs) are controlled with LawTester, by prescribing linear and angular velocities of both particles in contact. All DoFs controlled with LawTester are orthogonal (fully decoupled) and are controlled independently.\n\nWhen 3 DoFs are controlled, rotWeight controls whether local shear is applied by moving particle on arc around the other one, or by rotating without changing position; although such rotation induces mutual rotation on the interaction, it is ignored with IGeom with only 3 DoFs. When 6 DoFs are controlled, only arc-displacement is applied for shear, since otherwise mutual rotation would occur.\n\nidWeight distributes prescribed motion between both particles (resulting local deformation is the same if id1 is moved towards id2 or id2 towards id1). This is true only for $u_x$, $u_y$, $u_z$, $\\phi_x$ however ; bending rotations $\\phi_y$, $\\phi_z$ are nevertheless always distributed regardless of idWeight to both spheres in inverse proportion to their radii, so that there is no shear induced.\n\nLawTester knows current contact deformation from 2 sources: from its own internal data (which are used for prescribing the displacement at every step), which can be accessed in uTest, and from IGeom itself (depending on which data it provides), which is stored in uGeom. These two values should be identical (disregarding numerical percision), and it is a way to test whether IGeom and related functors compute what they are supposed to compute.\n\nLawTester-operated interactions can be rendered with GlExtra_LawTester renderer.\n\nSee scripts/test/law-test.py for an example.",
   "attributes": [
     {
       "name": "disPath",
       "type": "list[Vector3]",
       "default": "[]",
-      "description": "Loading path, where each Vector3 contains desired normal displacement and two components of the shear displacement (in local coordinate system, which is being tracked automatically. If shorter than"
+      "description": "Loading path, where each Vector3 contains desired normal displacement and two components of the shear displacement (in local coordinate system, which is being tracked automatically. If shorter than rotPath, the last value is repeated."
     },
     {
       "name": "rotPath",
       "type": "list[Vector3]",
       "default": "[]",
-      "description": "Rotational components of the loading path, where each item contains torsion and two bending rotations in local coordinates. If shorter than"
+      "description": "Rotational components of the loading path, where each item contains torsion and two bending rotations in local coordinates. If shorter than path, the last value is repeated."
     },
     {
       "name": "hooks",
       "type": "list[str]",
       "default": "[]",
-      "description": "Python commands to be run when the corresponding point in path is reached, before doing other things in that particular step. See also"
+      "description": "Python commands to be run when the corresponding point in path is reached, before doing other things in that particular step. See also doneHook."
     },
     {
       "name": "uGeom",
       "type": "Vector6",
       "default": "(0, 0, 0, 0, 0, 0)",
-      "description": "Current generalized displacements (3 displacements, 3 rotations), as stored in the interation itself. They should corredpond to"
+      "description": "Current generalized displacements (3 displacements, 3 rotations), as stored in the interation itself. They should corredpond to uTest, otherwise a bug is indicated."
     },
     {
       "name": "uTest",
       "type": "Vector6",
       "default": "(0, 0, 0, 0, 0, 0)",
-      "description": "Current generalized displacements (3 displacements, 3 rotations), as they should be according to this"
+      "description": "Current generalized displacements (3 displacements, 3 rotations), as they should be according to this LawTester. Should correspond to uGeom."
     },
     {
       "name": "displIsRel",
@@ -71,7 +71,7 @@
       "name": "doneHook",
       "type": "str",
       "default": "''",
-      "description": "Python command (as string) to run when end of the path is achieved. If empty, the engine will be set"
+      "description": "Python command (as string) to run when end of the path is achieved. If empty, the engine will be set dead."
     },
     {
       "name": "renderLength",
@@ -90,7 +90,7 @@
       "name": "idWeight",
       "type": "float",
       "default": "1",
-      "description": "Float, usually \u2208\u23290,1\u232a, determining on how are displacements distributed between particles (0 for id1, 1 for id2); intermediate values will apply respective part to each of them. This parameter is ignored with 6-DoFs"
+      "description": "Float, usually \u2208\u23290,1\u232a, determining on how are displacements distributed between particles (0 for id1, 1 for id2); intermediate values will apply respective part to each of them. This parameter is ignored with 6-DoFs IGeom."
     },
     {
       "name": "rotWeight",
@@ -102,28 +102,28 @@
       "name": "ptOurs",
       "type": "Vector3",
       "default": "Vector3(0,0,0)",
-      "description": "first 3 components of uTest |ydeprecated|",
+      "description": "first 3 components of uTest Deprecated:",
       "no_save": true
     },
     {
       "name": "ptGeom",
       "type": "Vector3",
       "default": "Vector3(0,0,0)",
-      "description": "first 3 components of uGeom |ydeprecated|",
+      "description": "first 3 components of uGeom Deprecated:",
       "no_save": true
     },
     {
       "name": "rotOurs",
       "type": "Vector3",
       "default": "Vector3(0,0,0)",
-      "description": "last 3 components of uTest |ydeprecated|",
+      "description": "last 3 components of uTest Deprecated:",
       "no_save": true
     },
     {
       "name": "rotGeom",
       "type": "Vector3",
       "default": "Vector3(0,0,0)",
-      "description": "last 3 components of uGeom |ydeprecated|",
+      "description": "last 3 components of uGeom Deprecated:",
       "no_save": true
     },
     {

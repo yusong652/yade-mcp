@@ -38,14 +38,14 @@
       "name": "prevTime",
       "type": "float",
       "default": "0",
-      "description": "Virtual time of the last run. Compared to the virtLast, it is updated after the action of the engine.",
+      "description": "Virtual time of the last run. Compared to the PeriodicEngine.virtLast, it is updated after the action of the engine.",
       "read_only": true
     },
     {
       "name": "reInitCohesion",
       "type": "int",
       "default": "1",
-      "description": "This parameter is introduced to reinitialize the cohesion after two bodies exchange the coating material. That means it sets initCohesion true for the interaction. It is later determined by Ip2, whether the interaction should be cohesive (based on the material properties). Default value is 1 which means that reinitialization works only for interactions that are not yet cohesive (cohesionBroken is true). Set 2, in order to reinitialize cohesion on every run of SegmentedStateUpdater."
+      "description": "This parameter is introduced to reinitialize the cohesion after two bodies exchange the coating material. That means it sets CohFrictPhys.initCohesion true for the interaction. It is later determined by Ip2, whether the interaction should be cohesive (based on the material properties). Default value is 1 which means that reinitialization works only for interactions that are not yet cohesive (CohFrictPhys.cohesionBroken is true). Set 2, in order to reinitialize cohesion on every run of SegmentedStateUpdater."
     },
     {
       "name": "virtPeriod",
@@ -181,7 +181,7 @@
         }
       ],
       "returns": "None",
-      "description": "Initializes SegmentedState::coatingThickness, so it has a proper length and next, sets the same thickness to all the segments. Not initialized bodies cannot exchange the coating material."
+      "description": "Initializes SegmentedState.coatingThickness, so it has a proper length and next, sets the same thickness to all the segments. Not initialized bodies cannot exchange the coating material."
     },
     {
       "name": "setThicknessToSphereSeg",

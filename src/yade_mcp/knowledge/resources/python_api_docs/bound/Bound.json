@@ -22,7 +22,7 @@
       "name": "sweepLength",
       "type": "float",
       "default": "0",
-      "description": "The length used to increase the bounding boxe size, can be adjusted on the basis of previous displacement if",
+      "description": "The length used to increase the bounding boxe size, can be adjusted on the basis of previous displacement if BoundDispatcher.targetInterv>0. (auto-updated)",
       "read_only": true
     },
     {
@@ -35,7 +35,7 @@
       "name": "min",
       "type": "Vector3",
       "default": "Vector3r(NaN,NaN,NaN)",
-      "description": "Lower corner of box containing this bound (and the",
+      "description": "Lower corner of box containing this bound (and the Body as well)",
       "read_only": true,
       "no_save": true
     },
@@ -43,7 +43,7 @@
       "name": "max",
       "type": "Vector3",
       "default": "Vector3r(NaN,NaN,NaN)",
-      "description": "Upper corner of box containing this bound (and the",
+      "description": "Upper corner of box containing this bound (and the Body as well)",
       "read_only": true,
       "no_save": true
     },

@@ -1,0 +1,107 @@
+{
+  "category": "module",
+  "module": "yade.minieigenHP",
+  "parent": "instance",
+  "name": "AlignedBox3",
+  "description": "Axis-aligned box object, defined by its minimum and maximum corners",
+  "attributes": [
+    {
+      "name": "min",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": ""
+    },
+    {
+      "name": "max",
+      "type": "Vector3",
+      "default": "(0, 0, 0)",
+      "description": ""
+    }
+  ],
+  "methods": [
+    {
+      "name": "volume",
+      "args": [],
+      "returns": "None",
+      "description": "float"
+    },
+    {
+      "name": "empty",
+      "args": [],
+      "returns": "None",
+      "description": "bool"
+    },
+    {
+      "name": "center",
+      "args": [],
+      "returns": "None",
+      "description": "Vector3"
+    },
+    {
+      "name": "sizes",
+      "args": [],
+      "returns": "None",
+      "description": "Vector3"
+    },
+    {
+      "name": "contains",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "Vector3"
+        }
+      ],
+      "returns": "None",
+      "description": "bool\n\ncontains( (AlignedBox3)arg1, (AlignedBox3)arg2) -> bool"
+    },
+    {
+      "name": "extend",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "Vector3"
+        }
+      ],
+      "returns": "None",
+      "description": "None\n\nextend( (AlignedBox3)arg1, (AlignedBox3)arg2) -> None"
+    },
+    {
+      "name": "clamp",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "AlignedBox3"
+        }
+      ],
+      "returns": "None",
+      "description": "None"
+    },
+    {
+      "name": "intersection",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "AlignedBox3"
+        }
+      ],
+      "returns": "None",
+      "description": "AlignedBox3"
+    },
+    {
+      "name": "merged",
+      "args": [
+        {
+          "name": "arg2",
+          "type": "AlignedBox3"
+        }
+      ],
+      "returns": "None",
+      "description": "AlignedBox3"
+    }
+  ],
+  "constructors": [
+    "AlignedBox3()",
+    "AlignedBox3((AlignedBox3)other)",
+    "AlignedBox3((Vector3)min, (Vector3)max)"
+  ]
+}

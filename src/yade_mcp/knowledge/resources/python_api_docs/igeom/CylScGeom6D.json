@@ -2,7 +2,7 @@
   "name": "CylScGeom6D",
   "category": "interactions",
   "parent": "ScGeom6D",
-  "description": "Class representing geometry<IGeom> of two bodies<Body> in contact. The contact has 6 DOFs (normal, 2\u00d7shear, twist, 2xbending) and uses ScGeom incremental algorithm for updating shear.",
+  "description": "Class representing geometry of two bodies in contact. The contact has 6 DOFs (normal, 2\u00d7shear, twist, 2xbending) and uses ScGeom incremental algorithm for updating shear.",
   "attributes": [
     {
       "name": "onNode",
@@ -20,7 +20,7 @@
       "name": "trueInt",
       "type": "int",
       "default": "-1",
-      "description": "Defines the body id of the cylinder where the contact is real, when"
+      "description": "Defines the body id of the cylinder where the contact is real, when CylScGeom.isDuplicate>0."
     },
     {
       "name": "start",

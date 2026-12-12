@@ -14,7 +14,7 @@
       "name": "trueInt",
       "type": "int",
       "default": "-1",
-      "description": "Defines the body id of the GridConnection where the contact is real, when isDuplicate>0."
+      "description": "Defines the body id of the GridConnection where the contact is real, when ScGridCoGeom.isDuplicate>0."
     },
     {
       "name": "id3",

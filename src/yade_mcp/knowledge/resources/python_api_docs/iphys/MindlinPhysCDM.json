@@ -2,7 +2,7 @@
   "name": "MindlinPhysCDM",
   "category": "interactions",
   "parent": "MindlinPhys",
-  "description": "Representation of an interaction of an extended  Hertz-Mindlin type. Normal direction:  parameters for Conical Damage Model  (Harkness et al. 2016, Suhr & Six 2017). Tangential direction: parameters for stress dependent interparticle friction coefficient (Suhr & Six 2016). Both models can be...",
+  "description": "Representation of an interaction of an extended Hertz-Mindlin type. Normal direction: parameters for Conical Damage Model (Harkness et al. 2016, Suhr & Six 2017). Tangential direction: parameters for stress dependent interparticle friction coefficient (Suhr & Six 2016). Both models can be switched on/off separately, see FrictMatCDM.",
   "attributes": [
     {
       "name": "E",
@@ -132,7 +132,7 @@
       "name": "radius",
       "type": "float",
       "default": "NaN",
-      "description": "Contact radius (only computed with",
+      "description": "Contact radius (only computed with Law2_ScGeom_MindlinPhys_Mindlin.calcEnergy)",
       "inherited_from": "MindlinPhys"
     },
     {
@@ -160,14 +160,14 @@
       "name": "betan",
       "type": "float",
       "default": "0.0",
-      "description": "Normal Damping Ratio. Fraction of the viscous damping coefficient (normal direction) equal to $ frac{c_{n}}{C_{n,crit}}$.",
+      "description": "Normal Damping Ratio. Fraction of the viscous damping coefficient (normal direction) equal to $\\frac{c_{n}}{C_{n,crit}}$.",
       "inherited_from": "MindlinPhys"
     },
     {
       "name": "betas",
       "type": "float",
       "default": "0.0",
-      "description": "Shear Damping Ratio. Fraction of the viscous damping coefficient (shear direction) equal to $ frac{c_{s}}{C_{s,crit}}$.",
+      "description": "Shear Damping Ratio. Fraction of the viscous damping coefficient (shear direction) equal to $\\frac{c_{s}}{C_{s,crit}}$.",
       "inherited_from": "MindlinPhys"
     },
     {
@@ -181,7 +181,7 @@
       "name": "prevU",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": "Previous local displacement; only used with",
+      "description": "Previous local displacement; only used with Law2_L3Geom_FrictPhys_HertzMindlin.",
       "inherited_from": "MindlinPhys"
     },
     {

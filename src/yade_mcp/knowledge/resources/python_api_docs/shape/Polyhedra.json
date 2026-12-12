@@ -110,7 +110,7 @@
         }
       ],
       "returns": "None",
-      "description": "set vertices and update receiver. Takes a list/tuple of vertices as argument. .. note:: Causes memory leaks, so if you want to use it maaaany times, use one of setVertices mentioned lower, passing each vertex as individual argument (currently only setVertices(v1,v2,v3,v4) for tetrahedron is implemented, on request it is easy to implement more vertices)."
+      "description": "set vertices and update receiver. Takes a list/tuple of vertices as argument.\n\nNote: Causes memory leaks, so if you want to use it maaaany times, use one of setVertices mentioned lower, passing each vertex as individual argument (currently only setVertices(v1,v2,v3,v4) for tetrahedron is implemented, on request it is easy to implement more vertices)."
     },
     {
       "name": "setVertices4",

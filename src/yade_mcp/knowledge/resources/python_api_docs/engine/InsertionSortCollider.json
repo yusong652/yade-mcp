@@ -2,7 +2,7 @@
   "name": "InsertionSortCollider",
   "category": "engines",
   "parent": "Collider",
-  "description": "Collider with O(n log(n)) complexity, using Aabb for bounds.\t\t\n\n\t\tAt the initial step, Bodies' bounds (along sortAxis<InsertionSortCollider.sortAxis>) are first std::sort'ed along this (sortAxis) axis, then collided. The initial sort has :math:`O(n^2)` complexity, see `Colliders' performance...",
+  "description": "Collider with O(n log(n)) complexity, using Aabb for bounds.\n\nAt the initial step, Bodies' bounds (along sortAxis) are first std::sort'ed along this (sortAxis) axis, then collided. The initial sort has O(n^2) complexity, see Colliders' performance (https://yade-dem.org/wiki/Colliders_performace) for some information (There are scripts in examples/collider-perf for measurements).\n\nInsertion sort is used for sorting the bound list that is already pre-sorted from last iteration, where each inversion calls checkOverlap which then handles either overlap (by creating interaction if necessary) or its absence (by deleting interaction if it is only potential).\n\nBodies without bounding volume (such as clumps) are handled gracefully and never collide. Deleted bodies are handled gracefully as well.\n\nThis collider handles periodic boundary conditions. There are some limitations, notably:\n\n#. No body can have Aabb larger than cell's half size in that respective dimension. You get exception if it does and gets in interaction. One way to explicitly by-pass this restriction is offered by allowBiggerThanPeriod, which can be turned on to insert a floor in the form of a very large box for instance (see examples/periodicSandPile.py).\n\n#. No body can travel more than cell's distance in one step; this would mean that the simulation is numerically exploding, and it is only detected in some cases.\n\n**Stride** can be used to avoid running collider at every step by enlarging the particle's bounds, tracking their displacements and only re-run if they might have gone out of that bounds (see Verlet list (http://en.wikipedia.org/wiki/Verlet_list) for brief description and background) . This requires cooperation from NewtonIntegrator as well as BoundDispatcher, which will be found among engines automatically (exception is thrown if they are not found).\n\nIf you wish to use strides, set verletDist (length by which bounds will be enlarged in all directions) to some value, e.g. 0.05 \u00d7 typical particle radius. This parameter expresses the tradeoff between many potential interactions (running collider rarely, but with longer exact interaction resolution phase) and few potential interactions (running collider more frequently, but with less exact resolutions of interactions); it depends mainly on packing density and particle radius distribution.\n\nIf targetInterv is >1, not all particles will have their bound enlarged by verletDist; instead, they will have bounds increased by a length in order to trigger a new colliding after targetInterv iteration, assuming they move at almost constant velocity. Ideally in this method, all particles would reach their bounds at the sime iteration. This is of course not the case as soon as velocities fluctuate in time. Bound.sweepLength is tuned on the basis of the displacement recorded between the last two runs of the collider. In this situation, verletDist defines the maximum sweep length.",
   "attributes": [
     {
       "name": "sortAxis",
@@ -44,7 +44,7 @@
       "name": "verletDist",
       "type": "float",
       "default": "((void)\"Automatically initialized\",-.5)",
-      "description": "Length by which to enlarge particle bounds, to avoid running collider at every step. Stride disabled if zero. Negative value will trigger automatic computation, so that the real value will be *verletDist* \u00d7 minimum spherical particle radius; if there are no spherical particles, it will be disabled. The actual length added to one bound can be only a fraction of verletDist when"
+      "description": "Length by which to enlarge particle bounds, to avoid running collider at every step. Stride disabled if zero. Negative value will trigger automatic computation, so that the real value will be *verletDist* \u00d7 minimum spherical particle radius; if there are no spherical particles, it will be disabled. The actual length added to one bound can be only a fraction of verletDist when InsertionSortCollider.targetInterv is > 0."
     },
     {
       "name": "minSweepDistFactor",
@@ -82,7 +82,7 @@
       "name": "keepListsShort",
       "type": "bool",
       "default": "false",
-      "description": "if true remove bounds of non-existent or unbounded bodies from the lists (auto-updated); turned true automatically in MPI mode and if bodies are erased with",
+      "description": "if true remove bounds of non-existent or unbounded bodies from the lists (auto-updated); turned true automatically in MPI mode and if bodies are erased with BodyContainer.enableRedirection=True.",
       "read_only": true
     },
     {
@@ -126,7 +126,7 @@
       "name": "avoidSelfInteractionMask",
       "type": "mask_t",
       "default": "0",
-      "description": "This mask is used to avoid the interactions inside a group of particles. To do so, the particles must have the exact same mask and that mask should have one bit in common with this",
+      "description": "This mask is used to avoid the interactions inside a group of particles. To do so, the particles must have the exact same mask and that mask should have one bit in common with this avoidSelfInteractionMask as for their binary representations.",
       "inherited_from": "Collider"
     },
     {
@@ -180,7 +180,7 @@
       "name": "dumpBounds",
       "args": [],
       "returns": "tuple",
-      "description": "Return representation of the internal sort data. The format is ([...],[...],[...]) for 3 axes, where each ... is a list of entries (bounds). The entry is a tuple with the fllowing items:"
+      "description": "Return representation of the internal sort data. The format is ([...],[...],[...]) for 3 axes, where each ... is a list of entries (bounds). The entry is a tuple with the fllowing items:\n\n* coordinate (float)\n* body id (int), but negated for negative bounds\n* period numer (int), if the collider is in the periodic regime."
     },
     {
       "name": "isActivated",

@@ -2,13 +2,13 @@
   "name": "ElasticContactLaw",
   "category": "engines",
   "parent": "GlobalEngine",
-  "description": "[DEPRECATED] Loop over interactions applying Law2_ScGeom_FrictPhys_CundallStrack on all interactions.\n\n.. note::\n  Use InteractionLoop and Law2_ScGeom_FrictPhys_CundallStrack instead of this class for performance reasons.",
+  "description": "[DEPRECATED] Loop over interactions applying Law2_ScGeom_FrictPhys_CundallStrack on all interactions.\n\nNote: Use InteractionLoop and Law2_ScGeom_FrictPhys_CundallStrack instead of this class for performance reasons.",
   "attributes": [
     {
       "name": "neverErase",
       "type": "bool",
       "default": "false",
-      "description": "Keep interactions even if particles go away from each other (only in case another constitutive law is in the scene, e.g."
+      "description": "Keep interactions even if particles go away from each other (only in case another constitutive law is in the scene, e.g. Law2_ScGeom_CapillaryPhys_Capillarity)"
     },
     {
       "name": "dead",

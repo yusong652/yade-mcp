@@ -2,7 +2,7 @@
   "name": "FlatGridCollider",
   "category": "engines",
   "parent": "Collider",
-  "description": "Non-optimized grid collider, storing grid as dense flat array. Each body is assigned to (possibly multiple) cells, which are arranged in regular grid between *aabbMin* and *aabbMax*, with cell size *step* (same in all directions). Bodies outsize (*aabbMin*, *aabbMax*) are handled gracefully,...",
+  "description": "Non-optimized grid collider, storing grid as dense flat array. Each body is assigned to (possibly multiple) cells, which are arranged in regular grid between *aabbMin* and *aabbMax*, with cell size *step* (same in all directions). Bodies outsize (*aabbMin*, *aabbMax*) are handled gracefully, assigned to closest cells (this will create spurious potential interactions). *verletDist* determines how much is each body enlarged to avoid collision detection at every step.\n\nNote: This collider keeps all cells in linear memory array, therefore will be memory-inefficient for sparse simulations.\n\nWarning: objects Body.bound are not used, BoundFunctors are not used either: assigning cells to bodies is hard-coded internally. Currently handles Shapes are: Sphere.\n\nNote: Periodic boundary is not handled (yet).",
   "attributes": [
     {
       "name": "verletDist",
@@ -40,7 +40,7 @@
       "name": "avoidSelfInteractionMask",
       "type": "mask_t",
       "default": "0",
-      "description": "This mask is used to avoid the interactions inside a group of particles. To do so, the particles must have the exact same mask and that mask should have one bit in common with this",
+      "description": "This mask is used to avoid the interactions inside a group of particles. To do so, the particles must have the exact same mask and that mask should have one bit in common with this avoidSelfInteractionMask as for their binary representations.",
       "inherited_from": "Collider"
     },
     {

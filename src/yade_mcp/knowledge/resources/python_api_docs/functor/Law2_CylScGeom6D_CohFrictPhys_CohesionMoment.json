@@ -8,7 +8,7 @@
       "name": "neverErase",
       "type": "bool",
       "default": "false",
-      "description": "Keep interactions even if particles go away from each other (only in case another constitutive law is in the scene, e.g."
+      "description": "Keep interactions even if particles go away from each other (only in case another constitutive law is in the scene, e.g. Law2_ScGeom_CapillaryPhys_Capillarity)"
     },
     {
       "name": "always_use_moment_law",
@@ -20,13 +20,13 @@
       "name": "shear_creep",
       "type": "bool",
       "default": "false",
-      "description": "activate creep on the shear force, using"
+      "description": "activate creep on the shear force, using CohesiveFrictionalContactLaw.creep_viscosity."
     },
     {
       "name": "twist_creep",
       "type": "bool",
       "default": "false",
-      "description": "activate creep on the twisting moment, using"
+      "description": "activate creep on the twisting moment, using CohesiveFrictionalContactLaw.creep_viscosity."
     },
     {
       "name": "useIncrementalForm",

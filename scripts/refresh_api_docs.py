@@ -9,14 +9,20 @@ Strategy:
 - Extract each attribute from the class MRO's property descriptors, parse
   the boost.python docstring for :ydefault:/:yattrtype:/:yattrflags:, fall
   back to live values for type/default.
-- Merge into the existing JSON file (by class name): preserve curated
-  class description and per-attr descriptions where they still apply;
-  drop stale attrs; add missing ones; refresh types/defaults from runtime.
-- Classes that can't be default-constructed are skipped (their JSONs
-  remain untouched; see drift todo §Next Steps 8 for the follow-up).
-- Separately, refresh the module-level function docs (misc/utils.json)
-  from yade.utils — these are Python/boost functions, not wrapper
-  classes, so the class walk above never sees them.
+- Write the result over the existing JSON file (by class name). The
+  runtime is authoritative: descriptions, attributes, types and defaults
+  are what this build says. Two things survive a refresh: descriptions
+  listed in _HAND_WRITTEN, and fields added by hand beside a description
+  (search_keywords, examples, ...). Editing a description in a JSON does
+  not last; put it in _HAND_WRITTEN.
+- A class this build does not have keeps its JSON untouched.
+- A wrapper class this build has and the docs do not gets a new JSON and
+  its place in index.json's tree, from its MRO.
+- Separately, document the Python modules (yade.utils, yade.pack, ...):
+  module/<name>.json with the module's functions, plus one JSON per class
+  the module defines itself (SpherePack, the math types, ...). yade.qt only
+  imports in a desktop session; add it from one with
+  ``refresh_api_docs.main(modules=["qt"], classes=False)``.
 
 Invoke from a YADE console (interactive or via MCP bridge):
 
@@ -26,8 +32,16 @@ Invoke from a YADE console (interactive or via MCP bridge):
 or (simpler inside the bridged session)::
 
     import refresh_api_docs; refresh_api_docs.main()
+
+Outside the container (a native or WSL YADE), point YADE_MCP_DOCS_ROOT
+at the docs tree and run the script headless::
+
+    YADE_MCP_DOCS_ROOT=<repo>/src/yade_mcp/knowledge/resources/python_api_docs \
+        yade -n -x scripts/refresh_api_docs.py
 """
 
+import importlib
+import inspect
 import json
 import os
 import re
@@ -36,22 +50,28 @@ import traceback
 
 import yade.wrapper as w  # type: ignore
 
-DOC_ROOT = "/docs_output"
+# The container mounts the docs tree at /docs_output; anywhere else (a
+# native or WSL YADE) point YADE_MCP_DOCS_ROOT at the checkout's
+# src/yade_mcp/knowledge/resources/python_api_docs.
+DOC_ROOT = os.environ.get("YADE_MCP_DOCS_ROOT", "/docs_output")
 
 # --- docstring parsing ---------------------------------------------------
 
 _FLAG = re.compile(r":yattrflags:`(\d+)`")
 _TYPE = re.compile(r":yattrtype:`([^`]*)`")
 _DEFAULT = re.compile(r":ydefault:`([^`]*)`")
-_YREF = re.compile(r":yref:`([^<`]*)(?:<[^`]*>)?`")
+_YREF = re.compile(r":yref:`([^<`]*)(?:<[^>`]*>)?([^`\s]*)`")  # label, <target>, stray text ("=True")
 _YUPDATE = re.compile(r"\|yupdate\|")
 _STRIP_MARKERS = re.compile(r"\s*:y(?:default|attrtype|attrflags):`[^`]*`")
 # Broader rST cleanup (after the YADE-specific markers have been handled).
 _RST_REF = re.compile(r":ref:`([^<`]*)(?:<[^`]*>)?`")
 _RST_DOC = re.compile(r":doc:`([^<`]*)(?:<[^`]*>)?`")
-_RST_CITATION = re.compile(r"\[([A-Z][a-zA-Z]+\d{4}[a-z]?)\]_")
+_RST_CITATION = re.compile(r"\[([A-Za-z][a-zA-Z]+\d{4}[a-z]?)\]_")
+_YDEPRECATED = re.compile(r"\|ydeprecated\|\s*")
 _RST_INLINE_LITERAL = re.compile(r"``([^`]+)``")
 _RST_DOUBLE_UNDER = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)__")  # rST target suffix
+_RST_ROLE = re.compile(r":[a-z]+:`([^<`]*)(?:<[^`]*>)?`")  # :ysrc:`path`, :obj:`x<y>` ...
+_RST_LINK = re.compile(r"`([^<`]+?)\s*<([^>`]+)>`_+")  # `text <url>`_
 
 _TYPE_MAP = {
     "Real": "float",
@@ -173,19 +193,138 @@ def _clean_desc(doc):
     if not doc:
         return ""
     s = _STRIP_MARKERS.sub("", doc)
-    # YADE-specific cross-refs: :yref:`name<qualified::name>` → last segment
-    s = _YREF.sub(lambda m: m.group(1).split("::")[-1], s)
+    # YADE cross-refs read as their label, the class kept:
+    # :yref:`Body::state` → Body.state, :yref:`radius<Sphere.radius>` → radius
+    s = _YREF.sub(lambda m: m.group(1).strip().replace("::", ".") + m.group(2), s)
     s = _YUPDATE.sub("(auto-updated)", s)
+    s = _YDEPRECATED.sub("Deprecated: ", s)
     # Generic rST: :ref:`label<target>` / :doc:`label<target>` → label
     s = _RST_REF.sub(lambda m: m.group(1) or "", s)
     s = _RST_DOC.sub(lambda m: m.group(1) or "", s)
+    s = _RST_ROLE.sub(lambda m: m.group(1).strip(), s)
+    s = _RST_LINK.sub(lambda m: f"{m.group(1)} ({m.group(2)})", s)
     # ``inline literal`` → plain text (keep the value, drop the markers).
     s = _RST_INLINE_LITERAL.sub(lambda m: m.group(1), s)
     # [Foo2005]_ citation → (Foo 2005) so the reference still carries meaning.
     s = _RST_CITATION.sub(lambda m: f"({m.group(1)})", s)
-    # Literal-escape artefacts like "O.timingEnabled\ ==\ True"
-    s = re.sub(r"\s*\\\s*", " ", s)
+    # rST escaped spaces, as in "O.timingEnabled\ ==\ True". A backslash that
+    # starts a LaTeX command ($\rho$, \frac{..}) is part of the formula.
+    s = re.sub(r"\s*\\(?:\s+|$)", " ", s)
+    s = re.sub(r"\\([*_`])", r"\1", s)  # \*\*kw → **kw
     return " ".join(s.split()).strip()
+
+
+_STATIC_ATTR_BLOCK = re.compile(r"\n\s*\.\. ystaticattr::")
+
+
+def _clean_class_desc(doc):
+    """Clean a whole class or module docstring, keeping its paragraphs.
+
+    ``.. ystaticattr::`` blocks are dropped: static attributes are listed
+    under ``attributes`` already.
+    """
+    if not doc:
+        return ""
+    cut = _STATIC_ATTR_BLOCK.search("\n" + doc)
+    if cut:
+        doc = ("\n" + doc)[: cut.start()]
+    return _clean_text(doc)
+
+
+_OWN_LINE = re.compile(r"^(?:[*-] |#\. |\d+\. |>>> |\.\.\. |:\w+[^:]*: )")
+_DIRECTIVE = re.compile(r"^\.\. ?([\w-]+)::\s*(.*)$")
+_TARGET = re.compile(r"^\.\. _[^:]+:\s*$")  # ".. _label:"
+_OPTION = re.compile(r"^:[\w-]+:(?:\s.*)?$")  # ":width: 9cm" right under a directive
+_ADMONITIONS = {"note", "warning", "attention", "caution", "danger", "error", "hint", "important", "tip", "seealso"}
+_LITERAL_DIRECTIVES = {"code-block", "code", "sourcecode", "ipython", "parsed-literal"}
+
+
+def _clean_text(doc):
+    """Clean a docstring but keep its shape.
+
+    Paragraphs, list items, doctest lines and ``:param x:`` fields each stay
+    on a line of their own (a wrapped sentence is still joined). Code and
+    formula blocks keep their lines and indentation. A directive gives up
+    its marker, not its text: ``.. note:: x`` reads "Note: x", ``.. math:: f``
+    leaves the formula, ``.. code-block:: python`` leaves the code. Figures
+    and link targets, which only a rendered page can use, are dropped.
+    """
+    if not doc:
+        return ""
+    paragraphs, lines = [], []
+    literal_base = literal_indent = None  # indent of the line opening a literal block / of the block itself
+    under_directive = False  # option lines may follow
+    start_line = False  # the next text line does not continue the previous one
+    text_indent = None  # indent of the previous text line of this paragraph
+
+    raws = inspect.cleandoc(doc.expandtabs(4)).splitlines()
+    indents = [len(raw) - len(raw.lstrip()) for raw in raws]
+    for number, raw in enumerate(raws):
+        text = raw.strip()
+        indent = indents[number]
+        if not text:
+            if lines:
+                paragraphs.append("\n".join(lines))
+                lines = []
+            under_directive = False
+            text_indent = None
+            continue
+        if literal_base is not None:
+            if indent > literal_base:
+                if under_directive and _OPTION.match(text):
+                    continue
+                under_directive = False
+                if literal_indent is None:  # the least indented line of the block, so a drawing keeps its shape
+                    block = []
+                    for later in range(number, len(raws)):
+                        if raws[later].strip():
+                            if indents[later] <= literal_base:
+                                break
+                            block.append(indents[later])
+                    literal_indent = min(block)
+                lines.append(" " * (indent - literal_indent) + text)
+                continue
+            literal_base = literal_indent = None
+            start_line = True
+        if _TARGET.match(text):
+            continue
+        directive = _DIRECTIVE.match(text)
+        if directive:
+            kind, inline = directive.group(1), directive.group(2).strip()
+            under_directive = True
+            if kind in _LITERAL_DIRECTIVES or (kind == "math" and not inline):
+                literal_base = indent
+            elif kind == "math":
+                lines.append(inline)
+                start_line = True
+            elif kind in _ADMONITIONS:
+                lines.append((kind.capitalize() + ": " + _clean_desc(inline)).strip())
+                start_line = False
+            elif kind == "admonition":
+                lines.append(_clean_desc(inline).rstrip(":") + ":")
+                start_line = False
+            continue
+        if under_directive and _OPTION.match(text):
+            continue
+        under_directive = False
+        if text.endswith("::"):  # "like this::" opens a literal block
+            literal_base = indent
+            text = text[:-1] if len(text) > 2 else ""
+        line = _clean_desc(text)
+        if not line:
+            continue
+        # A line indented less than the one before it starts something new:
+        # the next term of a definition list ("spheres\n\tSaves positions...").
+        dedented = text_indent is not None and indent < text_indent
+        if lines and not start_line and not dedented and not _OWN_LINE.match(line):
+            lines[-1] += " " + line
+        else:
+            lines.append(line)
+        start_line = False
+        text_indent = indent
+    if lines:
+        paragraphs.append("\n".join(lines))
+    return "\n\n".join(paragraphs)
 
 
 def _clean_default(raw):
@@ -198,6 +337,22 @@ def _clean_default(raw):
 
 
 _GARBAGE_EXP = re.compile(r"e[+-]\d{3,}")
+_MEMORY_ADDRESS = re.compile(r"\bat 0x[0-9a-f]+")
+
+# Attributes whose value on a fresh instance describes the scrape itself
+# (who ran it, on which host, for how long, with which engines loaded)
+# or is uninitialised memory — not a default worth documenting. Keyed by
+# (defining class, attribute).
+_SCRAPE_DEPENDENT_ATTRS = {
+    ("Scene", "tags"),  # author=user~(user@host), isoTime, id
+    ("Omega", "realtime"),
+    ("Omega", "engines"),
+    ("MPIBodyContainer", "subdomainRank"),
+    # Not initialised by C++: zero on most runs, garbage on some.
+    ("CpmPhys", "sigmaN"),
+    ("MortarPhys", "sigmaN"),
+    ("MortarPhys", "sigmaT"),
+}
 
 
 def _looks_like_uninitialised(r):
@@ -223,6 +378,9 @@ def _repr_default(v):
     if r.startswith("<") and r.endswith(">"):
         return ""
     if _looks_like_uninitialised(r):
+        return ""
+    # A live object's repr carries its address, different on every run.
+    if _MEMORY_ADDRESS.search(r):
         return ""
     if len(r) > 80:
         r = r[:77] + "..."
@@ -290,7 +448,7 @@ def _parse_method_doc(raw):
     elif tail.startswith(":"):
         tail = tail[1:]
 
-    desc = _clean_desc(tail)
+    desc = _clean_text(tail)
 
     args = []
     for am in _METHOD_ARG.finditer(args_raw):
@@ -299,7 +457,7 @@ def _parse_method_doc(raw):
             "type": _py_type(am.group("type")) or am.group("type"),
         }
         if am.group("default"):
-            entry["default"] = am.group("default").strip()
+            entry["default"] = _MEMORY_ADDRESS.sub("at 0x...", am.group("default").strip())
         args.append(entry)
     # Drop the boost.python self-arg (first param is the class instance).
     if args and args[0]["name"] in ("arg1", "self"):
@@ -311,6 +469,20 @@ def _parse_method_doc(raw):
         "returns": _py_type(ret) or ret,
         "description": desc,
     }
+
+
+def _parse_python_method(name, fn, bound=True):
+    """Describe a method written in Python (boost.python ones carry their
+    signature in the docstring and are handled by _parse_method_doc)."""
+    if not inspect.isfunction(fn):
+        return None
+    args = []
+    for param in list(inspect.signature(fn).parameters.values())[1 if bound else 0 :]:
+        entry = {"name": param.name, "type": "auto"}
+        if param.default is not inspect.Parameter.empty:
+            entry["default"] = _MEMORY_ADDRESS.sub("at 0x...", repr(param.default))
+        args.append(entry)
+    return {"name": name, "args": args, "returns": "auto", "description": _clean_text(inspect.getdoc(fn) or "")}
 
 
 def _normalise_default(default, py_type):
@@ -391,13 +563,15 @@ def _extract_attr_from_descriptor(name, klass, descr, cls, dict_defaults, inst):
     if not py_type or py_type == "auto":
         py_type = _ATTR_TYPE_HINTS.get(name, "auto")
 
+    if (klass.__name__, name) in _SCRAPE_DEPENDENT_ATTRS:
+        default = ""
     default = _normalise_default(default, py_type)
 
     attr = {
         "name": name,
         "type": py_type,
         "default": default,
-        "description": _clean_desc(raw),
+        "description": _clean_text(raw),
     }
     if is_readonly:
         attr["read_only"] = True
@@ -418,13 +592,7 @@ def extract_class(cls, allow_instantiation=True):
     cover every serialized attribute, so this path still produces
     complete output for normal YADE_CLASS_BASE_ATTRS_DEF classes.
     """
-    class_desc = ""
-    if cls.__doc__:
-        for line in cls.__doc__.splitlines():
-            line = line.strip()
-            if line:
-                class_desc = _clean_desc(line)
-                break
+    class_desc = _clean_class_desc(cls.__doc__)
 
     inst = None
     dict_defaults = None
@@ -474,11 +642,16 @@ def extract_class(cls, allow_instantiation=True):
     methods = []
     for name in method_order:
         klass, fn = method_descriptors[name]
-        parsed = _parse_method_doc(fn.__doc__)
+        static = isinstance(fn, staticmethod)
+        fn = getattr(fn, "__func__", fn)
+        parsed = _parse_method_doc(fn.__doc__) or _parse_python_method(name, fn, bound=not static)
         if parsed is None:
             # callable with no parseable doc — emit a stub so we at
             # least record existence
             parsed = {"name": name, "args": [], "returns": "auto", "description": ""}
+        parsed["name"] = name
+        if static:
+            parsed["static"] = True
         if klass is not cls:
             parsed["inherited_from"] = klass.__name__
         methods.append(parsed)
@@ -500,133 +673,385 @@ def build_path_index(root):
     return index
 
 
-def _merge_list(runtime_items, existing_items, preserve_keys):
-    """Merge a list of dicts keyed by name, runtime-authoritative.
+# Descriptions written by hand, for the few classes whose docstring says
+# too little to an agent. Everything else in the tree is what YADE's own
+# docstrings say, as this script cleans them: a refresh rewrites it, so a
+# hand-written text has to be listed here to survive. Keys are a class name,
+# or (class name, attribute or method name).
+_HAND_WRITTEN = {
+    "Body": "A simulation body with shape, material, state, and bound.",
+    "BodyContainer": "Container for all bodies, accessed as O.bodies.",
+    "NewtonIntegrator": (
+        "Integrate acceleration to velocity and velocity to position using Newton's second law. "
+        "Handles both translational and rotational motion. Most common integrator in YADE simulations."
+    ),
+    ("NewtonIntegrator", "damping"): (
+        "Non-viscous damping coefficient (0-1). Applies numerical damping to accelerations to help reach "
+        "quasi-static equilibrium faster. 0 = no damping, typically 0.2-0.4."
+    ),
+    ("NewtonIntegrator", "gravity"): (
+        "Gravitational acceleration applied to all dynamic bodies. Example: (0, 0, -9.81) for Earth gravity."
+    ),
+    ("NewtonIntegrator", "exactAsphericalRot"): (
+        "Use exact aspherical body rotation integration. More accurate for non-spherical bodies (clumps)."
+    ),
+    "Omega": "Central simulation controller, accessed as O. Manages scene, bodies, engines, and simulation lifecycle.",
+    "State": "Dynamic state of a body: position, velocity, mass, inertia.",
+}
 
-    For each runtime item, carry the curated description across if the
-    existing entry had one. `preserve_keys` are extra fields to copy from
-    the prior entry when they aren't clobbered by the runtime entry.
-    Curated descriptions get run through _clean_desc so that any rST
-    artefacts (:ref:/[Foo2005]_/``literal``) that outlived the previous
-    scraper's cleaner finally get normalised.
-    """
+# Fields added by hand beside a description; a refresh carries them over.
+_KEPT_KEYS = ("examples", "see_also", "units", "notes", "search_keywords")
+
+
+def _merge_list(owner, runtime_items, existing_items):
+    """The runtime list of attributes, methods or functions of ``owner``,
+    with the hand-written descriptions and the hand-added fields."""
     existing_by_name = {item.get("name"): item for item in existing_items or []}
     merged = []
     for rt in runtime_items:
         entry = dict(rt)
-        prior = existing_by_name.get(rt.get("name"))
-        if prior:
-            prior_desc = prior.get("description") or ""
-            runtime_desc = entry.get("description") or ""
-            if prior_desc and len(prior_desc) >= len(runtime_desc) // 2:
-                entry["description"] = _clean_desc(prior_desc)
-            for k, v in prior.items():
-                if k in preserve_keys and k not in entry:
-                    entry[k] = v
+        if (owner, rt.get("name")) in _HAND_WRITTEN:
+            entry["description"] = _HAND_WRITTEN[(owner, rt.get("name"))]
+        for k, v in (existing_by_name.get(rt.get("name")) or {}).items():
+            if k in _KEPT_KEYS and k not in entry:
+                entry[k] = v
         merged.append(entry)
     return merged
 
 
 def merge(cls_name, runtime_desc, runtime_attrs, runtime_methods, existing):
-    """Return a refreshed JSON doc dict."""
+    """Return a refreshed JSON doc dict: what the runtime says, on top of
+    the fields of the existing doc that the runtime does not provide."""
     out = dict(existing)
     out["name"] = cls_name
-
-    if not out.get("description"):
-        out["description"] = runtime_desc
-
-    out["attributes"] = _merge_list(
-        runtime_attrs,
-        existing.get("attributes", []),
-        preserve_keys=("examples", "see_also", "units", "notes"),
-    )
-
-    # Only rewrite methods if we actually extracted some — otherwise
-    # keep whatever curated list was there.
+    out["description"] = _HAND_WRITTEN.get(cls_name, runtime_desc)
+    out["attributes"] = _merge_list(cls_name, runtime_attrs, existing.get("attributes", []))
+    # Only rewrite methods if we actually extracted some.
     if runtime_methods:
-        out["methods"] = _merge_list(
-            runtime_methods,
-            existing.get("methods", []),
-            preserve_keys=("examples", "see_also", "notes"),
-        )
-
+        out["methods"] = _merge_list(cls_name, runtime_methods, existing.get("methods", []))
     return out
 
 
-# --- module-level function extraction (yade.utils) -----------------------
+# --- python modules (yade.utils, yade.pack, ...) -------------------------
 #
-# yade.utils mixes plain Python helpers with boost.python functions and
-# ~50 deprecated class-alias shims (yade.system warnWrap objects). The
-# wrapper-class walk above never sees any of this, so misc/utils.json is
-# refreshed by its own extractor here.
+# Most of what a script calls to build a scene lives outside yade.wrapper:
+# plain Python helpers, boost.python functions and a few classes of their
+# own (SpherePack, the pack predicates, the math types). The wrapper-class
+# walk never sees them; they are documented per module under module/.
+
+MODULES = (
+    "utils",
+    "pack",
+    "geom",
+    "gridpfacet",
+    "plot",
+    "export",
+    "ymport",
+    "timing",
+    "polyhedra_utils",
+    "potential_utils",
+    "bodiesHandling",
+    "linterpolation",
+    "post2d",
+    "bf",
+    "log",
+    "qt",  # importable in a desktop session only
+)
+
+# Math types are defined once (yade.minieigenHP) and re-exported everywhere;
+# the complex-valued and high-precision test types are left out.
+MATH_MODULE = "minieigenHP"
+MATH_TYPES = (
+    "Vector2",
+    "Vector2i",
+    "Vector3",
+    "Vector3i",
+    "Vector4",
+    "Vector6",
+    "Vector6i",
+    "VectorX",
+    "Matrix3",
+    "Matrix6",
+    "MatrixX",
+    "Quaternion",
+    "AlignedBox2",
+    "AlignedBox3",
+)
+
+# Used instead of the module's own docstring (which, for the math module,
+# is about import compatibility rather than the types).
+_MODULE_DESCRIPTIONS = {
+    "utils": (
+        "YADE utility functions (yade.utils): body creation (sphere, box, facet, wall, polyhedron, tetra, "
+        "levelSetBody), packing measurement (porosity, psd, fabricTensor, getStress, unbalancedForce, "
+        "kineticEnergy), timestep estimation (PWaveTimeStep, RayleighWaveTimeStep), body manipulation, "
+        "coordinate transforms, and simulation helpers."
+    ),
+    MATH_MODULE: (
+        "Vector, matrix and quaternion types (Vector3, Matrix3, Quaternion, ...). "
+        "They are available without import in a YADE session."
+    ),
+    "qt": (
+        "The Qt interface: 3d views (View, views, center), the OpenGL renderer and the controller, "
+        "generator and inspector windows. Importable in a desktop session only, not with yade -n."
+    ),
+}
+
+# yade.qt is assembled from several files that all report "yade" as their
+# home, next to a lot of GUI plumbing: name what a script actually calls.
+_MODULE_MEMBERS = {
+    "qt": {"View", "views", "center", "centerValues", "Renderer", "Controller", "Generator", "Inspector", "GLViewer"},
+}
+
+_MODULE_CATEGORY_DESCRIPTION = (
+    "Python modules of the yade package — functions and helper classes: "
+    "utils, pack (SpherePack, predicates), geom, gridpfacet, plot, export, ymport, ...; "
+    "math types (Vector3, Matrix3, Quaternion) under minieigenHP"
+)
 
 _LIVE_REPR = re.compile(r"<[A-Za-z_]+ instance at 0x[0-9a-f]+>")
 _SIG_RETURN = re.compile(r"\s*->.*$")
+_INIT_OVERLOAD = re.compile(r"^__init__\((.*)\)\s*->\s*\w+\s*:?\s*$", re.M)
 
 
-def extract_utils_functions():
-    """Return the ``functions`` list for misc/utils.json from yade.utils."""
-    import inspect
+def _defined_in(obj, modname, name=None):
+    """Whether ``obj`` belongs to yade.<modname> (or its compiled half,
+    yade._<modname>...) rather than being imported into it."""
+    if modname in _MODULE_MEMBERS:
+        return name in _MODULE_MEMBERS[modname]
+    home = getattr(obj, "__module__", None) or ""
+    if home == "yade." + modname or home.startswith("yade." + modname + "."):
+        return True
+    if home.startswith("yade._" + modname):
+        return True
+    return modname == "pack" and home.startswith("yade._pack")
 
-    from yade import utils
 
+def extract_module_functions(modname):
+    """Return the ``functions`` list of yade.<modname> from runtime."""
+    mod = importlib.import_module("yade." + modname)
     entries = []
-    for name in sorted(n for n in dir(utils) if not n.startswith("_")):
-        obj = getattr(utils, name)
+    for name in sorted(n for n in dir(mod) if not n.startswith("_")):
+        obj = getattr(mod, name)
         if not callable(obj) or inspect.isclass(obj):
             continue
         if type(obj).__name__ == "warnWrap":
             continue  # deprecated alias shims from yade.system
+        # yade.utils re-exports its compiled half and a few helpers on
+        # purpose; every other module documents only what it defines.
+        if modname != "utils" and not _defined_in(obj, modname, name):
+            continue
         doc = inspect.getdoc(obj) or ""
         if "|ydeprecated|" in doc:
             continue
         try:
-            sig = "utils." + name + str(inspect.signature(obj))
+            sig = modname + "." + name + str(inspect.signature(obj))
         except (ValueError, TypeError):
             # boost.python: first docstring line carries the signature
             first = doc.split("\n", 1)[0].strip()
             if first.startswith(name):
-                sig = "utils." + _SIG_RETURN.sub("", first).strip()
+                sig = modname + "." + _SIG_RETURN.sub("", first).strip()
                 rest = doc.split("\n", 1)
                 doc = rest[1].strip() if len(rest) > 1 else ""
             else:
-                sig = "utils." + name + "(...)"
+                sig = modname + "." + name + "(...)"
         # Default values repr'd off live objects leak memory addresses.
-        sig = _LIVE_REPR.sub("...", sig)
+        sig = _MEMORY_ADDRESS.sub("at 0x...", _LIVE_REPR.sub("...", sig))
         entries.append(
             {
                 "name": name,
                 "signature": sig,
-                "description": _clean_desc(doc)[:200],
+                "description": _clean_text(doc),
             }
         )
     return entries
 
 
-def refresh_utils(doc_root=None):
-    """Rewrite misc/utils.json's function list from runtime ground truth.
+def module_classes(modname):
+    """Classes yade.<modname> defines itself (not the wrapper classes and
+    math types every module imports)."""
+    if modname == MATH_MODULE:
+        mod = importlib.import_module("yade." + MATH_MODULE)
+        return [(name, getattr(mod, name)) for name in MATH_TYPES if hasattr(mod, name)]
+    mod = importlib.import_module("yade." + modname)
+    found = []
+    for name in sorted(n for n in dir(mod) if not n.startswith("_")):
+        obj = getattr(mod, name)
+        if inspect.isclass(obj) and _defined_in(obj, modname, name) and not hasattr(w, name):
+            found.append((name, obj))
+    return found
 
-    Preserves curated per-function descriptions via the same merge
-    heuristic as the class refresh; the top-level description is kept.
-    """
-    path = os.path.join(doc_root or DOC_ROOT, "misc", "utils.json")
-    try:
-        with open(path) as fh:
-            existing = json.load(fh)
-    except Exception:
-        existing = {"name": "utils", "category": "utils", "description": ""}
 
-    runtime = extract_utils_functions()
-    existing["functions"] = _merge_list(
-        runtime,
-        existing.get("functions", []),
-        preserve_keys=("examples", "see_also", "notes"),
-    )
+def _constructors(name, cls):
+    """How the class is constructed, as readable signatures."""
+    init_doc = getattr(cls.__init__, "__doc__", None) or ""
+    found = []
+    for overload in _INIT_OVERLOAD.findall(init_doc):
+        args = re.sub(r"^\s*\(object\)\w+\s*,?\s*", "", overload)  # boost.python's self
+        args = re.sub(r"^\[\s*,\s*", "[", args)
+        sig = f"{name}({_MEMORY_ADDRESS.sub('at 0x...', args.strip())})"
+        if sig not in found:
+            found.append(sig)
+    if not found and inspect.isfunction(cls.__init__):
+        params = list(inspect.signature(cls.__init__).parameters.values())[1:]
+        found.append(f"{name}({', '.join(str(p) for p in params)})")
+    return found
+
+
+def _write_json(path, doc):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + ".tmp"
-    with open(tmp, "w") as fh:
-        json.dump(existing, fh, indent=2, ensure_ascii=False)
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, indent=2, ensure_ascii=False)
     os.replace(tmp, path)
-    return len(runtime)
+
+
+def _read_json(path, default):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except Exception:
+        return default
+
+
+def refresh_module(modname, doc_root=None):
+    """Write module/<modname>.json and one JSON per class the module defines.
+
+    Search keywords added by hand survive through the same merge as the
+    class refresh. Returns (function count, class names).
+    """
+    root = os.path.join(doc_root or DOC_ROOT, "module")
+    path = os.path.join(root, modname + ".json")
+    doc = _read_json(path, {})
+    doc.update({"name": modname, "category": "module", "kind": "module", "module": "yade." + modname})
+
+    functions = [] if modname == MATH_MODULE else extract_module_functions(modname)
+    runtime_desc = _MODULE_DESCRIPTIONS.get(modname) or _clean_class_desc(
+        importlib.import_module("yade." + modname).__doc__
+    )
+    doc["description"] = runtime_desc
+    doc["functions"] = _merge_list(modname, functions, doc.get("functions", []))
+
+    class_names = []
+    for name, cls in module_classes(modname):
+        desc, attrs, methods = extract_in_fork(cls)
+        if attrs is None:
+            continue
+        class_path = os.path.join(root, name + ".json")
+        existing = _read_json(class_path, {})
+        existing.update({"category": "module", "module": "yade." + modname, "parent": cls.__mro__[1].__name__})
+        class_doc = merge(name, desc, attrs, methods, existing)
+        constructors = _constructors(name, cls)
+        if constructors:
+            class_doc["constructors"] = constructors
+        _write_json(class_path, class_doc)
+        class_names.append(name)
+
+    doc["classes"] = class_names
+    _write_json(path, doc)
+    return len(functions), class_names
+
+
+# --- index.json -----------------------------------------------------------
+
+_TOP_LEVEL_ROOTS = {
+    "Engine": "engine",
+    "Functor": "functor",
+    "Material": "material",
+    "Shape": "shape",
+    "IPhys": "iphys",
+    "IGeom": "igeom",
+    "State": "state",
+    "Bound": "bound",
+}
+_BODY_LIKE = {"Body", "Cell", "Interaction", "EnergyTracker", "MatchMaker"}
+_RUNTIME_ROOTS = {"Serializable", "Omega"}
+# The per-doc "category" label of each tree, as the existing docs carry it.
+_DOC_CATEGORY = {
+    "engine": "engines",
+    "functor": "engines",
+    "material": "materials",
+    "shape": "shapes",
+    "iphys": "interactions",
+    "igeom": "interactions",
+    "state": "bodies",
+    "body": "bodies",
+    "bound": "bodies",
+    "runtime": "engines",
+    "misc": "engines",
+}
+
+
+def classify(cls):
+    """Return (tree category, ancestor chain) of a wrapper class from its MRO.
+
+    The chain lists the classes between the category root and the class,
+    e.g. NewtonIntegrator -> ("engine", ["GlobalEngine"]).
+    """
+    chain = []
+    for base in cls.__mro__[1:]:
+        name = base.__name__
+        if name in _TOP_LEVEL_ROOTS:
+            return _TOP_LEVEL_ROOTS[name], chain[::-1]
+        if name in _BODY_LIKE:
+            return "body", [name] + chain[::-1]
+        if name in _RUNTIME_ROOTS:
+            return "runtime", [name] + chain[::-1]
+        chain.append(name)
+    return "misc", []
+
+
+def _sort_tree(node):
+    node["direct_classes"] = sorted(set(node["direct_classes"]))
+    node["children"] = {key: node["children"][key] for key in sorted(node["children"])}
+    for child in node["children"].values():
+        _sort_tree(child)
+
+
+def update_index(doc_root, new_classes):
+    """Place ``new_classes`` ({name: (category, chain)}) in the browse tree
+    and rebuild the ``module`` category from the module docs on disk."""
+    path = os.path.join(doc_root, "index.json")
+    index = _read_json(path, {"categories": {}})
+    categories = index.setdefault("categories", {})
+
+    for name, (category, chain) in new_classes.items():
+        info = categories.setdefault(category, {"description": "", "classes": [], "tree": None})
+        node = info.get("tree") or {"direct_classes": [], "children": {}}
+        info["tree"] = node
+        for link in chain:
+            # A class that gains a subclass turns from a leaf into a node.
+            if link in node["direct_classes"]:
+                node["direct_classes"].remove(link)
+            node = node["children"].setdefault(link, {"direct_classes": [], "children": {}})
+        if name not in node["children"]:
+            node["direct_classes"].append(name)
+        info["classes"] = sorted(set(info.get("classes", [])) | {name})
+        _sort_tree(info["tree"])
+
+    # utils used to sit under misc; it is a module like the others now.
+    misc = categories.get("misc")
+    if misc:
+        misc["classes"] = [c for c in misc.get("classes", []) if c != "utils"]
+        tree = misc.get("tree") or {}
+        tree["direct_classes"] = [c for c in tree.get("direct_classes", []) if c != "utils"]
+
+    module_root = os.path.join(doc_root, "module")
+    children, names = {}, []
+    for fname in sorted(os.listdir(module_root)) if os.path.isdir(module_root) else []:
+        doc = _read_json(os.path.join(module_root, fname), {})
+        if doc.get("kind") != "module":
+            continue
+        children[doc["name"]] = {"direct_classes": sorted(doc.get("classes", [])), "children": {}}
+        names += [doc["name"], *doc.get("classes", [])]
+    if children:
+        categories["module"] = {
+            "description": _MODULE_CATEGORY_DESCRIPTION,
+            "classes": sorted(names),
+            "tree": {"direct_classes": [], "children": {key: children[key] for key in sorted(children)}},
+        }
+
+    _write_json(path, index)
 
 
 # --- fork-isolated extraction -------------------------------------------
@@ -727,39 +1152,18 @@ def extract_in_fork(cls, timeout_sec=10):
 # --- driver -------------------------------------------------------------
 
 
-def _clean_doc_inplace(doc):
-    """Normalise an existing JSON doc in place.
-
-    Used for orphan classes (documented but not present in this YADE build)
-    so their descriptions still get the rST polish and any garbage-memory
-    defaults get replaced with type-appropriate empty values even though
-    we can't regenerate their attribute list from runtime.
-    """
-    changed = False
-    if doc.get("description"):
-        new = _clean_desc(doc["description"])
-        if new != doc["description"]:
-            doc["description"] = new
-            changed = True
-    for key in ("attributes", "methods"):
-        for item in doc.get(key, []) or []:
-            desc = item.get("description")
-            if desc:
-                new = _clean_desc(desc)
-                if new != desc:
-                    item["description"] = new
-                    changed = True
-            if key == "attributes":
-                dflt = item.get("default", "")
-                if dflt and _looks_like_uninitialised(dflt):
-                    normalised = _normalise_default("", item.get("type", ""))
-                    item["default"] = normalised
-                    changed = True
-    return changed
-
-
-def main():
-    index = build_path_index(DOC_ROOT)
+def main(modules=None, classes=True):
+    """Refresh the docs tree. ``modules`` limits the module pass (default:
+    every module that imports); ``classes=False`` skips the wrapper classes,
+    e.g. to add yade.qt from a desktop session."""
+    new_classes = {}
+    if not classes:
+        _refresh_modules(modules)
+        update_index(DOC_ROOT, new_classes)
+        return
+    # Module docs are refreshed by their own pass below.
+    module_dir = os.path.join(DOC_ROOT, "module") + os.sep
+    index = {k: v for k, v in build_path_index(DOC_ROOT).items() if not v.startswith(module_dir)}
     sys.stdout.write(f"loaded {len(index)} existing JSONs from {DOC_ROOT}\n")
     sys.stdout.flush()
 
@@ -779,8 +1183,15 @@ def main():
             continue
         path = index.get(name)
         if not path:
+            # A class this build has and the docs do not: start its JSON.
+            category, chain = classify(cls)
+            path = os.path.join(DOC_ROOT, category, name + ".json")
+            _write_json(
+                path,
+                {"name": name, "category": _DOC_CATEGORY.get(category, "engines"), "parent": cls.__mro__[1].__name__},
+            )
+            new_classes[name] = (category, chain)
             skipped_no_json += 1
-            continue
         seen_in_runtime.add(name)
 
         rt_desc, rt_attrs, rt_methods = extract_in_fork(cls)
@@ -813,41 +1224,32 @@ def main():
             errored += 1
             sys.stdout.write(f"  ERROR merge {name}:\n{traceback.format_exc()}")
 
-    # Orphan sweep: JSON docs for classes that don't exist in this build
-    # (e.g. LevelSet / Foam / MPI / Subdomain features compiled out). We
-    # can't refresh their attr list without a runtime class, but we can
-    # at least run the description cleaner so rST artefacts don't linger.
-    orphan_cleaned = 0
-    for cls_name, path in index.items():
-        if cls_name in seen_in_runtime:
-            continue
-        try:
-            with open(path) as fh:
-                doc = json.load(fh)
-        except Exception:
-            continue
-        if _clean_doc_inplace(doc):
-            tmp = path + ".tmp"
-            with open(tmp, "w") as fh:
-                json.dump(doc, fh, indent=2)
-            os.replace(tmp, path)
-            orphan_cleaned += 1
+    # Docs of classes this build does not have (a feature compiled out) stay
+    # as the build that has them wrote them.
+    orphans = sorted(set(index) - seen_in_runtime)
 
-    # Module-level function docs live outside the wrapper-class walk.
-    try:
-        utils_count = refresh_utils()
-    except Exception:
-        utils_count = -1
-        sys.stdout.write(f"  ERROR refresh_utils:\n{traceback.format_exc()}")
+    # Functions and classes of the Python modules live outside the walk above.
+    _refresh_modules(modules)
+    update_index(DOC_ROOT, new_classes)
 
     sys.stdout.write(
         f"\nrefreshed:                 {refreshed}\n"
-        f"orphan descriptions cleaned:{orphan_cleaned}\n"
-        f"skipped (no JSON):         {skipped_no_json}\n"
+        f"not in this build, kept:   {len(orphans)} {' '.join(orphans[:20])}\n"
+        f"new classes added:         {skipped_no_json}\n"
         f"skipped (both forks died): {skipped_crashed}\n"
         f"errored:                   {errored}\n"
-        f"utils functions refreshed: {utils_count}\n"
     )
+
+
+def _refresh_modules(modules=None):
+    for modname in modules or (*MODULES, MATH_MODULE):
+        try:
+            functions, class_names = refresh_module(modname)
+            sys.stdout.write(f"module {modname}: {functions} functions, {len(class_names)} classes\n")
+        except ImportError as exc:
+            sys.stdout.write(f"module {modname}: skipped, not importable here ({exc})\n")
+        except Exception:
+            sys.stdout.write(f"  ERROR module {modname}:\n{traceback.format_exc()}")
 
 
 if __name__ == "__main__":

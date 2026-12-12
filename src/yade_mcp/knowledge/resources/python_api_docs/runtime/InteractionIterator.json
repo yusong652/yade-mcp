@@ -6,7 +6,7 @@
   "attributes": [],
   "methods": [
     {
-      "name": "__next__",
+      "name": "next",
       "args": [],
       "returns": "None",
       "description": "Interaction"

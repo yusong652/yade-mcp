@@ -26,7 +26,7 @@
       "name": "neverErase",
       "type": "bool",
       "default": "false",
-      "description": "Keep interactions even if particles go away from each other (only in case another constitutive law is in the scene, e.g.",
+      "description": "Keep interactions even if particles go away from each other (only in case another constitutive law is in the scene, e.g. Law2_ScGeom_CapillaryPhys_Capillarity)",
       "inherited_from": "Law2_ScGeom_FrictPhys_CundallStrack"
     },
     {
@@ -79,7 +79,7 @@
       "name": "plasticDissipation",
       "args": [],
       "returns": "float",
-      "description": "Total energy dissipated in plastic slips at all FrictPhys contacts. Computed only if Law2_ScGeom_FrictPhys_CundallStrack::traceEnergy is true.",
+      "description": "Total energy dissipated in plastic slips at all FrictPhys contacts. Computed only if Law2_ScGeom_FrictPhys_CundallStrack.traceEnergy is true.",
       "inherited_from": "Law2_ScGeom_FrictPhys_CundallStrack"
     },
     {

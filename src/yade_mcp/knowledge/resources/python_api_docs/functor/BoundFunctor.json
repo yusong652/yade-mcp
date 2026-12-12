@@ -2,7 +2,7 @@
   "name": "BoundFunctor",
   "category": "engines",
   "parent": "Functor",
-  "description": "Functor for creating/updating Body::bound.",
+  "description": "Functor for creating/updating Body.bound.",
   "attributes": [
     {
       "name": "label",

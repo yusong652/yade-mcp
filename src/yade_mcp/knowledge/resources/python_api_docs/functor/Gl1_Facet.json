@@ -2,7 +2,7 @@
   "name": "Gl1_Facet",
   "category": "engines",
   "parent": "GlShapeFunctor",
-  "description": "Renders Facet object\n\n.. ystaticattr:: Gl1_Facet.normals(=false)\n\n\tIn wire mode, render normals of facets and edges; facet's colors<Shape::color> are disregarded in that case.",
+  "description": "Renders Facet object",
   "attributes": [
     {
       "name": "normals",

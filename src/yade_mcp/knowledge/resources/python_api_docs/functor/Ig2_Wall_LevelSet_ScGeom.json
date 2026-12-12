@@ -2,7 +2,7 @@
   "name": "Ig2_Wall_LevelSet_ScGeom",
   "category": "engines",
   "parent": "IGeomFunctor",
-  "description": "Creates or updates a ScGeom instance representing the intersection of one LevelSet-shaped body with one Wall-shaped body, where overlap is chosen to occur on the opposite wall side than the LevelSet body's center. Contact normal<ScGeom.normal> is given by the wall normal (relative orientation of...",
+  "description": "Creates or updates a ScGeom instance representing the intersection of one LevelSet-shaped body with one Wall-shaped body, where overlap is chosen to occur on the opposite wall side than the LevelSet body's center. Contact normal is given by the wall normal (relative orientation of wall wrt global axes is not supported) while overlap and contact points are defined likewise to Ig2_LevelSet_LevelSet_ScGeom.",
   "attributes": [
     {
       "name": "label",

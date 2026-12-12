@@ -8,7 +8,7 @@
       "name": "velocity",
       "type": "float",
       "default": "0.0",
-      "description": "Scalar value of the imposed velocity [m/s]. Imposed vector velocity is"
+      "description": "Scalar value of the imposed velocity [m/s]. Imposed vector velocity is velocity * axis"
     },
     {
       "name": "translationAxis",

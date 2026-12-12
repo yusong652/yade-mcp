@@ -14,7 +14,7 @@
       "name": "rotScale",
       "type": "float",
       "default": "((void)\"disable scaling\",1.)",
-      "description": "Artificially enlarge (scale) rotations of bodies relative to their"
+      "description": "Artificially enlarge (scale) rotations of bodies relative to their reference orientation, so the they are better visible."
     },
     {
       "name": "lightPos",
@@ -92,13 +92,13 @@
       "name": "bound",
       "type": "bool",
       "default": "false",
-      "description": "Render body"
+      "description": "Render body Bound"
     },
     {
       "name": "shape",
       "type": "bool",
       "default": "true",
-      "description": "Render body"
+      "description": "Render body Shape"
     },
     {
       "name": "intrWire",
@@ -110,13 +110,13 @@
       "name": "intrGeom",
       "type": "bool",
       "default": "false",
-      "description": "Render geom objects."
+      "description": "Render Interaction.geom objects."
     },
     {
       "name": "intrPhys",
       "type": "bool",
       "default": "false",
-      "description": "Render phys objects"
+      "description": "Render Interaction.phys objects"
     },
     {
       "name": "ghosts",
@@ -128,7 +128,7 @@
       "name": "mask",
       "type": "int",
       "default": "((void)\"draw everything\",~0)",
-      "description": "Bitmask for showing only bodies where ((mask &"
+      "description": "Bitmask for showing only bodies where ((mask & Body.mask)!=0)"
     },
     {
       "name": "selId",
@@ -152,7 +152,7 @@
       "name": "extraDrawers",
       "type": "list[GlExtraDrawer]",
       "default": "[]",
-      "description": "Additional rendering components ("
+      "description": "Additional rendering components (GlExtraDrawer)."
     },
     {
       "name": "intrAllWire",
@@ -183,7 +183,7 @@
         }
       ],
       "returns": "None",
-      "description": "Hide body from id (see OpenGLRenderer::showBody)"
+      "description": "Hide body from id (see OpenGLRenderer.showBody)"
     },
     {
       "name": "showBody",
@@ -194,7 +194,7 @@
         }
       ],
       "returns": "None",
-      "description": "Make body visible (see OpenGLRenderer::hideBody)"
+      "description": "Make body visible (see OpenGLRenderer.hideBody)"
     },
     {
       "name": "dict",

@@ -2,7 +2,7 @@
   "name": "Law2_VolumeGeom_FrictPhys_Elastic",
   "category": "interactions",
   "parent": "LawFunctor",
-  "description": "Contact law for elasticity, scaling exponentially with the overlap volume, with Mohr-Coulomb plastic failure without cohesion. This law implements a volumetric variant of the classical elastic-plastic law from (CundallStrack1979) (see also [Pfc3dManual30]_). The normal force is $F_n= min(k_n...",
+  "description": "Contact law for elasticity, scaling exponentially with the overlap volume, with Mohr-Coulomb plastic failure without cohesion. This law implements a volumetric variant of the classical elastic-plastic law from (CundallStrack1979) (see also [Pfc3dManual30]_). The normal force is $F_n=\\min(k_n V_{overlap}^a, 0)$ with $a=1$ (linear) as the default and the convention of positive tensile forces. The shear force is $F_s=k_s u_s$, the plasticity condition defines the maximum value of the shear force: $F_s^{\\max}=F_n\\tan(\\phi)$, with $\\phi$ the friction angle.",
   "attributes": [
     {
       "name": "volumePower",
@@ -51,7 +51,7 @@
       "name": "plasticDissipation",
       "args": [],
       "returns": "float",
-      "description": "Total energy dissipated in plastic slips at all FrictPhys contacts. Computed only if Law2_VolumeGeom_FrictPhys_Elastic::traceEnergy is true."
+      "description": "Total energy dissipated in plastic slips at all FrictPhys contacts. Computed only if Law2_VolumeGeom_FrictPhys_Elastic.traceEnergy is true."
     },
     {
       "name": "initPlasticDissipation",

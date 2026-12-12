@@ -2,7 +2,7 @@
   "name": "BoundDispatcher",
   "category": "engines",
   "parent": "Dispatcher",
-  "description": "Dispatcher calling functors<BoundFunctor> based on received argument type(s).",
+  "description": "Dispatcher calling functors based on received argument type(s).",
   "attributes": [
     {
       "name": "functors",
@@ -33,14 +33,14 @@
       "name": "updatingDispFactor",
       "type": "float",
       "default": "-1",
-      "description": "see updatingDispFactor (auto-updated)",
+      "description": "see InsertionSortCollider.updatingDispFactor (auto-updated)",
       "read_only": true
     },
     {
       "name": "targetInterv",
       "type": "float",
       "default": "-1",
-      "description": "see targetInterv (auto-updated)",
+      "description": "see InsertionSortCollider.targetInterv (auto-updated)",
       "read_only": true
     },
     {

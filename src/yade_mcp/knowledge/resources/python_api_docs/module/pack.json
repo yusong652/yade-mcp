@@ -1,0 +1,91 @@
+{
+  "name": "pack",
+  "category": "module",
+  "kind": "module",
+  "module": "yade.pack",
+  "description": "Creating packings and filling volumes defined by boundary representation or constructive solid geometry.\n\nFor examples, see\n\n* examples/gts-horse/gts-operators.py\n* examples/gts-horse/gts-random-pack-obb.py\n* examples/gts-horse/gts-random-pack.py\n* examples/test/pack-cloud.py\n* examples/test/pack-predicates.py\n* examples/packs/packs.py\n* examples/gts-horse/gts-horse.py\n* examples/WireMatPM/wirepackings.py",
+  "functions": [
+    {
+      "name": "SpherePack_toSimulation",
+      "signature": "pack.SpherePack_toSimulation(self, rot=Matrix3(1,0,0, 0,1,0, 0,0,1), **kw)",
+      "description": "Append spheres directly to the simulation. In addition calling O.bodies.append, this method also appropriately sets periodic cell information of the simulation.\n\n>>> from yade import pack; from math import *\n>>> sp=pack.SpherePack()\n\nCreate random periodic packing with 20 spheres:\n\n>>> sp.makeCloud((0,0,0),(5,5,5),rMean=.5,rRelFuzz=.5,periodic=True,num=20) 20\n\nVirgin simulation is aperiodic:\n\n>>> O.reset()\n>>> O.periodic False\n\nAdd generated packing to the simulation, rotated by 45° along +z\n\n>>> sp.toSimulation(rot=Quaternion((0,0,1),pi/4),color=(0,0,1)) [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]\n\nPeriodic properties are transferred to the simulation correctly, including rotation (this could be avoided by explicitly passing \"hSize=O.cell.hSize\" as an argument):\n\n>>> O.periodic True\n>>> O.cell.refSize Vector3(5,5,5)\n>>> O.cell.hSize # doctest: +SKIP Matrix3(3.53553,-3.53553,0, 3.53553,3.53553,0, 0,0,5)\n\nThe current state (even if rotated) is taken as mechanically undeformed, i.e. with identity transformation:\n\n>>> O.cell.trsf Matrix3(1,0,0, 0,1,0, 0,0,1)\n\n:param Quaternion/Matrix3 rot: rotation of the packing, which will be applied on spheres and will be used to set Cell.trsf as well.\n:param **kw: passed to yade.utils.sphere\n:return: list of body ids added (like O.bodies.append)"
+    },
+    {
+      "name": "cloudBestFitOBB",
+      "signature": "pack.cloudBestFitOBB( (tuple)arg1)",
+      "description": "Return (Vector3 center, Vector3 halfSize, Quaternion orientation) of best-fit oriented bounding-box for given tuple of points (uses brute-force velome minimization, do not use for very large clouds)."
+    },
+    {
+      "name": "filterSpherePack",
+      "signature": "pack.filterSpherePack(predicate, spherePack, returnSpherePack=None, **kw)",
+      "description": "Using given SpherePack instance, return spheres that satisfy predicate. It returns either a yade._packSpheres.SpherePack (if returnSpherePack) or a list. The packing will be recentered to match the predicate and warning is given if the predicate is larger than the packing."
+    },
+    {
+      "name": "gtsSurface2Facets",
+      "signature": "pack.gtsSurface2Facets(surf, **kw)",
+      "description": "Construct facets from given GTS surface. **kw is passed to utils.facet."
+    },
+    {
+      "name": "gtsSurfaceBestFitOBB",
+      "signature": "pack.gtsSurfaceBestFitOBB(surf)",
+      "description": "Return (Vector3 center, Vector3 halfSize, Quaternion orientation) describing best-fit oriented bounding box (OBB) for the given surface. See cloudBestFitOBB for details."
+    },
+    {
+      "name": "hexaNet",
+      "signature": "pack.hexaNet(radius, cornerCoord=[0, 0, 0], xLength=1.0, yLength=0.5, mos=0.08, a=0.04, b=0.04, startAtCorner=True, isSymmetric=False, **kw)",
+      "description": "Definition of the particles for a hexagonal wire net in the x-y-plane for the WireMatPM.\n\n:param radius: radius of the particle\n:param cornerCoord: coordinates of the lower left corner of the net\n:param xLenght: net length in x-direction\n:param yLenght: net length in y-direction\n:param mos: mesh opening size (horizontal distance between the double twists)\n:param a: length of double-twist\n:param b: height of single wire section\n:param startAtCorner: if true the generation starts with a double-twist at the lower left corner\n:param isSymmetric: defines if the net is symmetric with respect to the y-axis\n\n:return: set of spheres which defines the net (net) and exact dimensions of the net (lx,ly).\n\nNote: This packing works for the WireMatPM only. The particles at the corner are always generated first. For examples on how to use this packing see examples/WireMatPM. In order to create the proper interactions for the net the interaction radius has to be adapted in the simulation."
+    },
+    {
+      "name": "randomDensePack",
+      "signature": "pack.randomDensePack(predicate, radius, material=-1, dim=None, cropLayers=0, rRelFuzz=0.0, spheresInCell=0, memoizeDb=None, useOBB=False, memoDbg=False, color=None, returnSpherePack=None, seed=-1)",
+      "description": "Generator of random dense packing with given geometry properties, using TriaxialTest (aperiodic) or PeriIsoCompressor (periodic). The periodicity depens on whether the spheresInCell parameter is given.\n\n*O.switchScene()* magic is used to have clean simulation for TriaxialTest without deleting the original simulation. This function therefore should never run in parallel with some code accessing your simulation.\n\n:param predicate: solid-defining predicate for which we generate packing\n:param spheresInCell: if given, the packing will be periodic, with given number of spheres in the periodic cell.\n:param radius: mean radius of spheres\n:param rRelFuzz: relative fuzz of the radius -- e.g. radius=10, rRelFuzz=.2, then spheres will have radii 10 ± (10*.2)), with an uniform distribution. 0 by default, meaning all spheres will have exactly the same radius.\n:param cropLayers: (aperiodic only) how many layers of spheres will be added to the computed dimension of the box so that there no (or not so much, at least) boundary effects at the boundaries of the predicate.\n:param dim: dimension of the packing, to override dimensions of the predicate (if it is infinite, for instance)\n:param memoizeDb: name of sqlite database (existent or nonexistent) to find an already generated packing or to store the packing that will be generated, if not found (the technique of caching results of expensive computations is known as memoization). Fuzzy matching is used to select suitable candidate -- packing will be scaled, rRelFuzz and dimensions compared. Packing that are too small are dictarded. From the remaining candidate, the one with the least number spheres will be loaded and returned.\n:param useOBB: effective only if a inGtsSurface predicate is given. If true (not default), oriented bounding box will be computed first; it can reduce substantially number of spheres for the triaxial compression (like 10× depending on how much asymmetric the body is), see examples/gts-horse/gts-random-pack-obb.py\n:param memoDbg: show packings that are considered and reasons why they are rejected/accepted\n:param returnSpherePack: see the corresponding argument in yade.pack.filterSpherePack\n\n:return: SpherePack object with spheres, filtered by the predicate."
+    },
+    {
+      "name": "randomPeriPack",
+      "signature": "pack.randomPeriPack(radius, initSize, rRelFuzz=0.0, memoizeDb=None, noPrint=False, seed=-1)",
+      "description": "Generate periodic dense packing.\n\nA cell of initSize is stuffed with as many spheres as possible, then we run periodic compression with PeriIsoCompressor, just like with randomDensePack.\n\n:param radius: mean sphere radius\n:param rRelFuzz: relative fuzz of sphere radius (equal distribution); see the same param for randomDensePack.\n:param initSize: initial size of the periodic cell.\n\n:return: SpherePack object, which also contains periodicity information."
+    },
+    {
+      "name": "regularHexa",
+      "signature": "pack.regularHexa(predicate, radius, gap, **kw)",
+      "description": "Return set of spheres in regular hexagonal grid, clipped inside solid given by predicate. Created spheres will have given radius and will be separated by gap space."
+    },
+    {
+      "name": "regularOrtho",
+      "signature": "pack.regularOrtho(predicate, radius, gap, **kw)",
+      "description": "Return set of spheres in regular orthogonal grid, clipped inside solid given by predicate. Created spheres will have given radius and will be separated by gap space."
+    },
+    {
+      "name": "revolutionSurfaceMeridians",
+      "signature": "pack.revolutionSurfaceMeridians(sects, angles, origin=Vector3(0,0,0), orientation=Quaternion((1,0,0),0))",
+      "description": "Revolution surface given sequences of 2d points and sequence of corresponding angles, returning sequences of 3d points representing meridian sections of the revolution surface. The 2d sections are turned around z-axis, but they can be transformed using the origin and orientation arguments to give arbitrary orientation."
+    },
+    {
+      "name": "sweptPolylines2gtsSurface",
+      "signature": "pack.sweptPolylines2gtsSurface(pts, threshold=0, capStart=False, capEnd=False)",
+      "description": "Create swept suface (as GTS triangulation) given same-length sequences of points (as 3-tuples).\n\nIf threshold is given (>0), then\n\n* degenerate faces (with edges shorter than threshold) will not be created\n* gts.Surface().cleanup(threshold) will be called before returning, which merges vertices mutually closer than threshold. In case your pts are closed (last point concident with the first one) this will the surface strip of triangles. If you additionally have capStart==True and capEnd==True, the surface will be closed.\n\nNote: capStart and capEnd make the most naive polygon triangulation (diagonals) and will perhaps fail for non-convex sections.\n\nWarning: the algorithm connects points sequentially; if two polylines are mutually rotated or have inverse sense, the algorithm will not detect it and connect them regardless in their given order."
+    }
+  ],
+  "classes": [
+    "Predicate",
+    "PredicateBoolean",
+    "PredicateDifference",
+    "PredicateIntersection",
+    "PredicateSymmetricDifference",
+    "PredicateUnion",
+    "SpherePack",
+    "SpherePackIterator",
+    "inAlignedBox",
+    "inConvexPolyhedron",
+    "inCylinder",
+    "inEllipsoid",
+    "inGtsSurface",
+    "inGtsSurface_py",
+    "inHalfSpace",
+    "inHyperboloid",
+    "inParallelepiped",
+    "inSpace",
+    "inSphere",
+    "notInNotch"
+  ]
+}

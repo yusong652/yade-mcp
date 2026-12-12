@@ -1,0 +1,19 @@
+{
+  "category": "module",
+  "module": "yade.pack",
+  "parent": "instance",
+  "name": "SpherePackIterator",
+  "description": "",
+  "attributes": [],
+  "methods": [
+    {
+      "name": "next",
+      "args": [],
+      "returns": "None",
+      "description": "tuple"
+    }
+  ],
+  "constructors": [
+    "SpherePackIterator((SpherePackIterator)arg2)"
+  ]
+}

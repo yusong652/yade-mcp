@@ -1,0 +1,280 @@
+{
+  "category": "module",
+  "module": "yade.minieigenHP",
+  "parent": "instance",
+  "name": "MatrixX",
+  "description": "XxX (dynamic-sized) float matrix. Constructed from list of rows (as VectorX).\n\nSupported operations (m is a MatrixX, f if a float/int, v is a VectorX): -m, m+m, m+=m, m-m, m-=m, m*f, f*m, m*=f, m/f, m/=f, m*m, m*=m, m*v, v*m, m==m, m!=m.",
+  "attributes": [],
+  "methods": [
+    {
+      "name": "isApprox",
+      "args": [
+        {
+          "name": "other",
+          "type": "MatrixX"
+        },
+        {
+          "name": "prec",
+          "type": "float",
+          "default": "1e-12"
+        }
+      ],
+      "returns": "bool",
+      "description": "Approximate comparison with precision *prec*."
+    },
+    {
+      "name": "rows",
+      "args": [],
+      "returns": "int",
+      "description": "Number of rows."
+    },
+    {
+      "name": "cols",
+      "args": [],
+      "returns": "int",
+      "description": "Number of columns."
+    },
+    {
+      "name": "norm",
+      "args": [],
+      "returns": "float",
+      "description": "Euclidean norm."
+    },
+    {
+      "name": "squaredNorm",
+      "args": [],
+      "returns": "float",
+      "description": "Square of the Euclidean norm."
+    },
+    {
+      "name": "normalize",
+      "args": [],
+      "returns": "None",
+      "description": "Normalize this object in-place."
+    },
+    {
+      "name": "normalized",
+      "args": [],
+      "returns": "MatrixX",
+      "description": "Return normalized copy of this object"
+    },
+    {
+      "name": "pruned",
+      "args": [
+        {
+          "name": "absTol",
+          "type": "float",
+          "default": "1e-06"
+        }
+      ],
+      "returns": "MatrixX",
+      "description": "Zero all elements which are greater than *absTol*. Negative zeros are not pruned."
+    },
+    {
+      "name": "sum",
+      "args": [],
+      "returns": "float",
+      "description": "Sum of all elements."
+    },
+    {
+      "name": "prod",
+      "args": [],
+      "returns": "float",
+      "description": "Product of all elements."
+    },
+    {
+      "name": "mean",
+      "args": [],
+      "returns": "float",
+      "description": "Mean value over all elements."
+    },
+    {
+      "name": "maxAbsCoeff",
+      "args": [],
+      "returns": "float",
+      "description": "Maximum absolute value over all elements."
+    },
+    {
+      "name": "maxCoeff",
+      "args": [],
+      "returns": "float",
+      "description": "Maximum value over all elements."
+    },
+    {
+      "name": "minCoeff",
+      "args": [],
+      "returns": "float",
+      "description": "Minimum value over all elements."
+    },
+    {
+      "name": "determinant",
+      "args": [],
+      "returns": "float",
+      "description": "Return matrix determinant."
+    },
+    {
+      "name": "trace",
+      "args": [],
+      "returns": "float",
+      "description": "Return sum of diagonal elements."
+    },
+    {
+      "name": "transpose",
+      "args": [],
+      "returns": "MatrixX",
+      "description": "Return transposed matrix."
+    },
+    {
+      "name": "diagonal",
+      "args": [],
+      "returns": "VectorX",
+      "description": "Return diagonal as vector."
+    },
+    {
+      "name": "row",
+      "args": [
+        {
+          "name": "row",
+          "type": "int"
+        }
+      ],
+      "returns": "VectorX",
+      "description": "Return row as vector."
+    },
+    {
+      "name": "col",
+      "args": [
+        {
+          "name": "col",
+          "type": "int"
+        }
+      ],
+      "returns": "VectorX",
+      "description": "Return column as vector."
+    },
+    {
+      "name": "inverse",
+      "args": [],
+      "returns": "MatrixX",
+      "description": "Return inverted matrix."
+    },
+    {
+      "name": "jacobiSVD",
+      "args": [],
+      "returns": "tuple",
+      "description": "Compute SVD decomposition of square matrix, retuns (U,S,V) such that self=U*S*V.transpose()"
+    },
+    {
+      "name": "svd",
+      "args": [],
+      "returns": "tuple",
+      "description": "Alias for jacobiSVD."
+    },
+    {
+      "name": "computeUnitaryPositive",
+      "args": [],
+      "returns": "tuple",
+      "description": "Compute polar decomposition (unitary matrix U and positive semi-definite symmetric matrix P such that self=U*P)."
+    },
+    {
+      "name": "polarDecomposition",
+      "args": [],
+      "returns": "tuple",
+      "description": "Alias for computeUnitaryPositive."
+    },
+    {
+      "name": "selfAdjointEigenDecomposition",
+      "args": [],
+      "returns": "tuple",
+      "description": "Compute eigen (spectral) decomposition of symmetric matrix, returns (eigVecs,eigVals). eigVecs is orthogonal Matrix3 with columns ar normalized eigenvectors, eigVals is Vector3 with corresponding eigenvalues. self=eigVecs*diag(eigVals)*eigVecs.transpose()."
+    },
+    {
+      "name": "spectralDecomposition",
+      "args": [],
+      "returns": "tuple",
+      "description": "Alias for selfAdjointEigenDecomposition."
+    },
+    {
+      "name": "resize",
+      "args": [
+        {
+          "name": "rows",
+          "type": "int"
+        },
+        {
+          "name": "cols",
+          "type": "int"
+        }
+      ],
+      "returns": "None",
+      "description": "Change size of the matrix, keep values of elements which exist in the new matrix"
+    },
+    {
+      "name": "Ones",
+      "args": [
+        {
+          "name": "rows",
+          "type": "int"
+        },
+        {
+          "name": "cols",
+          "type": "int"
+        }
+      ],
+      "returns": "MatrixX",
+      "description": "Create matrix of given dimensions where all elements are set to 1.",
+      "static": true
+    },
+    {
+      "name": "Zero",
+      "args": [
+        {
+          "name": "rows",
+          "type": "int"
+        },
+        {
+          "name": "cols",
+          "type": "int"
+        }
+      ],
+      "returns": "MatrixX",
+      "description": "Create zero matrix of given dimensions",
+      "static": true
+    },
+    {
+      "name": "Random",
+      "args": [
+        {
+          "name": "rows",
+          "type": "int"
+        },
+        {
+          "name": "cols",
+          "type": "int"
+        }
+      ],
+      "returns": "MatrixX",
+      "description": "Create matrix with given dimensions where all elements are set to number between 0 and 1 (uniformly-distributed).",
+      "static": true
+    },
+    {
+      "name": "Identity",
+      "args": [
+        {
+          "name": "rank",
+          "type": "int"
+        }
+      ],
+      "returns": "MatrixX",
+      "description": "Create identity matrix with given rank (square).",
+      "static": true
+    }
+  ],
+  "constructors": [
+    "MatrixX()",
+    "MatrixX((MatrixX)other)",
+    "MatrixX((VectorX)diag)",
+    "MatrixX([(VectorX)r0=VectorX() [, (VectorX)r1=VectorX() [, (VectorX)r2=VectorX() [, (VectorX)r3=VectorX() [, (VectorX)r4=VectorX() [, (VectorX)r5=VectorX() [, (VectorX)r6=VectorX() [, (VectorX)r7=VectorX() [, (VectorX)r8=VectorX() [, (VectorX)r9=VectorX() [, (bool)cols=False]]]]]]]]]]])",
+    "MatrixX((object)rows [, (bool)cols=False])"
+  ]
+}

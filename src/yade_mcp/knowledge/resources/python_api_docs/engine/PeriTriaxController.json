@@ -2,19 +2,19 @@
   "name": "PeriTriaxController",
   "category": "engines",
   "parent": "BoundaryController",
-  "description": "Engine for independently controlling stress or strain in periodic simulations.\n\n PeriTriaxController.goal contains absolute values for the controlled quantity, and PeriTriaxController.stressMask determines meaning of those values (0 for strain, 1 for stress): e.g. ``( 1<<0 | 1<<2 ) = 1 | 4 = 5``...",
+  "description": "Engine for independently controlling stress or strain in periodic simulations.\n\nPeriTriaxController.goal contains absolute values for the controlled quantity, and PeriTriaxController.stressMask determines meaning of those values (0 for strain, 1 for stress): e.g. ( 1<<0 | 1<<2 ) = 1 | 4 = 5 means that goal[0] and goal[2] are stress values, and goal[1] is strain.\n\nSee scripts/test/periodic-triax.py for a simple example.",
   "attributes": [
     {
       "name": "dynCell",
       "type": "bool",
       "default": "false",
-      "description": "Imposed stress can be controlled using the packing stiffness (dynCell = False) or by applying the laws of dynamic (dynCell=true). Don't forget to assign a"
+      "description": "Imposed stress can be controlled using the packing stiffness (dynCell = False) or by applying the laws of dynamic (dynCell=true). Don't forget to assign a mass to the cell."
     },
     {
       "name": "goal",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": "Desired stress or strain values (depending on stressMask), strains defined as strain(i)=log(Fii) with Fii the cell transformation matrix. .. warning:: Strains are relative to the"
+      "description": "Desired stress or strain values (depending on stressMask), strains defined as strain(i)=log(Fii) with Fii the cell transformation matrix.\n\nWarning: Strains are relative to the O.cell.refSize (reference cell size), not the current one (e.g. at the moment when the new strain value is set)."
     },
     {
       "name": "stressMask",
@@ -50,7 +50,7 @@
       "name": "growDamping",
       "type": "float",
       "default": ".25",
-      "description": "Damping of cell resizing (0=perfect control, 1=no control at all); see also wallDamping in"
+      "description": "Damping of cell resizing (0=perfect control, 1=no control at all); see also wallDamping in TriaxialStressController."
     },
     {
       "name": "globUpdate",
@@ -120,7 +120,7 @@
       "name": "mass",
       "type": "float",
       "default": "NaN",
-      "description": "mass of the cell (user set); if not set and dynCell is used, it will be computed as sum of masses of all particles."
+      "description": "Mass of the cell (user set); if not set and dynCell is used, it will be computed as the sum of all particle masses."
     },
     {
       "name": "externalWork",

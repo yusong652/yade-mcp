@@ -378,7 +378,7 @@
       "name": "idOffset",
       "type": "int",
       "default": "0",
-      "description": "If the bounding walls of the fluid mesh are not walls of the scene (i.e. are not elements of O.bodies), the offset should be set equal to the size of O.bodies. If the bounding walls are bodies of the scene but are not numbered as 0-5 then offset should be the number of bodies comming before the walls. Set offset<0 to get it set equal to O.bodies.size(), it will also update",
+      "description": "If the bounding walls of the fluid mesh are not walls of the scene (i.e. are not elements of O.bodies), the offset should be set equal to the size of O.bodies. If the bounding walls are bodies of the scene but are not numbered as 0-5 then offset should be the number of bodies comming before the walls. Set offset<0 to get it set equal to O.bodies.size(), it will also update FlowEngine.wallIds.",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
@@ -504,14 +504,14 @@
       "name": "updateTriangulation",
       "type": "bool",
       "default": "0",
-      "description": "If true the medium is retriangulated. Can be switched on to force retriangulation after some events (else it will be true periodicaly based on defTolerance and meshUpdateInterval. Of course, it costs CPU time. Note that the new triangulation will start to be effectively used only after one iteration (i.e. O.run(2) gives a result with the new one, O.run(1) does not).",
+      "description": "If true the medium is retriangulated. Can be switched on to force retriangulation after some events (else it will be true periodicaly based on FlowEngine.defTolerance and FlowEngine.meshUpdateInterval. Of course, it costs CPU time. Note that the new triangulation will start to be effectively used only after one iteration (i.e. O.run(2) gives a result with the new one, O.run(1) does not).",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
       "name": "meshUpdateInterval",
       "type": "int",
       "default": "1000",
-      "description": "Maximum number of timesteps between re-triangulation events (a negative value will never re-triangulate). See also",
+      "description": "Maximum number of timesteps between re-triangulation events (a negative value will never re-triangulate). See also FlowEngine.defTolerance.",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
@@ -533,7 +533,7 @@
       "name": "defTolerance",
       "type": "float",
       "default": "0",
-      "description": "Cumulated deformation threshold for which retriangulation of pore space is performed. If negative, the triangulation update will occure with a fixed frequency on the basis of",
+      "description": "Cumulated deformation threshold for which retriangulation of pore space is performed. If negative, the triangulation update will occure with a fixed frequency on the basis of FlowEngine.meshUpdateInterval",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
@@ -562,14 +562,14 @@
       "name": "minKdivKmean",
       "type": "float",
       "default": "0.0001",
-      "description": "define the min K value (see",
+      "description": "define the min K value (see FlowEngine.clampKValues)",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
       "name": "maxKdivKmean",
       "type": "float",
       "default": "100",
-      "description": "define the max K value (see",
+      "description": "define the max K value (see FlowEngine.clampKValues)",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
@@ -625,7 +625,7 @@
       "name": "volumeCorrection",
       "type": "float",
       "default": "1",
-      "description": "Volume correction factor (not user controlled. auto computed if",
+      "description": "Volume correction factor (not user controlled. auto computed if FlowEngine.desiredPorosity != 0)",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
@@ -654,7 +654,7 @@
       "name": "xmax",
       "type": "int",
       "default": "1",
-      "description": "See xmin.",
+      "description": "See FlowEngine.xmin.",
       "read_only": true,
       "inherited_from": "TwoPhaseFlowEngineT"
     },
@@ -662,7 +662,7 @@
       "name": "ymin",
       "type": "int",
       "default": "2",
-      "description": "See xmin.",
+      "description": "See FlowEngine.xmin.",
       "read_only": true,
       "inherited_from": "TwoPhaseFlowEngineT"
     },
@@ -670,7 +670,7 @@
       "name": "ymax",
       "type": "int",
       "default": "3",
-      "description": "See xmin.",
+      "description": "See FlowEngine.xmin.",
       "read_only": true,
       "inherited_from": "TwoPhaseFlowEngineT"
     },
@@ -678,7 +678,7 @@
       "name": "zmin",
       "type": "int",
       "default": "4",
-      "description": "See xmin.",
+      "description": "See FlowEngine.xmin.",
       "read_only": true,
       "inherited_from": "TwoPhaseFlowEngineT"
     },
@@ -686,7 +686,7 @@
       "name": "zmax",
       "type": "int",
       "default": "5",
-      "description": "See xmin.",
+      "description": "See FlowEngine.xmin.",
       "read_only": true,
       "inherited_from": "TwoPhaseFlowEngineT"
     },
@@ -694,14 +694,14 @@
       "name": "bndCondIsPressure",
       "type": "list[bool]",
       "default": "vector<bool>(6,false)",
-      "description": "defines the type of boundary condition for each side. True if pressure is imposed, False for no-flux. Indexes can be retrieved with",
+      "description": "defines the type of boundary condition for each side. True if pressure is imposed, False for no-flux. Indexes can be retrieved with FlowEngine.xmin and friends.",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
       "name": "bndCondIsTemperature",
       "type": "list[bool]",
       "default": "vector<bool>(6,false)",
-      "description": "defines the type of boundary condition for each side of triangulation (used with ThermalEngine only). True if temperature is imposed, False for no heat-flux. Indexes can be retrieved with xmin and friends.",
+      "description": "defines the type of boundary condition for each side of triangulation (used with ThermalEngine only). True if temperature is imposed, False for no heat-flux. Indexes can be retrieved with FlowEngine.xmin and friends.",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
@@ -715,14 +715,14 @@
       "name": "thermalBndCondValue",
       "type": "list[float]",
       "default": "vector<Real>(6,0)",
-      "description": "Imposed temperature boundary condition value for the cells in the triangulation (used with",
+      "description": "Imposed temperature boundary condition value for the cells in the triangulation (used with ThermalEngine only).",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
       "name": "boundaryVelocity",
       "type": "list[Vector3]",
       "default": "vector<Vector3r>(6,(0, 0, 0))",
-      "description": "velocity on top boundary, only change it using",
+      "description": "velocity on top boundary, only change it using FlowEngine.setBoundaryVel",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
@@ -855,14 +855,14 @@
       "name": "boundaryPressure",
       "type": "list[float]",
       "default": "vector<Real>()",
-      "description": "values defining pressure along x-axis for the top surface. See also",
+      "description": "values defining pressure along x-axis for the top surface. See also FlowEngine.boundaryXPos",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
       "name": "boundaryXPos",
       "type": "list[float]",
       "default": "vector<Real>()",
-      "description": "values of the x-coordinate for which pressure is defined. See also",
+      "description": "values of the x-coordinate for which pressure is defined. See also FlowEngine.boundaryPressure",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
@@ -876,7 +876,7 @@
       "name": "fixTriUpdatePermInt",
       "type": "int",
       "default": "-1",
-      "description": "If positive, triangulation is fixed and DFNFlow trickPermeability is run according to the interval. Activating this automatically sets",
+      "description": "If positive, triangulation is fixed and DFNFlow trickPermeability is run according to the interval. Activating this automatically sets FlowEngine.meshUpdateInt and FlowEngine.defTolerance to -1 (never retriangulate).",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
@@ -918,7 +918,7 @@
       "name": "cavityFlux",
       "type": "float",
       "default": "0",
-      "description": "For adding flux to pressuremanaged cavity model (controlCavityPressure). Negavite influx, postive outflux.",
+      "description": "For adding flux to pressuremanaged cavity model (FlowEngine.controlCavityPressure). Negavite influx, postive outflux.",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
@@ -974,7 +974,7 @@
       "name": "meanK_opt",
       "type": "bool",
       "default": "True",
-      "description": "|ydeprecated| alias for clampKValues (the name changed)",
+      "description": "Deprecated: alias for clampKValues (the name changed)",
       "no_save": true,
       "inherited_from": "TwoPhaseFlowEngineT"
     },
@@ -1305,7 +1305,7 @@
       "name": "updatePressure",
       "args": [],
       "returns": "None",
-      "description": "Apply the values of FlowEngine::bndCondValue to the boundary cells. Note: boundary pressure will be updated automatically in many cases, this function is for some low-level manipulations.",
+      "description": "Apply the values of FlowEngine.bndCondValue to the boundary cells. Note: boundary pressure will be updated automatically in many cases, this function is for some low-level manipulations.",
       "inherited_from": "TwoPhaseFlowEngine"
     },
     {
@@ -1414,7 +1414,7 @@
         }
       ],
       "returns": "None",
-      "description": "change wheter a cell has a NW-W interface setCellHasInterface( (TwoPhaseFlowEngine)arg1, (int)arg2, (bool)arg3) -> None : change wheter a cell has a NW-W interface",
+      "description": "change wheter a cell has a NW-W interface\n\nsetCellHasInterface( (TwoPhaseFlowEngine)arg1, (int)arg2, (bool)arg3) -> None : change wheter a cell has a NW-W interface",
       "inherited_from": "TwoPhaseFlowEngine"
     },
     {
@@ -1962,7 +1962,7 @@
         }
       ],
       "returns": "float",
-      "description": "Get total flux through boundary defined by its body id. .. note:: The flux may be not zero even for no-flow condition. This artifact comes from cells which are incident to two or more boundaries (along the edges of the sample, typically). Such flux evaluation on impermeable boundary is just irrelevant, it does not imply that the boundary condition is not applied properly.",
+      "description": "Get total flux through boundary defined by its body id.\n\nNote: The flux may be not zero even for no-flow condition. This artifact comes from cells which are incident to two or more boundaries (along the edges of the sample, typically). Such flux evaluation on impermeable boundary is just irrelevant, it does not imply that the boundary condition is not applied properly.",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
@@ -1978,7 +1978,7 @@
         }
       ],
       "returns": "float",
-      "description": "Get total volume flowing through boundary defined by its body id in current timestep dt. .. note:: The volume may be not zero even for no-flow condition. This artifact comes from cells which are incident to two or more boundaries (along the edges of the sample, typically). Such volume evaluation on impermeable boundary is just irrelevant, it does not imply that the boundary condition is not applied properly.",
+      "description": "Get total volume flowing through boundary defined by its body id in current timestep dt.\n\nNote: The volume may be not zero even for no-flow condition. This artifact comes from cells which are incident to two or more boundaries (along the edges of the sample, typically). Such volume evaluation on impermeable boundary is just irrelevant, it does not imply that the boundary condition is not applied properly.",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
@@ -2109,7 +2109,7 @@
         }
       ],
       "returns": "None",
-      "description": "Save pressure field in vtk format. Specify a folder name for output. The cells adjacent to the bounding spheres are generated conditionally based on FlowEngine::withBoundaries (not compatible with periodic boundaries)",
+      "description": "Save pressure field in vtk format. Specify a folder name for output. The cells adjacent to the bounding spheres are generated conditionally based on FlowEngine.withBoundaries (not compatible with periodic boundaries)",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
@@ -2319,7 +2319,7 @@
       "name": "updateBCs",
       "args": [],
       "returns": "None",
-      "description": "Update the boundary condition to reflect changes of boundary pressure (needed typically after changing FlowEngine::bndCondValue). It is not sufficient to reflect changes of the type of boundary condition (FlowEngine::bndCondIsPressure), in such case re-triangulation or at least updating the linear system is needed (see FlowEngine::updateTriangulation and FlowEngine::updateLinearSystem). Conversely, the update is not necessary for changing the value of point-wise imposed pressure (FlowEngine::imposePressure)",
+      "description": "Update the boundary condition to reflect changes of boundary pressure (needed typically after changing FlowEngine.bndCondValue). It is not sufficient to reflect changes of the type of boundary condition (FlowEngine.bndCondIsPressure), in such case re-triangulation or at least updating the linear system is needed (see FlowEngine.updateTriangulation and FlowEngine.updateLinearSystem). Conversely, the update is not necessary for changing the value of point-wise imposed pressure (FlowEngine.imposePressure)",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {
@@ -2401,7 +2401,7 @@
         }
       ],
       "returns": "float",
-      "description": "get the inverse of the cell volume for cell 'id' after pore volumes have been initialized and FlowEngine:iniVoidVolumes = True, or compressibility scheme active with FlowEngine::fluidBulkModulus.",
+      "description": "get the inverse of the cell volume for cell 'id' after pore volumes have been initialized and FlowEngine:iniVoidVolumes = True, or compressibility scheme active with FlowEngine.fluidBulkModulus.",
       "inherited_from": "TwoPhaseFlowEngineT"
     },
     {

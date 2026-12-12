@@ -2,13 +2,13 @@
   "name": "GlobalStiffnessTimeStepper",
   "category": "engines",
   "parent": "TimeStepper",
-  "description": "An engine assigning the time-step as a fraction of the minimum eigen-period in the problem. The derivation is detailed in the chapter on DEM formulation <DEMSimulations>. The viscEl option enables to evaluate the timestep in a similar way for the visco-elastic contact law...",
+  "description": "An engine assigning the time-step as a fraction of the minimum eigen-period in the problem. The derivation is detailed in the chapter on DEM formulation . The viscEl option enables to evaluate the timestep in a similar way for the visco-elastic contact law Law2_ScGeom_ViscElPhys_Basic, more detail in GlobalStiffnessTimestepper.viscEl.",
   "attributes": [
     {
       "name": "defaultDt",
       "type": "float",
       "default": "-1",
-      "description": "used as the initial value of the timestep (especially useful in the first steps when no contact exist). If negative, it will be defined by"
+      "description": "used as the initial value of the timestep (especially useful in the first steps when no contact exist). If negative, it will be defined by utils.PWaveTimeStep * GlobalStiffnessTimeStepper.timestepSafetyCoefficient"
     },
     {
       "name": "maxDt",
@@ -33,7 +33,7 @@
       "name": "densityScaling",
       "type": "bool",
       "default": "false",
-      "description": "(auto-updated) don't modify this value if you don't plan to modify the scaling factor manually for some bodies. In most cases, it is enough to set",
+      "description": "(auto-updated) don't modify this value if you don't plan to modify the scaling factor manually for some bodies. In most cases, it is enough to set NewtonIntegrator.densityScaling and let this one be adjusted automatically.",
       "read_only": true
     },
     {
@@ -46,13 +46,13 @@
       "name": "targetDt",
       "type": "float",
       "default": "1",
-      "description": "if densityScaling is active, this value will be used as the simulation timestep and the scaling will use this value of dt as the target value. The value of targetDt is arbitrary and should have no effect in the result in general. However if some bodies have imposed velocities, for instance, they will move more or less per each step depending on this value."
+      "description": "if NewtonIntegrator.densityScaling is active, this value will be used as the simulation timestep and a mass density scaling will use this value of dt as the target value. The value of targetDt is arbitrary and should have no effect in the result in general. However if some bodies have imposed velocities, for instance, they will move more or less per each step depending on this value."
     },
     {
       "name": "viscEl",
       "type": "bool",
       "default": "false",
-      "description": "To use with ViscElPhys. if True, evaluate separetly the minimum eigen-period in the problem considering only the elastic contribution on one hand (spring only), and only the viscous contribution on the other hand (dashpot only). Take then the minimum of the two and use the safety coefficient timestepSafetyCoefficient to take into account the possible coupling between the two contribution."
+      "description": "To use with ViscElPhys. if True, evaluate separately the minimum eigen-period in the problem considering only the elastic contribution on one hand (spring only), and only the viscous contribution on the other hand (dashpot only). Take then the minimum of the two and use the safety coefficient GlobalStiffnessTimestepper.timestepSafetyCoefficient to take into account the possible coupling between the two contributions."
     },
     {
       "name": "active",

@@ -21,7 +21,7 @@
       "name": "feedRate",
       "type": "float",
       "default": "1",
-      "description": "Volume of the material distributed per second (unit is $1000^3$ smaller than volume unit of the simulation, see"
+      "description": "Volume of the material distributed per second (unit is $1000^3$ smaller than volume unit of the simulation, see SegmentedState.coatingThickness for explanation)."
     },
     {
       "name": "alpha",
@@ -57,7 +57,7 @@
       "name": "prevTime",
       "type": "float",
       "default": "0",
-      "description": "Virtual time of the last run. Compared to the virtLast, it is updated after the action of the engine.",
+      "description": "Virtual time of the last run. Compared to the PeriodicEngine.virtLast, it is updated after the action of the engine.",
       "read_only": true
     },
     {

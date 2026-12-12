@@ -20,7 +20,7 @@
       "name": "updateGlobals",
       "type": "bool",
       "default": "true",
-      "description": "Whether to workaround `ipython not recognizing local variables <https://github.com/ipython/ipython/issues/62>`__ by calling globals().update(locals()). If true then PyRunner is able to call functions declared later locally in a running **live** yade session. The PyRunner call is a bit slower because it updates globals() with recently declared python functions. .. warning:: When updateGlobals==False and a function was declared inside a *live* yade session (`ipython <http://ipython.org>`_) then an error NameError: name 'command' is not defined will occur unless python globals() are updated with command .. code-block:: python globals().update(locals())"
+      "description": "Whether to workaround ipython not recognizing local variables (https://github.com/ipython/ipython/issues/62) by calling globals().update(locals()). If true then PyRunner is able to call functions declared later locally in a running **live** yade session. The PyRunner call is a bit slower because it updates globals() with recently declared python functions.\n\nWarning: When updateGlobals==False and a function was declared inside a *live* yade session (ipython (http://ipython.org)) then an error NameError: name 'command' is not defined will occur unless python globals() are updated with command\n\nglobals().update(locals())"
     },
     {
       "name": "virtPeriod",

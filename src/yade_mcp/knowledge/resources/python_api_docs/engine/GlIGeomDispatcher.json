@@ -2,7 +2,7 @@
   "name": "GlIGeomDispatcher",
   "category": "engines",
   "parent": "Dispatcher",
-  "description": "Dispatcher calling functors<GlIGeomFunctor> based on received argument type(s).",
+  "description": "Dispatcher calling functors based on received argument type(s).",
   "attributes": [
     {
       "name": "functors",
@@ -21,7 +21,7 @@
       "name": "ompThreads",
       "type": "int",
       "default": "-1",
-      "description": "Number of threads to be used in the engine. If ompThreads<0 (default), the number will be typically OMP_NUM_THREADS or the number N defined by 'yade -jN' (this behavior can depend on the engine though). This attribute will only affect engines whose code includes openMP parallel regions (e.g.",
+      "description": "Number of threads to be used in the engine. If ompThreads<0 (default), the number will be typically OMP_NUM_THREADS or the number N defined by 'yade -jN' (this behavior can depend on the engine though). This attribute will only affect engines whose code includes openMP parallel regions (e.g. InteractionLoop). This attribute is mostly useful for experiments or when combining ParallelEngine with engines that run parallel regions, resulting in nested OMP loops with different number of threads at each level.",
       "inherited_from": "Engine"
     },
     {

@@ -2,7 +2,7 @@
   "name": "Gl1_L6Geom",
   "category": "engines",
   "parent": "Gl1_L3Geom",
-  "description": "Render L6Geom geometry.\n\n.. ystaticattr:: Gl1_L6Geom.phiScale(=1.)\n\n\tScale local rotations (phi<L6Geom.phi> - phi0<L6Geom.phi0>). The default scale is to draw $\\pi$ rotation with length equal to minimum radius.",
+  "description": "Render L6Geom geometry.",
   "attributes": [
     {
       "name": "phiScale",

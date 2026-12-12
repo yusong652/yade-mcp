@@ -25,7 +25,7 @@ class BM25Indexer:
             self._df[f].clear()
 
         for doc in documents:
-            doc_id = doc.name
+            doc_id = doc.doc_id
             field_texts = {
                 "name": doc.name,
                 "description": doc.description,

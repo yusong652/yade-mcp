@@ -8,7 +8,7 @@
       "name": "betan",
       "type": "float",
       "default": "0.",
-      "description": "Fraction of the viscous damping coefficient in normal direction equal to $ frac{c_{n}}{C_{n,crit}}$."
+      "description": "Fraction of the viscous damping coefficient in normal direction equal to $\\frac{c_{n}}{C_{n,crit}}$."
     },
     {
       "name": "frictionAngle",
@@ -67,7 +67,7 @@
       "name": "newAssocState",
       "args": [],
       "returns": "State",
-      "description": "Return new State instance, which is associated with this Material. Some materials have special requirement on state type and calling this function when the body is created will ensure that they match. (This is done automatically if you use utils.sphere, \u2026 functions from python).",
+      "description": "Return new State instance, which is associated with this Material. Some materials have special requirement on Body.state type and calling this function when the body is created will ensure that they match. (This is done automatically if you use utils.sphere, \u2026 functions from python).",
       "inherited_from": "Material"
     },
     {

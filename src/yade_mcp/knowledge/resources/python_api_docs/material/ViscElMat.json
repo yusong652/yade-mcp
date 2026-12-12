@@ -2,7 +2,7 @@
   "name": "ViscElMat",
   "category": "materials",
   "parent": "FrictMat",
-  "description": "Material for simple viscoelastic model of contact from analytical solution of a pair spheres interaction problem  [Pournin2001]_ .",
+  "description": "Material for simple viscoelastic model of contact from analytical solution of a pair spheres interaction problem (Pournin2001) .",
   "attributes": [
     {
       "name": "tc",
@@ -14,37 +14,37 @@
       "name": "en",
       "type": "float",
       "default": "NaN",
-      "description": "Restitution coefficient in normal direction"
+      "description": "Coefficient of restitution (COR) in normal direction, i.e. (minus sign) the ratio of relative velocity after a 1D impact (along the contact normal direction), divided by the one before the impact. As the obtained COR physically depends on boundary conditions in addition to material properties, this quantity is to handle with care, see, e.g., the corresponding remarks in Ip2_ViscElMat_ViscElMat_ViscElPhys."
     },
     {
       "name": "et",
       "type": "float",
       "default": "NaN",
-      "description": "Restitution coefficient in tangential direction"
+      "description": "Restitution coefficient in tangential direction. The same remarks than for en apply."
     },
     {
       "name": "kn",
       "type": "float",
       "default": "NaN",
-      "description": "Normal elastic stiffness. Attention, this parameter cannot be set if tc, en or es is defined!"
+      "description": "Normal elastic stiffness. Attention, this parameter cannot be set if tc, en or et is defined!"
     },
     {
       "name": "cn",
       "type": "float",
       "default": "NaN",
-      "description": "Normal viscous constant. Attention, this parameter cannot be set if tc, en or es is defined!"
+      "description": "Normal viscous constant. Attention, this parameter cannot be set if tc, en or et is defined!"
     },
     {
       "name": "ks",
       "type": "float",
       "default": "NaN",
-      "description": "Shear elastic stiffness. Attention, this parameter cannot be set if tc, en or es is defined!"
+      "description": "Shear elastic stiffness. Attention, this parameter cannot be set if tc, en or et is defined!"
     },
     {
       "name": "cs",
       "type": "float",
       "default": "NaN",
-      "description": "Shear viscous constant. Attention, this parameter cannot be set if tc, en or es is defined!"
+      "description": "Shear viscous constant. Attention, this parameter cannot be set if tc, en or et is defined!"
     },
     {
       "name": "mR",
@@ -133,7 +133,7 @@
       "name": "newAssocState",
       "args": [],
       "returns": "State",
-      "description": "Return new State instance, which is associated with this Material. Some materials have special requirement on state type and calling this function when the body is created will ensure that they match. (This is done automatically if you use utils.sphere, \u2026 functions from python).",
+      "description": "Return new State instance, which is associated with this Material. Some materials have special requirement on Body.state type and calling this function when the body is created will ensure that they match. (This is done automatically if you use utils.sphere, \u2026 functions from python).",
       "inherited_from": "Material"
     },
     {

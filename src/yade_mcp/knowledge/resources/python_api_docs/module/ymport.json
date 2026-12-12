@@ -1,0 +1,90 @@
+{
+  "name": "ymport",
+  "category": "module",
+  "kind": "module",
+  "module": "yade.ymport",
+  "description": "Import geometry from various formats ('import' is python keyword, hence the name 'ymport').",
+  "functions": [
+    {
+      "name": "blockMeshDict",
+      "signature": "ymport.blockMeshDict(path, patchasWall=True, emptyasWall=True, **kw)",
+      "description": "Load openfoam's blockMeshDict file's \"boundary\" section as facets.\n\n:param str path: file name. Typical value is: \"system/blockMeshDict\".\n:param bool patchasWall: load \"patch\"-es as walls.\n:param bool emptyasWall: load \"empty\"-es as walls.\n:param **kw: (unused keyword arguments) is passed to yade.utils.facet\n:returns: list of facets."
+    },
+    {
+      "name": "ele",
+      "signature": "ymport.ele(nodeFileName, eleFileName, shift=(0, 0, 0), scale=1.0, **kw)",
+      "description": "Import tetrahedral mesh from .ele file, return list of created tetrahedrons.\n\n:param string nodeFileName: name of .node file\n:param string eleFileName: name of .ele file\n:param (float,float,float)|Vector3 shift: (X,Y,Z) parameter moves the specimen.\n:param float scale: factor scales the given data.\n:param **kw: (unused keyword arguments) is passed to yade.utils.polyhedron"
+    },
+    {
+      "name": "gengeo",
+      "signature": "ymport.gengeo(mntable, shift=Vector3(0,0,0), scale=1.0, **kw)",
+      "description": "Imports geometry from LSMGenGeo library and creates spheres. Since 2012 the package is available in Debian/Ubuntu and known as python-demgengeo http://packages.qa.debian.org/p/python-demgengeo.html\n\n:Parameters: `mntable`: mntable object, which creates by LSMGenGeo library, see example\n`shift`: [float,float,float] [X,Y,Z] parameter moves the specimen.\n`scale`: float factor scales the given data.\n`**kw`: (unused keyword arguments) is passed to yade.utils.sphere\n\nLSMGenGeo library allows one to create pack of spheres with given [Rmin:Rmax] with null stress inside the specimen. Can be useful for Mining Rock simulation.\n\nExample: examples/packs/packs.py, usage of LSMGenGeo library in examples/test/genCylLSM.py.\n\n* https://answers.launchpad.net/esys-particle/+faq/877\n* http://www.access.edu.au/lsmgengeo_python_doc/current/pythonapi/html/GenGeo-module.html\n* https://svn.esscc.uq.edu.au/svn/esys3/lsm/contrib/LSMGenGeo/"
+    },
+    {
+      "name": "gengeoFile",
+      "signature": "ymport.gengeoFile(fileName='file.geo', shift=Vector3(0,0,0), scale=1.0, orientation=Quaternion((1,0,0),0), **kw)",
+      "description": "Imports geometry from LSMGenGeo .geo file and creates spheres. Since 2012 the package is available in Debian/Ubuntu and known as python-demgengeo http://packages.qa.debian.org/p/python-demgengeo.html\n\n:Parameters: `filename`: string file which has 4 colums [x, y, z, radius].\n`shift`: Vector3 Vector3(X,Y,Z) parameter moves the specimen.\n`scale`: float factor scales the given data.\n`orientation`: quaternion orientation of the imported geometry\n`**kw`: (unused keyword arguments) is passed to yade.utils.sphere\n:Returns: list of spheres.\n\nLSMGenGeo library allows one to create pack of spheres with given [Rmin:Rmax] with null stress inside the specimen. Can be useful for Mining Rock simulation.\n\nExample: examples/packs/packs.py, usage of LSMGenGeo library in examples/test/genCylLSM.py.\n\n* https://answers.launchpad.net/esys-particle/+faq/877\n* http://www.access.edu.au/lsmgengeo_python_doc/current/pythonapi/html/GenGeo-module.html\n* https://svn.esscc.uq.edu.au/svn/esys3/lsm/contrib/LSMGenGeo/"
+    },
+    {
+      "name": "gmsh",
+      "signature": "ymport.gmsh(meshfile='file.mesh', shift=Vector3(0,0,0), scale=1.0, orientation=Quaternion((1,0,0),0), **kw)",
+      "description": "Imports geometry from .mesh file and creates facets.\n\n:Parameters: `shift`: [float,float,float] [X,Y,Z] parameter moves the specimen.\n`scale`: float factor scales the given data.\n`orientation`: quaternion orientation of the imported mesh\n`**kw`: (unused keyword arguments) is passed to yade.utils.facet\n:Returns: list of facets forming the specimen.\n\nmesh files can easily be created with GMSH (http://www.geuz.org/gmsh/). Example added to examples/packs/packs.py\n\nAdditional examples of mesh-files can be downloaded from http://www-roc.inria.fr/gamma/download/download.php"
+    },
+    {
+      "name": "gts",
+      "signature": "ymport.gts(meshfile, shift=Vector3(0,0,0), scale=1.0, **kw)",
+      "description": "Read given meshfile in gts format.\n\n:Parameters: `meshfile`: string name of the input file.\n`shift`: [float,float,float] [X,Y,Z] parameter moves the specimen.\n`scale`: float factor scales the given data.\n`**kw`: (unused keyword arguments) is passed to yade.utils.facet\n:Returns: list of facets."
+    },
+    {
+      "name": "iges",
+      "signature": "ymport.iges(fileName, shift=(0, 0, 0), scale=1.0, returnConnectivityTable=False, **kw)",
+      "description": "Import triangular mesh from .igs file, return list of created facets.\n\n:param string fileName: name of iges file\n:param (float,float,float)|Vector3 shift: (X,Y,Z) parameter moves the specimen.\n:param float scale: factor scales the given data.\n:param **kw: (unused keyword arguments) is passed to yade.utils.facet\n:param bool returnConnectivityTable: if True, apart from facets returns also nodes (list of (x,y,z) nodes coordinates) and elements (list of (id1,id2,id3) element nodes ids). If False (default), returns only facets"
+    },
+    {
+      "name": "polyMesh",
+      "signature": "ymport.polyMesh(path, patchasWall=True, emptyasWall=True, **kw)",
+      "description": "Load openfoam's polyMesh directory as facets.\n\n:param str path: directory path. Typical value is: \"constant/polyMesh\".\n:param bool patchAsWall: load \"patch\"-es as walls.\n:param bool emptyAsWall: load \"empty\"-es as walls.\n:param **kw: (unused keyword arguments) is passed to yade.utils.facet\n:returns: list of facets."
+    },
+    {
+      "name": "readPolyMesh",
+      "signature": "ymport.readPolyMesh( (str)arg1, (bool)arg2, (bool)arg3)",
+      "description": "\"\"\"C++ backend of yade.ymport.polyMesh.\n\n:param str path: directory path. Typical value is: \"constant/polyMesh\".\n:param bool patchAsWall: load \"patch\"-es as walls.\n:param bool emptyAsWall: load \"empty\"-es as walls.\n:param **kw: (unused keyword arguments) is passed to yade.utils.facet\n:returns: list of facets."
+    },
+    {
+      "name": "stl",
+      "signature": "ymport.stl(file, dynamic=None, fixed=True, wire=True, color=None, highlight=False, noBound=False, material=-1, scale=1.0, shift=Vector3(0,0,0))",
+      "description": "Import a .stl geometry in the form of a set of Facet-shaped bodies.\n\n:param string file: the .stl file serving as geometry input\n:param bool dynamic: controls Body.dynamic\n:param bool fixed: controls Body.dynamic (with fixed = True imposing Body.dynamic = False) if *dynamic* attribute is not given\n:param bool wire: rendering option, passed to Facet.wire\n:param color: rendering option, passed to Facet.color\n:param bool highlight: rendering option, passed to Facet.highlight\n:param bool noBound: sets Body.bounded to False if True, preventing collision detection (and vice-versa)\n:param material: defines material properties, see DefiningMaterials for usage\n:param float scale: scaling factor to e.g. dilate the geometry if > 1\n:param Vector3 shift: for translating the geometry\n:returns: a corresponding list of Facet-shaped bodies"
+    },
+    {
+      "name": "text",
+      "signature": "ymport.text(fileName, shift=Vector3(0,0,0), scale=1.0, **kw)",
+      "description": "Load sphere coordinates from file, returns a list of corresponding bodies; that may be inserted to the simulation with O.bodies.append().\n\n:param string filename: file which has 4 colums [x, y, z, radius].\n:param [float,float,float] shift: [X,Y,Z] parameter moves the specimen.\n:param float scale: factor scales the given data.\n:param **kw: (unused keyword arguments) is passed to yade.utils.sphere\n:returns: list of spheres.\n\nLines starting with # are skipped"
+    },
+    {
+      "name": "textClumps",
+      "signature": "ymport.textClumps(fileName, shift=Vector3(0,0,0), discretization=0, orientation=Quaternion((1,0,0),0), scale=1.0, **kw)",
+      "description": "Load clumps-members from file in a format selected by the format argument, insert them to the simulation.\n\n:param str filename: file name\n:param str format: selected input format. Supported 'x_y_z_r'(default), 'x_y_z_r_clumpId'\n:param [float,float,float] shift: [X,Y,Z] parameter moves the specimen.\n:param float scale: factor scales the given data.\n:param **kw: (unused keyword arguments) is passed to yade.utils.sphere\n:returns: list of spheres.\n\nLines starting with # are skipped"
+    },
+    {
+      "name": "textExt",
+      "signature": "ymport.textExt(fileName, format='x_y_z_r', shift=Vector3(0,0,0), scale=1.0, attrs=[], **kw)",
+      "description": "Load sphere coordinates from file in a format selected by the format argument, returns a list of corresponding bodies; that may be inserted to the simulation with O.bodies.append().\n\n:param str filename: file name\n:param str format: selected input format. Supported 'x_y_z_r' (default), 'x_y_z_r_matId', 'id_x_y_z_r_matId' (with id left unused), 'x_y_z_r_attrs'; with whitespace delimiters in all cases\n:param [float,float,float] shift: [X,Y,Z] parameter moves the specimen.\n:param float scale: factor scales the given data.\n:param list attrs: attrs read from file if export.textExt(format='x_y_z_r_attrs') were used ('passed by reference' style)\n:param **kw: (unused keyword arguments) is passed to yade.utils.sphere\n:returns: list of spheres.\n\nLines starting with # are skipped"
+    },
+    {
+      "name": "textFacets",
+      "signature": "ymport.textFacets(fileName, format='x1_y1_z1_x2_y2_z2_x3_y3_z3', shift=Vector3(0,0,0), scale=1.0, attrs=[], **kw)",
+      "description": "Load facet coordinates from file in a format selected by the format argument, returns a list of corresponding bodies; that may be inserted to the simulation with O.bodies.append().\n\n:param str filename: file name\n:param str format: selected input format. Supported 'x1_y1_z1_x2_y2_z2_x3_y3_z3'(default), 'x1_y1_z1_x2_y2_z2_x3_y3_z3_matId', 'id_x1_y1_z1_x2_y2_z2_x3_y3_z3_matId' or 'x1_y1_z1_x2_y2_z2_x3_y3_z3_attrs'\n:param [float,float,float] shift: [X,Y,Z] parameter moves the specimen.\n:param float scale: factor scales the given data.\n:param list attrs: attrs read from file ('passed by reference' style)\n:param **kw: (unused keyword arguments) is passed to yade.utils.facet\n:returns: list of facets.\n\nLines starting with # are skipped"
+    },
+    {
+      "name": "textPolyhedra",
+      "signature": "ymport.textPolyhedra(fileName, material, shift=Vector3(0,0,0), scale=1.0, orientation=Quaternion((1,0,0),0), **kw)",
+      "description": "Load polyhedra from a text file.\n\n:param str filename: file name. Expected file format is the one output by export.textPolyhedra.\n:param [float,float,float] shift: [X,Y,Z] parameter moves the specimen.\n:param float scale: factor scales the given data.\n:param quaternion orientation: orientation of the imported polyhedra\n:param **kw: (unused keyword arguments) is passed to yade.polyhedra_utils.polyhedra\n:returns: list of polyhedras.\n\nLines starting with # are skipped"
+    },
+    {
+      "name": "unv",
+      "signature": "ymport.unv(fileName, shift=(0, 0, 0), scale=1.0, returnConnectivityTable=False, **kw)",
+      "description": "Import geometry from unv file, return list of created facets.\n\n:param string fileName: name of unv file\n:param (float,float,float)|Vector3 shift: (X,Y,Z) parameter moves the specimen.\n:param float scale: factor scales the given data.\n:param **kw: (unused keyword arguments) is passed to yade.utils.facet\n:param bool returnConnectivityTable: if True, apart from facets returns also nodes (list of (x,y,z) nodes coordinates) and elements (list of (id1,id2,id3) element nodes ids). If False (default), returns only facets\n\nunv files are mainly used for FEM analyses (are used by OOFEM (http://www.oofem.org/) and Abaqus (http://www.simulia.com/products/abaqus_fea.html)), but triangular elements can be imported as facets. These files cen be created e.g. with open-source free software Salome (http://salome-platform.org).\n\nExample: examples/test/unv-read/unvRead.py."
+    }
+  ],
+  "classes": []
+}

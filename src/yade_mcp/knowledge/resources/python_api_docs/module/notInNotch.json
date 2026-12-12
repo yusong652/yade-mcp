@@ -1,0 +1,51 @@
+{
+  "category": "module",
+  "module": "yade.pack",
+  "parent": "Predicate",
+  "name": "notInNotch",
+  "description": "Outside of infinite, rectangle-shaped notch predicate",
+  "attributes": [],
+  "methods": [
+    {
+      "name": "containsPoint",
+      "args": [
+        {
+          "name": "pt",
+          "type": "Vector3"
+        },
+        {
+          "name": "pad",
+          "type": "float",
+          "default": "0"
+        }
+      ],
+      "returns": "bool",
+      "description": "if given point is inside the predicate or not. pred.containsPoint(pt,pad) is equivalent to directly calling predicate itself pred(pt,pad)\n\ncontainsPoint( (Predicate)arg1, (Vector3)arg2, (float)arg3) -> None",
+      "inherited_from": "Predicate"
+    },
+    {
+      "name": "aabb",
+      "args": [],
+      "returns": "tuple",
+      "description": "lower and upper corner of predicate's axis aligned bounding box\n\naabb( (Predicate)arg1) -> None",
+      "inherited_from": "Predicate"
+    },
+    {
+      "name": "dim",
+      "args": [],
+      "returns": "Vector3",
+      "description": "axis aligned dimensions of the predicate",
+      "inherited_from": "Predicate"
+    },
+    {
+      "name": "center",
+      "args": [],
+      "returns": "Vector3",
+      "description": "center of the predicate",
+      "inherited_from": "Predicate"
+    }
+  ],
+  "constructors": [
+    "notInNotch((Vector3)centerPoint, (Vector3)edge, (Vector3)normal, (float)aperture)"
+  ]
+}

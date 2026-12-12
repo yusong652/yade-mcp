@@ -2,7 +2,7 @@
   "name": "Gl1_Polyhedra",
   "category": "engines",
   "parent": "GlShapeFunctor",
-  "description": "Renders Polyhedra object\n\n.. ystaticattr:: Gl1_Polyhedra.wire(=false)\n\n\tOnly show wireframe",
+  "description": "Renders Polyhedra object",
   "attributes": [
     {
       "name": "wire",

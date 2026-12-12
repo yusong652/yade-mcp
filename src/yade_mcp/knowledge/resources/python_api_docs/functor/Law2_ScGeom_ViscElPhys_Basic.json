@@ -2,7 +2,7 @@
   "name": "Law2_ScGeom_ViscElPhys_Basic",
   "category": "interactions",
   "parent": "LawFunctor",
-  "description": "Linear viscoelastic model operating on ScGeom and ViscElPhys. The contact law is visco-elastic in the normal direction, and visco-elastic frictional in the tangential direction. The normal contact is modelled as a spring of equivalent stiffness $k_n$, placed in parallel with a viscous damper of...",
+  "description": "Linear visco-elastic(-plastic) contact model operating on interactions with geom and phys of ScGeom and ViscElPhys types. The contact law is visco-elastic in the normal direction, with a cut-off to prevent any attractive forces, and visco-elastic frictional in the tangential direction. The normal contact is modelled as a spring of equivalent stiffness $k_n$ (ViscElPhys.kn), placed in parallel with a viscous damper of equivalent viscosity $c_n$ (ViscElPhys.cn), plus the possible cut-off modification. As for the tangential contact, it is made of a spring-dashpot system (in parallel with equivalent stiffness $k_s$ = ViscElPhys.ks and viscosity $c_s$ = ViscElPhys.cs) in series with a slider of friction coefficient $\\mu = \\tan \\phi$ = ViscElPhys.tangensOfFrictionAngle.",
   "attributes": [
     {
       "name": "label",

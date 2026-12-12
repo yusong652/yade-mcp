@@ -2,7 +2,7 @@
   "name": "CpmMat",
   "category": "materials",
   "parent": "FrictMat",
-  "description": "Concrete material, for use with other Cpm classes. \n\n.. note::\n\n\tDensity<Material::density> is initialized to 4800 kgm\u207b\u00b3automatically, which gives approximate 2800 kgm\u207b\u00b3 on 0.5 density packing.\n\nConcrete Particle Model (CPM)\n\n\nCpmMat is particle material, Ip2_CpmMat_CpmMat_CpmPhys averages two...",
+  "description": "Concrete material, for use with other Cpm classes.\n\nNote:\n\nDensity is initialized to 4800 kgm\u207b\u00b3automatically, which gives approximate 2800 kgm\u207b\u00b3 on 0.5 density packing.\n\nConcrete Particle Model (CPM)\n\nCpmMat is particle material, Ip2_CpmMat_CpmMat_CpmPhys averages two particles' materials, creating CpmPhys, which is then used in interaction resultion by Law2_ScGeom_CpmPhys_Cpm. CpmState is associated to CpmMat and keeps state defined on particles rather than interactions (such as number of completely damaged interactions).\n\nThe model is contained in externally defined macro CPM_MATERIAL_MODEL, which features damage in tension, plasticity in shear and compression and rate-dependence. For commercial reasons, rate-dependence and compression-plasticity is not present in reduced version of the model, used when CPM_MATERIAL_MODEL is not defined. The full model will be described in detail in my (V\u00e1clav \u0160milauer) thesis along with calibration procedures (rigidity, poisson's ratio, compressive/tensile strength ratio, fracture energy, behavior under confinement, rate-dependent behavior).\n\nEven the public model is useful enough to run simulation on concrete samples, such as uniaxial tension-compression test.",
   "attributes": [
     {
       "name": "sigmaT",
@@ -127,7 +127,7 @@
       "name": "newAssocState",
       "args": [],
       "returns": "State",
-      "description": "Return new State instance, which is associated with this Material. Some materials have special requirement on state type and calling this function when the body is created will ensure that they match. (This is done automatically if you use utils.sphere, \u2026 functions from python).",
+      "description": "Return new State instance, which is associated with this Material. Some materials have special requirement on Body.state type and calling this function when the body is created will ensure that they match. (This is done automatically if you use utils.sphere, \u2026 functions from python).",
       "inherited_from": "Material"
     },
     {

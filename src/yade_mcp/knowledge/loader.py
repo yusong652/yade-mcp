@@ -1,4 +1,9 @@
-"""YADE API documentation loader — cached JSON docs organised as a YADE-native class tree."""
+"""YADE API documentation loader — cached JSON docs organised as a YADE-native class tree.
+
+Classes hang under their category by inheritance. Python modules (yade.utils,
+yade.pack, ...) hang under ``module``: each is a tree node whose doc lists its
+functions, with the classes the module defines as leaves beside them.
+"""
 
 import json
 from functools import lru_cache
@@ -122,9 +127,23 @@ class APILoader:
             if entry is not None:
                 entries.append(entry)
 
+        # A module node also offers its functions, each browsable on its own.
+        functions: list[dict[str, Any]] = []
+        if tree_path:
+            module_doc = APILoader.load_class(category, tree_path[-1]) or {}
+            for func in module_doc.get("functions") or []:
+                functions.append(
+                    {
+                        "name": func.get("name", ""),
+                        "signature": func.get("signature", ""),
+                        "description": (func.get("description", "") or "")[:_LISTING_DESCRIPTION_CAP],
+                    }
+                )
+
         return {
             "self_class": self_class,
             "entries": entries,
+            "functions": functions,
         }
 
     # ------------------------------------------------------------------
@@ -140,6 +159,16 @@ class APILoader:
         with open(doc_path, encoding="utf-8") as f:
             result: dict[str, Any] = json.load(f)
             return result
+
+    @staticmethod
+    def load_function(category: str, module_name: str, function_name: str) -> dict[str, Any] | None:
+        """Load one function's documentation from its module doc, or None."""
+        doc = APILoader.load_class(category, module_name) or {}
+        for func in doc.get("functions") or []:
+            if func.get("name") == function_name:
+                result: dict[str, Any] = {**func, "module": doc.get("module", module_name)}
+                return result
+        return None
 
     @staticmethod
     def build_class_entry(category: str, class_name: str) -> dict[str, Any] | None:
@@ -162,6 +191,9 @@ class APILoader:
             methods = doc.get("methods")
             if isinstance(methods, list):
                 entry["method_count"] = len(methods)
+            functions = doc.get("functions")
+            if isinstance(functions, list):
+                entry["function_count"] = len(functions)
         return entry
 
     # ------------------------------------------------------------------
@@ -208,7 +240,7 @@ class APILoader:
 
     @staticmethod
     def resolve_path(path: str) -> dict[str, Any]:
-        """Parse a dotted path into a target with level root | tree_node | class | error."""
+        """Parse a dotted path into a target with level root | tree_node | class | function | error."""
         if not path:
             return {"level": "root"}
 
@@ -255,8 +287,26 @@ class APILoader:
                     "class_name": segment,
                 }
 
+            # A module node's functions are leaves too.
+            module_doc = (APILoader.load_class(category, walked[-1]) or {}) if walked else {}
+            function_names = [f.get("name", "") for f in module_doc.get("functions") or []]
+            if segment in function_names:
+                if i != len(rest) - 1:
+                    return {
+                        "level": "error",
+                        "error": f"'{segment}' is a function; cannot descend further",
+                        "category": category,
+                        "tree_path": walked,
+                    }
+                return {
+                    "level": "function",
+                    "category": category,
+                    "tree_path": walked,
+                    "function_name": segment,
+                }
+
             # Not found at this node — produce a helpful error.
-            return {
+            error: dict[str, Any] = {
                 "level": "error",
                 "error": f"Path segment not found: {segment}",
                 "category": category,
@@ -264,6 +314,9 @@ class APILoader:
                 "available_children": list(children.keys()),
                 "available_classes": list(direct_classes),
             }
+            if function_names:
+                error["available_functions"] = function_names
+            return error
 
         # Consumed all segments and landed on a tree node.
         return {

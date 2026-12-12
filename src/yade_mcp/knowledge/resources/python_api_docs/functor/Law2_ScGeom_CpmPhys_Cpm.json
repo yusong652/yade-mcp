@@ -2,7 +2,7 @@
   "name": "Law2_ScGeom_CpmPhys_Cpm",
   "category": "interactions",
   "parent": "LawFunctor",
-  "description": "Constitutive law for the cpm-model<CpmMat>.",
+  "description": "Constitutive law for the cpm-model.",
   "attributes": [
     {
       "name": "yieldSurfType",

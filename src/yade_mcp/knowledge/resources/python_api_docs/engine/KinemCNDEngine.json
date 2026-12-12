@@ -2,7 +2,7 @@
   "name": "KinemCNDEngine",
   "category": "engines",
   "parent": "KinemSimpleShearBox",
-  "description": "To apply a Constant Normal Displacement (CND) shear for a parallelogram box\n\n \tThis engine, designed for simulations implying a simple shear box (see SimpleShear Preprocessor or the :ysrc:`simpleShear.py<examples/simpleShearNonPeri/simpleShear.py>` script), allows one to perform a constant normal...",
+  "description": "To apply a Constant Normal Displacement (CND) shear for a parallelogram box\n\nThis engine, designed for simulations implying a simple shear box (see SimpleShear Preprocessor or the simpleShear.py script), allows one to perform a constant normal displacement shear, by translating horizontally the upper plate, while the lateral ones rotate so that they always keep contact with the lower and upper walls.",
   "attributes": [
     {
       "name": "shearSpeed",
@@ -89,14 +89,14 @@
       "name": "max_vel",
       "type": "float",
       "default": "1.0",
-      "description": "to limit the speed of the vertical displacements done to control $ sigma$ (CNL or CNS cases) [$m/s$]",
+      "description": "to limit the speed of the vertical displacements done to control $\\sigma$ (CNL or CNS cases) [$m/s$]",
       "inherited_from": "KinemSimpleShearBox"
     },
     {
       "name": "wallDamping",
       "type": "float",
       "default": "0.2",
-      "description": "the vertical displacements done to to control $ sigma$ (CNL or CNS cases) are in fact damped, through this wallDamping",
+      "description": "the vertical displacements done to to control $\\sigma$ (CNL or CNS cases) are in fact damped, through this wallDamping",
       "inherited_from": "KinemSimpleShearBox"
     },
     {
@@ -111,7 +111,7 @@
       "name": "f0",
       "type": "float",
       "default": "0.0",
-      "description": "the (vertical) force acting on the upper plate on the very first time step (determined by the Engine). Controls of the loadings in case of",
+      "description": "the (vertical) force acting on the upper plate on the very first time step (determined by the Engine). Controls of the loadings in case of KinemCNSEngine or KinemCNLEngine will be done according to this initial value [$N$].",
       "read_only": true,
       "inherited_from": "KinemSimpleShearBox"
     },

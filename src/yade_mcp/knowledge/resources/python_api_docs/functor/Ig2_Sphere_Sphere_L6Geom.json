@@ -29,7 +29,7 @@
       "name": "approxMask",
       "type": "int",
       "default": "0",
-      "description": "Selectively enable geometrical approximations (bitmask); add the values for approximations to be enabled. == =============================================================== 1 use previous transformation to transform velocities (which are known at mid-steps), instead of mid-step transformation computed as quaternion slerp at t=0.5. 2 do not take average (mid-step) normal when computing relative shear displacement, use previous value instead 4 do not re-normalize average (mid-step) normal, if used.\u2026 == =============================================================== By default, the mask is zero, wherefore none of these approximations is used.",
+      "description": "Selectively enable geometrical approximations (bitmask); add the values for approximations to be enabled.\n\n== =============================================================== 1 use previous transformation to transform velocities (which are known at mid-steps), instead of mid-step transformation computed as quaternion slerp at t=0.5. 2 do not take average (mid-step) normal when computing relative shear displacement, use previous value instead 4 do not re-normalize average (mid-step) normal, if used.\u2026 == ===============================================================\n\nBy default, the mask is zero, wherefore none of these approximations is used.",
       "inherited_from": "Ig2_Sphere_Sphere_L3Geom"
     },
     {

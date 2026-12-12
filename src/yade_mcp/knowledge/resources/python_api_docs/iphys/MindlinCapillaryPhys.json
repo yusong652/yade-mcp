@@ -8,7 +8,7 @@
       "name": "meniscus",
       "type": "bool",
       "default": "false",
-      "description": "True when a meniscus with a non-zero liquid volume (",
+      "description": "True when a meniscus with a non-zero liquid volume (vMeniscus) has been computed for this interaction",
       "read_only": true
     },
     {
@@ -21,7 +21,7 @@
       "name": "capillaryPressure",
       "type": "float",
       "default": "0.",
-      "description": "Value of the capillary pressure Uc. Defined as Ugas-Uliquid, obtained from"
+      "description": "Value of the capillary pressure Uc. Defined as Ugas-Uliquid, obtained from corresponding Law2 parameter"
     },
     {
       "name": "vMeniscus",
@@ -127,7 +127,7 @@
       "name": "radius",
       "type": "float",
       "default": "NaN",
-      "description": "Contact radius (only computed with",
+      "description": "Contact radius (only computed with Law2_ScGeom_MindlinPhys_Mindlin.calcEnergy)",
       "inherited_from": "MindlinPhys"
     },
     {
@@ -155,14 +155,14 @@
       "name": "betan",
       "type": "float",
       "default": "0.0",
-      "description": "Normal Damping Ratio. Fraction of the viscous damping coefficient (normal direction) equal to $ frac{c_{n}}{C_{n,crit}}$.",
+      "description": "Normal Damping Ratio. Fraction of the viscous damping coefficient (normal direction) equal to $\\frac{c_{n}}{C_{n,crit}}$.",
       "inherited_from": "MindlinPhys"
     },
     {
       "name": "betas",
       "type": "float",
       "default": "0.0",
-      "description": "Shear Damping Ratio. Fraction of the viscous damping coefficient (shear direction) equal to $ frac{c_{s}}{C_{s,crit}}$.",
+      "description": "Shear Damping Ratio. Fraction of the viscous damping coefficient (shear direction) equal to $\\frac{c_{s}}{C_{s,crit}}$.",
       "inherited_from": "MindlinPhys"
     },
     {
@@ -176,7 +176,7 @@
       "name": "prevU",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": "Previous local displacement; only used with",
+      "description": "Previous local displacement; only used with Law2_L3Geom_FrictPhys_HertzMindlin.",
       "inherited_from": "MindlinPhys"
     },
     {

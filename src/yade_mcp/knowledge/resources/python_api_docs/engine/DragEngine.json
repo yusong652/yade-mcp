@@ -2,7 +2,7 @@
   "name": "DragEngine",
   "category": "engines",
   "parent": "PartialEngine",
-  "description": "Apply `drag force <http://en.wikipedia.org/wiki/Drag_equation>`__ on some particles at each step, decelerating them proportionally to their linear velocities. The applied force reads\n\n.. math:: F_{d}=-\\frac{\\vec{v}}{|\\vec{v}|}\\frac{1}{2}\\rho|\\vec{v}|^2 C_d A\n\nwhere $\\rho$ is the medium density...",
+  "description": "Apply drag force (http://en.wikipedia.org/wiki/Drag_equation) on some particles at each step, decelerating them proportionally to their linear velocities. The applied force reads\n\nF_{d}=-\\frac{\\vec{v}}{|\\vec{v}|}\\frac{1}{2}\\rho|\\vec{v}|^2 C_d A\n\nwhere $\\rho$ is the medium density (density), $v$ is particle's velocity, $A$ is particle projected area (disc), $C_d$ is the drag coefficient (0.47 for Sphere),\n\nNote: Drag force is only applied to spherical particles, listed in ids.",
   "attributes": [
     {
       "name": "Rho",

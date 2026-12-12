@@ -116,11 +116,14 @@
         "PeriodicEngine",
         "PeriodicFlowEngine",
         "PolyhedraSplitter",
+        "PotentialBlockVTKRecorder",
         "PotentialParticleVTKRecorder",
         "PyRunner",
         "RadialForceEngine",
         "Recorder",
         "ResetRandomPosition",
+        "RockBolt",
+        "RockLiningGlobal",
         "RotationEngine",
         "RungeKuttaCashKarp54Integrator",
         "SegmentedMatSprinkler",
@@ -251,9 +254,12 @@
                   "CpmStateUpdater",
                   "DomainLimiter",
                   "MeasureCapStress",
+                  "PotentialBlockVTKRecorder",
                   "PotentialParticleVTKRecorder",
                   "PyRunner",
                   "ResetRandomPosition",
+                  "RockBolt",
+                  "RockLiningGlobal",
                   "SegmentedMatSprinkler",
                   "SegmentedStateUpdater",
                   "SnapshotEngine",
@@ -425,6 +431,7 @@
         "Gl1_Polyhedra",
         "Gl1_PolyhedraGeom",
         "Gl1_PolyhedraPhys",
+        "Gl1_PotentialBlock",
         "Gl1_PotentialParticle",
         "Gl1_Sphere",
         "Gl1_Tetra",
@@ -453,6 +460,7 @@
         "Ig2_LevelSet_LevelSet_MultiScGeom",
         "Ig2_LevelSet_LevelSet_ScGeom",
         "Ig2_LevelSet_LevelSet_VolumeGeom",
+        "Ig2_PB_PB_ScGeom",
         "Ig2_PFacet_PFacet_ScGeom",
         "Ig2_PP_PP_ScGeom",
         "Ig2_Polyhedra_Polyhedra_PolyhedraGeom",
@@ -492,6 +500,7 @@
         "Ip2_FrictMat_FrictMat_CapillaryPhys",
         "Ip2_FrictMat_FrictMat_CapillaryPhysDelaunay",
         "Ip2_FrictMat_FrictMat_FrictPhys",
+        "Ip2_FrictMat_FrictMat_KnKsPBPhys",
         "Ip2_FrictMat_FrictMat_KnKsPhys",
         "Ip2_FrictMat_FrictMat_LubricationPhys",
         "Ip2_FrictMat_FrictMat_MindlinCapillaryPhys",
@@ -519,6 +528,7 @@
         "Law2_MultiScGeom_MultiFrictPhys_CundallStrack",
         "Law2_MultiScGeom_MultiViscElPhys_Basic",
         "Law2_PolyhedraGeom_PolyhedraPhys_Volumetric",
+        "Law2_SCG_KnKsPBPhys_KnKsPBLaw",
         "Law2_SCG_KnKsPhys_KnKsLaw",
         "Law2_ScGeom6D_CohFrictPhys_CohesionMoment",
         "Law2_ScGeom6D_InelastCohFrictPhys_CohesionMoment",
@@ -546,6 +556,7 @@
         "Law2_VolumeGeom_FrictPhys_Elastic",
         "Law2_VolumeGeom_ViscoFrictPhys_Elastic",
         "LawFunctor",
+        "PotentialBlock2AABB",
         "PotentialParticle2AABB"
       ],
       "tree": {
@@ -571,6 +582,7 @@
               "Bo1_Subdomain_Aabb",
               "Bo1_Tetra_Aabb",
               "Bo1_Wall_Aabb",
+              "PotentialBlock2AABB",
               "PotentialParticle2AABB"
             ],
             "children": {}
@@ -612,6 +624,7 @@
               "Gl1_Node",
               "Gl1_PFacet",
               "Gl1_Polyhedra",
+              "Gl1_PotentialBlock",
               "Gl1_PotentialParticle",
               "Gl1_Sphere",
               "Gl1_Tetra",
@@ -633,6 +646,7 @@
               "Ig2_Facet_Polyhedra_PolyhedraGeom",
               "Ig2_GridConnection_GridConnection_GridCoGridCoGeom",
               "Ig2_LevelSet_LevelSet_VolumeGeom",
+              "Ig2_PB_PB_ScGeom",
               "Ig2_PP_PP_ScGeom",
               "Ig2_Polyhedra_Polyhedra_PolyhedraGeom",
               "Ig2_Polyhedra_Polyhedra_PolyhedraGeomOrScGeom",
@@ -721,6 +735,7 @@
               "Ip2_FrictMat_CpmMat_FrictPhys",
               "Ip2_FrictMat_FrictMatCDM_MindlinPhysCDM",
               "Ip2_FrictMat_FrictMat_CapillaryPhys",
+              "Ip2_FrictMat_FrictMat_KnKsPBPhys",
               "Ip2_FrictMat_FrictMat_KnKsPhys",
               "Ip2_FrictMat_FrictMat_LubricationPhys",
               "Ip2_FrictMat_FrictMat_MindlinCapillaryPhys",
@@ -771,6 +786,7 @@
               "Law2_CylScGeom6D_CohFrictPhys_CohesionMoment",
               "Law2_CylScGeom_FrictPhys_CundallStrack",
               "Law2_PolyhedraGeom_PolyhedraPhys_Volumetric",
+              "Law2_SCG_KnKsPBPhys_KnKsPBLaw",
               "Law2_SCG_KnKsPhys_KnKsLaw",
               "Law2_ScGeom6D_CohFrictPhys_CohesionMoment",
               "Law2_ScGeom6D_InelastCohFrictPhys_CohesionMoment",
@@ -911,6 +927,7 @@
         "IPhys",
         "InelastCohFrictPhys",
         "JCFpmPhys",
+        "KnKsPBPhys",
         "KnKsPhys",
         "LubricationPhys",
         "LudingPhys",
@@ -957,6 +974,7 @@
                       "CapillaryPhys",
                       "CapillaryPhysDelaunay",
                       "FrictViscoPhys",
+                      "KnKsPBPhys",
                       "KnKsPhys",
                       "LudingPhys",
                       "MortarPhys",
@@ -1093,13 +1111,11 @@
       "description": "Miscellaneous types that don't fit a specific subtree",
       "classes": [
         "AttrFlags",
-        "MPIBodyContainer",
-        "utils"
+        "MPIBodyContainer"
       ],
       "tree": {
         "direct_classes": [
-          "MPIBodyContainer",
-          "utils"
+          "MPIBodyContainer"
         ],
         "children": {
           "enum": {
@@ -1114,6 +1130,7 @@
     "runtime": {
       "description": "YADE runtime wrappers and global singletons — Omega, Serializable, containers, iterators",
       "classes": [
+        "BlockGen",
         "BodyContainer",
         "BodyIterator",
         "CundallStrackAdhesivePotential",
@@ -1175,6 +1192,7 @@
             "children": {
               "FileGenerator": {
                 "direct_classes": [
+                  "BlockGen",
                   "SimpleShear",
                   "TriaxialTest"
                 ],
@@ -1230,6 +1248,7 @@
         "Node",
         "PFacet",
         "Polyhedra",
+        "PotentialBlock",
         "PotentialParticle",
         "Shape",
         "Sphere",
@@ -1247,6 +1266,7 @@
           "Node",
           "PFacet",
           "Polyhedra",
+          "PotentialBlock",
           "PotentialParticle",
           "Shape",
           "Subdomain",
@@ -1310,6 +1330,198 @@
             "direct_classes": [
               "JCFpmState"
             ],
+            "children": {}
+          }
+        }
+      }
+    },
+    "module": {
+      "description": "Python modules of the yade package — functions and helper classes: utils, pack (SpherePack, predicates), geom, gridpfacet, plot, export, ymport, ...; math types (Vector3, Matrix3, Quaternion) under minieigenHP",
+      "classes": [
+        "AlignedBox2",
+        "AlignedBox3",
+        "AxisFlatten",
+        "CylinderFlatten",
+        "Flatten",
+        "GLViewer",
+        "HelixFlatten",
+        "LineRef",
+        "Matrix3",
+        "Matrix6",
+        "MatrixX",
+        "Predicate",
+        "PredicateBoolean",
+        "PredicateDifference",
+        "PredicateIntersection",
+        "PredicateSymmetricDifference",
+        "PredicateUnion",
+        "Quaternion",
+        "SpherePack",
+        "SpherePackIterator",
+        "TableParamReader",
+        "VTKExporter",
+        "VTKWriter",
+        "Vector2",
+        "Vector2i",
+        "Vector3",
+        "Vector3i",
+        "Vector4",
+        "Vector6",
+        "Vector6i",
+        "VectorX",
+        "YadeColorStyle",
+        "bf",
+        "bodiesHandling",
+        "clumpTemplate",
+        "export",
+        "geom",
+        "gridpfacet",
+        "inAlignedBox",
+        "inConvexPolyhedron",
+        "inCylinder",
+        "inEllipsoid",
+        "inGtsSurface",
+        "inGtsSurface_py",
+        "inHalfSpace",
+        "inHyperboloid",
+        "inParallelepiped",
+        "inSpace",
+        "inSphere",
+        "linterpolation",
+        "log",
+        "minieigenHP",
+        "notInNotch",
+        "pack",
+        "plot",
+        "polyhedra_utils",
+        "post2d",
+        "potential_utils",
+        "qt",
+        "timing",
+        "utils",
+        "ymport"
+      ],
+      "tree": {
+        "direct_classes": [],
+        "children": {
+          "bf": {
+            "direct_classes": [],
+            "children": {}
+          },
+          "bodiesHandling": {
+            "direct_classes": [],
+            "children": {}
+          },
+          "export": {
+            "direct_classes": [
+              "VTKExporter",
+              "VTKWriter"
+            ],
+            "children": {}
+          },
+          "geom": {
+            "direct_classes": [],
+            "children": {}
+          },
+          "gridpfacet": {
+            "direct_classes": [],
+            "children": {}
+          },
+          "linterpolation": {
+            "direct_classes": [],
+            "children": {}
+          },
+          "log": {
+            "direct_classes": [],
+            "children": {}
+          },
+          "minieigenHP": {
+            "direct_classes": [
+              "AlignedBox2",
+              "AlignedBox3",
+              "Matrix3",
+              "Matrix6",
+              "MatrixX",
+              "Quaternion",
+              "Vector2",
+              "Vector2i",
+              "Vector3",
+              "Vector3i",
+              "Vector4",
+              "Vector6",
+              "Vector6i",
+              "VectorX"
+            ],
+            "children": {}
+          },
+          "pack": {
+            "direct_classes": [
+              "Predicate",
+              "PredicateBoolean",
+              "PredicateDifference",
+              "PredicateIntersection",
+              "PredicateSymmetricDifference",
+              "PredicateUnion",
+              "SpherePack",
+              "SpherePackIterator",
+              "inAlignedBox",
+              "inConvexPolyhedron",
+              "inCylinder",
+              "inEllipsoid",
+              "inGtsSurface",
+              "inGtsSurface_py",
+              "inHalfSpace",
+              "inHyperboloid",
+              "inParallelepiped",
+              "inSpace",
+              "inSphere",
+              "notInNotch"
+            ],
+            "children": {}
+          },
+          "plot": {
+            "direct_classes": [
+              "LineRef"
+            ],
+            "children": {}
+          },
+          "polyhedra_utils": {
+            "direct_classes": [],
+            "children": {}
+          },
+          "post2d": {
+            "direct_classes": [
+              "AxisFlatten",
+              "CylinderFlatten",
+              "Flatten",
+              "HelixFlatten"
+            ],
+            "children": {}
+          },
+          "potential_utils": {
+            "direct_classes": [],
+            "children": {}
+          },
+          "qt": {
+            "direct_classes": [
+              "GLViewer"
+            ],
+            "children": {}
+          },
+          "timing": {
+            "direct_classes": [],
+            "children": {}
+          },
+          "utils": {
+            "direct_classes": [
+              "TableParamReader",
+              "YadeColorStyle",
+              "clumpTemplate"
+            ],
+            "children": {}
+          },
+          "ymport": {
+            "direct_classes": [],
             "children": {}
           }
         }

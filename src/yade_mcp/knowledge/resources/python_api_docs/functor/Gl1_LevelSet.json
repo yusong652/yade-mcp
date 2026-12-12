@@ -2,7 +2,7 @@
   "name": "Gl1_LevelSet",
   "category": "engines",
   "parent": "GlShapeFunctor",
-  "description": "Renders LevelSet object .. ystaticattr:: Gl1_LevelSet.recompute(=false) Whether to recompute the triangulation every time it is rendered. .. ystaticattr:: Gl1_LevelSet.wire(=false) Only show wireframe. .. ystaticattr:: Gl1_LevelSet.surfNodes(=false) Render surface nodes<LevelSet.surfNodes>. .. ystaticattr:: Gl1_LevelSet.surface(=true) Render particle surface as a zero contour of the distance field<LevelSet.distField> using the Marching Cubes algorithm.",
+  "description": "Renders LevelSet object",
   "attributes": [
     {
       "name": "recompute",

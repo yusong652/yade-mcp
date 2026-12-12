@@ -1,0 +1,52 @@
+{
+  "name": "qt",
+  "category": "module",
+  "kind": "module",
+  "module": "yade.qt",
+  "description": "The Qt interface: 3d views (View, views, center), the OpenGL renderer and the controller, generator and inspector windows. Importable in a desktop session only, not with yade -n.",
+  "functions": [
+    {
+      "name": "Controller",
+      "signature": "qt.Controller()",
+      "description": ""
+    },
+    {
+      "name": "Generator",
+      "signature": "qt.Generator()",
+      "description": ""
+    },
+    {
+      "name": "Inspector",
+      "signature": "qt.Inspector()",
+      "description": ""
+    },
+    {
+      "name": "Renderer",
+      "signature": "qt.Renderer()",
+      "description": "Return the active OpenGLRenderer object."
+    },
+    {
+      "name": "View",
+      "signature": "qt.View([  (float)timeout=5.0])",
+      "description": "Create a new 3d view."
+    },
+    {
+      "name": "center",
+      "signature": "qt.center([  (float)suggestedRadius=-1.0 [, (Vector3)gridOrigin=Vector3(0,0,0) [, (Vector3)suggestedCenter=Vector3(0,0,0) [, (int)gridDecimalPlaces=4]]]])",
+      "description": "Center all views.\n\n:param suggestedRadius: optional parameter, if provided and positive then it will be used instead of automatic radius detection. This parameter affects the (1) size of grid being drawn (2) the Z-clipping distance in OpenGL, it means that if clipping is too large and some of your scene is not being drawn but is \"cut\" or \"sliced\" then this parameter needs to be bigger.\n:param gridOrigin: optional parameter, if provided it will be used as the origin for drawing the grid. Meaning the intersection of all three grids will not be at 0,0,0; but at the provided coordinate rounded to the nearest gridStep.\n:param suggestedCenter: optional parameter, if provided other than (0,0,0) then it will be used instead of automatic calculation of scene center using bounding boxes. This parameter affects the drawn rotation-center. If you try to rotate the view, and the rotation is around some strange point, then this parameter needs to be changed.\n:param gridDecimalPlaces: default value=4, determines the number of decimal places to be shown on grid labels using stringstream (extra zeros are not shown).\n\nNote: You can get the current values of all these four arguments by invoking command: yade.qt.centerValues()"
+    },
+    {
+      "name": "centerValues",
+      "signature": "qt.centerValues()",
+      "description": ":return: a dictionary with all parameters currently used by yade.qt.center(…), see yade.qt.center or type yade.qt.center? for details. Returns zeros if view is closed."
+    },
+    {
+      "name": "views",
+      "signature": "qt.views()",
+      "description": ":return: a list of all open yade.qt.GLViewer objects\n\nIf one needs to exactly copy camera position and settings between two different yade sessions, the following commands can be used:\n\nv=yade.qt.views()[0]                           ## to obtain a handle of currently opened view.\nv.lookAt, v.viewDir, v.eyePosition, v.upVector ## to print the current camera parameters of the view.\n\n## Then copy the output of this command into the second yade session to reposition the camera.\nv.lookAt, v.viewDir, v.eyePosition, v.upVector = (Vector3(-0.5,1.6,0.47),Vector3(-0.5,0.6,0.4),Vector3(0.015,0.98,-0.012),Vector3(0.84,0.46,0.27))\n## Since these parameters depend on each other it might be necessary to execute this command twice.\n\nAlso one can call yade.qt.centerValues() to obtain current settings of axis and scene radius (if defaults are not used) and apply them via call to yade.qt.center in the second yade session.\n\nThis cumbersome method above may be improved in the future."
+    }
+  ],
+  "classes": [
+    "GLViewer"
+  ]
+}

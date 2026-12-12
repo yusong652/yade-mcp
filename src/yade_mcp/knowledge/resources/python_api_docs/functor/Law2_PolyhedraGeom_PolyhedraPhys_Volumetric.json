@@ -51,7 +51,7 @@
       "name": "plasticDissipation",
       "args": [],
       "returns": "float",
-      "description": "Total energy dissipated in plastic slips at all FrictPhys contacts. Computed only if Law2_PolyhedraGeom_PolyhedraPhys_Volumetric::traceEnergy is true."
+      "description": "Total energy dissipated in plastic slips at all FrictPhys contacts. Computed only if Law2_PolyhedraGeom_PolyhedraPhys_Volumetric.traceEnergy is true."
     },
     {
       "name": "initPlasticDissipation",
