@@ -50,7 +50,7 @@
       "name": "matFrictionDeg",
       "type": "float",
       "default": "37",
-      "description": "value of FrictMat.frictionAngle within the packing and for the two horizontal boundaries (friction is zero along other boundaries) [$^ circ$] (the necessary conversion in [$rad$] is done automatically)"
+      "description": "value of FrictMat.frictionAngle within the packing and for the two horizontal boundaries (friction is zero along other boundaries) [$^\\circ$] (the necessary conversion in [$rad$] is done automatically)"
     },
     {
       "name": "gravApplied",
@@ -68,7 +68,7 @@
       "name": "timeStepUpdateInterval",
       "type": "int",
       "default": "50",
-      "description": "value of timeStepUpdateInterval for the TimeStepper used here"
+      "description": "value of TimeStepper.timeStepUpdateInterval for the TimeStepper used here"
     }
   ],
   "methods": [

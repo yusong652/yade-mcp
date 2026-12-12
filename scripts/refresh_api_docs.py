@@ -9,11 +9,13 @@ Strategy:
 - Extract each attribute from the class MRO's property descriptors, parse
   the boost.python docstring for :ydefault:/:yattrtype:/:yattrflags:, fall
   back to live values for type/default.
-- Merge into the existing JSON file (by class name): preserve curated
-  class description and per-attr descriptions where they still apply;
-  drop stale attrs; add missing ones; refresh types/defaults from runtime.
-- Classes that can't be default-constructed are skipped (their JSONs
-  remain untouched; see drift todo §Next Steps 8 for the follow-up).
+- Write the result over the existing JSON file (by class name). The
+  runtime is authoritative: descriptions, attributes, types and defaults
+  are what this build says. Two things survive a refresh: descriptions
+  listed in _HAND_WRITTEN, and fields added by hand beside a description
+  (search_keywords, examples, ...). Editing a description in a JSON does
+  not last; put it in _HAND_WRITTEN.
+- A class this build does not have keeps its JSON untouched.
 - A wrapper class this build has and the docs do not gets a new JSON and
   its place in index.json's tree, from its MRO.
 - Separately, document the Python modules (yade.utils, yade.pack, ...):
@@ -58,13 +60,14 @@ DOC_ROOT = os.environ.get("YADE_MCP_DOCS_ROOT", "/docs_output")
 _FLAG = re.compile(r":yattrflags:`(\d+)`")
 _TYPE = re.compile(r":yattrtype:`([^`]*)`")
 _DEFAULT = re.compile(r":ydefault:`([^`]*)`")
-_YREF = re.compile(r":yref:`([^<`]*)(?:<[^`]*>)?`")
+_YREF = re.compile(r":yref:`([^<`]*)(?:<[^>`]*>)?([^`\s]*)`")  # label, <target>, stray text ("=True")
 _YUPDATE = re.compile(r"\|yupdate\|")
 _STRIP_MARKERS = re.compile(r"\s*:y(?:default|attrtype|attrflags):`[^`]*`")
 # Broader rST cleanup (after the YADE-specific markers have been handled).
 _RST_REF = re.compile(r":ref:`([^<`]*)(?:<[^`]*>)?`")
 _RST_DOC = re.compile(r":doc:`([^<`]*)(?:<[^`]*>)?`")
-_RST_CITATION = re.compile(r"\[([A-Z][a-zA-Z]+\d{4}[a-z]?)\]_")
+_RST_CITATION = re.compile(r"\[([A-Za-z][a-zA-Z]+\d{4}[a-z]?)\]_")
+_YDEPRECATED = re.compile(r"\|ydeprecated\|\s*")
 _RST_INLINE_LITERAL = re.compile(r"``([^`]+)``")
 _RST_DOUBLE_UNDER = re.compile(r"([A-Za-z_][A-Za-z0-9_]*)__")  # rST target suffix
 _RST_ROLE = re.compile(r":[a-z]+:`([^<`]*)(?:<[^`]*>)?`")  # :ysrc:`path`, :obj:`x<y>` ...
@@ -190,9 +193,11 @@ def _clean_desc(doc):
     if not doc:
         return ""
     s = _STRIP_MARKERS.sub("", doc)
-    # YADE-specific cross-refs: :yref:`name<qualified::name>` → last segment
-    s = _YREF.sub(lambda m: m.group(1).split("::")[-1], s)
+    # YADE cross-refs read as their label, the class kept:
+    # :yref:`Body::state` → Body.state, :yref:`radius<Sphere.radius>` → radius
+    s = _YREF.sub(lambda m: m.group(1).strip().replace("::", ".") + m.group(2), s)
     s = _YUPDATE.sub("(auto-updated)", s)
+    s = _YDEPRECATED.sub("Deprecated: ", s)
     # Generic rST: :ref:`label<target>` / :doc:`label<target>` → label
     s = _RST_REF.sub(lambda m: m.group(1) or "", s)
     s = _RST_DOC.sub(lambda m: m.group(1) or "", s)
@@ -202,8 +207,10 @@ def _clean_desc(doc):
     s = _RST_INLINE_LITERAL.sub(lambda m: m.group(1), s)
     # [Foo2005]_ citation → (Foo 2005) so the reference still carries meaning.
     s = _RST_CITATION.sub(lambda m: f"({m.group(1)})", s)
-    # Literal-escape artefacts like "O.timingEnabled\ ==\ True"
-    s = re.sub(r"\s*\\\s*", " ", s)
+    # rST escaped spaces, as in "O.timingEnabled\ ==\ True". A backslash that
+    # starts a LaTeX command ($\rho$, \frac{..}) is part of the formula.
+    s = re.sub(r"\s*\\(?:\s+|$)", " ", s)
+    s = re.sub(r"\\([*_`])", r"\1", s)  # \*\*kw → **kw
     return " ".join(s.split()).strip()
 
 
@@ -225,53 +232,99 @@ def _clean_class_desc(doc):
 
 
 _OWN_LINE = re.compile(r"^(?:[*-] |#\. |\d+\. |>>> |\.\.\. |:\w+[^:]*: )")
-_DIRECTIVE = re.compile(r"^\.\. [\w-]+::.*$")
+_DIRECTIVE = re.compile(r"^\.\. ?([\w-]+)::\s*(.*)$")
+_TARGET = re.compile(r"^\.\. _[^:]+:\s*$")  # ".. _label:"
+_OPTION = re.compile(r"^:[\w-]+:(?:\s.*)?$")  # ":width: 9cm" right under a directive
+_ADMONITIONS = {"note", "warning", "attention", "caution", "danger", "error", "hint", "important", "tip", "seealso"}
+_LITERAL_DIRECTIVES = {"code-block", "code", "sourcecode", "ipython", "parsed-literal"}
 
 
 def _clean_text(doc):
-    """Clean a docstring but keep its shape: paragraphs, list items, doctest
-    lines and ``:param x:`` fields each stay on a line of their own (a
-    wrapped sentence is still joined)."""
+    """Clean a docstring but keep its shape.
+
+    Paragraphs, list items, doctest lines and ``:param x:`` fields each stay
+    on a line of their own (a wrapped sentence is still joined). Code and
+    formula blocks keep their lines and indentation. A directive gives up
+    its marker, not its text: ``.. note:: x`` reads "Note: x", ``.. math:: f``
+    leaves the formula, ``.. code-block:: python`` leaves the code. Figures
+    and link targets, which only a rendered page can use, are dropped.
+    """
     if not doc:
         return ""
-    paragraphs = []
-    for block in re.split(r"\n\s*\n", doc):
-        lines = []
-        for raw in block.splitlines():
-            line = raw.strip()
-            if not line or _DIRECTIVE.match(line):
-                continue  # ".. code-block:: python" and the like: keep the body, drop the marker
-            line = _clean_desc(line)
-            if not line:
+    paragraphs, lines = [], []
+    literal_base = literal_indent = None  # indent of the line opening a literal block / of the block itself
+    under_directive = False  # option lines may follow
+    start_line = False  # the next text line does not continue the previous one
+    text_indent = None  # indent of the previous text line of this paragraph
+
+    raws = inspect.cleandoc(doc.expandtabs(4)).splitlines()
+    indents = [len(raw) - len(raw.lstrip()) for raw in raws]
+    for number, raw in enumerate(raws):
+        text = raw.strip()
+        indent = indents[number]
+        if not text:
+            if lines:
+                paragraphs.append("\n".join(lines))
+                lines = []
+            under_directive = False
+            text_indent = None
+            continue
+        if literal_base is not None:
+            if indent > literal_base:
+                if under_directive and _OPTION.match(text):
+                    continue
+                under_directive = False
+                if literal_indent is None:  # the least indented line of the block, so a drawing keeps its shape
+                    block = []
+                    for later in range(number, len(raws)):
+                        if raws[later].strip():
+                            if indents[later] <= literal_base:
+                                break
+                            block.append(indents[later])
+                    literal_indent = min(block)
+                lines.append(" " * (indent - literal_indent) + text)
                 continue
-            if lines and not _OWN_LINE.match(line):
-                lines[-1] += " " + line
-            else:
-                lines.append(line)
-        if lines:
-            paragraphs.append("\n".join(lines))
+            literal_base = literal_indent = None
+            start_line = True
+        if _TARGET.match(text):
+            continue
+        directive = _DIRECTIVE.match(text)
+        if directive:
+            kind, inline = directive.group(1), directive.group(2).strip()
+            under_directive = True
+            if kind in _LITERAL_DIRECTIVES or (kind == "math" and not inline):
+                literal_base = indent
+            elif kind == "math":
+                lines.append(inline)
+                start_line = True
+            elif kind in _ADMONITIONS:
+                lines.append((kind.capitalize() + ": " + _clean_desc(inline)).strip())
+                start_line = False
+            elif kind == "admonition":
+                lines.append(_clean_desc(inline).rstrip(":") + ":")
+                start_line = False
+            continue
+        if under_directive and _OPTION.match(text):
+            continue
+        under_directive = False
+        if text.endswith("::"):  # "like this::" opens a literal block
+            literal_base = indent
+            text = text[:-1] if len(text) > 2 else ""
+        line = _clean_desc(text)
+        if not line:
+            continue
+        # A line indented less than the one before it starts something new:
+        # the next term of a definition list ("spheres\n\tSaves positions...").
+        dedented = text_indent is not None and indent < text_indent
+        if lines and not start_line and not dedented and not _OWN_LINE.match(line):
+            lines[-1] += " " + line
+        else:
+            lines.append(line)
+        start_line = False
+        text_indent = indent
+    if lines:
+        paragraphs.append("\n".join(lines))
     return "\n\n".join(paragraphs)
-
-
-def _squeeze(text):
-    return "".join(text.split())
-
-
-def _supersedes(prior, runtime):
-    """Whether the runtime class description should replace the stored one.
-
-    True when the stored text is empty or opens like the docstring: then it
-    came from the docstring, as an earlier scrape cleaned it or cut it short
-    (one kept ~300 characters and "..."). A text that opens differently was
-    written by hand and stays.
-    """
-    if not prior:
-        return True
-    old, new = _squeeze(_clean_class_desc(prior)), _squeeze(runtime)
-    if not new:
-        return False
-    opening = min(len(old), 40)
-    return old[:opening] == new[:opening]
 
 
 def _clean_default(raw):
@@ -295,6 +348,10 @@ _SCRAPE_DEPENDENT_ATTRS = {
     ("Omega", "realtime"),
     ("Omega", "engines"),
     ("MPIBodyContainer", "subdomainRank"),
+    # Not initialised by C++: zero on most runs, garbage on some.
+    ("CpmPhys", "sigmaN"),
+    ("MortarPhys", "sigmaN"),
+    ("MortarPhys", "sigmaT"),
 }
 
 
@@ -391,7 +448,7 @@ def _parse_method_doc(raw):
     elif tail.startswith(":"):
         tail = tail[1:]
 
-    desc = _clean_desc(tail)
+    desc = _clean_text(tail)
 
     args = []
     for am in _METHOD_ARG.finditer(args_raw):
@@ -514,7 +571,7 @@ def _extract_attr_from_descriptor(name, klass, descr, cls, dict_defaults, inst):
         "name": name,
         "type": py_type,
         "default": default,
-        "description": _clean_desc(raw),
+        "description": _clean_text(raw),
     }
     if is_readonly:
         attr["read_only"] = True
@@ -616,64 +673,62 @@ def build_path_index(root):
     return index
 
 
-def _merge_list(runtime_items, existing_items, preserve_keys):
-    """Merge a list of dicts keyed by name, runtime-authoritative.
+# Descriptions written by hand, for the few classes whose docstring says
+# too little to an agent. Everything else in the tree is what YADE's own
+# docstrings say, as this script cleans them: a refresh rewrites it, so a
+# hand-written text has to be listed here to survive. Keys are a class name,
+# or (class name, attribute or method name).
+_HAND_WRITTEN = {
+    "Body": "A simulation body with shape, material, state, and bound.",
+    "BodyContainer": "Container for all bodies, accessed as O.bodies.",
+    "NewtonIntegrator": (
+        "Integrate acceleration to velocity and velocity to position using Newton's second law. "
+        "Handles both translational and rotational motion. Most common integrator in YADE simulations."
+    ),
+    ("NewtonIntegrator", "damping"): (
+        "Non-viscous damping coefficient (0-1). Applies numerical damping to accelerations to help reach "
+        "quasi-static equilibrium faster. 0 = no damping, typically 0.2-0.4."
+    ),
+    ("NewtonIntegrator", "gravity"): (
+        "Gravitational acceleration applied to all dynamic bodies. Example: (0, 0, -9.81) for Earth gravity."
+    ),
+    ("NewtonIntegrator", "exactAsphericalRot"): (
+        "Use exact aspherical body rotation integration. More accurate for non-spherical bodies (clumps)."
+    ),
+    "Omega": "Central simulation controller, accessed as O. Manages scene, bodies, engines, and simulation lifecycle.",
+    "State": "Dynamic state of a body: position, velocity, mass, inertia.",
+}
 
-    For each runtime item, carry the curated description across if the
-    existing entry had one. `preserve_keys` are extra fields to copy from
-    the prior entry when they aren't clobbered by the runtime entry.
-    Curated descriptions get run through _clean_desc so that any rST
-    artefacts (:ref:/[Foo2005]_/``literal``) that outlived the previous
-    scraper's cleaner finally get normalised.
+# Fields added by hand beside a description; a refresh carries them over.
+_KEPT_KEYS = ("examples", "see_also", "units", "notes", "search_keywords")
 
-    A prior description that is only the beginning of the runtime one is
-    not curated: it is what an earlier scraper kept after cutting at the
-    first :yref: (or at a length cap), so the runtime text replaces it.
-    """
+
+def _merge_list(owner, runtime_items, existing_items):
+    """The runtime list of attributes, methods or functions of ``owner``,
+    with the hand-written descriptions and the hand-added fields."""
     existing_by_name = {item.get("name"): item for item in existing_items or []}
     merged = []
     for rt in runtime_items:
         entry = dict(rt)
-        prior = existing_by_name.get(rt.get("name"))
-        if prior:
-            prior_desc = prior.get("description") or ""
-            runtime_desc = entry.get("description") or ""
-            prior_clean = _clean_desc(prior_desc)
-            old, new = _squeeze(prior_clean), _squeeze(runtime_desc)
-            # Same text (perhaps laid out differently) or its beginning: not curated.
-            from_runtime = new.startswith(old)
-            if prior_desc and not from_runtime and len(prior_desc) >= len(runtime_desc) // 2:
-                entry["description"] = prior_clean
-            for k, v in prior.items():
-                if k in preserve_keys and k not in entry:
-                    entry[k] = v
+        if (owner, rt.get("name")) in _HAND_WRITTEN:
+            entry["description"] = _HAND_WRITTEN[(owner, rt.get("name"))]
+        for k, v in (existing_by_name.get(rt.get("name")) or {}).items():
+            if k in _KEPT_KEYS and k not in entry:
+                entry[k] = v
         merged.append(entry)
     return merged
 
 
 def merge(cls_name, runtime_desc, runtime_attrs, runtime_methods, existing):
-    """Return a refreshed JSON doc dict."""
+    """Return a refreshed JSON doc dict: what the runtime says, on top of
+    the fields of the existing doc that the runtime does not provide."""
     out = dict(existing)
     out["name"] = cls_name
-
-    if _supersedes(out.get("description") or "", runtime_desc):
-        out["description"] = runtime_desc
-
-    out["attributes"] = _merge_list(
-        runtime_attrs,
-        existing.get("attributes", []),
-        preserve_keys=("examples", "see_also", "units", "notes", "search_keywords"),
-    )
-
-    # Only rewrite methods if we actually extracted some — otherwise
-    # keep whatever curated list was there.
+    out["description"] = _HAND_WRITTEN.get(cls_name, runtime_desc)
+    out["attributes"] = _merge_list(cls_name, runtime_attrs, existing.get("attributes", []))
+    # Only rewrite methods if we actually extracted some.
     if runtime_methods:
-        out["methods"] = _merge_list(
-            runtime_methods,
-            existing.get("methods", []),
-            preserve_keys=("examples", "see_also", "notes", "search_keywords"),
-        )
-
+        out["methods"] = _merge_list(cls_name, runtime_methods, existing.get("methods", []))
     return out
 
 
@@ -726,6 +781,12 @@ MATH_TYPES = (
 # Used instead of the module's own docstring (which, for the math module,
 # is about import compatibility rather than the types).
 _MODULE_DESCRIPTIONS = {
+    "utils": (
+        "YADE utility functions (yade.utils): body creation (sphere, box, facet, wall, polyhedron, tetra, "
+        "levelSetBody), packing measurement (porosity, psd, fabricTensor, getStress, unbalancedForce, "
+        "kineticEnergy), timestep estimation (PWaveTimeStep, RayleighWaveTimeStep), body manipulation, "
+        "coordinate transforms, and simulation helpers."
+    ),
     MATH_MODULE: (
         "Vector, matrix and quaternion types (Vector3, Matrix3, Quaternion, ...). "
         "They are available without import in a YADE session."
@@ -856,8 +917,8 @@ def _read_json(path, default):
 def refresh_module(modname, doc_root=None):
     """Write module/<modname>.json and one JSON per class the module defines.
 
-    Curated function descriptions and search keywords survive through the
-    same merge as the class refresh. Returns (function count, class names).
+    Search keywords added by hand survive through the same merge as the
+    class refresh. Returns (function count, class names).
     """
     root = os.path.join(doc_root or DOC_ROOT, "module")
     path = os.path.join(root, modname + ".json")
@@ -868,13 +929,8 @@ def refresh_module(modname, doc_root=None):
     runtime_desc = _MODULE_DESCRIPTIONS.get(modname) or _clean_class_desc(
         importlib.import_module("yade." + modname).__doc__
     )
-    if modname in _MODULE_DESCRIPTIONS or _supersedes(doc.get("description") or "", runtime_desc):
-        doc["description"] = runtime_desc
-    doc["functions"] = _merge_list(
-        functions,
-        doc.get("functions", []),
-        preserve_keys=("examples", "see_also", "notes", "search_keywords"),
-    )
+    doc["description"] = runtime_desc
+    doc["functions"] = _merge_list(modname, functions, doc.get("functions", []))
 
     class_names = []
     for name, cls in module_classes(modname):
@@ -1096,37 +1152,6 @@ def extract_in_fork(cls, timeout_sec=10):
 # --- driver -------------------------------------------------------------
 
 
-def _clean_doc_inplace(doc):
-    """Normalise an existing JSON doc in place.
-
-    Used for orphan classes (documented but not present in this YADE build)
-    so their descriptions still get the rST polish and any garbage-memory
-    defaults get replaced with type-appropriate empty values even though
-    we can't regenerate their attribute list from runtime.
-    """
-    changed = False
-    if doc.get("description"):
-        new = _clean_desc(doc["description"])
-        if new != doc["description"]:
-            doc["description"] = new
-            changed = True
-    for key in ("attributes", "methods"):
-        for item in doc.get(key, []) or []:
-            desc = item.get("description")
-            if desc:
-                new = _clean_desc(desc)
-                if new != desc:
-                    item["description"] = new
-                    changed = True
-            if key == "attributes":
-                dflt = item.get("default", "")
-                if dflt and _looks_like_uninitialised(dflt):
-                    normalised = _normalise_default("", item.get("type", ""))
-                    item["default"] = normalised
-                    changed = True
-    return changed
-
-
 def main(modules=None, classes=True):
     """Refresh the docs tree. ``modules`` limits the module pass (default:
     every module that imports); ``classes=False`` skips the wrapper classes,
@@ -1199,25 +1224,9 @@ def main(modules=None, classes=True):
             errored += 1
             sys.stdout.write(f"  ERROR merge {name}:\n{traceback.format_exc()}")
 
-    # Orphan sweep: JSON docs for classes that don't exist in this build
-    # (e.g. LevelSet / Foam / MPI / Subdomain features compiled out). We
-    # can't refresh their attr list without a runtime class, but we can
-    # at least run the description cleaner so rST artefacts don't linger.
-    orphan_cleaned = 0
-    for cls_name, path in index.items():
-        if cls_name in seen_in_runtime:
-            continue
-        try:
-            with open(path) as fh:
-                doc = json.load(fh)
-        except Exception:
-            continue
-        if _clean_doc_inplace(doc):
-            tmp = path + ".tmp"
-            with open(tmp, "w") as fh:
-                json.dump(doc, fh, indent=2)
-            os.replace(tmp, path)
-            orphan_cleaned += 1
+    # Docs of classes this build does not have (a feature compiled out) stay
+    # as the build that has them wrote them.
+    orphans = sorted(set(index) - seen_in_runtime)
 
     # Functions and classes of the Python modules live outside the walk above.
     _refresh_modules(modules)
@@ -1225,7 +1234,7 @@ def main(modules=None, classes=True):
 
     sys.stdout.write(
         f"\nrefreshed:                 {refreshed}\n"
-        f"orphan descriptions cleaned:{orphan_cleaned}\n"
+        f"not in this build, kept:   {len(orphans)} {' '.join(orphans[:20])}\n"
         f"new classes added:         {skipped_no_json}\n"
         f"skipped (both forks died): {skipped_crashed}\n"
         f"errored:                   {errored}\n"

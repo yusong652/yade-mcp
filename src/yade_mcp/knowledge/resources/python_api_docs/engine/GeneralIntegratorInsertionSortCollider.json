@@ -50,7 +50,7 @@
       "name": "verletDist",
       "type": "float",
       "default": "((void)\"Automatically initialized\",-.5)",
-      "description": "Length by which to enlarge particle bounds, to avoid running collider at every step. Stride disabled if zero. Negative value will trigger automatic computation, so that the real value will be *verletDist* \u00d7 minimum spherical particle radius; if there are no spherical particles, it will be disabled. The actual length added to one bound can be only a fraction of verletDist when targetInterv is > 0.",
+      "description": "Length by which to enlarge particle bounds, to avoid running collider at every step. Stride disabled if zero. Negative value will trigger automatic computation, so that the real value will be *verletDist* \u00d7 minimum spherical particle radius; if there are no spherical particles, it will be disabled. The actual length added to one bound can be only a fraction of verletDist when InsertionSortCollider.targetInterv is > 0.",
       "inherited_from": "InsertionSortCollider"
     },
     {
@@ -197,7 +197,7 @@
       "name": "dumpBounds",
       "args": [],
       "returns": "tuple",
-      "description": "Return representation of the internal sort data. The format is ([...],[...],[...]) for 3 axes, where each ... is a list of entries (bounds). The entry is a tuple with the fllowing items: * coordinate (float) * body id (int), but negated for negative bounds * period numer (int), if the collider is in the periodic regime.",
+      "description": "Return representation of the internal sort data. The format is ([...],[...],[...]) for 3 axes, where each ... is a list of entries (bounds). The entry is a tuple with the fllowing items:\n\n* coordinate (float)\n* body id (int), but negated for negative bounds\n* period numer (int), if the collider is in the periodic regime.",
       "inherited_from": "InsertionSortCollider"
     },
     {

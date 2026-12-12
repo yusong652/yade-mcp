@@ -2,13 +2,13 @@
   "name": "Law2_ScGeom_ImplicitLubricationPhys",
   "category": "interactions",
   "parent": "Law2_ScGeom_VirtualLubricationPhys",
-  "description": "Material law for lubrication and contact between two spheres, solved using implicit method. The full description of this contact law is available in (Chevremont2020) . Several resolution methods are available. Iterative exact, solving the 2nd order polynomia. Other resolutions methods are numerical (Newton-Rafson and Dichotomy) with a variable change $ delta= log(u)$, solved in dimentionless coordinates.",
+  "description": "Material law for lubrication and contact between two spheres, solved using implicit method. The full description of this contact law is available in (Chevremont2020) . Several resolution methods are available. Iterative exact, solving the 2nd order polynomia. Other resolutions methods are numerical (Newton-Rafson and Dichotomy) with a variable change $\\delta=\\log(u)$, solved in dimentionless coordinates.",
   "attributes": [
     {
       "name": "maxSubSteps",
       "type": "int",
       "default": "4",
-      "description": "max recursion depth of adaptative timestepping in the theta-method, the minimal time interval is thus dt$/2^{depth}$. If still not converged the integrator will switch to backward Euler."
+      "description": "max recursion depth of adaptative timestepping in the theta-method, the minimal time interval is thus Omega.dt$/2^{depth}$. If still not converged the integrator will switch to backward Euler."
     },
     {
       "name": "theta",

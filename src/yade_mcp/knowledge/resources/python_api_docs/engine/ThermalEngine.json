@@ -56,7 +56,7 @@
       "name": "bndCondIsTemperature",
       "type": "list[bool]",
       "default": "vector<bool>(6,false)",
-      "description": "defines the type of boundary condition for each side of particle packing. True if temperature is imposed, False for no heat-flux. Indices can be retrieved with xmin and friends."
+      "description": "defines the type of boundary condition for each side of particle packing. True if temperature is imposed, False for no heat-flux. Indices can be retrieved with FlowEngine.xmin and friends."
     },
     {
       "name": "thermalBndCondValue",
@@ -206,7 +206,7 @@
       "name": "tempDependentFluidBeta",
       "type": "bool",
       "default": "false",
-      "description": "If true, fluid volumetric thermal expansion coefficient, fluidBeta, is temperature dependent (linear model between 20-70 degC)"
+      "description": "If true, fluid volumetric thermal expansion coefficient, ThermalEngine.fluidBeta, is temperature dependent (linear model between 20-70 degC)"
     },
     {
       "name": "minimumFluidCondDist",

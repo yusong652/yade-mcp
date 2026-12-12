@@ -13,7 +13,7 @@
         }
       ],
       "returns": "int",
-      "description": "append( (BodyContainer)arg1, (Body)arg2) -> int : Append one Body instance, return its id. append( (BodyContainer)arg1, (object)arg2) -> object : Append list of Body instance, return list of"
+      "description": "Append one Body instance, return its id.\n\nappend( (BodyContainer)arg1, (object)arg2) -> object : Append list of Body instance, return list of ids"
     },
     {
       "name": "appendClumped",
@@ -45,7 +45,7 @@
         }
       ],
       "returns": "int",
-      "description": "Clump given bodies together (creating a rigid aggregate); returns clumpId. A precise definition of clump masses and inertia when clump members overlap requires *discretization*>0 and is achieved in this case by integration/summation over mass points using a regular grid of cells (grid cells length is defined as $L_{min}/discretization$, where $L_{min}$ is the minimum length of an Axis-Aligned Bounding Box. If *discretization*<=0 sum of inertias from members is simply used, which is faster but accurate only for non-overlapping members)."
+      "description": "Clump given bodies together (creating a rigid aggregate); returns clumpId. A precise definition of clump masses and inertia when clump members overlap requires spherical members together with *discretization*>0 and is achieved in this case by integration/summation over mass points using a regular grid of cells (grid cells length is defined as $L_{min}/discretization$, where $L_{min}$ is the minimum length of an Axis-Aligned Bounding Box. If *discretization*<=0 sum of inertias from members is simply used, which is faster but accurate only for non-overlapping members)."
     },
     {
       "name": "updateClumpProperties",
@@ -107,7 +107,7 @@
         }
       ],
       "returns": "None",
-      "description": "Add body b (or a list of bodies) to an existing clump c. c must be clump and b may not be a clump member of c. Clump masses and inertia are adapted automatically (for details see clump()). See examples/clumps/addToClump-example.py for an example script. .. note:: If b is a clump itself, then all members will be added to c and b will be deleted. If b is a clump member of clump d, then all members from d will be added to c and d will be deleted. If you need to add just clump member b, release this member from d first."
+      "description": "Add body b (or a list of bodies) to an existing clump c. c must be clump and b may not be a clump member of c. Clump masses and inertia are adapted automatically (for details see clump()).\n\nSee examples/clumps/addToClump-example.py for an example script.\n\nNote: If b is a clump itself, then all members will be added to c and b will be deleted. If b is a clump member of clump d, then all members from d will be added to c and d will be deleted. If you need to add just clump member b, release this member from d first."
     },
     {
       "name": "releaseFromClump",
@@ -127,7 +127,7 @@
         }
       ],
       "returns": "None",
-      "description": "Release body b from clump c. b must be a clump member of c. Clump masses and inertia are adapted automatically (for details see clump()). See examples/clumps/releaseFromClump-example.py for an example script. .. note:: If c contains only 2 members b will not be released and a warning will appear. In this case clump c should be erased."
+      "description": "Release body b from clump c. b must be a clump member of c. Clump masses and inertia are adapted automatically (for details see clump()).\n\nSee examples/clumps/releaseFromClump-example.py for an example script.\n\nNote: If c contains only 2 members b will not be released and a warning will appear. In this case clump c should be erased."
     },
     {
       "name": "replaceByClumps",
@@ -147,7 +147,7 @@
         }
       ],
       "returns": "list",
-      "description": "Replace spheres by clumps using a list of clump templates and a list of amounts; returns a list of tuples: [(clumpId1,[memberId1,memberId2,...]),(clumpId2,[memberId1,memberId2,...]),...]. A new clump will have the same volume as the sphere, that was replaced. Clump masses and inertia are adapted automatically (for details see clump()). *O.bodies.replaceByClumps( [utils.clumpTemplate([1,1],[.5,.5])] , [.9] ) #will replace 90 % of all standalone spheres by 'dyads'* See examples/clumps/replaceByClumps-example.py for an example script."
+      "description": "Replace spheres by clumps using a list of clump templates and a list of amounts; returns a list of tuples: [(clumpId1,[memberId1,memberId2,...]),(clumpId2,[memberId1,memberId2,...]),...]. A new clump will have the same volume as the sphere, that was replaced. Clump masses and inertia are adapted automatically (for details see clump()).\n\n*O.bodies.replaceByClumps( [utils.clumpTemplate([1,1],[.5,.5])] , [.9] ) #will replace 90 % of all standalone spheres by 'dyads'*\n\nSee examples/clumps/replaceByClumps-example.py for an example script."
     },
     {
       "name": "getRoundness",
@@ -158,13 +158,13 @@
         }
       ],
       "returns": "float",
-      "description": "Returns roundness coefficient RC = R2/R1. R1 is the equivalent sphere radius of a clump. R2 is the minimum radius of a sphere, that imbeds the clump. If just spheres are present RC = 1. If clumps are present 0 < RC < 1. Bodies can be excluded from the calculation by giving a list of ids: *O.bodies.getRoundness([ids])*. See examples/clumps/replaceByClumps-example.py for an example script."
+      "description": "Returns roundness coefficient RC = R2/R1. R1 is the equivalent sphere radius of a clump. R2 is the minimum radius of a sphere, that imbeds the clump. If just spheres are present RC = 1. If clumps are present 0 < RC < 1. Bodies can be excluded from the calculation by giving a list of ids: *O.bodies.getRoundness([ids])*.\n\nSee examples/clumps/replaceByClumps-example.py for an example script."
     },
     {
       "name": "clear",
       "args": [],
       "returns": "None",
-      "description": "clear( (BodyContainer)arg1) -> None : Remove all bodies (interactions not checked)"
+      "description": "Remove all bodies (interactions not checked)"
     },
     {
       "name": "erase",
@@ -180,7 +180,7 @@
         }
       ],
       "returns": "bool",
-      "description": "erase( (BodyContainer)arg1, (int)arg2 [, (bool)eraseClumpMembers=0]) -> bool : Erase body with the given id; all interaction will be deleted by InteractionLoop in the next step. If a clump is era"
+      "description": "Erase body with the given id; all interaction will be deleted by InteractionLoop in the next step. If a clump is erased use *O.bodies.erase(clumpId,True)* to erase the clump AND its members."
     },
     {
       "name": "replace",
@@ -220,7 +220,7 @@
       "name": "useRedirection",
       "type": "auto",
       "default": "",
-      "description": "true if the scene uses up-to-date lists for boundedBodies and realBodies; turned true automatically 1/ after removal of bodies if enableRedirection=True , and 2/ in MPI execution. (auto-updated)",
+      "description": "true if the scene uses up-to-date lists for boundedBodies and realBodies; turned true automatically 1/ after removal of bodies if enableRedirection=True, and 2/ in MPI execution. (auto-updated)",
       "read_only": true
     },
     {

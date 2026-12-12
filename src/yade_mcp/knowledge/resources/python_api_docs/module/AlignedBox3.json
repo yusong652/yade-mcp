@@ -52,7 +52,7 @@
         }
       ],
       "returns": "None",
-      "description": "bool contains( (AlignedBox3)arg1, (AlignedBox3)arg2) -> bool"
+      "description": "bool\n\ncontains( (AlignedBox3)arg1, (AlignedBox3)arg2) -> bool"
     },
     {
       "name": "extend",
@@ -63,7 +63,7 @@
         }
       ],
       "returns": "None",
-      "description": "None extend( (AlignedBox3)arg1, (AlignedBox3)arg2) -> None"
+      "description": "None\n\nextend( (AlignedBox3)arg1, (AlignedBox3)arg2) -> None"
     },
     {
       "name": "clamp",

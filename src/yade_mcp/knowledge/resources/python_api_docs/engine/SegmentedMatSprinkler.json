@@ -57,7 +57,7 @@
       "name": "prevTime",
       "type": "float",
       "default": "0",
-      "description": "Virtual time of the last run. Compared to the virtLast, it is updated after the action of the engine.",
+      "description": "Virtual time of the last run. Compared to the PeriodicEngine.virtLast, it is updated after the action of the engine.",
       "read_only": true
     },
     {

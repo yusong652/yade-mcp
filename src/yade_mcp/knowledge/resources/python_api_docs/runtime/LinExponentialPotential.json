@@ -2,7 +2,7 @@
   "name": "LinExponentialPotential",
   "category": "engines",
   "parent": "CundallStrackPotential",
-  "description": "LinExponential Potential with only Cundall-and-Strack-like contact. The LinExponential potential formula is $F(u) = frac{k*(x_e-x_0)}{x_e}(u/a-x_0) exp left( frac{-(u/a)}{x_e-x_0} right)$. Where $k$ is the slope at the origin, $x_0$ is the position where the potential cross $0$ and $x_e$ is the position of the extremum.",
+  "description": "LinExponential Potential with only Cundall-and-Strack-like contact. The LinExponential potential formula is $F(u) = \\frac{k*(x_e-x_0)}{x_e}(u/a-x_0)\\exp\\left(\\frac{-(u/a)}{x_e-x_0}\\right)$. Where $k$ is the slope at the origin, $x_0$ is the position where the potential cross $0$ and $x_e$ is the position of the extremum.",
   "attributes": [
     {
       "name": "x0",

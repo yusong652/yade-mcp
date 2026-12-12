@@ -35,14 +35,14 @@
         }
       ],
       "returns": "bool",
-      "description": "if given point is inside the predicate or not. pred.containsPoint(pt,pad) is equivalent to directly calling predicate itself pred(pt,pad) containsPoint( (Predicate)arg1, (Vector3)arg2, (float)arg3) -> None",
+      "description": "if given point is inside the predicate or not. pred.containsPoint(pt,pad) is equivalent to directly calling predicate itself pred(pt,pad)\n\ncontainsPoint( (Predicate)arg1, (Vector3)arg2, (float)arg3) -> None",
       "inherited_from": "Predicate"
     },
     {
       "name": "aabb",
       "args": [],
       "returns": "tuple",
-      "description": "lower and upper corner of predicate's axis aligned bounding box aabb( (Predicate)arg1) -> None",
+      "description": "lower and upper corner of predicate's axis aligned bounding box\n\naabb( (Predicate)arg1) -> None",
       "inherited_from": "Predicate"
     },
     {

@@ -26,25 +26,25 @@
       "name": "kn",
       "type": "float",
       "default": "NaN",
-      "description": "Normal elastic stiffness. Attention, this parameter cannot be set if tc, en or es is defined!"
+      "description": "Normal elastic stiffness. Attention, this parameter cannot be set if tc, en or et is defined!"
     },
     {
       "name": "cn",
       "type": "float",
       "default": "NaN",
-      "description": "Normal viscous constant. Attention, this parameter cannot be set if tc, en or es is defined!"
+      "description": "Normal viscous constant. Attention, this parameter cannot be set if tc, en or et is defined!"
     },
     {
       "name": "ks",
       "type": "float",
       "default": "NaN",
-      "description": "Shear elastic stiffness. Attention, this parameter cannot be set if tc, en or es is defined!"
+      "description": "Shear elastic stiffness. Attention, this parameter cannot be set if tc, en or et is defined!"
     },
     {
       "name": "cs",
       "type": "float",
       "default": "NaN",
-      "description": "Shear viscous constant. Attention, this parameter cannot be set if tc, en or es is defined!"
+      "description": "Shear viscous constant. Attention, this parameter cannot be set if tc, en or et is defined!"
     },
     {
       "name": "mR",
@@ -133,7 +133,7 @@
       "name": "newAssocState",
       "args": [],
       "returns": "State",
-      "description": "Return new State instance, which is associated with this Material. Some materials have special requirement on state type and calling this function when the body is created will ensure that they match. (This is done automatically if you use utils.sphere, \u2026 functions from python).",
+      "description": "Return new State instance, which is associated with this Material. Some materials have special requirement on Body.state type and calling this function when the body is created will ensure that they match. (This is done automatically if you use utils.sphere, \u2026 functions from python).",
       "inherited_from": "Material"
     },
     {

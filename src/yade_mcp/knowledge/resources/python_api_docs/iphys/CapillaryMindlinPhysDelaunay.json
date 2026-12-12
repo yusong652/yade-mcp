@@ -144,7 +144,7 @@
       "name": "radius",
       "type": "float",
       "default": "NaN",
-      "description": "Contact radius (only computed with calcEnergy)",
+      "description": "Contact radius (only computed with Law2_ScGeom_MindlinPhys_Mindlin.calcEnergy)",
       "inherited_from": "MindlinPhys"
     },
     {
@@ -172,14 +172,14 @@
       "name": "betan",
       "type": "float",
       "default": "0.0",
-      "description": "Normal Damping Ratio. Fraction of the viscous damping coefficient (normal direction) equal to $ frac{c_{n}}{C_{n,crit}}$.",
+      "description": "Normal Damping Ratio. Fraction of the viscous damping coefficient (normal direction) equal to $\\frac{c_{n}}{C_{n,crit}}$.",
       "inherited_from": "MindlinPhys"
     },
     {
       "name": "betas",
       "type": "float",
       "default": "0.0",
-      "description": "Shear Damping Ratio. Fraction of the viscous damping coefficient (shear direction) equal to $ frac{c_{s}}{C_{s,crit}}$.",
+      "description": "Shear Damping Ratio. Fraction of the viscous damping coefficient (shear direction) equal to $\\frac{c_{s}}{C_{s,crit}}$.",
       "inherited_from": "MindlinPhys"
     },
     {

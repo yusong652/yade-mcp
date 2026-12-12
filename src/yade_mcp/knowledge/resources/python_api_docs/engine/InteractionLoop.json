@@ -2,7 +2,7 @@
   "name": "InteractionLoop",
   "category": "engines",
   "parent": "GlobalEngine",
-  "description": "Unified dispatcher for handling interaction loop at every step, for parallel performance reasons.\n\nConstructs from 3 lists of Ig2, Ip2, Law2 functors respectively; they will be passed to internal dispatchers, which you might retrieve as geomDispatcher, physDispatcher, lawDispatcher respectively.",
+  "description": "Unified dispatcher for handling interaction loop at every step, for parallel performance reasons.\n\nSpecial constructor:\n\nConstructs from 3 lists of Ig2, Ip2, Law2 functors respectively; they will be passed to internal dispatchers, which you might retrieve as geomDispatcher, physDispatcher, lawDispatcher respectively.",
   "attributes": [
     {
       "name": "geomDispatcher",

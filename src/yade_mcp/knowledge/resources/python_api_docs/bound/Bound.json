@@ -22,7 +22,7 @@
       "name": "sweepLength",
       "type": "float",
       "default": "0",
-      "description": "The length used to increase the bounding boxe size, can be adjusted on the basis of previous displacement if targetInterv>0. (auto-updated)",
+      "description": "The length used to increase the bounding boxe size, can be adjusted on the basis of previous displacement if BoundDispatcher.targetInterv>0. (auto-updated)",
       "read_only": true
     },
     {

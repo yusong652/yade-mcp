@@ -40,7 +40,7 @@
       "name": "cellDist",
       "type": "Vector3i",
       "default": "Vector3i(0,0,0)",
-      "description": "Distance of bodies in cell size units, if using periodic boundary conditions; id2 is shifted by this number of cells from its pos coordinates for this interaction to exist. Assigned by the collider. .. warning:: (internal) cellDist must survive Interaction::reset(), it is only initialized in ctor. Interaction that was cancelled by the constitutive law, was reset() and became only potential must have the period information if the geometric functor again makes it real. Good to know after few days of debugging that :-)"
+      "description": "Distance of bodies in cell size units, if using periodic boundary conditions; id2 is shifted by this number of cells from its State.pos coordinates for this interaction to exist. Assigned by the collider.\n\nWarning: (internal) cellDist must survive Interaction::reset(), it is only initialized in ctor. Interaction that was cancelled by the constitutive law, was reset() and became only potential must have the period information if the geometric functor again makes it real. Good to know after few days of debugging that :-)"
     },
     {
       "name": "iterBorn",

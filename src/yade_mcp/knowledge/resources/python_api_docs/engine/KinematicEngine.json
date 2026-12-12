@@ -2,7 +2,7 @@
   "name": "KinematicEngine",
   "category": "engines",
   "parent": "PartialEngine",
-  "description": "Abstract engine for applying prescribed displacement.",
+  "description": "Abstract engine for applying prescribed displacement.\n\nNote: Derived classes should override the apply with given list of ids (not action with PartialEngine.ids), so that they work when combined together; velocity and angular velocity of all subscribed bodies is reset before the apply method is called, it should therefore only increment those quantities.",
   "attributes": [
     {
       "name": "ids",

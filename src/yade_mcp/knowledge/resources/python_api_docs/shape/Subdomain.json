@@ -288,13 +288,13 @@
         }
       ],
       "returns": "float",
-      "description": "computes projected position of a bound in a certain direction boundOnAxis( (Subdomain)arg1, (Bound)bound, (Vector3)axis, (bool)min) -> float : computes projected position of a bound in a certain direction"
+      "description": "computes projected position of a bound in a certain direction\n\nboundOnAxis( (Subdomain)arg1, (Bound)bound, (Vector3)axis, (bool)min) -> float : computes projected position of a bound in a certain direction"
     },
     {
       "name": "centerOfMass",
       "args": [],
       "returns": "Vector3",
-      "description": "returns center of mass of assigned bodies centerOfMass( (Subdomain)arg1) -> Vector3 : returns center of mass of assigned bodies"
+      "description": "returns center of mass of assigned bodies\n\ncenterOfMass( (Subdomain)arg1) -> Vector3 : returns center of mass of assigned bodies"
     },
     {
       "name": "countIntsWith",

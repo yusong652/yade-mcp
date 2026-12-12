@@ -2,7 +2,7 @@
   "name": "Collider",
   "category": "engines",
   "parent": "GlobalEngine",
-  "description": "Abstract class for finding spatial collisions between bodies.\n\nDerived colliders (unless they override pyHandleCustomCtorArgs) can be given list of BoundFunctors which is used to initialize the internal boundDispatcher instance.",
+  "description": "Abstract class for finding spatial collisions between bodies.\n\nSpecial constructor:\n\nDerived colliders (unless they override pyHandleCustomCtorArgs) can be given list of BoundFunctors which is used to initialize the internal boundDispatcher instance.",
   "attributes": [
     {
       "name": "boundDispatcher",

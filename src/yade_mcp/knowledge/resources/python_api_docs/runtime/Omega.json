@@ -44,7 +44,7 @@
       "name": "realtime",
       "type": "float",
       "default": "",
-      "description": "Return clock (human world) time the simulation has been running."
+      "description": "Return clock (human world) time the simulation has been running, in seconds."
     },
     {
       "name": "speed",
@@ -110,7 +110,7 @@
       "name": "interactions",
       "type": "InteractionContainer",
       "default": "",
-      "description": "Access to interactions of simulation, by using #. id's of both Bodies of the interactions, e.g. O.interactions[23,65] #. iteraction over the whole container:: for i in O.interactions: print i.id1,i.id2 .. note:: Iteration silently skips interactions that are not real."
+      "description": "Access to interactions of simulation, by using\n\n#. id's of both Bodies of the interactions, e.g. O.interactions[23,65]\n#. iteration over the whole container:\n\nfor i in O.interactions: print i.id1,i.id2\n\nNote: Iteration silently skips interactions that are not real."
     },
     {
       "name": "materials",
@@ -122,7 +122,7 @@
       "name": "forces",
       "type": "ForceContainer",
       "default": "",
-      "description": "ForceContainer (forces, torques, displacements) in the current simulation."
+      "description": "ForceContainer (forces, torques) in the current simulation."
     },
     {
       "name": "energy",
@@ -170,7 +170,7 @@
       "name": "periodic",
       "type": "bool",
       "default": "False",
-      "description": "Get/set whether the scene is periodic or not (True/False)."
+      "description": "Get/set whether the current scene is periodic or not (True/False)."
     }
   ],
   "methods": [
@@ -188,7 +188,7 @@
         }
       ],
       "returns": "None",
-      "description": "load( (Omega)arg1, (str)file [, (bool)quiet=False]) -> None : Load simulation from file. The file should have been saved in the same version of Yade built or compiled with the"
+      "description": "Load simulation from file. The file should have been saved in the same version of Yade built or compiled with the same features, otherwise compatibility is not guaranteed. Compatibility may also be affected by different versions of external libraries such as Boost"
     },
     {
       "name": "reload",
@@ -216,7 +216,7 @@
         }
       ],
       "returns": "None",
-      "description": "save( (Omega)arg1, (str)file [, (bool)quiet=False]) -> None : Save current simulation to file (should be .xml or .xml.bz2 or .yade or .yade.gz). .xml files are bigger than .yade, but can be more"
+      "description": "Save current simulation to file (should be .xml or .xml.bz2 or .yade or .yade.gz). .xml files are bigger than .yade, but can be more or less easily (due to their size) opened and edited, e.g. with text editors. .bz2 and .gz correspond both to compressed versions. There are software requirements for successful reloads, see O.load."
     },
     {
       "name": "loadTmp",
@@ -233,7 +233,7 @@
         }
       ],
       "returns": "None",
-      "description": "loadTmp( (Omega)arg1 [, (str)mark='' [, (bool)quiet=False]]) -> None : Load simulation previously stored in memory by saveTmp. *mark* optionally distinguishes multiple saved simulations"
+      "description": "Load simulation previously stored in memory by saveTmp. *mark* optionally distinguishes multiple saved simulations"
     },
     {
       "name": "saveTmp",
@@ -250,7 +250,7 @@
         }
       ],
       "returns": "None",
-      "description": "saveTmp( (Omega)arg1 [, (str)mark='' [, (bool)quiet=False]]) -> None : Save simulation to memory (disappears at shutdown), can be loaded later with loadTmp. *mark* optionally distinguishes differ"
+      "description": "Save simulation to memory (disappears at shutdown), can be loaded later with loadTmp. *mark* optionally distinguishes different memory-saved simulations."
     },
     {
       "name": "lsTmp",
@@ -307,7 +307,7 @@
       "name": "pause",
       "args": [],
       "returns": "None",
-      "description": "pause( (Omega)arg1) -> None : Stop simulation execution. (May be called from within the loop, and it will stop after the current step)."
+      "description": "Stop simulation execution. (May be called from within the loop, and it will stop after the current step)."
     },
     {
       "name": "step",
@@ -319,13 +319,13 @@
       "name": "wait",
       "args": [],
       "returns": "None",
-      "description": "wait( (Omega)arg1) -> None : Don't return until the simulation will have been paused. (Returns immediately if not running)."
+      "description": "Don't return until the simulation will have been paused. (Returns immediately if not running)."
     },
     {
       "name": "reset",
       "args": [],
       "returns": "None",
-      "description": "reset( (Omega)arg1) -> None : Reset simulations completely (including another scenes!)."
+      "description": "Reset simulations completely (including another scenes!)."
     },
     {
       "name": "resetThisScene",
@@ -399,7 +399,7 @@
         }
       ],
       "returns": "object",
-      "description": "Return instance of engine/functor with the given label. This function shouldn't be called by the user directly; every ehange in O.engines will assign respective global python variables according to labels. For example: *O.engines=[InsertionSortCollider(label='collider')]* *collider.nBins=5 # collider has become a variable after assignment to O.engines automatically*"
+      "description": "Return instance of engine/functor with the given label. This function shouldn't be called by the user directly; every ehange in O.engines will assign respective global python variables according to labels.\n\nFor example:\n\n*O.engines=[InsertionSortCollider(label='collider')]*\n\n*collider.nBins=5 # collider has become a variable after assignment to O.engines automatically*"
     },
     {
       "name": "resetTime",

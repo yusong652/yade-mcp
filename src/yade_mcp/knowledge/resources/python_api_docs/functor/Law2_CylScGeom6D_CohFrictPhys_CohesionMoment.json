@@ -20,13 +20,13 @@
       "name": "shear_creep",
       "type": "bool",
       "default": "false",
-      "description": "activate creep on the shear force, using creep_viscosity."
+      "description": "activate creep on the shear force, using CohesiveFrictionalContactLaw.creep_viscosity."
     },
     {
       "name": "twist_creep",
       "type": "bool",
       "default": "false",
-      "description": "activate creep on the twisting moment, using creep_viscosity."
+      "description": "activate creep on the twisting moment, using CohesiveFrictionalContactLaw.creep_viscosity."
     },
     {
       "name": "useIncrementalForm",

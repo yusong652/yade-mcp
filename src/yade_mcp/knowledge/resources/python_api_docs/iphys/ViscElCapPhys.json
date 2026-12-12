@@ -118,14 +118,14 @@
       "name": "Fn",
       "type": "float",
       "default": "0.0",
-      "description": "|ydeprecated| alias for normalForceEl (Deprecation has taken place in Summer 2026. For now, the conversion is automatic but please update your script.)",
+      "description": "Deprecated: alias for normalForceEl (Deprecation has taken place in Summer 2026. For now, the conversion is automatic but please update your script.)",
       "inherited_from": "ViscElPhys"
     },
     {
       "name": "Fv",
       "type": "float",
       "default": "0.0",
-      "description": "|ydeprecated| alias for normalForceVisc (Deprecation has taken place in Summer 2026. For now, the conversion is automatic but please update your script.)",
+      "description": "Deprecated: alias for normalForceVisc (Deprecation has taken place in Summer 2026. For now, the conversion is automatic but please update your script.)",
       "inherited_from": "ViscElPhys"
     },
     {

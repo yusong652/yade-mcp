@@ -8,13 +8,13 @@
       "name": "cn_crit",
       "type": "float",
       "default": "NaN",
-      "description": "Normal viscous constant for ctitical damping defined as $ c_{n}=C_{n,crit} beta_n$."
+      "description": "Normal viscous constant for ctitical damping defined as $\\c_{n}=C_{n,crit}\\beta_n$."
     },
     {
       "name": "cn",
       "type": "float",
       "default": "NaN",
-      "description": "Normal viscous constant defined as $ c_{n}=c_{n,crit} beta_n$."
+      "description": "Normal viscous constant defined as $\\c_{n}=c_{n,crit}\\beta_n$."
     },
     {
       "name": "normalViscous",

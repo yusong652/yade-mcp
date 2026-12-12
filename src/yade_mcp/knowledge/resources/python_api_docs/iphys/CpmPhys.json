@@ -173,7 +173,7 @@
     {
       "name": "sigmaN",
       "type": "float",
-      "default": "0.0",
+      "default": "",
       "description": "Current normal stress (auto-updated)",
       "read_only": true,
       "no_save": true
@@ -297,7 +297,7 @@
         }
       ],
       "returns": "float",
-      "description": "Damage evolution law, evaluating the $ omega$ parameter. $ kappa_D$ is historically maximum strain, *epsCrackOnset* ($ varepsilon_0$) = CpmPhys.epsCrackOnset, *epsFracture* = CpmPhys.epsFracture; if *neverDamage* is True, the value returned will always be 0 (no damage). TODO",
+      "description": "Damage evolution law, evaluating the $\\omega$ parameter. $\\kappa_D$ is historically maximum strain, *epsCrackOnset* ($\\varepsilon_0$) = CpmPhys.epsCrackOnset, *epsFracture* = CpmPhys.epsFracture; if *neverDamage* is True, the value returned will always be 0 (no damage). TODO",
       "static": true
     },
     {
@@ -327,7 +327,7 @@
         }
       ],
       "returns": "float",
-      "description": "Inversion of damage evolution law, evaluating the $ kappa_D$ parameter. $ omega$ is damage, for other parameters see funcG function",
+      "description": "Inversion of damage evolution law, evaluating the $\\kappa_D$ parameter. $\\omega$ is damage, for other parameters see funcG function",
       "static": true
     },
     {

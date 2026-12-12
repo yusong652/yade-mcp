@@ -8,7 +8,7 @@
       "name": "interactionDetectionFactor",
       "type": "float",
       "default": "1",
-      "description": "Enlarge sphere radii by this factor (if >1), to permit creation of distant interactions. InteractionGeometry will be computed when interactionDetectionFactor*(rad) > distance. .. note:: This parameter is functionally coupled with aabbEnlargeFactor, which will create larger bounding boxes and should be of the same value.",
+      "description": "Enlarge sphere radii by this factor (if >1), to permit creation of distant interactions.\n\nInteractionGeometry will be computed when interactionDetectionFactor*(rad) > distance.\n\nNote: This parameter is functionally coupled with Bo1_Sphere_Aabb.aabbEnlargeFactor, which will create larger bounding boxes and should be of the same value.",
       "inherited_from": "Ig2_Box_Sphere_ScGeom"
     },
     {

@@ -73,14 +73,14 @@
       "name": "prevDotU",
       "type": "float",
       "default": "0",
-      "description": "du/dt from previous integration - used for trapezoidal scheme (see resolution for choosing resolution scheme)",
+      "description": "du/dt from previous integration - used for trapezoidal scheme (see Law2_ScGeom_ImplicitLubricationPhys.resolution for choosing resolution scheme)",
       "read_only": true
     },
     {
       "name": "delta",
       "type": "float",
       "default": "0",
-      "description": "$ log(u)$ - used for scheme with $ delta= log(u)$ variable change",
+      "description": "$\\log(u)$ - used for scheme with $\\delta=\\log(u)$ variable change",
       "read_only": true
     },
     {
@@ -192,7 +192,7 @@
       "name": "Fn",
       "type": "float",
       "default": "0.0",
-      "description": "|ydeprecated| alias for normalForceEl (Deprecation has taken place in Summer 2026. For now, the conversion is automatic but please update your script.)",
+      "description": "Deprecated: alias for normalForceEl (Deprecation has taken place in Summer 2026. For now, the conversion is automatic but please update your script.)",
       "no_save": true,
       "inherited_from": "ViscElPhys"
     },
@@ -200,7 +200,7 @@
       "name": "Fv",
       "type": "float",
       "default": "0.0",
-      "description": "|ydeprecated| alias for normalForceVisc (Deprecation has taken place in Summer 2026. For now, the conversion is automatic but please update your script.)",
+      "description": "Deprecated: alias for normalForceVisc (Deprecation has taken place in Summer 2026. For now, the conversion is automatic but please update your script.)",
       "no_save": true,
       "inherited_from": "ViscElPhys"
     },

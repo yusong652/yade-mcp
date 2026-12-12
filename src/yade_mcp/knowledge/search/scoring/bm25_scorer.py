@@ -1,5 +1,6 @@
 """BM25 scorer with multi-field support for YADE search."""
 
+import re
 from typing import Any
 
 from yade_mcp.knowledge.search.document import SearchDocument
@@ -21,13 +22,18 @@ class BM25Scorer:
         self.tokenizer = TextTokenizer()
 
     EXACT_NAME_BOOST = 2.0
+    # A class that has an attribute or method named exactly as a query word
+    # ("addF" -> ForceContainer) outranks documents that only share a
+    # fragment of it ("add" in plot.addData).
+    EXACT_MEMBER_BOOST = 2.0
+    _WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
     def score(self, query: str, document: SearchDocument) -> tuple[float, dict[str, Any]]:
         query_tokens = set(self.tokenizer.tokenize(query))
         if not query_tokens:
             return 0.0, {}
 
-        doc_id = document.name
+        doc_id = document.doc_id
         name_score = self._score_field(query_tokens, doc_id, "name")
         desc_score = self._score_field(query_tokens, doc_id, "description")
         kw_score = self._score_field(query_tokens, doc_id, "keywords")
@@ -37,6 +43,9 @@ class BM25Scorer:
         # Boost exact name matches: "sphere" → Sphere, "FrictMat" → FrictMat
         if document.name.lower() in query_tokens:
             total *= self.EXACT_NAME_BOOST
+        members = document.metadata.get("members")
+        if members and any(word.lower() in members for word in self._WORD.findall(query)):
+            total *= self.EXACT_MEMBER_BOOST
 
         return total, {
             "field_scores": {

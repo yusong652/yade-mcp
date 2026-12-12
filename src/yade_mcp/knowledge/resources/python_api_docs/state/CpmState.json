@@ -2,7 +2,7 @@
   "name": "CpmState",
   "category": "bodies",
   "parent": "State",
-  "description": "State information about body use by cpm-model<CpmMat>.\n\nNone of that is used for computation (at least not now), only for post-processing.",
+  "description": "State information about body use by cpm-model.\n\nNone of that is used for computation (at least not now), only for post-processing.",
   "attributes": [
     {
       "name": "epsVolumetric",
@@ -161,14 +161,14 @@
       "name": "displ",
       "args": [],
       "returns": "Vector3",
-      "description": "Displacement from reference position<State.refPos> (pos<State.pos> - refPos<State.refPos>)",
+      "description": "Displacement from reference position (pos - refPos)",
       "inherited_from": "State"
     },
     {
       "name": "rot",
       "args": [],
       "returns": "Vector3",
-      "description": "Rotation from reference orientation<State.refOri> (as rotation vector)",
+      "description": "Rotation from reference orientation (as rotation vector)",
       "inherited_from": "State"
     },
     {

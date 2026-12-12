@@ -2,7 +2,7 @@
   "name": "TriaxialStressController",
   "category": "engines",
   "parent": "BoundaryController",
-  "description": "An engine maintaining constant stresses or constant strain rates on some boundaries of a parallepipedic packing. The stress/strain control is defined for each axis using stressMask (a bitMask) and target values are defined by goal1,goal2, and goal3. The sign conventions of continuum mechanics are used for strains and stresses (positive traction).\n\nThe algorithms used have been developed initialy for simulations reported in (Chareyre2002a) and (Chareyre2005). They have been ported to Yade in a second step and used in e.g. (Kozicki2008),(Scholtes2009b),[Jerier2010b].",
+  "description": "An engine maintaining constant stresses or constant strain rates on some boundaries of a parallepipedic packing. The stress/strain control is defined for each axis using TriaxialStressController.stressMask (a bitMask) and target values are defined by goal1,goal2, and goal3. The sign conventions of continuum mechanics are used for strains and stresses (positive traction).\n\nNote: The algorithms used have been developed initialy for simulations reported in (Chareyre2002a) and (Chareyre2005). They have been ported to Yade in a second step and used in e.g. (Kozicki2008),(Scholtes2009b),[Jerier2010b].",
   "attributes": [
     {
       "name": "stiffnessUpdateInterval",
@@ -143,37 +143,37 @@
       "name": "height0",
       "type": "float",
       "default": "0",
-      "description": "Reference size for strain definition. See height"
+      "description": "Reference size for strain definition. See TriaxialStressController.height"
     },
     {
       "name": "width0",
       "type": "float",
       "default": "0",
-      "description": "Reference size for strain definition. See width"
+      "description": "Reference size for strain definition. See TriaxialStressController.width"
     },
     {
       "name": "depth0",
       "type": "float",
       "default": "0",
-      "description": "Reference size for strain definition. See depth"
+      "description": "Reference size for strain definition. See TriaxialStressController.depth"
     },
     {
       "name": "goal1",
       "type": "float",
       "default": "0",
-      "description": "prescribed stress/strain rate on axis 0, as defined by stressMask"
+      "description": "prescribed stress/strain rate on axis 0, as defined by TriaxialStressController.stressMask"
     },
     {
       "name": "goal2",
       "type": "float",
       "default": "0",
-      "description": "prescribed stress/strain rate on axis 1, as defined by stressMask"
+      "description": "prescribed stress/strain rate on axis 1, as defined by TriaxialStressController.stressMask"
     },
     {
       "name": "goal3",
       "type": "float",
       "default": "0",
-      "description": "prescribed stress/strain rate on axis 2, as defined by stressMask"
+      "description": "prescribed stress/strain rate on axis 2, as defined by TriaxialStressController.stressMask"
     },
     {
       "name": "stressMask",
@@ -185,19 +185,19 @@
       "name": "maxMultiplier",
       "type": "float",
       "default": "1.001",
-      "description": "max multiplier of diameters during internal compaction (initial fast increase - finalMaxMultiplier is used in a second stage)"
+      "description": "max multiplier of diameters during internal compaction (initial fast increase - TriaxialStressController.finalMaxMultiplier is used in a second stage)"
     },
     {
       "name": "finalMaxMultiplier",
       "type": "float",
       "default": "1.00001",
-      "description": "max multiplier of diameters during internal compaction (secondary precise adjustment - maxMultiplier is used in the initial stage)"
+      "description": "max multiplier of diameters during internal compaction (secondary precise adjustment - TriaxialStressController.maxMultiplier is used in the initial stage)"
     },
     {
       "name": "max_vel",
       "type": "float",
       "default": "1",
-      "description": "Order of magnitude of maximum allowed walls velocity during stress control [m/s]. The corresponding value superseeds the one assigned by the stress controller if the later is higher. max_vel can be set to infinity in many cases, but sometimes helps stabilizing packings. Based on this value, different maxima are computed for each axis based on the dimensions of the sample (while keeping the average value equal to max_vel) so that if each boundary moves at its maximum velocity, the strain rate will be isotropic (see e.g. max_vel1)."
+      "description": "Order of magnitude of maximum allowed walls velocity during stress control [m/s]. The corresponding value superseeds the one assigned by the stress controller if the later is higher. max_vel can be set to infinity in many cases, but sometimes helps stabilizing packings. Based on this value, different maxima are computed for each axis based on the dimensions of the sample (while keeping the average value equal to max_vel) so that if each boundary moves at its maximum velocity, the strain rate will be isotropic (see e.g. TriaxialStressController.max_vel1)."
     },
     {
       "name": "previousStress",
@@ -230,14 +230,14 @@
       "name": "volumetricStrain",
       "type": "float",
       "default": "0",
-      "description": "Volumetric strain (see strain). (auto-updated)",
+      "description": "Volumetric strain (see TriaxialStressController.strain). (auto-updated)",
       "read_only": true
     },
     {
       "name": "externalWork",
       "type": "float",
       "default": "0",
-      "description": "Mechanical work associated to the boundary conditions, i.e. $ int_{ partial Omega} mat{T} cdot mat{u} ds$ with $ mat{T}$ the surface traction and $ mat{u}$ the displacement at the boundary. (auto-updated)",
+      "description": "Mechanical work associated to the boundary conditions, i.e. $\\int_{\\partial \\Omega} \\mat{T} \\cdot \\mat{u} ds$ with $\\mat{T}$ the surface traction and $\\mat{u}$ the displacement at the boundary. (auto-updated)",
       "read_only": true
     },
     {
@@ -279,28 +279,28 @@
       "name": "spheresVolume",
       "type": "float",
       "default": "",
-      "description": "Shorthand for particlesVolume",
+      "description": "Shorthand for TriaxialStressController.particlesVolume",
       "no_save": true
     },
     {
       "name": "max_vel1",
       "type": "float",
       "default": "",
-      "description": "Order of magnitude of maximum velocity during stress control for boundaries normal to axis 0, see max_vel |ycomp|",
+      "description": "Order of magnitude of maximum velocity during stress control for boundaries normal to axis 0, see TriaxialStressController.max_vel |ycomp|",
       "no_save": true
     },
     {
       "name": "max_vel2",
       "type": "float",
       "default": "",
-      "description": "Order of magnitude of maximum velocity during stress control for boundaries normal to axis 1, see max_vel |ycomp|",
+      "description": "Order of magnitude of maximum velocity during stress control for boundaries normal to axis 1, see TriaxialStressController.max_vel |ycomp|",
       "no_save": true
     },
     {
       "name": "max_vel3",
       "type": "float",
       "default": "",
-      "description": "Order of magnitude of maximum velocity during stress control for boundaries normal to axis 2, see max_vel |ycomp|",
+      "description": "Order of magnitude of maximum velocity during stress control for boundaries normal to axis 2, see TriaxialStressController.max_vel |ycomp|",
       "no_save": true
     },
     {

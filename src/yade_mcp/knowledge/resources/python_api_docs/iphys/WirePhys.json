@@ -40,7 +40,7 @@
       "name": "plastD",
       "type": "float",
       "default": "0.",
-      "description": "Plastic part of the inter-particular distance of the previous step. .. note:: Only elastic displacements are reversible (the elastic stiffness is used for unloading) and compressive forces are inadmissible. The compressive stiffness is assumed to be equal to zero. ..",
+      "description": "Plastic part of the inter-particular distance of the previous step.\n\nNote: Only elastic displacements are reversible (the elastic stiffness is used for unloading) and compressive forces are inadmissible. The compressive stiffness is assumed to be equal to zero.\n\n..",
       "read_only": true
     },
     {

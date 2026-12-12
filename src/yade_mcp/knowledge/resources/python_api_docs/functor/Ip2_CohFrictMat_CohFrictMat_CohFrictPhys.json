@@ -2,7 +2,7 @@
   "name": "Ip2_CohFrictMat_CohFrictMat_CohFrictPhys",
   "category": "engines",
   "parent": "IPhysFunctor",
-  "description": "Generates cohesive-frictional interactions with moments, used in the contact law Law2_ScGeom6D_CohFrictPhys_CohesionMoment. The normal/shear stiffness and friction definitions are the same as in Ip2_FrictMat_FrictMat_FrictPhys, check the documentation there for details.\n\nAdhesions related to the normal and the shear components are calculated from normalCohesion ($C_n$) and shearCohesion ($C_s$). For particles of size $R_1$,$R_2$ the adhesion will be $a_i=C_i min(R_1,R_2)^2$, $i=n,s$.\n\nTwist and rolling stiffnesses are proportional to the shear stiffness through dimensionless factors alphaKtw and alphaKr, such that the rotational stiffnesses are defined by $k_s alpha_i R_1 R_2$, $i=tw,r$. The adhesive contributions to rolling and twisting resistance are by default $C_r= frac{C_n}{4} min(R_1,R_2)^3$ and $C_{tw}= frac{C_s}{2} min(R_1,R_2)^3$ (inspired by the case of beams).",
+  "description": "Generates cohesive-frictional interactions with moments, used in the contact law Law2_ScGeom6D_CohFrictPhys_CohesionMoment. The normal/shear stiffness and friction definitions are the same as in Ip2_FrictMat_FrictMat_FrictPhys, check the documentation there for details.\n\nAdhesions related to the normal and the shear components are calculated from CohFrictMat.normalCohesion ($C_n$) and CohFrictMat.shearCohesion ($C_s$). For particles of size $R_1$,$R_2$ the adhesion will be $a_i=C_i min(R_1,R_2)^2$, $i=n,s$.\n\nTwist and rolling stiffnesses are proportional to the shear stiffness through dimensionless factors alphaKtw and alphaKr, such that the rotational stiffnesses are defined by $k_s \\alpha_i R_1 R_2$, $i=tw,r$. The adhesive contributions to rolling and twisting resistance are by default $C_r=\\frac{C_n}{4} min(R_1,R_2)^3$ and $C_{tw}=\\frac{C_s}{2} min(R_1,R_2)^3$ (inspired by the case of beams).",
   "attributes": [
     {
       "name": "setCohesionNow",
@@ -14,7 +14,7 @@
       "name": "setCohesionOnNewContacts",
       "type": "bool",
       "default": "false",
-      "description": "If true, assign cohesion at all new contacts. If false, only existing contacts can be cohesive (also see setCohesionNow), and new contacts are only frictional."
+      "description": "If true, assign cohesion at all new contacts. If false, only existing contacts can be cohesive (also see Ip2_CohFrictMat_CohFrictMat_CohFrictPhys.setCohesionNow), and new contacts are only frictional."
     },
     {
       "name": "normalCohesion",
@@ -26,19 +26,19 @@
       "name": "shearCohesion",
       "type": "MatchMaker",
       "default": "None",
-      "description": "Instance of MatchMaker determining cohesive part of the shear strength (a frictional term might be added depending on cohesionDisablesFriction)"
+      "description": "Instance of MatchMaker determining cohesive part of the shear strength (a frictional term might be added depending on CohFrictPhys.cohesionDisablesFriction)"
     },
     {
       "name": "rollingCohesion",
       "type": "MatchMaker",
       "default": "None",
-      "description": "Instance of MatchMaker determining cohesive part of the rolling strength (a frictional term might be added depending on cohesionDisablesFriction). The default is $ frac{r}{4}R_t$ with $R_t$ the shear strength (inspired by stress in beams with circular cross-section)."
+      "description": "Instance of MatchMaker determining cohesive part of the rolling strength (a frictional term might be added depending on CohFrictPhys.cohesionDisablesFriction). The default is $\\frac{r}{4}R_t$ with $R_t$ the shear strength (inspired by stress in beams with circular cross-section)."
     },
     {
       "name": "twistingCohesion",
       "type": "MatchMaker",
       "default": "None",
-      "description": "Instance of MatchMaker determining cohesive part of the twisting strength (a frictional term might be added depending on cohesionDisablesFriction). The default is $ frac{r}{2}R_s$ with $R_s$ the shear strength (inspired by stress in beams with circular cross-section)."
+      "description": "Instance of MatchMaker determining cohesive part of the twisting strength (a frictional term might be added depending on CohFrictPhys.cohesionDisablesFriction). The default is $\\frac{r}{2}R_s$ with $R_s$ the shear strength (inspired by stress in beams with circular cross-section)."
     },
     {
       "name": "frictAngle",
@@ -88,7 +88,7 @@
         }
       ],
       "returns": "None",
-      "description": "Bond or un-bond an interaction with cohesion. When True, the resulting state is the same as what is obtained by executing an InteractionLoop with the functor's setCohesionNow or the interaction's initCohesion True. It will use the matchmakers if defined. The only difference is that calling this function explicitly will make the contact cohesive even if not both materials have isCohesive=True. When False, the resulting state is the same as after breaking a fragile interaction. If `resetDisp` is True, the current distance is taken as the reference for computing normal displacement and normal force."
+      "description": "Bond or un-bond an interaction with cohesion.\n\nWhen True, the resulting state is the same as what is obtained by executing an InteractionLoop with the functor's setCohesionNow or the interaction's CohFrictPhys.initCohesion True. It will use the matchmakers if defined. The only difference is that calling this function explicitly will make the contact cohesive even if not both materials have CohFrictMat.isCohesive=True.\n\nWhen False, the resulting state is the same as after breaking a fragile interaction. If `resetDisp` is True, the current distance is taken as the reference for computing normal displacement and normal force."
     },
     {
       "name": "dict",

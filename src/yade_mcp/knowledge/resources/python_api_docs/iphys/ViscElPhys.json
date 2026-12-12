@@ -2,7 +2,7 @@
   "name": "ViscElPhys",
   "category": "interactions",
   "parent": "FrictPhys",
-  "description": "IPhys created from ViscElMat, for use with Law2_ScGeom_ViscElPhys_Basic.",
+  "description": "IPhys to describe a visco-elastic(-plastic) behaviour, with also possibility for rolling resistance. Used with Law2_ScGeom_ViscElPhys_Basic.",
   "attributes": [
     {
       "name": "cn",
@@ -56,14 +56,14 @@
       "name": "Fn",
       "type": "float",
       "default": "0.0",
-      "description": "|ydeprecated| alias for normalForceEl (Deprecation has taken place in Summer 2026. For now, the conversion is automatic but please update your script.)",
+      "description": "Deprecated: alias for normalForceEl (Deprecation has taken place in Summer 2026. For now, the conversion is automatic but please update your script.)",
       "no_save": true
     },
     {
       "name": "Fv",
       "type": "float",
       "default": "0.0",
-      "description": "|ydeprecated| alias for normalForceVisc (Deprecation has taken place in Summer 2026. For now, the conversion is automatic but please update your script.)",
+      "description": "Deprecated: alias for normalForceVisc (Deprecation has taken place in Summer 2026. For now, the conversion is automatic but please update your script.)",
       "no_save": true
     },
     {

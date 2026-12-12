@@ -14,7 +14,7 @@
       "name": "creep",
       "type": "bool",
       "default": "false",
-      "description": "Substract rotational creep from relative rotation. The rotational creep twistCreep is a quaternion and has to be updated inside a constitutive law, see for instance Law2_ScGeom6D_CohFrictPhys_CohesionMoment."
+      "description": "Substract rotational creep from relative rotation. The rotational creep ScGeom6D.twistCreep is a quaternion and has to be updated inside a constitutive law, see for instance Law2_ScGeom6D_CohFrictPhys_CohesionMoment."
     },
     {
       "name": "interactionDetectionFactor",

@@ -14,7 +14,7 @@
       "name": "setCohesionOnNewContacts",
       "type": "bool",
       "default": "false",
-      "description": "If true, assign cohesion at all new contacts. If false, only existing contacts can be cohesive (also see setCohesionNow), and new contacts are only frictional."
+      "description": "If true, assign cohesion at all new contacts. If false, only existing contacts can be cohesive (also see Ip2_CohFrictMatSeg_CohFrictMatSeg_CohFrictPhys.setCohesionNow), and new contacts are only frictional."
     },
     {
       "name": "label",

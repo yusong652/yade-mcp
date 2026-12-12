@@ -2,7 +2,7 @@
   "name": "Ip2_ElastMat_ElastMat_NormPhys",
   "category": "engines",
   "parent": "IPhysFunctor",
-  "description": "Create a NormPhys from two ElastMats<ElastMat>. TODO. EXPERIMENTAL",
+  "description": "Create a NormPhys from two ElastMats. TODO. EXPERIMENTAL",
   "attributes": [
     {
       "name": "label",

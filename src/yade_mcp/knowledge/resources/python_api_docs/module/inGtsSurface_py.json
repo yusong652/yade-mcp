@@ -3,7 +3,7 @@
   "module": "yade.pack",
   "parent": "Predicate",
   "name": "inGtsSurface_py",
-  "description": "This class was re-implemented in c++, but should stay here to serve as reference for implementing Predicates in pure python code. C++ allows us to play dirty tricks in GTS which are not accessible through pygts itself; the performance penalty of pygts comes from fact that if constructs and destructs bb tree for the surface at every invocation of gts.Point().is_inside(). That is cached in the c++ code, provided that the surface is not manipulated with during lifetime of the object (user's responsibility).\n\n---\n\nPredicate for GTS surfaces. Constructed using an already existing surfaces, which must be closed.\n\nimport gts surf=gts.read(open('horse.gts')) inGtsSurface(surf)\n\nPadding is optionally supported by testing 6 points along the axes in the pad distance. This must be enabled in the ctor by saying doSlowPad=True. If it is not enabled and pad is not zero, warning is issued.",
+  "description": "This class was re-implemented in c++, but should stay here to serve as reference for implementing Predicates in pure python code. C++ allows us to play dirty tricks in GTS which are not accessible through pygts itself; the performance penalty of pygts comes from fact that if constructs and destructs bb tree for the surface at every invocation of gts.Point().is_inside(). That is cached in the c++ code, provided that the surface is not manipulated with during lifetime of the object (user's responsibility).\n\n---\n\nPredicate for GTS surfaces. Constructed using an already existing surfaces, which must be closed.\n\nimport gts surf=gts.read(open('horse.gts')) inGtsSurface(surf)\n\nNote: Padding is optionally supported by testing 6 points along the axes in the pad distance. This must be enabled in the ctor by saying doSlowPad=True. If it is not enabled and pad is not zero, warning is issued.",
   "attributes": [],
   "methods": [
     {
@@ -26,7 +26,7 @@
         }
       ],
       "returns": "bool",
-      "description": "if given point is inside the predicate or not. pred.containsPoint(pt,pad) is equivalent to directly calling predicate itself pred(pt,pad) containsPoint( (Predicate)arg1, (Vector3)arg2, (float)arg3) -> None",
+      "description": "if given point is inside the predicate or not. pred.containsPoint(pt,pad) is equivalent to directly calling predicate itself pred(pt,pad)\n\ncontainsPoint( (Predicate)arg1, (Vector3)arg2, (float)arg3) -> None",
       "inherited_from": "Predicate"
     },
     {

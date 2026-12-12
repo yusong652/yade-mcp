@@ -235,6 +235,21 @@ class TestAPISearch:
             assert top["signature"].startswith(f"{module}.{query}(")
             assert APILoader.resolve_path(top["browse_path"])["level"] == "function"
 
+    def test_member_name_finds_the_class_that_has_it(self):
+        # The functions of every module are short documents that share word
+        # fragments with member names ("add" in plot.addData): a class that has
+        # the member itself must still come first.
+        assert APISearch.search("addF", top_k=3)[0]["name"] == "ForceContainer"
+        assert APISearch.search("appendClumped", top_k=3)[0]["name"] == "BodyContainer"
+        assert APISearch.search("blockedDOFs", top_k=3)[0]["name"] == "State"
+
+    def test_documents_of_the_same_name_are_scored_apart(self):
+        # The index was keyed by name: plot.plot, post2d.plot and the plot
+        # module overwrote one another and came back with the same score.
+        results = [r for r in APISearch.search("plot", top_k=20) if r["name"] == "plot"]
+        assert {r["browse_path"] for r in results} == {"module.plot", "module.plot.plot", "module.post2d.plot"}
+        assert len({r["score"] for r in results}) == 3
+
     def test_class_of_a_module_is_found(self):
         names = [r["name"] for r in APISearch.search("SpherePack makeCloud", top_k=5)]
         assert "SpherePack" in names

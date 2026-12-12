@@ -83,14 +83,14 @@
       "name": "max_vel",
       "type": "float",
       "default": "1.0",
-      "description": "to limit the speed of the vertical displacements done to control $ sigma$ (CNL or CNS cases) [$m/s$]",
+      "description": "to limit the speed of the vertical displacements done to control $\\sigma$ (CNL or CNS cases) [$m/s$]",
       "inherited_from": "KinemSimpleShearBox"
     },
     {
       "name": "wallDamping",
       "type": "float",
       "default": "0.2",
-      "description": "the vertical displacements done to to control $ sigma$ (CNL or CNS cases) are in fact damped, through this wallDamping",
+      "description": "the vertical displacements done to to control $\\sigma$ (CNL or CNS cases) are in fact damped, through this wallDamping",
       "inherited_from": "KinemSimpleShearBox"
     },
     {

@@ -2,7 +2,7 @@
   "name": "MaterialContainer",
   "category": "engines",
   "parent": "instance",
-  "description": "Container for Materials<Material>. A material can be accessed using \n\n #. numerical index in range(0,len(cont)), like cont[2]; \n #. textual label that was given to the material, like cont['steel']. This entails traversing all materials and should not be used frequently.",
+  "description": "Container for Materials. A material can be accessed using\n\n#. numerical index in range(0,len(cont)), like cont[2];\n#. textual label that was given to the material, like cont['steel']. This entails traversing all materials and should not be used frequently.",
   "attributes": [],
   "methods": [
     {
@@ -14,7 +14,7 @@
         }
       ],
       "returns": "int",
-      "description": "Add new shared Material; changes its id and return it. append( (MaterialContainer)arg1, (object)arg2) -> object : Append list of Material instances, return list of ids."
+      "description": "Add new shared Material; changes its id and return it.\n\nappend( (MaterialContainer)arg1, (object)arg2) -> object : Append list of Material instances, return list of ids."
     },
     {
       "name": "index",

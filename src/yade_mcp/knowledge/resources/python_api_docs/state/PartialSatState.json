@@ -167,14 +167,14 @@
       "name": "displ",
       "args": [],
       "returns": "Vector3",
-      "description": "Displacement from reference position<State.refPos> (pos<State.pos> - refPos<State.refPos>)",
+      "description": "Displacement from reference position (pos - refPos)",
       "inherited_from": "State"
     },
     {
       "name": "rot",
       "args": [],
       "returns": "Vector3",
-      "description": "Rotation from reference orientation<State.refOri> (as rotation vector)",
+      "description": "Rotation from reference orientation (as rotation vector)",
       "inherited_from": "State"
     },
     {

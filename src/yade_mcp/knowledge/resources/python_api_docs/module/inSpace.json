@@ -38,7 +38,7 @@
         }
       ],
       "returns": "bool",
-      "description": "if given point is inside the predicate or not. pred.containsPoint(pt,pad) is equivalent to directly calling predicate itself pred(pt,pad) containsPoint( (Predicate)arg1, (Vector3)arg2, (float)arg3) -> None",
+      "description": "if given point is inside the predicate or not. pred.containsPoint(pt,pad) is equivalent to directly calling predicate itself pred(pt,pad)\n\ncontainsPoint( (Predicate)arg1, (Vector3)arg2, (float)arg3) -> None",
       "inherited_from": "Predicate"
     }
   ],

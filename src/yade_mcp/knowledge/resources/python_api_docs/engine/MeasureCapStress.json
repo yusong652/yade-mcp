@@ -2,41 +2,41 @@
   "name": "MeasureCapStress",
   "category": "engines",
   "parent": "PeriodicEngine",
-  "description": "Post-processing engine giving the capillary stress tensor (the fluids mixture contribution to the total stress in unsaturated, i.e. triphasic, conditions) according to the $ mu$UNSAT expression detailled in (Duriez2017c). Although this expression differs in nature from the one of utils.getCapillaryStress (consideration of distributed integrals herein, vs resultant capillary force therein), both are equivalent (Duriez2016b), (Duriez2017), (Duriez2017c). The REV volume $V$ entering the expression is automatically measured, from the Cell for periodic conditions, or from utils.aabbExtrema function otherwise.",
+  "description": "Post-processing engine giving the capillary stress tensor (the fluids mixture contribution to the total stress in unsaturated, i.e. triphasic, conditions) according to the $\\mu$UNSAT expression detailled in (Duriez2017c). Although this expression differs in nature from the one of utils.getCapillaryStress (consideration of distributed integrals herein, vs resultant capillary force therein), both are equivalent (Duriez2016b), (Duriez2017), (Duriez2017c). The REV volume $V$ entering the expression is automatically measured, from the Cell for periodic conditions, or from utils.aabbExtrema function otherwise.",
   "attributes": [
     {
       "name": "sigmaCap",
       "type": "Matrix3",
       "default": "Matrix3.Zero",
-      "description": "The capillary stress tensor $ boldsymbol{ sigma^{cap}}$ itself, expressed as $ boldsymbol{ sigma^{cap}} = 1/V , [ u_c ( boldsymbol{ mu_{Vw}} + boldsymbol{ mu_{Ssw}}) + gamma_{nw} ( boldsymbol{ mu_{Snw}} + boldsymbol{ mu_{ Gamma}}) ]$ where the four microstructure tensors $ boldsymbol{ mu_{Vw}}, boldsymbol{ mu_{Ssw}}, boldsymbol{ mu_{Snw}}, boldsymbol{ mu_{ Gamma}}$ correspond to muVw, muSsw, muSnw and muGamma attributes. (auto-updated)",
+      "description": "The capillary stress tensor $\\boldsymbol{\\sigma^{cap}}$ itself, expressed as $\\boldsymbol{\\sigma^{cap}} = 1/V \\, [ u_c (\\boldsymbol{\\mu_{Vw}} + \\boldsymbol{\\mu_{Ssw}}) + \\gamma_{nw} (\\boldsymbol{\\mu_{Snw}} + \\boldsymbol{\\mu_{\\Gamma}}) ]$ where the four microstructure tensors $\\boldsymbol{\\mu_{Vw}}, \\boldsymbol{\\mu_{Ssw}}, \\boldsymbol{\\mu_{Snw}}, \\boldsymbol{\\mu_{\\Gamma}}$ correspond to muVw, muSsw, muSnw and muGamma attributes. (auto-updated)",
       "read_only": true
     },
     {
       "name": "muVw",
       "type": "Matrix3",
       "default": "Matrix3.Zero",
-      "description": "Tensorial contribution (spherical i.e. isotropic) to sigmaCap from the wetting fluid volume: $ boldsymbol{ mu_{Vw}} = V_w , boldsymbol{ delta}$ with $V_w =$ vW and $ boldsymbol{ delta}$ the identity tensor. (auto-updated)",
+      "description": "Tensorial contribution (spherical i.e. isotropic) to sigmaCap from the wetting fluid volume: $\\boldsymbol{\\mu_{Vw}} = V_w \\, \\boldsymbol{\\delta}$ with $V_w =$ vW and $\\boldsymbol{\\delta}$ the identity tensor. (auto-updated)",
       "read_only": true
     },
     {
       "name": "muSsw",
       "type": "Matrix3",
       "default": "Matrix3.Zero",
-      "description": "Tensorial contribution to sigmaCap from the wetted solid surfaces $Ssw$: $ boldsymbol{ mu_{Ssw}} = int_{Ssw} vec n otimes vec x dS$ with $ vec n$ the outward normal and $ vec x$ the position. (auto-updated)",
+      "description": "Tensorial contribution to sigmaCap from the wetted solid surfaces $Ssw$: $\\boldsymbol{\\mu_{Ssw}} = \\int_{Ssw} \\vec n \\otimes \\vec x dS$ with $\\vec n$ the outward normal and $\\vec x$ the position. (auto-updated)",
       "read_only": true
     },
     {
       "name": "muSnw",
       "type": "Matrix3",
       "default": "Matrix3.Zero",
-      "description": "Tensorial contribution to sigmaCap from the wetting/non-wetting (e.g. liquid/gas) interface $S{nw}$: $ boldsymbol{ mu_{Snw}} = int_{Snw} ( boldsymbol delta - vec n otimes vec n) dS$ with $ vec n$ the outward normal and $ boldsymbol{ delta}$ the identity tensor. (auto-updated)",
+      "description": "Tensorial contribution to sigmaCap from the wetting/non-wetting (e.g. liquid/gas) interface $S{nw}$: $\\boldsymbol{\\mu_{Snw}} = \\int_{Snw} (\\boldsymbol \\delta - \\vec n \\otimes \\vec n) dS$ with $\\vec n$ the outward normal and $\\boldsymbol{\\delta}$ the identity tensor. (auto-updated)",
       "read_only": true
     },
     {
       "name": "muGamma",
       "type": "Matrix3",
       "default": "Matrix3.Zero",
-      "description": "Tensorial contribution to sigmaCap from the contact lines $ Gamma$: $ boldsymbol{ mu_{ Gamma}} = int_{ Gamma} vec nu_{nw} otimes vec x , dl$ with $ vec nu_{nw}$ the fluid-fluid interface conormal (Duriez2017c), and $ vec x$ the position. (auto-updated)",
+      "description": "Tensorial contribution to sigmaCap from the contact lines $\\Gamma$: $\\boldsymbol{\\mu_{\\Gamma}} = \\int_{\\Gamma} \\vec \\nu_{nw} \\otimes \\vec x \\, dl$ with $\\vec \\nu_{nw}$ the fluid-fluid interface conormal (Duriez2017c), and $\\vec x$ the position. (auto-updated)",
       "read_only": true
     },
     {
@@ -55,7 +55,7 @@
       "name": "surfaceTension",
       "type": "float",
       "default": "0.073",
-      "description": "Fluid-fluid surface tension $ gamma_{nw}$, to be defined equal to Law2_ScGeom_CapillaryPhys_Capillarity.surfaceTension."
+      "description": "Fluid-fluid surface tension $\\gamma_{nw}$, to be defined equal to Law2_ScGeom_CapillaryPhys_Capillarity.surfaceTension."
     },
     {
       "name": "debug",

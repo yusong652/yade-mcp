@@ -2,7 +2,7 @@
   "name": "TesselationWrapper",
   "category": "engines",
   "parent": "GlobalEngine",
-  "description": "Handle the triangulation of spheres in a scene, build tesselation on request, and give access to computed quantities (see also the dedicated section in user manual ). The calculation of microstrain is explained in (Catalano2014a)\n\nSee example usage in script example/tesselationWrapper/tesselationWrapper.py.\n\nBelow is an output of the defToVtk function visualized with paraview (in this case Yade's TesselationWrapper was used to process experimental data obtained on sand by Edward Ando at Grenoble University, 3SR lab.)\n\n:width: 9cm\n\nThe definition of outer contours of arbitrary shapes and the application of stress on them, based on CGAL's 'alpha shapes' is also possible. See scripts/examples/alphaShapes/GlDrawAlpha.py (giving the figure below) and other examples therein. Read more in (Pekmezi2020) and further papers by the same authors.\n\n:width: 9cm",
+  "description": "Handle the triangulation of spheres in a scene, build tesselation on request, and give access to computed quantities (see also the dedicated section in user manual ). The calculation of microstrain is explained in (Catalano2014a)\n\nSee example usage in script example/tesselationWrapper/tesselationWrapper.py.\n\nBelow is an output of the defToVtk function visualized with paraview (in this case Yade's TesselationWrapper was used to process experimental data obtained on sand by Edward Ando at Grenoble University, 3SR lab.)\n\nThe definition of outer contours of arbitrary shapes and the application of stress on them, based on CGAL's 'alpha shapes' is also possible. See scripts/examples/alphaShapes/GlDrawAlpha.py (giving the figure below) and other examples therein. Read more in (Pekmezi2020) and further papers by the same authors.",
   "attributes": [
     {
       "name": "n_spheres",
@@ -124,7 +124,7 @@
         }
       ],
       "returns": "None",
-      "description": "Make the current state of the simulation the initial (0) or final (1) configuration for the definition of displacement increments, use only state=0 if you just want to get volmumes and porosity. Exclude bodies using the bitmask TesselationWrapper::groupMask."
+      "description": "Make the current state of the simulation the initial (0) or final (1) configuration for the definition of displacement increments, use only state=0 if you just want to get volmumes and porosity. Exclude bodies using the bitmask TesselationWrapper.groupMask."
     },
     {
       "name": "loadState",
@@ -270,7 +270,7 @@
       "name": "computeDeformations",
       "args": [],
       "returns": "None",
-      "description": "compute per-particle deformation. Get it with TesselationWrapper::deformation (id,i,j)."
+      "description": "compute per-particle deformation. Get it with TesselationWrapper.deformation (id,i,j)."
     },
     {
       "name": "deformation",
@@ -471,7 +471,7 @@
         }
       ],
       "returns": "dict",
-      "description": "|ydeprecated| see new name TesselationWrapper.calcVolPoroDef"
+      "description": "Deprecated: see new name TesselationWrapper.calcVolPoroDef"
     },
     {
       "name": "dict",

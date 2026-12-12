@@ -110,13 +110,13 @@
       "name": "intrGeom",
       "type": "bool",
       "default": "false",
-      "description": "Render geom objects."
+      "description": "Render Interaction.geom objects."
     },
     {
       "name": "intrPhys",
       "type": "bool",
       "default": "false",
-      "description": "Render phys objects"
+      "description": "Render Interaction.phys objects"
     },
     {
       "name": "ghosts",
@@ -128,7 +128,7 @@
       "name": "mask",
       "type": "int",
       "default": "((void)\"draw everything\",~0)",
-      "description": "Bitmask for showing only bodies where ((mask & mask)!=0)"
+      "description": "Bitmask for showing only bodies where ((mask & Body.mask)!=0)"
     },
     {
       "name": "selId",
@@ -183,7 +183,7 @@
         }
       ],
       "returns": "None",
-      "description": "Hide body from id (see OpenGLRenderer::showBody)"
+      "description": "Hide body from id (see OpenGLRenderer.showBody)"
     },
     {
       "name": "showBody",
@@ -194,7 +194,7 @@
         }
       ],
       "returns": "None",
-      "description": "Make body visible (see OpenGLRenderer::hideBody)"
+      "description": "Make body visible (see OpenGLRenderer.hideBody)"
     },
     {
       "name": "dict",

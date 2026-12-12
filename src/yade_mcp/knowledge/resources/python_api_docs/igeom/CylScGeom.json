@@ -20,7 +20,7 @@
       "name": "trueInt",
       "type": "int",
       "default": "-1",
-      "description": "Defines the body id of the cylinder where the contact is real, when isDuplicate>0."
+      "description": "Defines the body id of the cylinder where the contact is real, when CylScGeom.isDuplicate>0."
     },
     {
       "name": "start",

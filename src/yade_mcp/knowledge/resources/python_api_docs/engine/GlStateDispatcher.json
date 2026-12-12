@@ -2,7 +2,7 @@
   "name": "GlStateDispatcher",
   "category": "engines",
   "parent": "Dispatcher",
-  "description": "Dispatcher calling functors<GlStateFunctor> based on received argument type(s).",
+  "description": "Dispatcher calling functors based on received argument type(s).",
   "attributes": [
     {
       "name": "functors",

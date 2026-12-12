@@ -3,7 +3,7 @@
   "category": "module",
   "kind": "module",
   "module": "yade.log",
-  "description": "The yade.log module serves as an interface to yade logging framework implemented on top of boost::log (https://www.boost.org/doc/libs/release/libs/log/). For full documentation see debugging section. Example usage in python is as follows:\n\nimport yade.log yade.log.setLevel('PeriTriaxController',yade.log.TRACE)\n\nExample usage in C++ is as follows:\n\nLOG_WARN(\"Something: \"<<something)",
+  "description": "The yade.log module serves as an interface to yade logging framework implemented on top of boost::log (https://www.boost.org/doc/libs/release/libs/log/). For full documentation see debugging section. Example usage in python is as follows:\n\nimport yade.log\nyade.log.setLevel('PeriTriaxController',yade.log.TRACE)\n\nExample usage in C++ is as follows:\n\nLOG_WARN(\"Something: \"<<something)",
   "functions": [
     {
       "name": "defaultConfigFileName",
@@ -53,7 +53,7 @@
     {
       "name": "setLevel",
       "signature": "log.setLevel( (str)arg1, (int)arg2)",
-      "description": "Set filter level (constants TRACE (6), DEBUG (5), INFO (4), WARN (3), ERROR (2), FATAL (1), NOFILTER (0)) for given logger. :param str className: The logger name for which the filter level is to be set. Use name Default to change the default filter level. :param int level: The filter level to be set. .. warning:: setting Default log level higher than MAX_LOG_LEVEL provided during compilation will have no effect. Logs will not be printed because they are removed during compilation."
+      "description": "Set filter level (constants TRACE (6), DEBUG (5), INFO (4), WARN (3), ERROR (2), FATAL (1), NOFILTER (0)) for given logger.\n\n:param str className: The logger name for which the filter level is to be set. Use name Default to change the default filter level.\n:param int level: The filter level to be set.\nWarning: setting Default log level higher than MAX_LOG_LEVEL provided during compilation will have no effect. Logs will not be printed because they are removed during compilation."
     },
     {
       "name": "setOutputStream",

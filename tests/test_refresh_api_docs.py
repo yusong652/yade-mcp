@@ -36,11 +36,9 @@ def scraper():
 FULL = "The actual length added to one bound can be only a fraction of verletDist when targetInterv is > 0."
 
 
-def _merged_description(scraper, prior, runtime=FULL):
+def _merged_description(scraper, prior, runtime=FULL, owner="InsertionSortCollider", name="verletDist"):
     merged = scraper._merge_list(
-        [{"name": "verletDist", "description": runtime}],
-        [{"name": "verletDist", "description": prior}],
-        preserve_keys=(),
+        owner, [{"name": name, "description": runtime}], [{"name": name, "description": prior}]
     )
     return merged[0]["description"]
 
@@ -50,13 +48,32 @@ def test_description_cut_short_by_an_earlier_scrape_is_replaced(scraper):
     assert _merged_description(scraper, prior) == FULL
 
 
-def test_curated_description_is_kept(scraper):
+def test_stored_description_does_not_outlive_the_docstring(scraper):
+    # Text left by an older YADE or an older cleaner looked "curated" to a
+    # comparison of texts and stayed for good; the runtime now always wins.
     prior = "Margin added to each bound; scaled down per body when targetInterv is positive."
-    assert _merged_description(scraper, prior) == prior
+    assert _merged_description(scraper, prior) == FULL
 
 
-def test_identical_description_is_kept(scraper):
-    assert _merged_description(scraper, FULL) == FULL
+def test_hand_written_description_is_the_listed_one(scraper):
+    listed = scraper._HAND_WRITTEN[("NewtonIntegrator", "damping")]
+    runtime = "damping coefficient for Cundall's non viscous damping"
+
+    assert _merged_description(scraper, "anything", runtime, owner="NewtonIntegrator", name="damping") == listed
+    doc = scraper.merge("NewtonIntegrator", "Engine integrating newtonian motion equations.", [], [], {})
+    assert doc["description"] == scraper._HAND_WRITTEN["NewtonIntegrator"]
+
+
+def test_class_description_is_the_runtime_one(scraper):
+    cut = "Class representing geometry<IGeom> of a contact point between two bodies<Body>. It is more general than..."
+    runtime = (
+        "Class representing geometry of a contact point between two bodies. It is more general than sphere-sphere."
+    )
+
+    doc = scraper.merge("ScGeom", runtime, [], [], {"description": cut, "category": "igeom", "parent": "IGeom"})
+
+    assert doc["description"] == runtime
+    assert doc["category"] == "igeom" and doc["parent"] == "IGeom"
 
 
 def test_hand_authored_search_keywords_survive_a_refresh(scraper, tmp_path, monkeypatch):
@@ -82,7 +99,7 @@ def test_hand_authored_search_keywords_survive_a_refresh(scraper, tmp_path, monk
 
     refreshed = scraper.json.loads(path.read_text(encoding="utf-8"))
     assert refreshed["functions"][0]["search_keywords"] == ["create particle"]
-    assert refreshed["description"] == "Curated summary of yade.utils."
+    assert refreshed["description"] == scraper._MODULE_DESCRIPTIONS["utils"]
     assert refreshed["kind"] == "module" and refreshed["module"] == "yade.utils"
 
 
@@ -146,26 +163,101 @@ def test_class_description_drops_static_attribute_blocks(scraper):
     assert scraper._clean_class_desc(doc) == "Renders Facet object"
 
 
-def test_class_description_that_came_from_the_docstring_is_replaced(scraper):
-    runtime = "Collider with O(n log(n)) complexity, using Aabb for bounds. At the initial step, bounds are sorted."
-
-    assert scraper._supersedes("", runtime)
-    # what an early scrape left: the opening of the docstring, cut, with an ellipsis
-    assert scraper._supersedes(
-        "Collider with O(n log(n)) complexity, using Aabb for bounds.\t\tAt the init...", runtime
-    )
-    assert not scraper._supersedes("Finds contacts between bodies by sorting their bounding boxes.", runtime)
-
-
-def test_function_description_reshaped_by_the_cleaner_replaces_its_flat_copy(scraper):
-    flat = "Create a sphere. :param float radius: its radius :param bool fixed: no motion"
-    shaped = "Create a sphere.\n:param float radius: its radius\n:param bool fixed: no motion"
-
-    merged = scraper._merge_list(
-        [{"name": "sphere", "description": shaped}], [{"name": "sphere", "description": flat}], preserve_keys=()
+def test_admonition_keeps_its_text(scraper):
+    doc = (
+        "Abstract engine.\n\n"
+        ".. note:: Derived classes should override ``apply``\n\tso that they work together.\n\n"
+        ".. warning::\n\tResults depend on the CGAL version.\n\n"
+        ".. admonition:: Special constructor\n\n\tDerived colliders can be given a list."
     )
 
-    assert merged[0]["description"] == shaped
+    assert scraper._clean_text(doc) == (
+        "Abstract engine.\n\n"
+        "Note: Derived classes should override apply so that they work together.\n\n"
+        "Warning: Results depend on the CGAL version.\n\n"
+        "Special constructor:\n\n"
+        "Derived colliders can be given a list."
+    )
+
+
+def test_math_keeps_its_formula(scraper):
+    doc = (
+        "The applied force reads\n\n"
+        ".. math:: F_{d}=-\\frac{1}{2}\\rho v^2\n\n"
+        "where $\\rho$ is the medium density.\n\n"
+        ".. math::\n\t:nowrap:\n\n\t\\begin{align*}\n\t  a&=b\n\t\\end{align*}"
+    )
+
+    assert scraper._clean_text(doc) == (
+        "The applied force reads\n\n"
+        "F_{d}=-\\frac{1}{2}\\rho v^2\n\n"
+        "where $\\rho$ is the medium density.\n\n"
+        "\\begin{align*}\n  a&=b\n\\end{align*}"
+    )
+
+
+def test_code_and_drawings_keep_their_lines(scraper):
+    doc = (
+        "Iterate over the container::\n\n"
+        "\tfor i in O.interactions:\n\t\tprint(i.id1)\n\n"
+        ".. code-block:: none\n\n\t   dBunker\n\t____________\n\t|          |\n\n"
+        "After it."
+    )
+
+    assert scraper._clean_text(doc) == (
+        "Iterate over the container:\n\n"
+        "for i in O.interactions:\n    print(i.id1)\n\n"
+        "   dBunker\n____________\n|          |\n\n"
+        "After it."
+    )
+
+
+def test_figures_and_link_targets_are_dropped(scraper):
+    doc = "The scheme.\n\n.. _fig-scheme:\n.. figure:: fig/scheme.*\n\t:width: 3cm\n\n\tCaption of the figure.\n\nMore."
+
+    assert scraper._clean_text(doc) == "The scheme.\n\nCaption of the figure.\n\nMore."
+
+
+def test_definition_list_keeps_one_term_per_line(scraper):
+    doc = "Recorders:\n\nspheres\n\tSaves positions\n\tand radii.\nfacets\n\tSaves vertices."
+
+    assert scraper._clean_text(doc) == "Recorders:\n\nspheres Saves positions and radii.\nfacets Saves vertices."
+
+
+def test_cross_reference_keeps_the_class(scraper):
+    doc = (
+        "Based on :yref:`FlowEngine::withBoundaries`, see :yref:`radius<Sphere.radius>` "
+        "and [delValle2023]_. |ydeprecated| alias for :yref:`normalForceEl`. :param \\*\\*kw: passed on"
+    )
+
+    assert scraper._clean_desc(doc) == (
+        "Based on FlowEngine.withBoundaries, see radius and (delValle2023). "
+        "Deprecated: alias for normalForceEl. :param **kw: passed on"
+    )
+
+
+def test_cross_reference_with_text_after_its_target_is_still_cleaned(scraper):
+    # as YADE writes it in CapillarityEngine
+    doc = "removal by the law (:yref:`Law2<Law2_ScGeom_FrictPhys_CundallStrack::neverErase>=True`)."
+
+    assert scraper._clean_desc(doc) == "removal by the law (Law2=True)."
+
+
+def test_attribute_and_method_descriptions_keep_their_notes(scraper):
+    class Cell:
+        size = property(
+            doc="Reference size of the cell.\n\n.. note::\n\t Modifying this value is deprecated.\n\n"
+            ":ydefault:`Vector3r(1,1,1)` :yattrtype:`Vector3r` :yattrflags:`0` "
+        )
+
+    attr = scraper._extract_attr_from_descriptor("refSize", Cell, Cell.__dict__["size"], Cell, None, None)
+    method = scraper._parse_method_doc(
+        "\naddToClump( (BodyContainer)arg1, (object)arg2) -> None :\n    Add body b to clump c.\n\n"
+        "    .. note:: If b is a clump itself, all its members are added."
+    )
+
+    assert attr["description"] == "Reference size of the cell.\n\nNote: Modifying this value is deprecated."
+    assert method["description"] == "Add body b to clump c.\n\nNote: If b is a clump itself, all its members are added."
 
 
 # --- modules -----------------------------------------------------------------

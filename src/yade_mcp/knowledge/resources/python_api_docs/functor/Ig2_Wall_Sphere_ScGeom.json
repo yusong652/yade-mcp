@@ -14,7 +14,7 @@
       "name": "hertzian",
       "type": "bool",
       "default": "false",
-      "description": "The equivalent radius for the Wall (ScGeom.refR1) is chosen as 1e8 times the Sphere's radius (closer to Hertzian therory, where it is infinite)."
+      "description": "If True, the equivalent radius for the Wall (ScGeom.refR1) is chosen as 1e8 times the Sphere's radius (closer to Hertzian therory, where it is infinite). Otherwise, it is chosen to be equal to the Sphere's radius."
     },
     {
       "name": "label",

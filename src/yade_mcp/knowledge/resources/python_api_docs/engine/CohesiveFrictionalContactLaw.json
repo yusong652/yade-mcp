@@ -2,7 +2,7 @@
   "name": "CohesiveFrictionalContactLaw",
   "category": "engines",
   "parent": "GlobalEngine",
-  "description": "[DEPRECATED] Loop over interactions applying Law2_ScGeom6D_CohFrictPhys_CohesionMoment on all interactions.\n\nUse InteractionLoop and Law2_ScGeom6D_CohFrictPhys_CohesionMoment instead of this class for performance reasons.",
+  "description": "[DEPRECATED] Loop over interactions applying Law2_ScGeom6D_CohFrictPhys_CohesionMoment on all interactions.\n\nNote: Use InteractionLoop and Law2_ScGeom6D_CohFrictPhys_CohesionMoment instead of this class for performance reasons.",
   "attributes": [
     {
       "name": "neverErase",
@@ -14,19 +14,19 @@
       "name": "always_use_moment_law",
       "type": "bool",
       "default": "false",
-      "description": "If false, compute moments only for cohesive contacts, broken contacts will have only normal and shear forces. If true, compute bending/twisting moments at all contacts and use the frictional coefficients etaRoll and etaTwist to define the strength of the broken contacts."
+      "description": "If false, compute moments only for cohesive contacts, broken contacts will have only normal and shear forces. If true, compute bending/twisting moments at all contacts and use the frictional coefficients CohFrictMat.etaRoll and CohFrictMat.etaTwist to define the strength of the broken contacts."
     },
     {
       "name": "shear_creep",
       "type": "bool",
       "default": "false",
-      "description": "activate creep on the shear force, using creep_viscosity."
+      "description": "activate creep on the shear force, using CohesiveFrictionalContactLaw.creep_viscosity."
     },
     {
       "name": "twist_creep",
       "type": "bool",
       "default": "false",
-      "description": "activate creep on the twisting moment, using creep_viscosity."
+      "description": "activate creep on the twisting moment, using CohesiveFrictionalContactLaw.creep_viscosity."
     },
     {
       "name": "creep_viscosity",

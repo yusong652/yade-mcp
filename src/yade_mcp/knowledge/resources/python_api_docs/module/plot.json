@@ -48,7 +48,7 @@
     {
       "name": "plot",
       "signature": "plot.plot(noShow=False, subPlots=True)",
-      "description": "Do the actual plot, which is either shown on screen (and nothing is returned: if *noShow* is False - note that your yade compilation should present qt4 feature so that figures can be displayed) or, if *noShow* is True, returned as matplotlib's Figure object or list of them. You can use >>> from yade import plot >>> plot.resetData() >>> plot.plots={'foo':('bar',)} >>> plot.plot(noShow=True).savefig('someFile.pdf') >>> import os >>> os.path.exists('someFile.pdf') True >>> os.remove('someFile.pdf') to save the figure to file automatically. .. note:: For backwards compatibility reasons, *noShow* option will return list of figures for multiple figures but a single figure (rather than list with 1 element) if there is only 1 figure."
+      "description": "Do the actual plot, which is either shown on screen (and nothing is returned: if *noShow* is False - note that your yade compilation should present qt4 feature so that figures can be displayed) or, if *noShow* is True, returned as matplotlib's Figure object or list of them.\n\nYou can use\n\n>>> from yade import plot\n>>> plot.resetData()\n>>> plot.plots={'foo':('bar',)}\n>>> plot.plot(noShow=True).savefig('someFile.pdf')\n>>> import os\n>>> os.path.exists('someFile.pdf') True\n>>> os.remove('someFile.pdf')\n\nto save the figure to file automatically.\n\nNote: For backwards compatibility reasons, *noShow* option will return list of figures for multiple figures but a single figure (rather than list with 1 element) if there is only 1 figure."
     },
     {
       "name": "reset",
@@ -78,7 +78,7 @@
     {
       "name": "savePlotSequence",
       "signature": "plot.savePlotSequence(fileBase, stride=1, imgRatio=(5, 7), title=None, titleFrames=20, lastFrames=30)",
-      "description": "Save sequence of plots, each plot corresponding to one line in history. It is especially meant to be used for yade.utils.makeVideo.\n\n:param stride: only consider every stride-th line of history (default creates one frame per each line)\n:param title: Create title frame, where lines of title are separated with newlines ( n) and optional subtitle is separated from title by double newline.\n:param int titleFrames: Create this number of frames with title (by repeating its filename), determines how long the title will stand in the movie.\n:param int lastFrames: Repeat the last frame this number of times, so that the movie does not end abruptly.\n:return: List of filenames with consecutive frames."
+      "description": "Save sequence of plots, each plot corresponding to one line in history. It is especially meant to be used for yade.utils.makeVideo.\n\n:param stride: only consider every stride-th line of history (default creates one frame per each line)\n:param title: Create title frame, where lines of title are separated with newlines (\\n) and optional subtitle is separated from title by double newline.\n:param int titleFrames: Create this number of frames with title (by repeating its filename), determines how long the title will stand in the movie.\n:param int lastFrames: Repeat the last frame this number of times, so that the movie does not end abruptly.\n:return: List of filenames with consecutive frames."
     },
     {
       "name": "savePylab",

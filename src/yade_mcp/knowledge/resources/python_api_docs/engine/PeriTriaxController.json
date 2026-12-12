@@ -14,7 +14,7 @@
       "name": "goal",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": "Desired stress or strain values (depending on stressMask), strains defined as strain(i)=log(Fii) with Fii the cell transformation matrix. .. warning:: Strains are relative to the O.cell.refSize (reference cell size), not the current one (e.g. at the moment when the new strain value is set)."
+      "description": "Desired stress or strain values (depending on stressMask), strains defined as strain(i)=log(Fii) with Fii the cell transformation matrix.\n\nWarning: Strains are relative to the O.cell.refSize (reference cell size), not the current one (e.g. at the moment when the new strain value is set)."
     },
     {
       "name": "stressMask",
@@ -120,7 +120,7 @@
       "name": "mass",
       "type": "float",
       "default": "NaN",
-      "description": "mass of the cell (user set); if not set and dynCell is used, it will be computed as sum of masses of all particles."
+      "description": "Mass of the cell (user set); if not set and dynCell is used, it will be computed as the sum of all particle masses."
     },
     {
       "name": "externalWork",

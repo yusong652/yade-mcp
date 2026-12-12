@@ -58,7 +58,7 @@
       "name": "clumpId",
       "type": "Body::id_t",
       "default": "Body::ID_NONE",
-      "description": "Id of clump this body makes part of; invalid number if not part of clump; see isStandalone, isClump, isClumpMember properties. Not meant to be modified directly from Python, use O.bodies.appendClumped instead.",
+      "description": "Id of clump this body makes part of; invalid number if not part of clump; see Body.isStandalone, Body.isClump, Body.isClumpMember properties.\n\nNot meant to be modified directly from Python, use O.bodies.appendClumped instead.",
       "read_only": true
     },
     {
@@ -79,7 +79,7 @@
       "name": "mat",
       "type": "NoneType",
       "default": "None",
-      "description": "Shorthand for material",
+      "description": "Shorthand for Body.material",
       "no_save": true
     },
     {
@@ -121,7 +121,7 @@
       "name": "mask",
       "type": "int",
       "default": "1",
-      "description": "Shorthand for groupMask",
+      "description": "Shorthand for Body.groupMask",
       "no_save": true
     },
     {

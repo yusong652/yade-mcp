@@ -8,7 +8,7 @@
       "name": "aabbEnlargeFactor",
       "type": "float",
       "default": "((void)\"deactivated\",-1)",
-      "description": "Relative enlargement of the bounding box; deactivated if negative. .. note:: This attribute is used to create distant interaction, but is only meaningful with an IGeomFunctor which will not simply discard such interactions: interactionDetectionFactor should have the same value as aabbEnlargeFactor."
+      "description": "Relative enlargement of the bounding box; deactivated if negative.\n\nNote: This attribute is used to create distant interaction, but is only meaningful with an IGeomFunctor which will not simply discard such interactions: Ig2_Sphere_Sphere_ScGeom.interactionDetectionFactor should have the same value as aabbEnlargeFactor."
     },
     {
       "name": "label",
