@@ -46,7 +46,7 @@ class TaskRunner:
         """
         task = self.taskManager.tasks.get(taskId)
         if task:
-            task.status = "running"
+            task.markRunning()
 
         oldStdout = sys.stdout
         terminal = sys.__stdout__ if sys.__stdout__ is not None else oldStdout
@@ -174,7 +174,9 @@ class TaskRunner:
         scriptName = os.path.basename(scriptPath)
 
         try:
-            with open(scriptPath, encoding="utf-8") as f:
+            # utf-8-sig drops a leading BOM, which Windows editors and
+            # PowerShell write and compile() rejects in a str.
+            with open(scriptPath, encoding="utf-8-sig") as f:
                 # Read the script at submit time: read errors are reported
                 # synchronously, and later edits to the file do not change
                 # what a queued task will run.
@@ -214,7 +216,7 @@ class TaskRunner:
             data = (
                 TaskDataBuilder(taskId, "script", scriptPath, description)
                 .withStatus("pending")
-                .withTiming(submitTime)
+                .withTiming(submitTime, None)
                 .build()
             )
             return okBody(data=data)

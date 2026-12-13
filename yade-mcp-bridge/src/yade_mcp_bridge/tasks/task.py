@@ -18,6 +18,10 @@ DEFAULT_PAGINATION_LIMIT = 64
 class ScriptTask:
     """Task for Python script execution with real-time output capture.
 
+    Timing: submitTime is when the task was queued; startTime is when its
+    script began to run, and stays None while the task waits in the queue.
+    The elapsed time counts from startTime, so it leaves the wait out.
+
     Status values:
     - "pending": Waiting in the queue; tasks run one at a time in submit order
     - "running": Task currently executing
@@ -36,7 +40,8 @@ class ScriptTask:
         self.scriptName = scriptName
         self.scriptPath = scriptPath
         self.outputBuffer = outputBuffer
-        self.startTime = time.time()
+        self.submitTime = time.time()
+        self.startTime = None
         self.endTime = None
         self._status = "pending"
         self.onStatusChange = onStatusChange
@@ -65,6 +70,9 @@ class ScriptTask:
         task.scriptPath = taskData.get("script_path") or taskData.get("entry_script") or ""
         task._status = taskData["status"]
         task.startTime = taskData["start_time"]
+        # Records written before submit_time existed kept the submit time
+        # in start_time.
+        task.submitTime = taskData.get("submit_time", task.startTime)
         task.endTime = taskData.get("end_time")
         task.logPath = taskData.get("log_path")
         task.error = taskData.get("error")
@@ -81,6 +89,17 @@ class ScriptTask:
     @status.setter
     def status(self, value):
         self._status = value
+
+    def markRunning(self):
+        """Move a pending task to running and stamp when its script started.
+
+        Returns False, changing nothing, for a task that already left pending.
+        """
+        if self._status != "pending":
+            return False
+        self.startTime = time.time()
+        self._status = "running"
+        return True
 
     def _onComplete(self, f):
         self.endTime = time.time()
@@ -127,6 +146,9 @@ class ScriptTask:
                 logger.warning(f"Status change callback failed: {e}")
 
     def getElapsedTime(self):
+        """Time the script has run: zero until it starts, fixed once it ends."""
+        if self.startTime is None:
+            return 0.0
         if self.endTime is not None:
             return self.endTime - self.startTime
         if self.future is None:
@@ -186,13 +208,13 @@ class ScriptTask:
         builder = self._createDataBuilder().withStatus(currentStatus)
 
         if currentStatus in ("pending", "running"):
-            builder.withTiming(self.startTime, elapsedTime=elapsedTime)
+            builder.withTiming(self.submitTime, self.startTime, elapsedTime=elapsedTime)
             builder.withOutput(outputText)
             builder.withPagination(pagination)
             return okBody(data=builder.build())
 
         # completed / failed / interrupted / canceled
-        builder.withTiming(self.startTime, self.endTime, elapsedTime)
+        builder.withTiming(self.submitTime, self.startTime, self.endTime, elapsedTime)
         builder.withOutput(outputText)
         builder.withPagination(pagination)
 
@@ -228,6 +250,7 @@ class ScriptTask:
             "description": self.description,
             "status": self.status,
             "elapsed_time": self.getElapsedTime(),
+            "submit_time": self.submitTime,
             "start_time": self.startTime,
             "script_path": self.scriptPath,
         }

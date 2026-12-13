@@ -112,13 +112,62 @@ class TestScriptTask:
     def test_get_elapsed_time_running(self):
         f = Future()
         task = ScriptTask("t1", f, "test.py", "/tmp/test.py")
+        task.markRunning()
         time.sleep(0.01)
         elapsed = task.getElapsedTime()
         assert elapsed > 0
 
+    def test_queued_task_has_no_start_time(self):
+        """The wait in the queue is not run time: a pending task has no
+        start_time and an elapsed time of zero."""
+        f = Future()
+        task = ScriptTask("t1", f, "test.py", "/tmp/test.py")
+        task.submitTime -= 30.0  # queued behind another task for 30 s
+
+        queued = task.getStatusResponse()["data"]
+        assert queued["status"] == "pending"
+        assert queued["submit_time"] == task.submitTime
+        assert queued["start_time"] is None
+        assert queued["elapsed_time"] == 0.0
+        assert task.getTaskInfo()["elapsed_time"] == 0.0
+
+    def test_elapsed_time_counts_from_when_the_script_starts(self):
+        f = Future()
+        task = ScriptTask("t1", f, "test.py", "/tmp/test.py")
+        task.submitTime -= 30.0
+
+        # What TaskRunner does when the script's turn comes.
+        f.set_running_or_notify_cancel()
+        assert task.markRunning() is True
+        f.set_result({"status": "success"})
+
+        done = task.getStatusResponse()["data"]
+        assert done["start_time"] - done["submit_time"] >= 30.0
+        assert done["elapsed_time"] == done["end_time"] - done["start_time"]
+        assert done["elapsed_time"] < 5.0
+
+    def test_mark_running_only_from_pending(self):
+        f = Future()
+        task = ScriptTask("t1", f, "test.py", "/tmp/test.py")
+        assert task.markRunning() is True
+        started = task.startTime
+        assert task.markRunning() is False
+        assert task.startTime == started
+
+    def test_canceled_while_queued_has_zero_elapsed_time(self):
+        f = Future()
+        task = ScriptTask("t1", f, "test.py", "/tmp/test.py")
+        task.submitTime -= 30.0
+        f.cancel()
+        data = task.getStatusResponse()["data"]
+        assert data["status"] == "canceled"
+        assert data["start_time"] is None
+        assert data["elapsed_time"] == 0.0
+
     def test_get_elapsed_time_completed(self):
         f = Future()
         task = ScriptTask("t1", f, "test.py", "/tmp/test.py")
+        task.markRunning()
         f.set_result({"status": "success"})
         elapsed = task.getElapsedTime()
         assert elapsed >= 0
@@ -134,7 +183,8 @@ class TestScriptTask:
         assert info["task_type"] == "script"
         assert info["description"] == "my task"
         assert info["status"] == "pending"
-        assert "start_time" in info
+        assert info["submit_time"] == task.submitTime
+        assert info["start_time"] is None
 
     def test_get_task_info_completed(self):
         f = Future()
@@ -191,6 +241,10 @@ class TestScriptTask:
         assert task.description == "restored task"
         assert task.scriptPath == "/tmp/test.py"
         assert task.future is None
+        # A record written before submit_time existed: start_time was the
+        # submit time.
+        assert task.submitTime == 1000.0
+        assert task.getElapsedTime() == 10.0
 
     def test_get_status_response_pending(self):
         f = Future()
@@ -388,6 +442,51 @@ class TestTaskManager:
         assert "persist-1" in tm2.tasks
         assert tm2.tasks["persist-1"].description == "persist me"
 
+    def test_persistence_keeps_submit_and_start_time(self):
+        tm = TaskManager()
+        f = Future()
+        tm.createScriptTask(f, "test.py", "/test.py", taskId="timed-1")
+        task = tm.tasks["timed-1"]
+        task.submitTime -= 30.0
+        f.set_running_or_notify_cancel()
+        task.markRunning()
+        f.set_result({"status": "success"})
+
+        restored = TaskManager().tasks["timed-1"]
+        assert restored.submitTime == task.submitTime
+        assert restored.startTime == task.startTime
+        assert restored.getElapsedTime() == task.endTime - task.startTime
+
+    def test_refresh_stamps_start_time_when_the_script_starts(self):
+        tm = TaskManager()
+        f = Future()
+        tid = tm.createScriptTask(f, "test.py", "/test.py")
+        assert tm.getTaskStatus(tid)["data"]["start_time"] is None
+
+        f.set_running_or_notify_cancel()
+
+        data = tm.getTaskStatus(tid)["data"]
+        assert data["status"] == "running"
+        assert data["start_time"] is not None
+
+    def test_record_without_submit_time_lists_by_its_start_time(self, tmp_path):
+        """tasks.json written before submit_time existed: start_time was the
+        submit time. Such a record still loads, and sorts next to a queued
+        task that has no start_time."""
+        old = {"task_id": "old001", "description": "old", "status": "completed", "start_time": 1.0, "end_time": 3.0}
+        os.makedirs(str(tmp_path / ".yade-mcp"))
+        with open(str(tmp_path / ".yade-mcp" / "tasks.json"), "w") as fh:
+            json.dump([old], fh)
+        tm = TaskManager()
+        tm.createScriptTask(Future(), "new.py", "/new.py", taskId="new001")
+
+        listed = tm.listAllTasks()["data"]
+
+        assert [t["task_id"] for t in listed] == ["new001", "old001"]
+        assert listed[0]["start_time"] is None
+        assert listed[1]["submit_time"] == 1.0
+        assert listed[1]["elapsed_time"] == 2.0
+
     def test_running_task_restored_as_failed(self):
         """Tasks that were 'running' when persisted should load as 'failed'."""
         tm = TaskManager()
@@ -418,8 +517,8 @@ class TestTaskManager:
             f = Future()
             f.set_result({"status": "success"})
             tm.createScriptTask(f, f"s{i}.py", f"/s{i}.py", taskId=f"t{i}")
-            # Space out start_time so ordering is deterministic
-            tm.tasks[f"t{i}"].startTime = 1000.0 + i
+            # Space out submit_time so ordering is deterministic
+            tm.tasks[f"t{i}"].submitTime = 1000.0 + i
         tm._saveTasks()
 
         # Reload with max_tasks=3 — oldest 2 should be pruned
@@ -445,7 +544,7 @@ class TestTaskManager:
                 fh.write(f"output {i}")
             tm.createScriptTask(f, f"s{i}.py", f"/s{i}.py", taskId=f"t{i}")
             tm.tasks[f"t{i}"].logPath = logPath
-            tm.tasks[f"t{i}"].startTime = 1000.0 + i
+            tm.tasks[f"t{i}"].submitTime = 1000.0 + i
 
         # After adding t2, max_tasks=2 should prune t0
         tm._pruneOldTasks()
@@ -461,7 +560,7 @@ class TestTaskManager:
             f = Future()
             f.set_result({"status": "success"})
             tm.createScriptTask(f, f"s{i}.py", f"/s{i}.py", taskId=f"t{i}")
-            tm.tasks[f"t{i}"].startTime = 1000.0 + i
+            tm.tasks[f"t{i}"].submitTime = 1000.0 + i
 
         assert len(tm.tasks) == 3
 
@@ -469,7 +568,7 @@ class TestTaskManager:
         f = Future()
         f.set_result({"status": "success"})
         tm.createScriptTask(f, "s3.py", "/s3.py", taskId="t3")
-        tm.tasks["t3"].startTime = 1003.0
+        tm.tasks["t3"].submitTime = 1003.0
 
         assert len(tm.tasks) == 3
         assert "t0" not in tm.tasks

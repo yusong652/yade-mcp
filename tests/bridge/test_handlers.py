@@ -408,6 +408,50 @@ class TestHandleExecuteTask:
         assert outcome["result"] == 42
         assert taskManager.tasks[taskId].status == "completed"
 
+    def test_run_accepts_script_with_utf8_bom(self, tmp_path, monkeypatch):
+        """Windows editors and PowerShell start a UTF-8 file with a BOM;
+        python script.py accepts it, and so does a task."""
+        import os
+
+        from yade_mcp_bridge.execution import TaskExecutor
+        from yade_mcp_bridge.execution.taskRunner import TaskRunner
+        from yade_mcp_bridge.paths import LOGS_DIR
+        from yade_mcp_bridge.tasks import TaskManager
+
+        monkeypatch.chdir(tmp_path)
+        os.makedirs(LOGS_DIR)
+        script = tmp_path / "bom.py"
+        script.write_bytes(b"\xef\xbb\xbf" + "result = 'caf\u00e9'\n".encode())
+        taskManager = TaskManager()
+        taskExecutor = TaskExecutor()
+        taskExecutor.start()
+
+        result = TaskRunner(taskManager, taskExecutor).run(str(script), "desc")
+
+        taskId = result["data"]["task_id"]
+        outcome = taskManager.tasks[taskId].future.result(timeout=5)
+        assert outcome["status"] == "success"
+        assert outcome["result"] == "caf\u00e9"
+
+    def test_run_reports_submit_time_and_no_start_time(self, tmp_path, monkeypatch):
+        import os
+
+        from yade_mcp_bridge.execution.taskRunner import TaskRunner
+        from yade_mcp_bridge.paths import LOGS_DIR
+
+        monkeypatch.chdir(tmp_path)
+        os.makedirs(LOGS_DIR)
+        script = tmp_path / "s.py"
+        script.write_text("x = 1\n")
+        taskManager = MagicMock()
+        taskManager.tasks = {}
+
+        data = TaskRunner(taskManager=taskManager, taskExecutor=MagicMock()).run(str(script), "desc")["data"]
+
+        assert data["status"] == "pending"
+        assert data["submit_time"] is not None
+        assert data["start_time"] is None
+
     def test_cancel_queued_task_end_to_end(self, tmp_path, monkeypatch):
         """While the worker is busy, interrupting a queued task cancels it;
         the queued script never runs."""
