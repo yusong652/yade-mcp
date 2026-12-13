@@ -1,0 +1,3 @@
+# The knowledge base is refreshed from inside YADE (Linux, WSL, Docker), which writes LF.
+# Keep JSON as LF in every checkout, so a refresh on a Windows clone shows only real changes.
+*.json text eol=lf
