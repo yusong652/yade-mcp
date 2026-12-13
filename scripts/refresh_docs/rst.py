@@ -1,6 +1,6 @@
 """rst as plain text: what a reader of text needs, with the wording left alone.
 
-Needs no YADE.
+Shared by the API refresh (docstrings) and the manual build. Needs no YADE.
 """
 
 import inspect

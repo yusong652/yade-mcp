@@ -7,11 +7,12 @@ from pydantic import Field
 
 from yade_mcp.contracts import build_error, build_ok
 from yade_mcp.knowledge.loader import APILoader
+from yade_mcp.knowledge.manual import ManualLoader
 from yade_mcp.utils import DocSource
 
 SOURCE_DESCRIPTION = (
     "Documentation tree: 'python_api' (YADE's classes by inheritance, and the functions and classes of its "
-    "Python modules)."
+    "Python modules), 'manual' (the user manual, the DEM formulation and the topic guides, by section)."
 )
 
 PATH_DESCRIPTION = (
@@ -20,7 +21,10 @@ PATH_DESCRIPTION = (
     "class-name shortcuts ('engine' lists what derives from Engine, 'engine.GlobalEngine' is GlobalEngine's "
     "own doc and what derives from it, 'engine.GlobalEngine.NewtonIntegrator' one class, "
     "'functor.LawFunctor.Law2_ScGeom_FrictPhys_CundallStrack' a contact law, 'module.pack' the functions "
-    "and classes of yade.pack, 'module.pack.randomDensePack' one function)"
+    "and classes of yade.pack, 'module.pack.randomDensePack' one function)\n"
+    "- manual: '/'-separated, a file's name then section titles, matched without regard to case or "
+    "punctuation ('user' is the user manual, 'user/Scene construction/Base engines/Functors choice' one "
+    "section, 'formulation/Motion integration/Numerical damping' another)"
 )
 
 
@@ -34,18 +38,24 @@ def register(mcp: FastMCP) -> None:
     ) -> dict[str, Any]:
         """Browse YADE documentation by path, like ls + cat over one documentation tree.
 
-        source picks the tree: python_api (every C++ class under its category: engine, functor,
-        material, shape, igeom, iphys, state, ..., placed by inheritance; and the Python modules
-        yade.utils, yade.pack, ... under 'module'). Each level lists what is below it, so start
-        at the top of a tree when unsure and descend.
+        source picks the tree:
+        - python_api: every C++ class under its category (engine, functor, material, shape,
+          igeom, iphys, state, ...), placed by inheritance, and the Python modules yade.utils,
+          yade.pack, ... under 'module'. What a class or a function is and takes.
+        - manual: YADE's own manual as written, by section: how to build and run a simulation
+          and which functors go together (user), what the method computes (formulation), how
+          the parts fit (introduction), and guides to couplings, MPI, high precision, ...
+        Each level lists what is below it, so start at the top of a tree when unsure and descend.
 
-        A response holds the node's own documentation (doc) and what is below it (entries); to
-        descend, append '.' and an entry's name to the path. An entry with a count has that many
-        leaves below it; an entry with a signature is a function.
+        A response holds the node's own content (doc for python_api, text for manual) and what
+        is below it (entries); to descend, append the tree's separator and an entry's name to
+        the path. An entry with a count has that many leaves below it; an entry with a
+        signature is a function.
 
         In a class doc, 'inherited' names the members that come from the category's root class
         (Engine, Material, Shape, ...); they are documented at that class, e.g. 'engine.Engine'.
         Every class also has dict() and updateAttrs(), documented at 'runtime.Serializable'.
+        Where manual text points to another section, it gives that section's manual path.
 
         Use yade_query_doc when you only have keywords; its results are paths for this tool.
         """
@@ -58,7 +68,17 @@ def _browse_python_api(path: str) -> dict[str, Any]:
     level = resolved["level"]
 
     if level == "error":
-        return _invalid_path(resolved)
+        details: dict[str, Any] = {}
+        if "category" in resolved:
+            details["path"] = ".".join([resolved["category"], *resolved["tree_path"]])
+        available = [
+            name
+            for key in ("available", "available_children", "available_classes", "available_functions")
+            for name in resolved.get(key, [])
+        ]
+        if available:
+            details["available"] = available
+        return build_error("invalid_path", resolved["error"], details or None)
     if level == "root":
         return build_ok({"entries": APILoader.list_categories()})
 
@@ -85,23 +105,30 @@ def _browse_python_api(path: str) -> dict[str, Any]:
     return build_ok(data)
 
 
-def _invalid_path(resolved: dict[str, Any]) -> dict[str, Any]:
-    """Error for a path that leads nowhere: how far it was valid, and the names available there."""
-    details: dict[str, Any] = {}
-    if "category" in resolved:
-        details["path"] = ".".join([resolved["category"], *resolved["tree_path"]])
-    available = [
-        name
-        for key in ("available", "available_children", "available_classes", "available_functions")
-        for name in resolved.get(key, [])
-    ]
-    if available:
-        details["available"] = available
-    return build_error("invalid_path", resolved["error"], details or None)
+def _browse_manual(path: str) -> dict[str, Any]:
+    """One file or section of the manual: its own text, and the sections below it."""
+    resolved = ManualLoader.resolve_path(path)
+    entries = ManualLoader.list_entries(resolved["node"])
+    where = "/".join(resolved["segments"])
+
+    if "error" in resolved:
+        details: dict[str, Any] = {"path": where} if where else {}
+        details["available"] = [entry["name"] for entry in entries]
+        return build_error("invalid_path", resolved["error"], details)
+
+    data: dict[str, Any] = {}
+    if where:
+        # The names as the manual writes them, whatever case the caller used.
+        data["path"] = where
+    if resolved["node"].get("text"):
+        data["text"] = resolved["node"]["text"]
+    if entries:
+        data["entries"] = entries
+    return build_ok(data)
 
 
 def _without(doc: dict[str, Any], *keys: str) -> dict[str, Any]:
     return {key: value for key, value in doc.items() if key not in keys}
 
 
-_BROWSERS = {DocSource.PYTHON_API: _browse_python_api}
+_BROWSERS = {DocSource.PYTHON_API: _browse_python_api, DocSource.MANUAL: _browse_manual}
