@@ -42,6 +42,27 @@ _CYCLE_INTERRUPT_GRACE_S = 2.0
 _TERMINATION_GRACE_S = 0.5
 
 
+def _jsonSafe(value):
+    """Snippet results cross the HTTP boundary as JSON: map containers
+    recursively, demote engine scalars (the high-precision ``Real`` flavors)
+    to float and vector-likes (``Vector3``, ...) to lists, anything else to
+    str."""
+    if isinstance(value, (str, int, float, bool, type(None))):
+        return value
+    if isinstance(value, (list, tuple)):
+        return [_jsonSafe(v) for v in value]
+    if isinstance(value, dict):
+        return {str(k): _jsonSafe(v) for k, v in value.items()}
+    try:
+        return float(value)
+    except Exception:
+        pass
+    try:
+        return [_jsonSafe(v) for v in value]
+    except Exception:
+        return str(value)
+
+
 def _simRunning():
     """True if YADE's simulation loop is live (``O.running``)."""
     try:
@@ -94,11 +115,7 @@ def _execute(requestId, codeStr, timeoutMs):
         return {
             "status": "success",
             "output": outputBuffer.getvalue(),
-            "result": result
-            if isinstance(result, (str, int, float, bool, list, dict, type(None)))
-            else str(result)
-            if result is not None
-            else None,
+            "result": _jsonSafe(result),
         }
     except CycleInterrupt:
         # Timed out: the PyRunner started by the cycle paused our O.run at a

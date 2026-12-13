@@ -766,3 +766,73 @@ class TestExecuteHoldLimit:
 
         assert result["status"] == "success"
         assert called["hold"] is False
+
+
+# =========================================================================
+# execute_code result serialization
+# =========================================================================
+
+
+class _FakeReal:
+    """Stands in for a high-precision Real: not a float, but float() works."""
+
+    def __init__(self, x):
+        self._x = x
+
+    def __float__(self):
+        return float(self._x)
+
+
+class _FakeVector3:
+    """Stands in for Vector3: not a list, not float()-able, but iterable."""
+
+    def __init__(self, *xs):
+        self._xs = xs
+
+    def __iter__(self):
+        return iter(self._xs)
+
+
+class _Opaque:
+    def __repr__(self):
+        return "<opaque object>"
+
+
+class TestJsonSafeResult:
+    def test_plain_json_values_pass_through(self):
+        from yade_mcp_bridge.execution.codeRunner import _jsonSafe
+
+        for value in ("s", 1, 1.5, True, None):
+            assert _jsonSafe(value) == value
+
+    def test_engine_types_inside_containers_are_demoted(self):
+        """On HP builds even a particle position is a Real, not a float: a
+        container of engine types must still come out as plain JSON."""
+        import json
+
+        from yade_mcp_bridge.execution.codeRunner import _jsonSafe
+
+        value = {
+            "pos": _FakeVector3(_FakeReal(1), _FakeReal(2), _FakeReal(3)),
+            "dt": _FakeReal(0.5),
+            "pair": (_FakeReal(1), "x"),
+            7: [_Opaque()],
+        }
+        safe = _jsonSafe(value)
+
+        assert safe == {"pos": [1.0, 2.0, 3.0], "dt": 0.5, "pair": [1.0, "x"], "7": ["<opaque object>"]}
+        json.dumps(safe)
+
+    def test_execute_returns_json_safe_result(self, monkeypatch):
+        from yade_mcp_bridge.execution import codeRunner
+
+        import __main__
+
+        monkeypatch.setattr(codeRunner, "_simRunning", lambda: False)
+        monkeypatch.setattr(__main__, "_FakeReal", _FakeReal, raising=False)
+        monkeypatch.setattr(__main__, "_Opaque", _Opaque, raising=False)
+
+        result = codeRunner._execute("req-json", "[_FakeReal(2), _Opaque()]", timeoutMs=5000)
+
+        assert result["status"] == "success"
+        assert result["result"] == [2.0, "<opaque object>"]
