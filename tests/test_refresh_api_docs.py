@@ -1,10 +1,11 @@
-"""Merge rules of scripts/refresh_api_docs.py (the knowledge-base scraper).
+"""The API refresh (scripts/refresh_docs): cleanup, extraction, merge and index rules.
 
-The script runs inside YADE; here ``yade.wrapper`` is stubbed so the pure
-merge logic can be tested without it.
+The refresh runs inside YADE; here ``yade.wrapper`` is stubbed so the logic
+can be tested without it.
 """
 
-import importlib.util
+import importlib
+import json
 import re
 import sys
 import types
@@ -12,21 +13,26 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "refresh_api_docs.py"
+SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 
 
 @pytest.fixture(scope="module")
 def scraper():
+    """The refresh_docs package, its modules as attributes: rst, classes, modules, store."""
     stubs = {"yade": types.ModuleType("yade"), "yade.wrapper": types.ModuleType("yade.wrapper")}
     stubs["yade"].wrapper = stubs["yade.wrapper"]
     saved = {name: sys.modules.get(name) for name in stubs}
     sys.modules.update(stubs)
+    sys.path.insert(0, str(SCRIPTS))
     try:
-        spec = importlib.util.spec_from_file_location("refresh_api_docs_under_test", SCRIPT)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        yield module
+        package = importlib.import_module("refresh_docs")
+        for name in ("rst", "classes", "modules", "store", "api"):
+            importlib.import_module(f"refresh_docs.{name}")
+        yield package
     finally:
+        sys.path.remove(str(SCRIPTS))
+        for name in [n for n in sys.modules if n == "refresh_docs" or n.startswith("refresh_docs.")]:
+            del sys.modules[name]
         for name, old in saved.items():
             if old is None:
                 sys.modules.pop(name, None)
@@ -38,7 +44,7 @@ FULL = "The actual length added to one bound can be only a fraction of verletDis
 
 
 def _merged_description(scraper, prior, runtime=FULL, owner="InsertionSortCollider", name="verletDist"):
-    merged = scraper._merge_list(
+    merged = scraper.store._merge_list(
         owner, [{"name": name, "description": runtime}], [{"name": name, "description": prior}]
     )
     return merged[0]["description"]
@@ -58,11 +64,11 @@ def test_stored_description_does_not_outlive_the_docstring(scraper):
 
 def test_hand_written_description_is_the_listed_one(scraper, monkeypatch):
     listed = "Forces and torques acting on bodies, accessed as O.forces."
-    monkeypatch.setitem(scraper._HAND_WRITTEN, "ForceContainer", listed)
-    monkeypatch.setitem(scraper._HAND_WRITTEN, ("ForceContainer", "f"), "Force on a body.")
+    monkeypatch.setitem(scraper.store._HAND_WRITTEN, "ForceContainer", listed)
+    monkeypatch.setitem(scraper.store._HAND_WRITTEN, ("ForceContainer", "f"), "Force on a body.")
 
     assert _merged_description(scraper, "anything", "f(id)", owner="ForceContainer", name="f") == "Force on a body."
-    doc = scraper.merge("ForceContainer", "", [], [], {})
+    doc = scraper.store.merge("ForceContainer", "", [], [], {})
     assert doc["description"] == listed
 
 
@@ -72,7 +78,7 @@ def test_newton_integrator_keeps_its_docstrings(scraper):
     runtime = "damping coefficient for Cundall's non viscous damping (see NumericalDamping and [Chareyre2005])"
 
     assert _merged_description(scraper, "anything", runtime, owner="NewtonIntegrator", name="damping") == runtime
-    doc = scraper.merge("NewtonIntegrator", "Engine integrating newtonian motion equations.", [], [], {})
+    doc = scraper.store.merge("NewtonIntegrator", "Engine integrating newtonian motion equations.", [], [], {})
     assert doc["description"] == "Engine integrating newtonian motion equations."
 
 
@@ -81,7 +87,7 @@ def test_hand_written_texts_suggest_no_values(scraper):
     facts, never a typical or recommended setting."""
     suggestive = re.compile(r"\b(typical(ly)?|usually|recommend(ed)?|most common|e\.g\.|example)\b", re.I)
 
-    offending = {key: text for key, text in scraper._HAND_WRITTEN.items() if suggestive.search(text)}
+    offending = {key: text for key, text in scraper.store._HAND_WRITTEN.items() if suggestive.search(text)}
     assert offending == {}
 
 
@@ -91,7 +97,7 @@ def test_class_description_is_the_runtime_one(scraper):
         "Class representing geometry of a contact point between two bodies. It is more general than sphere-sphere."
     )
 
-    doc = scraper.merge("ScGeom", runtime, [], [], {"description": cut, "category": "igeom", "parent": "IGeom"})
+    doc = scraper.store.merge("ScGeom", runtime, [], [], {"description": cut, "category": "igeom", "parent": "IGeom"})
 
     assert doc["description"] == runtime
     assert doc["category"] == "igeom" and doc["parent"] == "IGeom"
@@ -105,22 +111,22 @@ def test_hand_authored_search_keywords_survive_a_refresh(scraper, tmp_path, monk
     }
     (tmp_path / "module").mkdir()
     path = tmp_path / "module" / "utils.json"
-    path.write_text(scraper.json.dumps(existing), encoding="utf-8")
+    path.write_text(json.dumps(existing), encoding="utf-8")
     module = types.ModuleType("yade.utils")
     module.__doc__ = "Docstring of the module."
     monkeypatch.setitem(sys.modules, "yade.utils", module)
     monkeypatch.setattr(
-        scraper,
+        scraper.modules,
         "extract_module_functions",
         lambda modname: [{"name": "sphere", "signature": "utils.sphere(...)", "description": "Create a sphere."}],
     )
-    monkeypatch.setattr(scraper, "module_classes", lambda modname: [])
+    monkeypatch.setattr(scraper.modules, "module_classes", lambda modname: [])
 
-    assert scraper.refresh_module("utils", str(tmp_path)) == (1, [])
+    assert scraper.modules.refresh_module("utils", str(tmp_path)) == (1, [])
 
-    refreshed = scraper.json.loads(path.read_text(encoding="utf-8"))
+    refreshed = json.loads(path.read_text(encoding="utf-8"))
     assert refreshed["functions"][0]["search_keywords"] == ["create particle"]
-    assert refreshed["description"] == scraper._MODULE_DESCRIPTIONS["utils"]
+    assert refreshed["description"] == scraper.modules._MODULE_DESCRIPTIONS["utils"]
     assert refreshed["kind"] == "module" and refreshed["module"] == "yade.utils"
 
 
@@ -129,15 +135,15 @@ def test_default_holding_a_memory_address_is_dropped(scraper):
         def __repr__(self):
             return "<ForceResetter instance at 0x555556a7f2c0>"
 
-    assert scraper._repr_default([Engine()]) == ""
-    assert scraper._repr_default(0.5) == "0.5"
+    assert scraper.classes._repr_default([Engine()]) == ""
+    assert scraper.classes._repr_default(0.5) == "0.5"
 
 
 def test_method_argument_default_loses_its_memory_address(scraper):
     doc = (
         "\ncountIntsWith( (Subdomain)arg1, (int)body, (Scene)scene=<Scene instance at 0x38e167d0>) -> int :\n    Count."
     )
-    parsed = scraper._parse_method_doc(doc)
+    parsed = scraper.classes._parse_method_doc(doc)
     assert parsed["args"][-1]["default"] == "<Scene instance at 0x...>"
 
 
@@ -146,7 +152,7 @@ def test_scene_tags_default_does_not_record_who_ran_the_scrape(scraper):
         tags = property(doc="Tags. :ydefault:`` :yattrtype:`vector<string>` :yattrflags:`0` ")
 
     live = {"tags": ["author=someone~(someone@somehost)", "isoTime=20261211T213719"]}
-    attr = scraper._extract_attr_from_descriptor("tags", Scene, Scene.__dict__["tags"], Scene, live, None)
+    attr = scraper.classes._extract_attr_from_descriptor("tags", Scene, Scene.__dict__["tags"], Scene, live, None)
     assert "someone" not in attr["default"]
     assert "isoTime" not in attr["default"]
 
@@ -170,7 +176,7 @@ def test_text_keeps_paragraphs_lists_and_param_fields_apart(scraper):
         exporter.exportSpheres()
     """
 
-    assert scraper._clean_text(doc) == (
+    assert scraper.rst._clean_text(doc) == (
         "Export data to VTK. Supported export of:\n\n"
         "* spheres\n* facets\n\n"
         ":param int ids: which bodies to export\n:param str comment: a comment\n\n"
@@ -181,7 +187,7 @@ def test_text_keeps_paragraphs_lists_and_param_fields_apart(scraper):
 def test_class_description_drops_static_attribute_blocks(scraper):
     doc = "Renders Facet object\n\n.. ystaticattr:: Gl1_Facet.normals(=false)\n\n\tIn wire mode, render normals."
 
-    assert scraper._clean_class_desc(doc) == "Renders Facet object"
+    assert scraper.rst._clean_class_desc(doc) == "Renders Facet object"
 
 
 def test_admonition_keeps_its_text(scraper):
@@ -192,7 +198,7 @@ def test_admonition_keeps_its_text(scraper):
         ".. admonition:: Special constructor\n\n\tDerived colliders can be given a list."
     )
 
-    assert scraper._clean_text(doc) == (
+    assert scraper.rst._clean_text(doc) == (
         "Abstract engine.\n\n"
         "Note: Derived classes should override apply so that they work together.\n\n"
         "Warning: Results depend on the CGAL version.\n\n"
@@ -209,7 +215,7 @@ def test_math_keeps_its_formula(scraper):
         ".. math::\n\t:nowrap:\n\n\t\\begin{align*}\n\t  a&=b\n\t\\end{align*}"
     )
 
-    assert scraper._clean_text(doc) == (
+    assert scraper.rst._clean_text(doc) == (
         "The applied force reads\n\n"
         "F_{d}=-\\frac{1}{2}\\rho v^2\n\n"
         "where $\\rho$ is the medium density.\n\n"
@@ -225,7 +231,7 @@ def test_code_and_drawings_keep_their_lines(scraper):
         "After it."
     )
 
-    assert scraper._clean_text(doc) == (
+    assert scraper.rst._clean_text(doc) == (
         "Iterate over the container:\n\n"
         "for i in O.interactions:\n    print(i.id1)\n\n"
         "   dBunker\n____________\n|          |\n\n"
@@ -236,13 +242,13 @@ def test_code_and_drawings_keep_their_lines(scraper):
 def test_figures_and_link_targets_are_dropped(scraper):
     doc = "The scheme.\n\n.. _fig-scheme:\n.. figure:: fig/scheme.*\n\t:width: 3cm\n\n\tCaption of the figure.\n\nMore."
 
-    assert scraper._clean_text(doc) == "The scheme.\n\nCaption of the figure.\n\nMore."
+    assert scraper.rst._clean_text(doc) == "The scheme.\n\nCaption of the figure.\n\nMore."
 
 
 def test_definition_list_keeps_one_term_per_line(scraper):
     doc = "Recorders:\n\nspheres\n\tSaves positions\n\tand radii.\nfacets\n\tSaves vertices."
 
-    assert scraper._clean_text(doc) == "Recorders:\n\nspheres Saves positions and radii.\nfacets Saves vertices."
+    assert scraper.rst._clean_text(doc) == "Recorders:\n\nspheres Saves positions and radii.\nfacets Saves vertices."
 
 
 def test_cross_reference_keeps_the_class(scraper):
@@ -251,7 +257,7 @@ def test_cross_reference_keeps_the_class(scraper):
         "and [delValle2023]_. |ydeprecated| alias for :yref:`normalForceEl`. :param \\*\\*kw: passed on"
     )
 
-    assert scraper._clean_desc(doc) == (
+    assert scraper.rst._clean_desc(doc) == (
         "Based on FlowEngine.withBoundaries, see radius and (delValle2023). "
         "Deprecated: alias for normalForceEl. :param **kw: passed on"
     )
@@ -261,7 +267,7 @@ def test_cross_reference_with_text_after_its_target_is_still_cleaned(scraper):
     # as YADE writes it in CapillarityEngine
     doc = "removal by the law (:yref:`Law2<Law2_ScGeom_FrictPhys_CundallStrack::neverErase>=True`)."
 
-    assert scraper._clean_desc(doc) == "removal by the law (Law2=True)."
+    assert scraper.rst._clean_desc(doc) == "removal by the law (Law2=True)."
 
 
 def test_cross_reference_written_carelessly_is_still_cleaned(scraper):
@@ -271,7 +277,7 @@ def test_cross_reference_written_carelessly_is_still_cleaned(scraper):
         "combines with :yref: `Key<Law2_X.Key>`"
     )
 
-    assert scraper._clean_desc(doc) == (
+    assert scraper.rst._clean_desc(doc) == (
         "its nodes (GridNodes) of a (MultiScGeom;MultiFrictPhys) contact, combines with Key"
     )
 
@@ -283,8 +289,8 @@ def test_attribute_and_method_descriptions_keep_their_notes(scraper):
             ":ydefault:`Vector3r(1,1,1)` :yattrtype:`Vector3r` :yattrflags:`0` "
         )
 
-    attr = scraper._extract_attr_from_descriptor("refSize", Cell, Cell.__dict__["size"], Cell, None, None)
-    method = scraper._parse_method_doc(
+    attr = scraper.classes._extract_attr_from_descriptor("refSize", Cell, Cell.__dict__["size"], Cell, None, None)
+    method = scraper.classes._parse_method_doc(
         "\naddToClump( (BodyContainer)arg1, (object)arg2) -> None :\n    Add body b to clump c.\n\n"
         "    .. note:: If b is a clump itself, all its members are added."
     )
@@ -309,7 +315,7 @@ def test_module_documents_only_what_it_defines(scraper, monkeypatch):
     module.cloud, module.imported_helper, module._private = cloud, imported_helper, cloud
     monkeypatch.setitem(sys.modules, "yade.pack", module)
 
-    assert scraper.extract_module_functions("pack") == [
+    assert scraper.modules.extract_module_functions("pack") == [
         {"name": "cloud", "signature": "pack.cloud(n, seed=0)", "description": "Make a cloud."}
     ]
 
@@ -324,7 +330,7 @@ def test_constructors_are_read_from_boost_overloads(scraper):
         "__init__( (object)arg1, (Vector3)centerBottom, (Vector3)centerTop, (float)radius) -> None :\n    Ctor."
     )
 
-    assert scraper._constructors("inCylinder", Predicate) == [
+    assert scraper.modules._constructors("inCylinder", Predicate) == [
         "inCylinder()",
         "inCylinder((Vector3)centerBottom, (Vector3)centerTop, (float)radius)",
     ]
@@ -339,7 +345,7 @@ def test_static_and_python_methods_are_described(scraper):
         def unit(size=1.0):
             """A unit box."""
 
-    _, _, methods = scraper.extract_class(Box, allow_instantiation=False)
+    _, _, methods = scraper.classes.extract_class(Box, allow_instantiation=False)
 
     assert methods == [
         {
@@ -370,13 +376,13 @@ def _family(*names):
 
 
 def test_new_class_is_placed_by_its_ancestry(scraper):
-    assert scraper.classify(_family("Engine", "GlobalEngine", "PeriodicEngine", "Recorder")) == (
+    assert scraper.store.classify(_family("Engine", "GlobalEngine", "PeriodicEngine", "Recorder")) == (
         "engine",
         ["GlobalEngine", "PeriodicEngine"],
     )
-    assert scraper.classify(_family("Shape", "PotentialBlock")) == ("shape", [])
-    assert scraper.classify(_family("FileGenerator", "BlockGen")) == ("runtime", ["Serializable", "FileGenerator"])
-    assert scraper.classify(type("Loose", (), {})) == ("misc", [])
+    assert scraper.store.classify(_family("Shape", "PotentialBlock")) == ("shape", [])
+    assert scraper.store.classify(_family("FileGenerator", "BlockGen")) == ("runtime", ["Serializable", "FileGenerator"])
+    assert scraper.store.classify(type("Loose", (), {})) == ("misc", [])
 
 
 def test_index_gains_new_classes_and_the_module_tree(scraper, tmp_path):
@@ -397,18 +403,18 @@ def test_index_gains_new_classes_and_the_module_tree(scraper, tmp_path):
             },
         }
     }
-    (tmp_path / "index.json").write_text(scraper.json.dumps(index), encoding="utf-8")
+    (tmp_path / "index.json").write_text(json.dumps(index), encoding="utf-8")
     (tmp_path / "module").mkdir()
     for doc in (
         {"name": "pack", "kind": "module", "classes": ["SpherePack"]},
         {"name": "geom", "kind": "module", "classes": []},
         {"name": "SpherePack", "category": "module"},
     ):
-        (tmp_path / "module" / (doc["name"] + ".json")).write_text(scraper.json.dumps(doc), encoding="utf-8")
+        (tmp_path / "module" / (doc["name"] + ".json")).write_text(json.dumps(doc), encoding="utf-8")
 
-    scraper.update_index(str(tmp_path), {"VtkRecorder": ("engine", ["GlobalEngine", "Recorder"])})
+    scraper.store.update_index(str(tmp_path), {"VtkRecorder": ("engine", ["GlobalEngine", "Recorder"])})
 
-    categories = scraper.json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))["categories"]
+    categories = json.loads((tmp_path / "index.json").read_text(encoding="utf-8"))["categories"]
     global_engine = categories["engine"]["tree"]["children"]["GlobalEngine"]
     # Recorder gained a subclass: it turns from a leaf into a node holding it.
     assert global_engine["direct_classes"] == []
