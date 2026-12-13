@@ -15,7 +15,7 @@
 
 `O.engines += [LLM()]  # yet another engine.`
 
-**yade-mcp** 通过 [Model Context Protocol](https://modelcontextprotocol.io/) 把 AI 智能体接到开源离散元引擎 [YADE](https://yade-dem.org/) 上。智能体可以浏览 YADE API、在运行中的 YADE 会话里执行代码、把长仿真作为后台任务跑起来，还能读到你在 YADE 控制台敲了什么。
+**yade-mcp** 通过 [Model Context Protocol](https://modelcontextprotocol.io/) 把 AI 智能体接到开源离散元引擎 [YADE](https://yade-dem.org/) 上。智能体可以查阅 YADE 的文档、在运行中的 YADE 会话里执行代码、把长仿真作为后台任务跑起来，还能读到你在 YADE 控制台敲了什么。
 
 ![yade-mcp 演示](https://raw.githubusercontent.com/yusong652/yade-mcp/assets/assets/demo.gif)
 
@@ -25,7 +25,7 @@
 - **控制台人机交互**：智能体看得到你在 YADE 控制台敲的内容，它的代码也在同一个会话里执行，双方同时在同一个仿真上工作。
 - **任务运行时 REPL 依然可用**：任务运行中，智能体可以随时查看仿真状态和中间结果，无需停止任务。
 - **长时仿真作为后台任务**：智能体提交脚本、跟踪输出，并可在迭代边界停下；仿真状态保留，可以调整后接着算。
-- **可搜索、可浏览的 API 文档**：YADE Python 类树及其关键词搜索，不启动 YADE 也能用；智能体在写代码前先查清 YADE 支持什么，减少幻觉调用。
+- **可搜索、可浏览的文档**：YADE 的 Python API、手册和示例脚本，各是一棵可逐层浏览的树，一次关键词搜索覆盖三者，不启动 YADE 也能用；智能体在写代码前先查清 YADE 支持什么、各部件如何搭配，减少幻觉调用。
 - **多客户端兼容**：支持 Claude Code、Codex CLI、Antigravity CLI、GitHub Copilot CLI、OpenCode、toyoura-nagisa 及其他 MCP 客户端。
 
 ## 工具 (7)

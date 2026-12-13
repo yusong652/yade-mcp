@@ -17,7 +17,7 @@
 
 `O.engines += [LLM()]  # yet another engine.`
 
-**yade-mcp** connects AI agents to [YADE](https://yade-dem.org/), the open-source discrete element method engine, through the [Model Context Protocol](https://modelcontextprotocol.io/). The agent browses the YADE API, runs code in a live YADE session, launches long simulations as background tasks, and reads what you type at the YADE console.
+**yade-mcp** connects AI agents to [YADE](https://yade-dem.org/), the open-source discrete element method engine, through the [Model Context Protocol](https://modelcontextprotocol.io/). The agent looks things up in YADE's documentation, runs code in a live YADE session, launches long simulations as background tasks, and reads what you type at the YADE console.
 
 ![yade-mcp demo](https://raw.githubusercontent.com/yusong652/yade-mcp/assets/assets/demo.gif)
 
@@ -27,7 +27,7 @@
 - **Human-agent interaction at the console**: the agent sees what you type at the YADE console and runs its code in the same session, so both work on the same simulation at the same time.
 - **Live REPL alongside running tasks**: the agent reads the simulation state and intermediate results while a task runs, without stopping it.
 - **Long simulations as background tasks**: the agent submits a script, follows its output, and can stop it at an iteration boundary; the simulation state is kept, so it can adjust and continue.
-- **Searchable and browsable API docs**: the YADE Python class tree and a keyword search over it, available without YADE running; the agent looks up what YADE supports before writing code, reducing hallucinated calls.
+- **Searchable and browsable documentation**: the Python API, the manual and the example scripts of YADE, each a tree to walk, with one keyword search over all three, available without YADE running; the agent looks up what YADE supports and how its parts go together before writing code, reducing hallucinated calls.
 - **Multi-client compatible**: works with Claude Code, Codex CLI, Antigravity CLI, GitHub Copilot CLI, OpenCode, toyoura-nagisa, and other MCP clients.
 
 ## Tools (7)
