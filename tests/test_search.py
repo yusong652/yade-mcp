@@ -1,7 +1,7 @@
 """Tests for BM25 search: tokenizer, indexer, scorer."""
 
 from yade_mcp.knowledge.loader import APILoader
-from yade_mcp.knowledge.search import APISearch
+from yade_mcp.knowledge.search import DocSearch
 from yade_mcp.knowledge.search.document import SearchDocument
 from yade_mcp.knowledge.search.indexing.bm25_indexer import BM25Indexer
 from yade_mcp.knowledge.search.preprocessing.tokenizer import TextTokenizer
@@ -222,25 +222,29 @@ class TestBM25Scorer:
 
 
 # =========================================================================
-# APISearch result shaping
+# DocSearch result shaping, python_api source
 # =========================================================================
 
 
-class TestAPISearch:
+def _search(query, top_k):
+    return DocSearch.search(query, top_k=top_k, source="python_api")
+
+
+class TestPythonApiSearch:
     def test_results_include_valid_browse_path_for_leaf_class(self):
-        results = APISearch.search("newton integrator", top_k=5)
+        results = _search("newton integrator", top_k=5)
         match = next(r for r in results if r["name"] == "NewtonIntegrator")
         assert match["browse_path"] == "engine.GlobalEngine.NewtonIntegrator"
 
     def test_results_include_valid_browse_path_for_tree_node_class(self):
-        results = APISearch.search("gravity engine", top_k=5)
+        results = _search("gravity engine", top_k=5)
         match = next(r for r in results if r["name"] == "GravityEngine")
         assert match["browse_path"] == "engine.GlobalEngine.FieldApplier.GravityEngine"
 
     def test_result_paths_use_forward_slashes_on_every_platform(self):
         # On Windows the doc path came back "engine\X.json"; the category
         # split on "/" then failed and browse_path was None for every result.
-        results = APISearch.search("newton integrator", top_k=5)
+        results = _search("newton integrator", top_k=5)
         assert results
         assert all("\\" not in r["path"] for r in results)
         assert all(r["browse_path"] for r in results)
@@ -248,7 +252,7 @@ class TestAPISearch:
     def test_function_of_any_module_is_found_with_a_path_to_itself(self):
         # Only yade.utils used to be indexed: pack, geom, gridpfacet ... were invisible.
         for query, module in [("randomDensePack", "pack"), ("facetCylinder", "geom"), ("pfacetCreator1", "gridpfacet")]:
-            top = APISearch.search(query, top_k=3)[0]
+            top = _search(query, top_k=3)[0]
             assert top["name"] == query
             assert top["browse_path"] == f"module.{module}.{query}"
             assert top["signature"].startswith(f"{module}.{query}(")
@@ -258,26 +262,26 @@ class TestAPISearch:
         # The functions of every module are short documents that share word
         # fragments with member names ("add" in plot.addData): a class that has
         # the member itself must still come first.
-        assert APISearch.search("addF", top_k=3)[0]["name"] == "ForceContainer"
-        assert APISearch.search("appendClumped", top_k=3)[0]["name"] == "BodyContainer"
-        assert APISearch.search("blockedDOFs", top_k=3)[0]["name"] == "State"
+        assert _search("addF", top_k=3)[0]["name"] == "ForceContainer"
+        assert _search("appendClumped", top_k=3)[0]["name"] == "BodyContainer"
+        assert _search("blockedDOFs", top_k=3)[0]["name"] == "State"
 
     def test_documents_of_the_same_name_are_scored_apart(self):
         # The index was keyed by name: plot.plot, post2d.plot and the plot
         # module overwrote one another and came back with the same score.
-        results = [r for r in APISearch.search("plot", top_k=20) if r["name"] == "plot"]
+        results = [r for r in _search("plot", top_k=20) if r["name"] == "plot"]
         assert {r["browse_path"] for r in results} == {"module.plot", "module.plot.plot", "module.post2d.plot"}
         assert len({r["score"] for r in results}) == 3
 
     def test_singular_and_plural_queries_find_the_same_thing(self):
         # "membrane" found nothing while "membranes" found yade.gridpfacet;
         # "facets" and "interactions" lost the class of that name.
-        assert "gridpfacet" in [r["name"] for r in APISearch.search("membrane", top_k=5)]
-        assert "Facet" in [r["name"] for r in APISearch.search("facets", top_k=5)]
-        assert "Interaction" in [r["name"] for r in APISearch.search("interactions", top_k=5)]
-        assert "sphere" in [r["name"] for r in APISearch.search("spheres", top_k=5)]
-        assert APISearch.search("bodies", top_k=1)[0]["name"] == "Body"
+        assert "gridpfacet" in [r["name"] for r in _search("membrane", top_k=5)]
+        assert "Facet" in [r["name"] for r in _search("facets", top_k=5)]
+        assert "Interaction" in [r["name"] for r in _search("interactions", top_k=5)]
+        assert "sphere" in [r["name"] for r in _search("spheres", top_k=5)]
+        assert _search("bodies", top_k=1)[0]["name"] == "Body"
 
     def test_class_of_a_module_is_found(self):
-        names = [r["name"] for r in APISearch.search("SpherePack makeCloud", top_k=5)]
+        names = [r["name"] for r in _search("SpherePack makeCloud", top_k=5)]
         assert "SpherePack" in names

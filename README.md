@@ -36,7 +36,7 @@ Two documentation tools, which work without YADE running, and five execution too
 
 | Tool | Purpose | Bridge |
 | --- | --- | --- |
-| `yade_browse_doc` | Walk a documentation tree by path (`source`: `python_api`, the YADE Python class tree and modules) | No |
+| `yade_browse_doc` | Walk a documentation tree by path (`source`: `python_api`, the YADE Python class tree and modules, or `manual`, the user manual, DEM formulation and topic guides) | No |
 | `yade_query_doc` | BM25 keyword search across the documentation | No |
 | `yade_execute_code` | Run Python in the live YADE process; returns synchronously | Yes |
 | `yade_execute_task` | Submit a script as a long-running background task | Yes |

@@ -1,5 +1,5 @@
-"""YADE API search system with BM25 ranking."""
+"""Documentation search with BM25 ranking."""
 
-from yade_mcp.knowledge.search.engine import APISearch
+from yade_mcp.knowledge.search.engine import DocSearch
 
-__all__ = ["APISearch"]
+__all__ = ["DocSearch"]

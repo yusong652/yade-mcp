@@ -7,11 +7,12 @@ from pydantic import Field
 
 from yade_mcp.contracts import build_ok
 from yade_mcp.knowledge.loader import first_sentence
-from yade_mcp.knowledge.search import APISearch
+from yade_mcp.knowledge.search import DocSearch
 from yade_mcp.utils import DocQuery, DocSource, SearchLimit
 
 SOURCE_DESCRIPTION = (
-    "Documentation tree to search: 'python_api'. Omit to search every tree; each hit is then tagged with its source."
+    "Documentation tree to search: 'python_api' or 'manual'. Omit to search both at once; each hit is then "
+    "tagged with its source."
 )
 
 
@@ -26,34 +27,31 @@ def register(mcp: FastMCP) -> None:
     ) -> dict[str, Any]:
         """Search YADE documentation by keywords, like grep; every hit carries a path for yade_browse_doc.
 
-        Hits come best first. python_api covers the C++ classes (engines, functors, materials,
-        shapes, ...) with their attributes and methods, and the functions and classes of the
-        Python modules (utils, pack, geom, gridpfacet, plot, export, ymport, ...); a function
-        hit carries its signature.
+        Hits come best first. Without source it searches python_api and manual together.
+        - python_api: the C++ classes (engines, functors, materials, shapes, ...) with their
+          attributes and methods, and the functions and classes of the Python modules (utils,
+          pack, geom, gridpfacet, plot, export, ymport, ...). A hit carries one sentence of
+          description; a function hit also its signature.
+        - manual: the sections of the user manual, the DEM formulation and the topic guides,
+          by title and text. A hit is the section's path.
 
         Use it when you have keywords but not the name or the place in the tree; with a path,
         yade_browse_doc gives the full documentation.
         """
-        entries = _search_python_api(query, limit)
-        if source is None:
-            for entry in entries:
-                entry["source"] = DocSource.PYTHON_API.value
+        entries: list[dict[str, Any]] = []
+        for result in DocSearch.search(query, top_k=limit, source=source.value if source else None):
+            entry: dict[str, Any] = {"path": result["browse_path"]}
+            # A manual section has no summary of its own: its path of titles says what it is.
+            description = first_sentence(result["description"]) if result["source"] == "python_api" else ""
+            if description:
+                entry["description"] = description
+            if result.get("signature"):
+                entry["signature"] = result["signature"]
+            if source is None:
+                entry["source"] = result["source"]
+            entries.append(entry)
 
         data: dict[str, Any] = {"entries": entries}
         if not entries:
-            data["hint"] = "Nothing matched. Try fewer or other keywords, or browse the tree from its top level."
+            data["hint"] = "Nothing matched. Try fewer or other keywords, or browse a tree from its top level."
         return build_ok(data)
-
-
-def _search_python_api(query: str, limit: int) -> list[dict[str, Any]]:
-    """Hits in the Python API tree: the browse path, one sentence, and a function's signature."""
-    entries: list[dict[str, Any]] = []
-    for result in APISearch.search(query, top_k=limit):
-        entry: dict[str, Any] = {"path": result["browse_path"]}
-        description = first_sentence(result["description"])
-        if description:
-            entry["description"] = description
-        if result.get("signature"):
-            entry["signature"] = result["signature"]
-        entries.append(entry)
-    return entries

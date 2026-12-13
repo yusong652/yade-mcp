@@ -1,10 +1,11 @@
-"""High-level YADE API search interface using BM25."""
+"""Keyword search over the documentation sources, using BM25."""
 
 import json
 from pathlib import Path
 from typing import Any
 
 from yade_mcp.knowledge.loader import APILoader
+from yade_mcp.knowledge.manual import ManualLoader
 from yade_mcp.knowledge.search.document import SearchDocument
 from yade_mcp.knowledge.search.indexing.bm25_indexer import BM25Indexer
 from yade_mcp.knowledge.search.scoring.bm25_scorer import BM25Scorer
@@ -12,8 +13,8 @@ from yade_mcp.knowledge.search.scoring.bm25_scorer import BM25Scorer
 DOCS_ROOT = Path(__file__).parent.parent / "resources" / "python_api_docs"
 
 
-def _load_all_documents() -> list[SearchDocument]:
-    """Load all doc JSONs into SearchDocuments for indexing."""
+def _python_api_documents() -> list[SearchDocument]:
+    """The python_api tree as search documents: one per class or module, and one per module function."""
     documents: list[SearchDocument] = []
 
     for json_path in DOCS_ROOT.rglob("*.json"):
@@ -95,24 +96,40 @@ def _load_all_documents() -> list[SearchDocument]:
     return documents
 
 
-class APISearch:
-    """YADE API search using BM25 multi-field scoring.
+def _manual_documents() -> list[SearchDocument]:
+    """The manual as search documents: one per file and per section, found by its title and its own text."""
+    return [
+        SearchDocument(
+            name=node["title"],
+            description=node["text"],
+            keywords=names[:-1],  # where it sits: the file and the sections above
+            category="manual",
+            metadata={"id": "manual:" + "/".join(names), "browse_path": "/".join(names)},
+        )
+        for names, node in ManualLoader.walk()
+    ]
 
-    Builds a fresh index per search for consistency (~50ms for 350 docs).
+
+_SOURCES = {"python_api": _python_api_documents, "manual": _manual_documents}
+
+
+class DocSearch:
+    """Documentation search using BM25 multi-field scoring.
+
+    Builds a fresh index per search, so there is no stale state. Without a
+    source every tree is in the one index, and one ranking covers them all.
     """
 
     @classmethod
-    def search(
-        cls,
-        query: str,
-        top_k: int = 10,
-        category: str | None = None,
-    ) -> list[dict[str, Any]]:
-        """Search YADE API documentation by keywords; returns top_k results sorted by score."""
-        documents = _load_all_documents()
-
-        if category:
-            documents = [d for d in documents if d.category == category]
+    def search(cls, query: str, top_k: int = 10, source: str | None = None) -> list[dict[str, Any]]:
+        """Search by keywords in one source, or in all of them; returns top_k results, best first."""
+        documents: list[SearchDocument] = []
+        origin: dict[str, str] = {}
+        for name, load in _SOURCES.items():
+            if source in (None, name):
+                loaded = load()
+                origin.update((doc.doc_id, name) for doc in loaded)
+                documents.extend(loaded)
 
         indexer = BM25Indexer()
         indexer.build(documents)
@@ -126,6 +143,7 @@ class APISearch:
             category_dir = str(doc.metadata.get("path", "")).split("/", 1)[0]
             result = {
                 "name": doc.name,
+                "source": origin[doc.doc_id],
                 "category": doc.category,
                 "description": doc.description,
                 "score": round(score, 3),
