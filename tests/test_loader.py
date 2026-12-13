@@ -1,11 +1,11 @@
 """Tests for the knowledge APILoader with the YADE-native tree layout.
 
-Verifies tree navigation, self-class surfacing, metadata promotion
-(parent / attribute_count / method_count), and path resolution against
-the YADE structure: 11 class categories plus the Python modules.
+Verifies tree navigation, listings, the class doc as browse returns it, and
+path resolution against the YADE structure: 11 class categories plus the
+Python modules.
 """
 
-from yade_mcp.knowledge.loader import APILoader
+from yade_mcp.knowledge.loader import APILoader, first_sentence
 
 # =============================================================================
 # Categories & basic structure
@@ -36,20 +36,18 @@ class TestListCategories:
     def test_each_category_has_description_and_count(self):
         cats = APILoader.list_categories()
         for c in cats:
-            assert isinstance(c.get("description"), str) and c["description"]
-            assert isinstance(c.get("class_count"), int) and c["class_count"] >= 1
+            assert set(c) == {"name", "description", "count"}
+            assert isinstance(c["description"], str) and c["description"]
+            assert isinstance(c["count"], int) and c["count"] >= 1
 
-    def test_large_categories_have_top_level_nodes(self):
-        """engine and functor have YADE-native sub-trees at depth 1."""
-        cats = {c["name"]: c for c in APILoader.list_categories()}
-        engine_nodes = cats["engine"].get("top_level_nodes", [])
-        assert {"Dispatcher", "GlobalEngine", "PartialEngine"} <= set(engine_nodes), (
-            f"engine top-level nodes: {engine_nodes}"
-        )
-        functor_nodes = cats["functor"].get("top_level_nodes", [])
-        # Functor's main children: the dispatcher-callback bases.
-        for expected in ("LawFunctor", "IGeomFunctor", "IPhysFunctor", "BoundFunctor"):
-            assert expected in functor_nodes, f"missing {expected} in {functor_nodes}"
+    def test_single_rooted_categories_name_their_root_class(self):
+        assert APILoader.category_root("engine") == "Engine"
+        assert APILoader.category_root("material") == "Material"
+        assert APILoader.category_root("functor") == "Functor"
+        # Several unrelated classes at the top: no root.
+        assert APILoader.category_root("body") is None
+        assert APILoader.category_root("module") is None
+        assert APILoader.category_root("runtime") is None
 
 
 # =============================================================================
@@ -104,31 +102,22 @@ class TestListNodeContents:
         assert "Engine" in names  # direct leaf
         assert "ParallelEngine" in names  # direct leaf
 
-    def test_internal_node_surfaces_self_class(self):
+    def test_internal_node_names_its_self_class(self):
         contents = APILoader.list_node_contents("engine", ["GlobalEngine"])
         assert contents is not None
-        self_class = contents["self_class"]
-        assert self_class is not None
-        assert self_class["name"] == "GlobalEngine"
-        assert self_class.get("parent") == "Engine"
+        assert contents["self_class"] == "GlobalEngine"
 
-    def test_sub_trees_carry_descendant_count(self):
+    def test_sub_trees_carry_count_and_leaves_do_not(self):
         contents = APILoader.list_node_contents("engine", ["GlobalEngine"])
         by_name = {e["name"]: e for e in contents["entries"]}
-        bc = by_name.get("BoundaryController")
-        assert bc is not None
-        assert bc.get("has_children") is True
-        assert bc.get("descendant_count", 0) >= 1
-
-    def test_leaf_entries_have_class_metadata(self):
-        contents = APILoader.list_node_contents("engine", ["GlobalEngine"])
-        by_name = {e["name"]: e for e in contents["entries"]}
+        assert by_name["BoundaryController"]["count"] >= 1
         # NewtonIntegrator is a direct leaf of GlobalEngine.
-        ni = by_name.get("NewtonIntegrator")
-        assert ni is not None
-        assert ni.get("has_children") is not True  # leaf, not a sub-tree
-        assert ni.get("parent") == "GlobalEngine"
-        assert isinstance(ni.get("attribute_count"), int)
+        assert set(by_name["NewtonIntegrator"]) == {"name", "description"}
+
+    def test_category_count_is_the_sum_of_its_listing(self):
+        for cat in APILoader.list_categories():
+            entries = APILoader.list_node_contents(cat["name"], [])["entries"]
+            assert cat["count"] == sum(e.get("count", 1) for e in entries), cat["name"]
 
     def test_no_duplicate_between_children_and_leaves(self):
         """A class that is both a tree node AND was originally in
@@ -182,7 +171,7 @@ class TestResolvePath:
         """YADE classes that have their own subclasses (e.g.
         Law2_ScGeom_FrictPhys_CundallStrack → Law2_..._ViscoFrictPhys_...)
         are internal tree nodes. Resolving their path returns tree_node,
-        not class; yade_browse_api puts the class's own docs on the node's
+        not class; yade_browse_doc puts the class's own docs on the node's
         ``self`` entry."""
         r = APILoader.resolve_path("functor.LawFunctor.Law2_ScGeom_FrictPhys_CundallStrack")
         assert r["level"] == "tree_node"
@@ -265,15 +254,43 @@ class TestPatchedParentData:
 
 
 # =============================================================================
-# Listing description cap (unchanged guarantee)
+# Listing description: one sentence
 # =============================================================================
 
 
-class TestDescriptionCap:
-    def test_listing_description_is_capped(self):
+class TestFirstSentence:
+    def test_stops_at_the_first_sentence(self):
+        assert first_sentence("Elastic material with contact friction. See also ElastMat.") == (
+            "Elastic material with contact friction."
+        )
+
+    def test_abbreviation_does_not_end_the_sentence(self):
+        text = "Relative fuzz of the radius, e.g. radius=10 gives 10 ± 2. Zero by default."
+        assert first_sentence(text) == "Relative fuzz of the radius, e.g. radius=10 gives 10 ± 2."
+
+    def test_takes_the_first_paragraph_on_one_line(self):
+        assert first_sentence("Cylinder\npredicate\n\nSecond paragraph.") == "Cylinder predicate"
+
+    def test_number_does_not_end_the_sentence(self):
+        assert first_sentence("Damping of 0.2 is applied. More.") == "Damping of 0.2 is applied."
+
+    def test_long_sentence_is_cut_at_a_word_and_marked(self):
+        cut = first_sentence("word " * 100)
+        assert cut.endswith("word ...") and len(cut) <= 164
+
+    def test_one_word_opening_is_not_taken_alone(self):
+        assert first_sentence("EXPERIMENTAL. Ig2 functor for potential particles. More.") == (
+            "EXPERIMENTAL. Ig2 functor for potential particles."
+        )
+
+    def test_empty_stays_empty(self):
+        assert first_sentence("") == ""
+
+    def test_listing_descriptions_are_single_sentences(self):
         contents = APILoader.list_node_contents("engine", ["GlobalEngine"])
         for e in contents["entries"]:
-            assert len(e["description"]) <= 120
+            assert len(e["description"]) <= 164
+            assert "\n" not in e["description"]
 
 
 # =============================================================================
@@ -285,11 +302,10 @@ class TestModules:
     def test_module_is_a_node_listing_its_functions_and_classes(self):
         contents = APILoader.list_node_contents("module", ["pack"])
 
-        assert contents["self_class"]["name"] == "pack"
-        assert contents["self_class"]["function_count"] == len(contents["functions"])
-        assert "SpherePack" in {e["name"] for e in contents["entries"]}
-        dense = next(f for f in contents["functions"] if f["name"] == "randomDensePack")
-        assert dense["signature"].startswith("pack.randomDensePack(")
+        assert contents["self_class"] == "pack"
+        by_name = {e["name"]: e for e in contents["entries"]}
+        assert "SpherePack" in by_name
+        assert by_name["randomDensePack"]["signature"].startswith("pack.randomDensePack(")
 
     def test_function_resolves_as_a_leaf_of_its_module(self):
         assert APILoader.resolve_path("module.pack.randomDensePack") == {

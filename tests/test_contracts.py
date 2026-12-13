@@ -4,7 +4,6 @@ import json
 
 from yade_mcp.contracts import (
     MAX_RESPONSE_CHARS,
-    build_docs_data,
     build_error,
     build_ok,
 )
@@ -54,27 +53,6 @@ class TestBuildError:
         assert "_context" not in result
 
 
-class TestBuildDocsData:
-    def test_basic(self):
-        result = build_docs_data(
-            source="python_api",
-            action="browse",
-            entries=[{"name": "Sphere"}],
-        )
-        assert result["source"] == "python_api"
-        assert result["action"] == "browse"
-        assert len(result["entries"]) == 1
-
-    def test_with_summary(self):
-        result = build_docs_data(
-            source="reference",
-            action="query",
-            entries=[],
-            summary={"total": 0},
-        )
-        assert result["summary"]["total"] == 0
-
-
 class TestSizeEnforcement:
     def test_small_response_unchanged(self):
         result = build_ok({"msg": "hello"})
@@ -93,63 +71,29 @@ class TestSizeEnforcement:
         # which keeps a `_truncated: true` marker.
         assert "_truncated" in serialized or len(serialized) < MAX_RESPONSE_CHARS * 3
 
-    def test_docs_listing_progressive_field_stripping(self):
-        """Docs-shaped responses with many small entries must strip verbose
-        fields (description first) rather than collapse into a blank blob."""
+    def test_docs_listing_over_the_cap_loses_descriptions_and_says_so(self):
+        """A listing with many entries keeps every name: descriptions go first, and a hint says so."""
         n = max(700, MAX_RESPONSE_CHARS // 200)
-        entries = [
-            {
-                "entry_type": "class",
-                "name": f"Class{i:06d}",
-                "path": f"engines.Class{i:06d}",
-                "description": "x" * 200,
-                "has_docs": True,
-            }
-            for i in range(n)
-        ]
-        data = build_docs_data(
-            source="python_api",
-            action="browse",
-            entries=entries,
-            summary={"count": 500, "category": "engines"},
-        )
-        result = build_ok(data)
+        entries = [{"name": f"Class{i:06d}", "description": "x" * 200, "count": 3} for i in range(n)]
+        result = build_ok({"path": "engine", "entries": entries})
 
         returned = result["data"]["entries"]
         assert len(returned) == n, "all entries must be preserved"
         assert all("description" not in e for e in returned), "description should be stripped first when over cap"
-        assert all(e.get("name", "").startswith("Class") for e in returned)
-        assert all(e.get("path", "").startswith("engines.") for e in returned)
+        assert all(e["name"].startswith("Class") and e["count"] == 3 for e in returned)
+        assert "descriptions are left out" in result["data"]["hint"]
+        assert result["data"]["path"] == "engine"
 
         serialized = json.dumps(result, ensure_ascii=False)
         assert len(serialized) <= MAX_RESPONSE_CHARS
 
-    def test_docs_listing_compact_mode_fallback(self):
-        """When Step 2 (field stripping) cannot bring the response under cap,
-        collapse to a names-only list in ``summary.names``."""
-        n = MAX_RESPONSE_CHARS // 100
-        entries = [
-            {
-                "entry_type": "class",
-                "name": f"VeryLongClassNameNumber{i:06d}" * 2,
-                "path": f"engines.VeryLongClassNameNumber{i:06d}",
-                "description": "y" * 80,
-            }
-            for i in range(n)
-        ]
-        data = build_docs_data(
-            source="python_api",
-            action="browse",
-            entries=entries,
-            summary={"count": n, "category": "engines"},
-        )
-        result = build_ok(data)
+    def test_docs_listing_too_long_even_by_name_is_replaced_by_a_marker(self):
+        n = MAX_RESPONSE_CHARS // 20
+        entries = [{"name": f"VeryLongClassNameNumber{i:06d}" * 2, "description": "y" * 80} for i in range(n)]
+        result = build_ok({"path": "engine", "entries": entries})
 
-        summary = result["data"].get("summary", {})
-        assert summary.get("compact_mode") is True, "compact_mode flag expected"
-        assert "names" in summary and isinstance(summary["names"], list)
-        assert len(summary["names"]) == n, "every name preserved in compact mode"
-        assert result["data"]["entries"] == [], "entries emptied in compact mode"
+        assert result["data"]["_truncated"] is True
+        assert len(json.dumps(result, ensure_ascii=False)) <= MAX_RESPONSE_CHARS
 
     def test_check_task_status_style_giant_line_caught(self):
         """Defense-in-depth: a check_task_status-shaped payload where the
@@ -172,18 +116,7 @@ class TestSizeEnforcement:
         assert len(serialized) <= MAX_RESPONSE_CHARS
 
     def test_docs_listing_small_unchanged(self):
-        """Small docs listings pass through untouched — no fields stripped."""
-        entries = [
-            {
-                "entry_type": "class",
-                "name": "Sphere",
-                "path": "shapes.Sphere",
-                "description": "A spherical body shape",
-                "has_docs": True,
-            }
-        ]
-        result = build_ok(build_docs_data(source="python_api", action="browse", entries=entries))
-        returned = result["data"]["entries"]
-        assert len(returned) == 1
-        assert returned[0]["description"] == "A spherical body shape"
-        assert returned[0]["has_docs"] is True
+        """Small docs listings pass through untouched: no field stripped, no hint added."""
+        data = {"path": "shape", "entries": [{"name": "Sphere", "description": "A spherical body shape"}]}
+        result = build_ok(data)
+        assert result["data"] == data

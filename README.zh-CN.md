@@ -34,8 +34,8 @@
 
 | 工具 | 用途 | Bridge |
 | --- | --- | --- |
-| `yade_browse_api` | 浏览 YADE Python 类树 | 否 |
-| `yade_query_api` | 跨 API 文档的 BM25 关键词搜索 | 否 |
+| `yade_browse_doc` | 按路径浏览一棵文档树（`source`：`python_api`，即 YADE Python 类树与模块） | 否 |
+| `yade_query_doc` | 跨文档的 BM25 关键词搜索 | 否 |
 | `yade_execute_code` | 在运行中的 YADE 进程里同步执行 Python | 是 |
 | `yade_execute_task` | 把脚本作为长时后台任务提交 | 是 |
 | `yade_check_task_status` | 查看运行中或已结束任务的输出和状态 | 是 |

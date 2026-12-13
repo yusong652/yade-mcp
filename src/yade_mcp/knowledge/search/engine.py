@@ -127,7 +127,7 @@ class APISearch:
             result = {
                 "name": doc.name,
                 "category": doc.category,
-                "description": doc.description[:150],
+                "description": doc.description,
                 "score": round(score, 3),
                 "parent": doc.metadata.get("parent", ""),
                 "path": doc.metadata.get("path", ""),

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from typing import Any, Literal
+from typing import Any
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -11,9 +11,9 @@ from pydantic import BaseModel, Field, model_validator
 # proxy sized so the largest docs listing and max-pagination task output fit.
 MAX_RESPONSE_CHARS = 131_072
 
-# Stripped from docs entries in this order (most verbose first) when a
-# response exceeds the cap; names are always preserved.
-_STRIPPABLE_ENTRY_FIELDS = ("description", "doc", "has_docs", "entry_type")
+# Stripped from a docs listing's entries in this order (most verbose first)
+# when a response exceeds the cap; names are always preserved.
+_STRIPPABLE_ENTRY_FIELDS = ("description", "signature")
 
 
 class ToolError(BaseModel):
@@ -38,15 +38,6 @@ class ToolEnvelope(BaseModel):
         if not self.ok and self.error is None:
             raise ValueError("ok=false responses must include error")
         return self
-
-
-class DocsData(BaseModel):
-    """Unified inner `data` schema for documentation tools."""
-
-    source: Literal["python_api", "reference"]
-    action: Literal["browse", "query"]
-    entries: list[dict[str, Any]]
-    summary: dict[str, Any] = Field(default_factory=dict)
 
 
 def _truncate_strings_in_data(data: Any, budget: int) -> Any:
@@ -92,40 +83,24 @@ def _enforce_size(envelope: dict[str, Any], max_chars: int = MAX_RESPONSE_CHARS)
     if len(serialized) <= max_chars:
         return envelope
 
-    # Step 2: progressive field stripping on docs-shaped entries.
+    # Step 2: progressive field stripping on a docs listing's entries.
     entries = _entries_of(envelope.get("data"))
     if entries is not None:
         for field in _STRIPPABLE_ENTRY_FIELDS:
             _strip_entry_field(entries, field)
+            envelope["data"]["hint"] = (
+                f"The listing exceeded the {max_chars}-char response limit, so descriptions are left out. "
+                "Browse an entry for its documentation."
+            )
             serialized = json.dumps(envelope, ensure_ascii=False)
             if len(serialized) <= max_chars:
                 return envelope
 
-        # Step 3: name-only fallback; `entries` stays an empty list so the
-        # DocsData contract is preserved.
-        data = envelope["data"]
-        names = [e.get("name") for e in entries if e.get("name")]
-        data["entries"] = []
-        summary = data.setdefault("summary", {})
-        summary["names"] = names
-        summary["compact_mode"] = True
-        summary["compact_reason"] = (
-            f"Response exceeded {max_chars}-char cap; only names are listed. Browse a specific name for full details."
-        )
-        serialized = json.dumps(envelope, ensure_ascii=False)
-        if len(serialized) <= max_chars:
-            return envelope
-
-    # Step 4: last resort — preserve identifying fields only.
-    data_obj = envelope.get("data")
-    data_dict: dict[str, Any] = data_obj if isinstance(data_obj, dict) else {}
+    # Step 3: last resort.
     envelope["data"] = {
-        "source": data_dict.get("source"),
-        "action": data_dict.get("action"),
         "_truncated": True,
         "_message": (
-            f"Response exceeds cap ({len(serialized)} chars) even after compact mode. "
-            "Use a more specific query or path."
+            f"Response exceeds cap ({len(serialized)} chars) even after trimming. Use a more specific query or path."
         ),
         "_original_size": len(serialized),
     }
@@ -150,20 +125,4 @@ def build_error(
         ok=False,
         data=data,
         error=ToolError(code=code, message=message, details=details),
-    ).model_dump(exclude_none=True)
-
-
-def build_docs_data(
-    *,
-    source: Literal["python_api", "reference"],
-    action: Literal["browse", "query"],
-    entries: list[dict[str, Any]],
-    summary: dict[str, Any] | None = None,
-) -> dict[str, Any]:
-    """Build and validate documentation tool `data` payloads."""
-    return DocsData(
-        source=source,
-        action=action,
-        entries=entries,
-        summary=summary or {},
     ).model_dump(exclude_none=True)

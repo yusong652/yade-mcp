@@ -1,5 +1,6 @@
 """Validation models and utilities for YADE MCP tools."""
 
+from enum import Enum
 from pathlib import PurePosixPath, PureWindowsPath
 from typing import Annotated
 
@@ -65,16 +66,22 @@ def validate_task_description(value: str) -> str:
     return stripped
 
 
-# Python API search query
-PythonAPISearchQuery = Annotated[
+class DocSource(str, Enum):
+    """Documentation trees served by yade_browse_doc / yade_query_doc."""
+
+    PYTHON_API = "python_api"
+
+
+# Documentation search query
+DocQuery = Annotated[
     str,
     AfterValidator(validate_non_empty_string),
     Field(
         ...,
         min_length=1,
         description=(
-            "Search keywords for YADE Python API. Examples: 'sphere body', "
-            "'triaxial compression', 'contact force'. Case-insensitive."
+            "Search keywords or a name. Examples: 'friction material', 'gravity engine', "
+            "'triaxial stress', 'randomDensePack', 'hertz mindlin'. Case-insensitive."
         ),
     ),
 ]
