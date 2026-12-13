@@ -1,0 +1,41 @@
+"""Refresh the knowledge base of the doc tools from YADE itself.
+
+``python_api`` (entry script scripts/refresh_api_docs.py, runs inside YADE)
+    Walks yade.wrapper and the Python modules of the running build and
+    writes src/yade_mcp/knowledge/resources/python_api_docs.
+
+    - Every wrapper class that can be is default-instantiated. Each attribute
+      comes from the property descriptors of the class MRO; the boost.python
+      docstring gives :ydefault:/:yattrtype:/:yattrflags:, live values fill in
+      type and default.
+    - The result is written over the existing JSON (by class name). The
+      runtime is authoritative: descriptions, attributes, types and defaults
+      are what this build says. Two things survive a refresh: descriptions
+      listed in store._HAND_WRITTEN, and fields added by hand beside a
+      description (search_keywords, units, notes). Editing a description in a
+      JSON does not last; put it in _HAND_WRITTEN.
+    - A class this build does not have keeps its JSON untouched. A class this
+      build has and the docs do not gets a new JSON and its place in
+      index.json's tree, from its MRO.
+    - The Python modules (yade.utils, yade.pack, ...) get module/<name>.json
+      with the module's functions, plus one JSON per class the module defines
+      itself (SpherePack, the math types, ...). yade.qt only imports in a
+      desktop session; add it from one with ``main(modules=["qt"], classes=False)``.
+
+    Run it headless, pointing YADE_MCP_DOCS_ROOT at the docs tree (the dev
+    container mounts it at /docs_output, the default)::
+
+        YADE_MCP_DOCS_ROOT=<repo>/src/yade_mcp/knowledge/resources/python_api_docs \\
+            yade -n -x scripts/refresh_api_docs.py
+
+    or, from a YADE console or a bridged session::
+
+        import sys; sys.path.insert(0, "<repo>/scripts")
+        import refresh_api_docs; refresh_api_docs.main()
+
+    A second run writes the same bytes.
+
+Modules: ``rst`` (rst read as plain text), ``classes`` and ``modules`` (what
+the running YADE has), ``store`` (the python_api tree on disk: merge and
+index.json), ``api`` (the refresh itself).
+"""

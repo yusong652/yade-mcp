@@ -1,0 +1,557 @@
+"""The wrapper classes as this build has them: attributes, types, defaults, methods.
+
+Runs inside YADE. A class is instantiated in a forked child, so one that
+crashes on construction does not take the refresh down with it.
+"""
+
+import inspect
+import os
+import pickle
+import re
+
+from .rst import _YUPDATE, _clean_class_desc, _clean_text
+
+_FLAG = re.compile(r":yattrflags:`(\d+)`")
+_TYPE = re.compile(r":yattrtype:`([^`]*)`")
+_DEFAULT = re.compile(r":ydefault:`([^`]*)`")
+
+
+_TYPE_MAP = {
+    "Real": "float",
+    "double": "float",
+    "float": "float",
+    "int": "int",
+    "unsigned int": "int",
+    "unsigned": "int",
+    "unsigned long": "int",
+    "size_t": "int",
+    "long": "int",
+    "long long": "int",
+    "short": "int",
+    "bool": "bool",
+    "Vector3r": "Vector3",
+    "Vector2r": "Vector2",
+    "Vector3i": "Vector3i",
+    "Vector2i": "Vector2i",
+    "Vector6r": "Vector6",
+    "Vector6i": "Vector6i",
+    "Matrix3r": "Matrix3",
+    "Matrix6r": "Matrix6",
+    "MatrixXr": "MatrixX",
+    "VectorXr": "VectorX",
+    "Quaternionr": "Quaternion",
+    "std::string": "str",
+    "string": "str",
+    "void": "None",
+    "NoneType": "None",
+}
+
+_DEFAULT_ALIASES = {
+    "Vector3r::Zero()": "(0, 0, 0)",
+    "Vector2r::Zero()": "(0, 0)",
+    "Vector6r::Zero()": "(0, 0, 0, 0, 0, 0)",
+    "Matrix3r::Zero()": "Matrix3.Zero",
+    "Matrix3r::Identity()": "Matrix3.Identity",
+    "Quaternionr::Identity()": "Quaternion.Identity",
+}
+
+# Type hints keyed by attribute name, used when the boost.python docstring
+# lacks a :yattrtype: marker (computed read-only properties, boost.python
+# meta-attrs, and attrs on uninstantiable classes in the TriaxialStressController
+# and DeformableElement families). These are docstring-verified name → type
+# mappings — do not add without checking the attribute is really what you think.
+_ATTR_TYPE_HINTS = {
+    # boost.python / YADE meta
+    "bases": "list[str]",
+    "dispIndex": "int",
+    "timingDeltas": "TimingDeltas",
+    "execTime": "int",
+    "execCount": "int",
+    "comm": "int",
+    # TriaxialStressController family — read-only computed scalars
+    "boxVolume": "float",
+    "particlesVolume": "float",
+    "spheresVolume": "float",
+    "porosity": "float",
+    "max_vel1": "float",
+    "max_vel2": "float",
+    "max_vel3": "float",
+    "strain": "Vector3",
+    "strainRate": "Vector3",
+    # FEM element geometry
+    "elementframe": "Matrix3",
+}
+
+# Sensible empty defaults by type when :ydefault: is explicitly empty.
+# Eigen types are the tricky ones — Vector3r() / Matrix3r() do NOT
+# zero-initialise (Eigen leaves them as uninitialised memory for
+# performance), so reading them off a freshly-constructed instance
+# returns garbage. The YADE convention is that empty :ydefault: on an
+# Eigen type means "construct the zero element", so we substitute the
+# convention here.
+_EMPTY_DEFAULT_BY_TYPE = {
+    "str": '""',
+    "Vector3": "(0, 0, 0)",
+    "Vector2": "(0, 0)",
+    "Vector6": "(0, 0, 0, 0, 0, 0)",
+    "Vector3i": "(0, 0, 0)",
+    "Vector2i": "(0, 0)",
+    "Matrix3": "Matrix3.Zero",
+    "Matrix6": "Matrix6.Zero",
+    "Quaternion": "Quaternion.Identity",
+    # Transient / diagnostic objects that are nullable by design.
+    "TimingDeltas": "None",
+    "NodeMap": "None",
+    "NodePairsMap": "None",
+}
+# Type names that are shared_ptr-like references (nullable, default None).
+_POINTER_TYPE_RE = re.compile(
+    r"^(MatchMaker|Body|Cell|Shape|State|Material|Interaction|Scene|Bound"
+    r"|IGeom|IPhys|Functor|BoundFunctor|ShapeFunctor|Dispatcher"
+    r"|FluidDomainBbox|Subdomain|LevelSet)(?:<.*>)?$"
+)
+
+
+def _py_type(cpp):
+    if not cpp:
+        return None
+    cpp = cpp.strip()
+    if cpp in _TYPE_MAP:
+        return _TYPE_MAP[cpp]
+    # Normalise container types whether or not they carry the std:: prefix.
+    for prefix in ("std::vector<", "vector<"):
+        if cpp.startswith(prefix) and cpp.endswith(">"):
+            inner = cpp[len(prefix) : -1].strip()
+            return f"list[{_py_type(inner) or inner}]"
+    for prefix in ("std::list<", "list<"):
+        if cpp.startswith(prefix) and cpp.endswith(">"):
+            inner = cpp[len(prefix) : -1].strip()
+            return f"list[{_py_type(inner) or inner}]"
+    if cpp.startswith("shared_ptr<") and cpp.endswith(">"):
+        return _py_type(cpp[len("shared_ptr<") : -1].strip()) or cpp[len("shared_ptr<") : -1].strip()
+    return cpp
+
+
+def _clean_default(raw):
+    if not raw:
+        return ""
+    v = raw.strip()
+    for k, rep in _DEFAULT_ALIASES.items():
+        v = v.replace(k, rep)
+    return v
+
+
+_GARBAGE_EXP = re.compile(r"e[+-]\d{3,}")
+_MEMORY_ADDRESS = re.compile(r"\bat 0x[0-9a-f]+")
+
+# Attributes whose value on a fresh instance describes the scrape itself
+# (who ran it, on which host, for how long, with which engines loaded)
+# or is uninitialised memory — not a default worth documenting. Keyed by
+# (defining class, attribute).
+_SCRAPE_DEPENDENT_ATTRS = {
+    ("Scene", "tags"),  # author=user~(user@host), isoTime, id
+    ("Omega", "realtime"),
+    ("Omega", "engines"),
+    ("MPIBodyContainer", "subdomainRank"),
+    # Not initialised by C++: zero on most runs, garbage on some.
+    ("CpmPhys", "sigmaN"),
+    ("MortarPhys", "sigmaN"),
+    ("MortarPhys", "sigmaT"),
+}
+
+
+def _looks_like_uninitialised(r):
+    """Guess whether a repr'd value is Eigen/C++ uninitialised memory.
+
+    YADE C++ uses `Real field;` and `Vector3r field;` patterns that do
+    NOT zero-init on some fields — reading them off a fresh instance
+    returns values like 1.39e-309 (denormal) or 4.27e+180 (random high
+    bits). We suppress those and let the caller fall back to a type-
+    appropriate empty default via _normalise_default().
+    """
+    if not r:
+        return False
+    return bool(_GARBAGE_EXP.search(r))
+
+
+def _repr_default(v):
+    try:
+        r = repr(v)
+    except Exception:
+        return ""
+    # Suppress unhelpful object reprs; caller decides what to do.
+    if r.startswith("<") and r.endswith(">"):
+        return ""
+    if _looks_like_uninitialised(r):
+        return ""
+    # A live object's repr carries its address, different on every run.
+    if _MEMORY_ADDRESS.search(r):
+        return ""
+    if len(r) > 80:
+        r = r[:77] + "..."
+    return r
+
+
+# --- runtime extraction --------------------------------------------------
+
+
+_METHOD_ARG = re.compile(
+    r"\(\s*(?P<type>[^)]+?)\s*\)\s*(?P<name>\w+)(?:\s*=\s*(?P<default>[^,\[\]]+))?"
+)
+
+
+def _parse_method_doc(raw):
+    """Parse a boost.python method docstring.
+
+    Format looks like::
+
+        \\nfuncname( (Class)arg1, (int)id, (str)s='hi' [, (bool)q=False]) -> ReturnType :
+            Free-form description that may span lines. A single method may
+            have multiple overload blocks — we only parse the first.
+
+    Returns a dict with name/args/returns/description, or None when the
+    docstring doesn't match the boost.python convention (e.g. pure Python
+    helpers added at module level).
+    """
+    if not raw:
+        return None
+    text = raw.lstrip()
+    # funcname(
+    open_paren = text.find("(")
+    if open_paren < 1:
+        return None
+    name = text[:open_paren].strip()
+    if not name.isidentifier():
+        return None
+
+    # Paren-matched scan to the closing ) of the signature.
+    depth = 0
+    i = open_paren
+    end = -1
+    while i < len(text):
+        c = text[i]
+        if c == "(":
+            depth += 1
+        elif c == ")":
+            depth -= 1
+            if depth == 0:
+                end = i
+                break
+        i += 1
+    if end < 0:
+        return None
+    args_raw = text[open_paren + 1 : end]
+    tail = text[end + 1 :].lstrip()
+
+    ret = "None"
+    if tail.startswith("->"):
+        tail = tail[2:].lstrip()
+        colon = tail.find(":")
+        if colon >= 0:
+            ret = tail[:colon].strip()
+            tail = tail[colon + 1 :]
+    elif tail.startswith(":"):
+        tail = tail[1:]
+
+    desc = _clean_text(tail)
+
+    args = []
+    for am in _METHOD_ARG.finditer(args_raw):
+        entry = {
+            "name": am.group("name"),
+            "type": _py_type(am.group("type")) or am.group("type"),
+        }
+        if am.group("default"):
+            entry["default"] = _MEMORY_ADDRESS.sub("at 0x...", am.group("default").strip())
+        args.append(entry)
+    # Drop the boost.python self-arg (first param is the class instance).
+    if args and args[0]["name"] in ("arg1", "self"):
+        args = args[1:]
+
+    return {
+        "name": name,
+        "args": args,
+        "returns": _py_type(ret) or ret,
+        "description": desc,
+    }
+
+
+def _parse_python_method(name, fn, bound=True):
+    """Describe a method written in Python (boost.python ones carry their
+    signature in the docstring and are handled by _parse_method_doc)."""
+    if not inspect.isfunction(fn):
+        return None
+    args = []
+    for param in list(inspect.signature(fn).parameters.values())[1 if bound else 0 :]:
+        entry = {"name": param.name, "type": "auto"}
+        if param.default is not inspect.Parameter.empty:
+            entry["default"] = _MEMORY_ADDRESS.sub("at 0x...", repr(param.default))
+        args.append(entry)
+    return {"name": name, "args": args, "returns": "auto", "description": _clean_text(inspect.getdoc(fn) or "")}
+
+
+def _normalise_default(default, py_type):
+    """If :ydefault: was explicitly empty, substitute a type-appropriate
+    empty literal so downstream readers see e.g. `[]` / `None` instead
+    of a naked empty string.
+    """
+    if default:
+        return default
+    if not py_type:
+        return default
+    if py_type in _EMPTY_DEFAULT_BY_TYPE:
+        return _EMPTY_DEFAULT_BY_TYPE[py_type]
+    if py_type.startswith("list["):
+        return "[]"
+    if _POINTER_TYPE_RE.match(py_type):
+        return "None"
+    return default
+
+
+def _extract_attr_from_descriptor(name, klass, descr, cls, dict_defaults, inst):
+    """Build one attribute entry from a property descriptor.
+
+    dict_defaults / inst may be None when cls() failed — we still get
+    type/default/flags from the :ydefault:/:yattrtype:/:yattrflags:
+    markers embedded in the boost.python docstring, which is what
+    YADE_CLASS_BASE_ATTRS_DEF emits for every serialized attr anyway.
+    """
+    raw = descr.__doc__ or ""
+    flag_m = _FLAG.search(raw)
+    type_m = _TYPE.search(raw)
+    default_m = _DEFAULT.search(raw)
+
+    flags = int(flag_m.group(1)) if flag_m else 0
+    is_readonly = bool(flags & 2) or bool(_YUPDATE.search(raw))
+    in_dict = dict_defaults is not None and name in dict_defaults
+    is_nosave = bool(flags & 1) or (dict_defaults is not None and not in_dict)
+
+    py_type = _py_type(type_m.group(1)) if type_m else None
+
+    # YADE_CLASS_BASE_ATTRS_DEF emits `:ydefault:`` (empty) when the field
+    # is just default-constructed by the C++ compiler. For scalar / string
+    # types we can fall through to live instance inspection — they zero-init.
+    # For Eigen types (Vector3r / Matrix3r / Quaternionr) the default
+    # constructor leaves memory uninitialised, so reading from a fresh
+    # instance returns random-looking garbage. We handle those in
+    # _normalise_default() via _EMPTY_DEFAULT_BY_TYPE instead.
+    explicit_default = default_m.group(1).strip() if default_m else ""
+    _eigen_types = {"Vector3", "Vector2", "Vector6", "Vector3i", "Vector2i",
+                    "Matrix3", "Matrix6", "Quaternion"}
+    trust_instance = py_type not in _eigen_types
+
+    if explicit_default:
+        default = _clean_default(explicit_default)
+    elif trust_instance and in_dict:
+        default = _repr_default(dict_defaults[name])
+    elif trust_instance and inst is not None:
+        try:
+            default = _repr_default(getattr(inst, name))
+        except Exception:
+            default = ""
+    else:
+        default = ""
+
+    if not py_type:
+        if in_dict:
+            try:
+                py_type = type(dict_defaults[name]).__name__
+            except Exception:
+                pass
+        elif inst is not None:
+            try:
+                py_type = type(getattr(inst, name)).__name__
+            except Exception:
+                pass
+    # Final fallback: attr-name hint dict for meta/computed props that
+    # don't carry :yattrtype: markers.
+    if not py_type or py_type == "auto":
+        py_type = _ATTR_TYPE_HINTS.get(name, "auto")
+
+    if (klass.__name__, name) in _SCRAPE_DEPENDENT_ATTRS:
+        default = ""
+    default = _normalise_default(default, py_type)
+
+    attr = {
+        "name": name,
+        "type": py_type,
+        "default": default,
+        "description": _clean_text(raw),
+    }
+    if is_readonly:
+        attr["read_only"] = True
+    if is_nosave:
+        attr["no_save"] = True
+    if klass is not cls:
+        attr["inherited_from"] = klass.__name__
+    return attr
+
+
+def extract_class(cls, allow_instantiation=True):
+    """Return (class_desc, attrs, methods).
+
+    When ``allow_instantiation`` is False, the extractor does not call
+    ``cls()`` at all — useful as a retry path after a segfault, where
+    the property-descriptor docstrings are the only safe metadata
+    source. Python-side ``:ydefault:/:yattrtype:/:yattrflags:`` markers
+    cover every serialized attribute, so this path still produces
+    complete output for normal YADE_CLASS_BASE_ATTRS_DEF classes.
+    """
+    class_desc = _clean_class_desc(cls.__doc__)
+
+    inst = None
+    dict_defaults = None
+    if allow_instantiation:
+        try:
+            inst = cls()
+            dict_defaults = inst.dict()
+        except Exception:
+            pass
+
+    # MRO walk: first-defining-class wins.
+    prop_descriptors = {}
+    method_descriptors = {}
+    prop_order = []
+    method_order = []
+    try:
+        mro = cls.__mro__
+    except Exception:
+        return class_desc, [], []
+
+    for klass in mro:
+        try:
+            items = list(klass.__dict__.items())
+        except Exception:
+            continue
+        for name, descr in items:
+            if name.startswith("_"):
+                continue
+            if isinstance(descr, property):
+                if name in prop_descriptors:
+                    continue
+                prop_descriptors[name] = (klass, descr)
+                prop_order.append(name)
+            elif callable(descr) and not isinstance(descr, type):
+                if name in method_descriptors:
+                    continue
+                method_descriptors[name] = (klass, descr)
+                method_order.append(name)
+
+    attrs = []
+    for name in prop_order:
+        klass, descr = prop_descriptors[name]
+        attrs.append(
+            _extract_attr_from_descriptor(name, klass, descr, cls, dict_defaults, inst)
+        )
+
+    methods = []
+    for name in method_order:
+        klass, fn = method_descriptors[name]
+        static = isinstance(fn, staticmethod)
+        fn = getattr(fn, "__func__", fn)
+        parsed = _parse_method_doc(fn.__doc__) or _parse_python_method(name, fn, bound=not static)
+        if parsed is None:
+            # callable with no parseable doc — emit a stub so we at
+            # least record existence
+            parsed = {"name": name, "args": [], "returns": "auto", "description": ""}
+        parsed["name"] = name
+        if static:
+            parsed["static"] = True
+        if klass is not cls:
+            parsed["inherited_from"] = klass.__name__
+        methods.append(parsed)
+
+    return class_desc, attrs, methods
+
+
+# --- fork-isolated extraction -------------------------------------------
+#
+# Some YADE classes crash with segfaults on default construction (boundary
+# controllers, clump bodies, etc.). Running every extraction in a forked
+# child keeps a bad class from taking down the whole refresh pass — the
+# parent just reaps the dead child and moves on. Fork is fine inside YADE
+# because the child only reads the already-initialised process state and
+# exits.
+
+
+def _extract_in_fork_once(cls, allow_instantiation, timeout_sec):
+    """One forked attempt. Returns (desc, attrs, methods) or (_, None, _)
+    if the child died.
+    """
+    r_fd, w_fd = os.pipe()
+    pid = os.fork()
+    if pid == 0:
+        # --- child ---
+        os.close(r_fd)
+        try:
+            result = extract_class(cls, allow_instantiation=allow_instantiation)
+            payload = pickle.dumps(result)
+        except Exception as e:  # noqa: BLE001
+            payload = pickle.dumps(("", None, f"extract raised: {e!r}"))
+        try:
+            os.write(w_fd, payload)
+        except OSError:
+            pass
+        finally:
+            os.close(w_fd)
+            os._exit(0)
+
+    # --- parent ---
+    # Timeout via a threading.Timer — signal.alarm() doesn't work from the
+    # bridge's worker thread (signals are main-thread only).
+    import signal
+    import threading
+
+    os.close(w_fd)
+
+    def _kill():
+        try:
+            os.kill(pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+
+    killer = threading.Timer(timeout_sec, _kill)
+    killer.daemon = True
+    killer.start()
+    try:
+        chunks = []
+        while True:
+            try:
+                chunk = os.read(r_fd, 65536)
+            except OSError:
+                chunk = b""
+            if not chunk:
+                break
+            chunks.append(chunk)
+        os.waitpid(pid, 0)
+    finally:
+        killer.cancel()
+        os.close(r_fd)
+
+    if not chunks:
+        return "", None, []
+    try:
+        result = pickle.loads(b"".join(chunks))
+    except Exception:
+        return "", None, []
+    if len(result) == 3:
+        return result
+    if len(result) == 2:
+        return result[0], result[1], []
+    return "", None, []
+
+
+def extract_in_fork(cls, timeout_sec=10):
+    """Extract with segfault-resilient retry.
+
+    First attempt runs with ``allow_instantiation=True`` so we can pick
+    up live type/default values from ``cls().dict()``. If the child
+    dies (usually a segfault during ``cls()``), we retry with
+    ``allow_instantiation=False`` — pure property-descriptor walk, no
+    instance. Returns (desc, attrs, methods); attrs is None only when
+    both attempts fail.
+    """
+    desc, attrs, methods = _extract_in_fork_once(cls, True, timeout_sec)
+    if attrs is not None:
+        return desc, attrs, methods
+    return _extract_in_fork_once(cls, False, timeout_sec)
