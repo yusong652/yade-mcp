@@ -71,7 +71,8 @@ class TaskManager:
         for task in self.tasks.values():
             self._refreshRuntimeStatus(task)
 
-        sortedTasks = sorted(self.tasks.values(), key=lambda t: t.startTime, reverse=True)
+        # Newest submission first: a queued task has no startTime yet.
+        sortedTasks = sorted(self.tasks.values(), key=lambda t: t.submitTime, reverse=True)
 
         totalCount = len(sortedTasks)
         endIdx = offset + limit if limit else totalCount
@@ -98,8 +99,7 @@ class TaskManager:
             return
         try:
             if future.running():
-                task.status = "running"
-                if task.onStatusChange:
+                if task.markRunning() and task.onStatusChange:
                     task.onStatusChange(task)
         except RuntimeError:
             return
@@ -134,7 +134,7 @@ class TaskManager:
         """Remove oldest tasks when count exceeds ``_maxTasks``, and delete their log files."""
         if len(self.tasks) <= self._maxTasks:
             return
-        sortedTasks = sorted(self.tasks.values(), key=lambda t: t.startTime)
+        sortedTasks = sorted(self.tasks.values(), key=lambda t: t.submitTime)
         nRemove = len(self.tasks) - self._maxTasks
         removed = sortedTasks[:nRemove]
         for task in removed:
@@ -188,6 +188,7 @@ class TaskManager:
             "task_type": "script",
             "description": task.description,
             "status": task.status,
+            "submit_time": task.submitTime,
             "start_time": task.startTime,
             "end_time": task.endTime,
             "script_name": task.scriptName,

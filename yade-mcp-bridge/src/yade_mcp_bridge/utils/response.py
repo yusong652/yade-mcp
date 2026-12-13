@@ -19,7 +19,10 @@ class TaskDataBuilder:
         self._data["status"] = status
         return self
 
-    def withTiming(self, startTime, endTime=None, elapsedTime=None):
+    def withTiming(self, submitTime, startTime, endTime=None, elapsedTime=None):
+        # startTime is None while the task waits in the queue; elapsedTime
+        # is the time the script has run, without that wait.
+        self._data["submit_time"] = submitTime
         self._data["start_time"] = startTime
         if endTime is not None:
             self._data["end_time"] = endTime

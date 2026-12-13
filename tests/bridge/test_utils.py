@@ -36,15 +36,23 @@ class TestTaskDataBuilder:
         assert data["status"] == "failed"
 
     def test_with_timing(self):
-        data = TaskDataBuilder("t1", "script", "/s", "d").withTiming(100.0, endTime=110.0, elapsedTime=10.0).build()
+        data = (
+            TaskDataBuilder("t1", "script", "/s", "d").withTiming(90.0, 100.0, endTime=110.0, elapsedTime=10.0).build()
+        )
+        assert data["submit_time"] == 90.0
         assert data["start_time"] == 100.0
         assert data["end_time"] == 110.0
         assert data["elapsed_time"] == 10.0
 
     def test_with_timing_no_end(self):
-        data = TaskDataBuilder("t1", "script", "/s", "d").withTiming(100.0).build()
+        data = TaskDataBuilder("t1", "script", "/s", "d").withTiming(90.0, 100.0).build()
         assert data["start_time"] == 100.0
         assert "end_time" not in data
+
+    def test_with_timing_queued(self):
+        data = TaskDataBuilder("t1", "script", "/s", "d").withTiming(90.0, None).build()
+        assert data["submit_time"] == 90.0
+        assert data["start_time"] is None
 
     def test_with_output(self):
         data = TaskDataBuilder("t1", "script", "/s", "d").withOutput("hello").build()
@@ -80,7 +88,9 @@ class TestTaskDataBuilder:
         assert "error" not in data
 
     def test_chaining(self):
-        data = TaskDataBuilder("t1", "script", "/s", "d").withTiming(1.0).withOutput("out").withResult("res").build()
+        data = (
+            TaskDataBuilder("t1", "script", "/s", "d").withTiming(1.0, 1.0).withOutput("out").withResult("res").build()
+        )
         assert data["start_time"] == 1.0
         assert data["output"] == "out"
         assert data["result"] == "res"
