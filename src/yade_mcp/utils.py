@@ -70,6 +70,7 @@ class DocSource(str, Enum):
     """Documentation trees served by yade_browse_doc / yade_query_doc."""
 
     PYTHON_API = "python_api"
+    MANUAL = "manual"
 
 
 # Documentation search query

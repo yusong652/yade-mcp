@@ -32,7 +32,7 @@ async def test_source_is_required():
 
 async def test_source_that_is_not_served_is_refused():
     with pytest.raises(ToolError):
-        await _call({"source": "manual"})
+        await _call({"source": "examples"})
 
 
 # -- listings ------------------------------------------------------------------
