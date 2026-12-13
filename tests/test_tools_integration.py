@@ -46,11 +46,11 @@ def _get_data(result):
 # Documentation tools (no bridge needed)
 # =========================================================================
 
-class TestBrowseApi:
+class TestBrowseDoc:
     @pytest.mark.asyncio
     async def test_browse_root(self):
         async with Client(mcp) as client:
-            result = await client.call_tool("yade_browse_api", {"path": ""})
+            result = await client.call_tool("yade_browse_doc", {"source": "python_api"})
             data = _get_data(result)
             assert data["ok"] is True
             assert len(data["data"]["entries"]) > 0
@@ -58,28 +58,28 @@ class TestBrowseApi:
     @pytest.mark.asyncio
     async def test_browse_category(self):
         async with Client(mcp) as client:
-            result = await client.call_tool("yade_browse_api", {"path": ""})
+            result = await client.call_tool("yade_browse_doc", {"source": "python_api"})
             data = _get_data(result)
             # Get first category and browse into it
             first = data["data"]["entries"][0]["name"]
-            result2 = await client.call_tool("yade_browse_api", {"path": first})
+            result2 = await client.call_tool("yade_browse_doc", {"source": "python_api", "path": first})
             data2 = _get_data(result2)
             assert data2["ok"] is True
 
     @pytest.mark.asyncio
     async def test_browse_invalid_path(self):
         async with Client(mcp) as client:
-            result = await client.call_tool("yade_browse_api", {"path": "nonexistent/path"})
+            result = await client.call_tool("yade_browse_doc", {"source": "python_api", "path": "nonexistent/path"})
             data = _get_data(result)
             # Should return empty or error gracefully
             assert "ok" in data
 
 
-class TestQueryApi:
+class TestQueryDoc:
     @pytest.mark.asyncio
     async def test_search_sphere(self):
         async with Client(mcp) as client:
-            result = await client.call_tool("yade_query_api", {"query": "sphere"})
+            result = await client.call_tool("yade_query_doc", {"query": "sphere"})
             data = _get_data(result)
             assert data["ok"] is True
             assert len(data["data"]["entries"]) > 0
@@ -87,7 +87,7 @@ class TestQueryApi:
     @pytest.mark.asyncio
     async def test_search_no_results(self):
         async with Client(mcp) as client:
-            result = await client.call_tool("yade_query_api", {
+            result = await client.call_tool("yade_query_doc", {
                 "query": "xyznonexistentterm123",
             })
             data = _get_data(result)

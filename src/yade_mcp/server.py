@@ -11,22 +11,25 @@ from fastmcp import FastMCP
 from yade_mcp import __version__
 from yade_mcp.bridge import close_bridge_client
 from yade_mcp.tools import (
-    browse_api,
+    browse_doc,
     check_task_status,
     execute_code,
     execute_task,
     interrupt_task,
     list_tasks,
-    query_api,
+    query_doc,
 )
 
 mcp = FastMCP(
     "YADE MCP Server",
     instructions=(
         "YADE (Yet Another Dynamic Engine) MCP server. "
-        "Provides tools for browsing YADE Python API documentation "
+        "Provides tools for browsing and searching YADE documentation "
         "and for executing DEM simulations and managing long-running tasks "
         "through a yade-mcp-bridge HTTP service running inside a YADE process.\n\n"
+        "Documentation is served as trees behind two tools: yade_browse_doc walks one tree "
+        "by path (source = python_api) and yade_query_doc searches by keywords, across all "
+        "trees unless a source is given.\n\n"
         "Architecture: this MCP server and the YADE process are separate. "
         "Documentation tools query a local knowledge base and work independently. "
         "Execution tools communicate with a live YADE process through "
@@ -45,8 +48,8 @@ mcp = FastMCP(
 logger = logging.getLogger("yade-mcp.server")
 
 # Register documentation tools
-browse_api.register(mcp)
-query_api.register(mcp)
+browse_doc.register(mcp)
+query_doc.register(mcp)
 
 # Register execution tools
 execute_task.register(mcp)

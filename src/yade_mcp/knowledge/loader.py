@@ -6,7 +6,8 @@ functions, with the classes the module defines as leaves beside them.
 """
 
 import json
-from functools import lru_cache
+import re
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -14,9 +15,35 @@ from typing import Any
 # (YADE's class hierarchy) is metadata in index.json, not nested directories.
 DOCS_ROOT = Path(__file__).parent / "resources" / "python_api_docs"
 
-# Maximum description length shown in browse listings (full docstrings
-# come from load_class, not list_node_contents).
-_LISTING_DESCRIPTION_CAP = 120
+# A listing or a search hit shows one sentence of a description, up to this
+# many characters; the full text is in the entry's own doc.
+_SUMMARY_CAP = 160
+
+# A full stop after one of these does not end the sentence.
+_ABBREVIATIONS = ("e.g.", "i.e.", "cf.", "etc.", "vs.", "resp.", "Fig.", "Eq.", "al.")
+
+_SENTENCE_END = re.compile(r"[.!?](?=\s)")
+
+# Serializable gives every class dict() and updateAttrs(): documented once, at runtime.Serializable.
+_BASE_OF_EVERYTHING = "Serializable"
+
+# Keys of a stored doc that browse does not return: the path says them, or they are entries of the node.
+_NOT_IN_A_DOC = ("name", "category", "parent", "kind", "functions", "classes", "search_keywords")
+
+
+def first_sentence(text: str) -> str:
+    """First sentence of ``text`` on one line; past the cap it is cut at a word and ends in '...'."""
+    paragraph = " ".join(text.strip().split("\n\n", 1)[0].split())
+    sentence = paragraph
+    for match in _SENTENCE_END.finditer(paragraph):
+        start = paragraph[: match.end()]
+        # A one-word opening ("EXPERIMENTAL.", "Attention!") says nothing alone: go on to the next stop.
+        if " " in start and not start.endswith(_ABBREVIATIONS):
+            sentence = start
+            break
+    if len(sentence) <= _SUMMARY_CAP:
+        return sentence
+    return sentence[:_SUMMARY_CAP].rsplit(" ", 1)[0] + " ..."
 
 
 class APILoader:
@@ -39,25 +66,28 @@ class APILoader:
 
     @staticmethod
     def list_categories() -> list[dict[str, Any]]:
-        """List top-level categories with descriptions, class counts, and top tree nodes."""
-        index = APILoader.load_index()
-        categories = index.get("categories", {})
-        result = []
-        for name, info in categories.items():
-            tree = info.get("tree") or {}
-            entry: dict[str, Any] = {
+        """List the top-level categories: name, description and the number of leaves below."""
+        categories = APILoader.load_index().get("categories", {})
+        return [
+            {
                 "name": name,
                 "description": info.get("description", ""),
-                "class_count": len(info.get("classes", [])),
+                "count": APILoader._count_leaves(name, info.get("tree") or {}),
             }
-            top_nodes = list(tree.get("children", {}).keys())
-            direct_leaves = list(tree.get("direct_classes", []))
-            if top_nodes:
-                entry["top_level_nodes"] = top_nodes
-            if direct_leaves:
-                entry["direct_leaves"] = len(direct_leaves)
-            result.append(entry)
-        return result
+            for name, info in categories.items()
+        ]
+
+    @staticmethod
+    @cache
+    def category_root(category: str) -> str | None:
+        """The class a category is the subtree of (Engine for 'engine'); None when it has several roots."""
+        classes = set(APILoader.load_index().get("categories", {}).get(category, {}).get("classes", []))
+        roots = [
+            name
+            for name in sorted(classes)
+            if (APILoader.load_class(category, name) or {}).get("parent") not in classes
+        ]
+        return roots[0] if len(roots) == 1 else None
 
     # ------------------------------------------------------------------
     # Tree navigation
@@ -80,71 +110,57 @@ class APILoader:
         return node
 
     @staticmethod
-    def _count_descendants(node: dict[str, Any]) -> int:
-        """Total classes reachable from this node (direct + recursive)."""
-        total = len(node.get("direct_classes", []))
-        for child in (node.get("children") or {}).values():
-            total += APILoader._count_descendants(child)
+    def _count_leaves(category: str, node: dict[str, Any]) -> int:
+        """Leaves below a node: the classes with no subclass, and the functions of the modules."""
+        children = node.get("children") or {}
+        total = sum(1 for name in node.get("direct_classes", []) if name not in children)
+        for name, child in children.items():
+            total += len((APILoader.load_class(category, name) or {}).get("functions") or [])
+            total += APILoader._count_leaves(category, child)
         return total
 
     @staticmethod
     def list_node_contents(category: str, tree_path: list[str]) -> dict[str, Any] | None:
-        """Return a tree node's contents: ``self_class`` plus a flat ``entries`` list of children and leaves."""
+        """What a tree node holds: ``self_class``, the class the node is (None at a category), and ``entries``.
+
+        Entries come in listing order: sub-trees (with ``count``, the leaves below), leaf
+        classes, then a module's functions (with ``signature``).
+        """
         node = APILoader.get_tree_node(category, tree_path)
         if node is None:
             return None
 
-        # Every internal tree node is itself a documented class; surface its
-        # own docs as self_class (None at the category root).
-        self_class: dict[str, Any] | None = None
-        if tree_path:
-            self_class = APILoader.build_class_entry(category, tree_path[-1])
-
-        # Merge sub-nodes and direct leaves into one unified list.
-        entries: list[dict[str, Any]] = []
         children = node.get("children") or {}
-        seen: set[str] = set()
+        entries: list[dict[str, Any]] = []
 
-        for child_name in children:
-            child_node = children[child_name]
-            entry = APILoader.build_class_entry(category, child_name)
-            if entry is None:
-                # Node name is not a documented class (e.g. scraper artifact).
-                entry = {
-                    "name": child_name,
-                    "description": "",
-                    "has_docs": False,
-                }
-            entry["descendant_count"] = APILoader._count_descendants(child_node)
-            entry["has_children"] = True
+        for child_name, child_node in children.items():
+            entry = APILoader._listing_entry(child_name, APILoader.load_class(category, child_name))
+            functions = (APILoader.load_class(category, child_name) or {}).get("functions") or []
+            entry["count"] = len(functions) + APILoader._count_leaves(category, child_node)
             entries.append(entry)
-            seen.add(child_name)
 
-        for cls_name in node.get("direct_classes", []):
-            if cls_name in seen:
-                continue
-            entry = APILoader.build_class_entry(category, cls_name)
-            if entry is not None:
-                entries.append(entry)
+        for class_name in node.get("direct_classes", []):
+            if class_name not in children:
+                entries.append(APILoader._listing_entry(class_name, APILoader.load_class(category, class_name)))
 
         # A module node also offers its functions, each browsable on its own.
-        functions: list[dict[str, Any]] = []
         if tree_path:
             module_doc = APILoader.load_class(category, tree_path[-1]) or {}
             for func in module_doc.get("functions") or []:
-                functions.append(
-                    {
-                        "name": func.get("name", ""),
-                        "signature": func.get("signature", ""),
-                        "description": (func.get("description", "") or "")[:_LISTING_DESCRIPTION_CAP],
-                    }
-                )
+                entry = APILoader._listing_entry(func.get("name", ""), func)
+                entry["signature"] = func.get("signature", "")
+                entries.append(entry)
 
-        return {
-            "self_class": self_class,
-            "entries": entries,
-            "functions": functions,
-        }
+        return {"self_class": tree_path[-1] if tree_path else None, "entries": entries}
+
+    @staticmethod
+    def _listing_entry(name: str, doc: dict[str, Any] | None) -> dict[str, Any]:
+        """A listing entry: the name, and the first sentence of the description when there is one."""
+        entry: dict[str, Any] = {"name": name}
+        description = first_sentence((doc or {}).get("description") or "")
+        if description:
+            entry["description"] = description
+        return entry
 
     # ------------------------------------------------------------------
     # Class-level access
@@ -171,30 +187,39 @@ class APILoader:
         return None
 
     @staticmethod
-    def build_class_entry(category: str, class_name: str) -> dict[str, Any] | None:
-        """Build a compact browse-listing entry: name plus cheap metadata (description, parent, counts)."""
-        doc = APILoader.load_class(category, class_name)
-        entry: dict[str, Any] = {
-            "name": class_name,
-            "description": (doc.get("description", "") or "")[:_LISTING_DESCRIPTION_CAP] if doc else "",
-            "has_docs": doc is not None,
-        }
-        if doc:
-            raw_parent = doc.get("parent") or ""
-            # "instance" marks the Boost.Python wrapper base — semantically
-            # meaningless to agents, normalise to absent.
-            if raw_parent and raw_parent != "instance":
-                entry["parent"] = raw_parent
-            attrs = doc.get("attributes")
-            if isinstance(attrs, list):
-                entry["attribute_count"] = len(attrs)
-            methods = doc.get("methods")
-            if isinstance(methods, list):
-                entry["method_count"] = len(methods)
-            functions = doc.get("functions")
-            if isinstance(functions, list):
-                entry["function_count"] = len(functions)
-        return entry
+    def present_class(category: str, doc: dict[str, Any], above: str) -> dict[str, Any]:
+        """A stored class or module doc as browse returns it; ``above`` is the path segment before the class.
+
+        Left out: what the path says (name, category, a parent that is the segment above),
+        what the node lists as entries (a module's functions and classes), and the members
+        every class gets from Serializable. Members that come from the category's root class
+        are given by name under ``inherited``; those from the classes in between stay in full,
+        since a class cannot be used without them (FrictMat needs ElastMat's young and poisson).
+        """
+        root = APILoader.category_root(category)
+        shown: dict[str, Any] = {key: value for key, value in doc.items() if key not in _NOT_IN_A_DOC}
+
+        # "instance" is the Boost.Python wrapper base, not a YADE class.
+        parent = doc.get("parent") or ""
+        if parent and parent not in (above, root, "instance"):
+            shown["parent"] = parent
+
+        inherited: dict[str, list[str]] = {}
+        for key in ("attributes", "methods"):
+            kept = []
+            for member in doc.get(key) or []:
+                origin = member.get("inherited_from")
+                if origin == _BASE_OF_EVERYTHING:
+                    continue
+                if origin is not None and origin == root:
+                    inherited.setdefault(origin, []).append(member["name"])
+                else:
+                    kept.append(member)
+            shown[key] = kept
+        if inherited:
+            shown["inherited"] = inherited
+        # A class with nothing of its own to say under a key does not carry the key.
+        return {key: value for key, value in shown.items() if value not in ("", [], None)}
 
     # ------------------------------------------------------------------
     # Path resolution
@@ -227,7 +252,7 @@ class APILoader:
 
     @staticmethod
     def build_browse_path(category: str, class_name: str) -> str | None:
-        """Return a valid ``yade_browse_api`` dotted path for a documented class."""
+        """Return a valid ``yade_browse_doc`` dotted path for a documented class."""
         cat_info = APILoader.load_index().get("categories", {}).get(category)
         if cat_info is None:
             return None
@@ -333,3 +358,4 @@ class APILoader:
     def clear_cache() -> None:
         """Clear cached index (tests/dev only)."""
         APILoader.load_index.cache_clear()
+        APILoader.category_root.cache_clear()
