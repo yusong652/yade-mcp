@@ -29,7 +29,8 @@ def register(mcp: FastMCP) -> None:
         This tool remains responsive EVEN WHILE a simulation task is
         running (submitted via yade_execute_task). Use it as a live
         REPL to inspect simulation state in real time — no need to
-        pre-script print statements.
+        pre-script print statements. Snippets and tasks share one
+        namespace: assigning a name the running task uses rebinds it.
 
         While a simulation is running, the snippet holds it at a step
         boundary: O.run(), O.wait(), O.reset(), O.load() and similar
