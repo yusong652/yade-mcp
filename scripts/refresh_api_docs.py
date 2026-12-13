@@ -13,7 +13,7 @@ Strategy:
   runtime is authoritative: descriptions, attributes, types and defaults
   are what this build says. Two things survive a refresh: descriptions
   listed in _HAND_WRITTEN, and fields added by hand beside a description
-  (search_keywords, examples, ...). Editing a description in a JSON does
+  (search_keywords, units, notes). Editing a description in a JSON does
   not last; put it in _HAND_WRITTEN.
 - A class this build does not have keeps its JSON untouched.
 - A wrapper class this build has and the docs do not gets a new JSON and
@@ -680,23 +680,15 @@ def build_path_index(root):
 # docstrings say, as this script cleans them: a refresh rewrites it, so a
 # hand-written text has to be listed here to survive. Keys are a class name,
 # or (class name, attribute or method name).
+#
+# Write one only where the docstring says nothing, or does not say how to
+# reach the object (O.bodies, O.forces). State facts: no typical values, no
+# recommended settings, no "most common". Choosing a value is the user's
+# decision, and an agent copies whatever the docs suggest into a model. Keep
+# every fact the docstring states.
 _HAND_WRITTEN = {
     "Body": "A simulation body with shape, material, state, and bound.",
     "BodyContainer": "Container for all bodies, accessed as O.bodies.",
-    "NewtonIntegrator": (
-        "Integrate acceleration to velocity and velocity to position using Newton's second law. "
-        "Handles both translational and rotational motion. Most common integrator in YADE simulations."
-    ),
-    ("NewtonIntegrator", "damping"): (
-        "Non-viscous damping coefficient (0-1). Applies numerical damping to accelerations to help reach "
-        "quasi-static equilibrium faster. 0 = no damping, typically 0.2-0.4."
-    ),
-    ("NewtonIntegrator", "gravity"): (
-        "Gravitational acceleration applied to all dynamic bodies. Example: (0, 0, -9.81) for Earth gravity."
-    ),
-    ("NewtonIntegrator", "exactAsphericalRot"): (
-        "Use exact aspherical body rotation integration. More accurate for non-spherical bodies (clumps)."
-    ),
     "ForceContainer": (
         "Forces and torques acting on bodies, accessed as O.forces. Read them with f(id) and t(id); "
         "apply your own with addF and addT (for one step, then reset by ForceResetter) or with "
@@ -706,8 +698,10 @@ _HAND_WRITTEN = {
     "State": "Dynamic state of a body: position, velocity, mass, inertia.",
 }
 
-# Fields added by hand beside a description; a refresh carries them over.
-_KEPT_KEYS = ("examples", "see_also", "units", "notes", "search_keywords")
+# Fields added by hand beside an attribute's or method's description; a
+# refresh carries them over. (A class doc keeps all its existing fields, see
+# merge.) No hand-made usage examples: they pick parameter values.
+_KEPT_KEYS = ("units", "notes", "search_keywords")
 
 
 def _merge_list(owner, runtime_items, existing_items):

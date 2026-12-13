@@ -5,6 +5,7 @@ merge logic can be tested without it.
 """
 
 import importlib.util
+import re
 import sys
 import types
 from pathlib import Path
@@ -55,13 +56,33 @@ def test_stored_description_does_not_outlive_the_docstring(scraper):
     assert _merged_description(scraper, prior) == FULL
 
 
-def test_hand_written_description_is_the_listed_one(scraper):
-    listed = scraper._HAND_WRITTEN[("NewtonIntegrator", "damping")]
-    runtime = "damping coefficient for Cundall's non viscous damping"
+def test_hand_written_description_is_the_listed_one(scraper, monkeypatch):
+    listed = "Forces and torques acting on bodies, accessed as O.forces."
+    monkeypatch.setitem(scraper._HAND_WRITTEN, "ForceContainer", listed)
+    monkeypatch.setitem(scraper._HAND_WRITTEN, ("ForceContainer", "f"), "Force on a body.")
 
-    assert _merged_description(scraper, "anything", runtime, owner="NewtonIntegrator", name="damping") == listed
+    assert _merged_description(scraper, "anything", "f(id)", owner="ForceContainer", name="f") == "Force on a body."
+    doc = scraper.merge("ForceContainer", "", [], [], {})
+    assert doc["description"] == listed
+
+
+def test_newton_integrator_keeps_its_docstrings(scraper):
+    """The hand-written NewtonIntegrator texts suggested values (a typical
+    damping) and dropped facts the docstrings state (#126)."""
+    runtime = "damping coefficient for Cundall's non viscous damping (see NumericalDamping and [Chareyre2005])"
+
+    assert _merged_description(scraper, "anything", runtime, owner="NewtonIntegrator", name="damping") == runtime
     doc = scraper.merge("NewtonIntegrator", "Engine integrating newtonian motion equations.", [], [], {})
-    assert doc["description"] == scraper._HAND_WRITTEN["NewtonIntegrator"]
+    assert doc["description"] == "Engine integrating newtonian motion equations."
+
+
+def test_hand_written_texts_suggest_no_values(scraper):
+    """Choosing a value is the user's decision: a hand-written text states
+    facts, never a typical or recommended setting."""
+    suggestive = re.compile(r"\b(typical(ly)?|usually|recommend(ed)?|most common|e\.g\.|example)\b", re.I)
+
+    offending = {key: text for key, text in scraper._HAND_WRITTEN.items() if suggestive.search(text)}
+    assert offending == {}
 
 
 def test_class_description_is_the_runtime_one(scraper):
