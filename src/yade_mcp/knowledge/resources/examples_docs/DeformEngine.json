@@ -1,0 +1,71 @@
+{
+ "name": "DeformEngine",
+ "entries": [
+  {
+   "name": "LOedometricDeform.py",
+   "header": "Testing of the Deformation Enginge with Luding Contact Law\nModified Oedometric Test\nThe reference paper [Haustein2017]",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Bo1_Wall_Aabb",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "Ig2_Wall_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_LudingMat_LudingMat_LudingPhys",
+    "Law2_ScGeom_LudingPhys_Basic",
+    "LudingMat",
+    "NewtonIntegrator",
+    "Omega",
+    "PyRunner",
+    "Sphere",
+    "SpherePack",
+    "Wall",
+    "addData",
+    "facetBox",
+    "plot",
+    "reset",
+    "saveDataTxt",
+    "stats",
+    "unbalancedForce",
+    "wall"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\n# Testing of the Deformation Enginge with Luding Contact Law\n# Modified Oedometric Test\n# The reference paper [Haustein2017]\n\nfrom yade import utils, plot, timing\nfrom yade import pack\n\no = Omega()\n\n# Physical parameters\nfr = 0.3\nrho = 2000\nDiameter = 16.5e-3\nr1 = Diameter\nr2 = Diameter\nk1 = 1005.0\nkp = 10.0 * k1\nkc = k1 * 0.0\nks = k1 * 0.1\nDeltaPMax = Diameter / 3.0\nChi1 = 0.34\n\no.dt = 1.0e-5\n\nparticleMass = 4.0 / 3.0 * math.pi * r1 * r1 * r1 * rho\n\nVi1 = math.sqrt(k1 / particleMass) * DeltaPMax * Chi1\n\nPhiF1 = DeltaPMax * (kp - k1) * (r1 + r2) / (kp * 2 * r1 * r2)\n\n#*************************************\n\n# Add material\nmat1 = O.materials.append(LudingMat(frictionAngle=fr, density=rho, k1=k1, kp=kp, ks=ks, kc=kc, PhiF=PhiF1, G0=0.0))\n\n# Spheres for compression\n\nsp = pack.SpherePack()\nsp.makeCloud((-4.0 * Diameter, -4.0 * Diameter, -2.5 * Diameter), (3.0 * Diameter, 3.0 * Diameter, 15.0 * Diameter), rMean=Diameter / 2.0, num=300)\nsp.toSimulation()\n\n######################################################################\nO.bodies.append(geom.facetBox((0, 0, 0), (4.0 * Diameter, 4.0 * Diameter, 4.0 * Diameter), wallMask=63 - 32, material=mat1))\n\n# Add engines\no.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(aabbEnlargeFactor=1.05), Bo1_Wall_Aabb(),\n                               Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(interactionDetectionFactor=1.05),\n                 Ig2_Facet_Sphere_ScGeom(), Ig2_Wall_Sphere_ScGeom()], [Ip2_LudingMat_LudingMat_LudingPhys()], [Law2_ScGeom_LudingPhys_Basic()]\n        ),\n        NewtonIntegrator(damping=0.1, gravity=[0, 0, -9.81]),\n        #VTKRecorder(fileName='vtk-',recorders=['all'],iterPeriod=10000),\n        PyRunner(command='checkForce()', realPeriod=1, label=\"fCheck\"),\n        DeformControl(label=\"DefControl\")\n]\n\n\ndef checkForce():\n\t# at the very start, unbalanced force can be low as there is only few\n\t# contacts, but it does not mean the packing is stable\n\tif O.iter < 20000:\n\t\treturn\n\t# the rest will be run only if unbalanced is < .1 (stabilized packing)\n\ttiming.reset()\n\tif unbalancedForce() > 0.2:\n\t\treturn\n\t# add plate at upper box side\n\n\thighSphere = 0.0\n\tfor b in O.bodies:\n\t\tif highSphere < b.state.pos[2] and isinstance(b.shape, Sphere):\n\t\t\thighSphere = b.state.pos[2]\n\t\telse:\n\t\t\tpass\n\n\tO.bodies.append(wall(highSphere + 0.5 * Diameter, axis=2, sense=-1, material=mat1))\n\t# without this line, the plate variable would only exist inside this\n\t# function\n\tglobal plate\n\tplate = O.bodies[-1]  # the last particles is the plate\n\t# Wall objects are \"fixed\" by default, i.e. not subject to forces\n\t# prescribing a velocity will therefore make it move at constant velocity\n\t# (downwards)\n\tplate.state.vel = (0, 0, -.1)\n\t# start plotting the data now, it was not interesting before\n\tO.engines = O.engines + [PyRunner(command='addPlotData()', iterPeriod=1000)]\n\t# next time, do not call this function anymore, but the next one\n\t# (unloadPlate) instead\n\tfCheck.command = 'unloadPlate()'\n\n\ndef unloadPlate():\n\t# if the force on plate exceeds maximum load, start unloading\n\t# if abs(O.forces.f(plate.id)[2]) > 5e-2:\n\tif abs(O.forces.f(plate.id)[2]) > 5.0e2:\n\t\tplate.state.vel *= -1\n\t\t# next time, do not call this function anymore, but the next one\n\t\t# (stopUnloading) instead\n\t\tfCheck.command = 'stopUnloading()'\n\n\ndef stopUnloading():\n\tif abs(O.forces.f(plate.id)[2]) == 0:\n\t\t# O.tags can be used to retrieve unique identifiers of the simulation\n\t\t# if running in batch, subsequent simulation would overwrite each other's output files otherwise\n\t\t# d (or description) is simulation description (composed of parameter values)\n\t\t# while the id is composed of time and process number\n\t\t# plot.saveDataTxt(O.tags['d.id'] + '.txt')\n\t\tplot.saveDataTxt('data' + O.tags['id'] + '.txt')\n\t\tprint(timing.stats())\n\t\tO.pause()\n\n\ndef addPlotData():\n\tif not isinstance(O.bodies[-1].shape, Wall):\n\t\tplot.addData()\n\t\treturn\n\tFz = O.forces.f(plate.id)[2]\n\tplot.addData(Fz=Fz, w=plate.state.pos[2] - (-4 * Diameter), unbalanced=unbalancedForce(), i=O.iter)\n\n\ndef defVisualizer():\n\twith open(\"data.dat\", \"a\") as f:\n\t\tfor b in O.bodies:\n\t\t\tif isinstance(b.shape, Sphere):\n\t\t\t\trData = \"{x},{y},{z},{r},{w}\\t\".format(\n\t\t\t\t        x=b.state.pos[0], y=b.state.pos[1], z=b.state.pos[2], r=b.shape.radius + b.state.dR, w=plate.state.pos[2]\n\t\t\t\t)\n\t\t\t\tf.write(rData)\n\t\tf.write(\"\\n\")\n\n\nO.timingEnabled = True\nO.run(1, True)\nplot.plots = {'w': ('Fz', None)}\nplot.plot()\n"
+  },
+  {
+   "name": "OedometricDeform.py",
+   "header": "Modefied Oedometric Test for particle deformation under const. volume\nThe reference paper [Haustein2017]",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Bo1_Wall_Aabb",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "Ig2_Wall_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+    "Law2_ScGeom_ViscElPhys_Basic",
+    "NewtonIntegrator",
+    "Omega",
+    "PyRunner",
+    "Sphere",
+    "SpherePack",
+    "ViscElMat",
+    "Wall",
+    "addData",
+    "facetBox",
+    "plot",
+    "reset",
+    "saveDataTxt",
+    "stats",
+    "unbalancedForce",
+    "wall"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\n# Modefied Oedometric Test for particle deformation under const. volume\n# The reference paper [Haustein2017]\n\nfrom yade import utils, plot, timing\nfrom yade import pack\n\no = Omega()\n\n# Physical parameters\nfr = 0.3\nrho = 2000\ntc = 0.002\nen = 0.7\net = 0.7\nDiameter = 16.5e-3  # R\n\n#*************************************\n\no.dt = 1.0e-5  # Timestep\n\n#*************************************\n\n# Add material\nmat1 = O.materials.append(ViscElMat(frictionAngle=fr, tc=tc, en=en, et=et))\n\n# Spheres for compression\n\nsp = pack.SpherePack()\nsp.makeCloud((-4.0 * Diameter, -4.0 * Diameter, -2.5 * Diameter), (3.0 * Diameter, 3.0 * Diameter, 15.0 * Diameter), rMean=Diameter / 2.0, num=300)\nsp.toSimulation()\n\n######################################################################\nO.bodies.append(geom.facetBox((0, 0, 0), (4.0 * Diameter, 4.0 * Diameter, 4.0 * Diameter), wallMask=63 - 32, material=mat1))\n\n# Add engines\no.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(aabbEnlargeFactor=1.05), Bo1_Wall_Aabb(),\n                               Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(interactionDetectionFactor=1.05),\n                 Ig2_Facet_Sphere_ScGeom(), Ig2_Wall_Sphere_ScGeom()], [Ip2_ViscElMat_ViscElMat_ViscElPhys()], [Law2_ScGeom_ViscElPhys_Basic()]\n        ),\n        NewtonIntegrator(damping=0.1, gravity=[0, 0, -9.81]),\n        #VTKRecorder(fileName='vtk-',recorders=['all'],iterPeriod=20000),\n        PyRunner(command='checkForce()', realPeriod=1, label=\"fCheck\"),\n        DeformControl(label=\"DefControl\")\n]\n\n\ndef checkForce():\n\t# at the very start, unbalanced force can be low as there is only few\n\t# contacts, but it does not mean the packing is stable\n\tif O.iter < 20000:\n\t\treturn\n\t# the rest will be run only if unbalanced is < 1.0 (stabilized packing)\n\ttiming.reset()\n\tif unbalancedForce() > 0.2:\n\t\treturn\n\n\thighSphere = 0.0\n\tfor b in O.bodies:\n\t\tif highSphere < b.state.pos[2] and isinstance(b.shape, Sphere):\n\t\t\thighSphere = b.state.pos[2]\n\t\telse:\n\t\t\tpass\n\n\t# add plate at upper box side\n\tO.bodies.append(wall(highSphere + 0.5 * Diameter, axis=2, sense=-1, material=mat1))\n\t# without this line, the plate variable would only exist inside this\n\t# function\n\tglobal plate\n\tplate = O.bodies[-1]  # the last particles is the plate\n\t# Wall objects are \"fixed\" by default, i.e. not subject to forces\n\t# prescribing a velocity will therefore make it move at constant velocity\n\t# (downwards)\n\tplate.state.vel = (0, 0, -.01)\n\t# start plotting the data now, it was not interesting before\n\tO.engines = O.engines + [PyRunner(command='addPlotData()', iterPeriod=1000)]\n\t# next time, do not call this function anymore, but the next one\n\t# (unloadPlate) instead\n\tfCheck.command = 'unloadPlate()'\n\n\ndef unloadPlate():\n\t# if the force on plate exceeds maximum load, start unloading\n\t# if abs(O.forces.f(plate.id)[2]) > 5e-2:\n\t# if plate.state.pos[2] < (-4*Diameter+40.0e-3):\n\tif abs(O.forces.f(plate.id)[2]) > 5e2:\n\t\tplate.state.vel *= -1\n\t\t# next time, do not call this function anymore, but the next one\n\t\t# (stopUnloading) instead\n\t\tfCheck.command = 'stopUnloading()'\n\n\ndef stopUnloading():\n\tif abs(O.forces.f(plate.id)[2]) == 0:\n\t\t# O.tags can be used to retrieve unique identifiers of the simulation\n\t\t# if running in batch, subsequent simulation would overwrite each other's output files otherwise\n\t\t# d (or description) is simulation description (composed of parameter values)\n\t\t# while the id is composed of time and process number\n\t\t# plot.saveDataTxt(O.tags['d.id'] + '.txt')\n\t\tplot.saveDataTxt('data' + O.tags['id'] + '.txt')\n\t\tprint(timing.stats())\n\t\tO.pause()\n\n\ndef addPlotData():\n\tif not isinstance(O.bodies[-1].shape, Wall):\n\t\tplot.addData()\n\t\treturn\n\tFz = O.forces.f(plate.id)[2]\n\tplot.addData(\n\t        Fz=Fz,\n\t        w=plate.state.pos[2] - (-4 * Diameter),  # hight of the box (Bottom to upper Wall)\n\t        unbalanced=unbalancedForce(),\n\t        i=O.iter\n\t)\n\n\nO.timingEnabled = True\nO.run(1, True)\nplot.plots = {'w': ('Fz', None)}\nplot.plot()\n"
+  }
+ ]
+}

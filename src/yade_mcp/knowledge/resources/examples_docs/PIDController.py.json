@@ -1,0 +1,31 @@
+{
+ "name": "PIDController.py",
+ "uses": [
+  "Bo1_Facet_Aabb",
+  "Bo1_Sphere_Aabb",
+  "CombinedKinematicEngine",
+  "ForceResetter",
+  "Ig2_Facet_Sphere_ScGeom",
+  "Ig2_Sphere_Sphere_ScGeom",
+  "InsertionSortCollider",
+  "InteractionLoop",
+  "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+  "Law2_ScGeom_ViscElPhys_Basic",
+  "NewtonIntegrator",
+  "Omega",
+  "PyRunner",
+  "Renderer",
+  "RotationEngine",
+  "ServoPIDController",
+  "TranslationEngine",
+  "Vector3",
+  "View",
+  "ViscElMat",
+  "addData",
+  "facetCylinder",
+  "inCylinder",
+  "plot",
+  "regularHexa"
+ ],
+ "code": "# -*- encoding=utf-8 -*-\nfrom yade import utils, plot\n\no = Omega()\nfr = 0.0\nrho = 2000\ntc = 0.001\nen = 0.3\net = 0.3\no.dt = 0.02 * tc\n\nmat1 = O.materials.append(ViscElMat(frictionAngle=fr, density=rho, tc=tc, en=en, et=et))\n\nspheresID = O.bodies.append(pack.regularHexa(pack.inCylinder((0, 0, -2.0), (0, 0, 2.0), 2.0), radius=0.2, gap=0.1, color=(0, 1, 0), material=mat1))\n\nidWalls = O.bodies.append(geom.facetCylinder(center=(0.0, 0.0, 0.0), radius=2.05, height=4.0, wallMask=6, material=mat1, segmentsNumber=20, color=(0, 0, 1)))\nidTop = O.bodies.append(\n        geom.facetCylinder(center=(0.0, 0.0, 0.0), radius=2.05, height=4.0, wallMask=1, material=mat1, segmentsNumber=5, color=(1, 0, 0), wire=False)\n)\n\no.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()], verletDist=1.0, label='collider'),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0, gravity=[0, 0, -9.81], label='newtonInt'),\n        TranslationEngine(translationAxis=[0, 0, 1], velocity=-2.0, ids=idTop, dead=False, label='translat'),\n        CombinedKinematicEngine(ids=idTop, label='combEngine', dead=True) +\n        ServoPIDController(axis=[0, 0, 1], maxVelocity=2.0, iterPeriod=1000, ids=idTop, target=1.0e7, kP=1.0, kI=1.0, kD=1.0) +\n        RotationEngine(rotationAxis=(0, 0, 1), angularVelocity=10.0, rotateAroundZero=True, zeroPoint=(0, 0, 0)),\n        PyRunner(command='addPlotData()', iterPeriod=1000, label='graph'),\n        PyRunner(command='switchTranslationEngine()', iterPeriod=45000, nDo=2, label='switchEng'),\n]\nO.step()\nfrom yade import qt\n\nqt.View()\nr = qt.Renderer()\nr.bgColor = 1, 1, 1\n\n\ndef addPlotData():\n\tfMove = Vector3(0, 0, 0)\n\n\tfor i in idTop:\n\t\tfMove += O.forces.f(i)\n\n\tplot.addData(z=O.iter, pMove=fMove[2], pFest=fMove[2])\n\n\ndef switchTranslationEngine():\n\tprint(\"Switch from TranslationEngine engine to ServoPIDController\")\n\ttranslat.dead = True\n\tcombEngine.dead = False\n\n\nplot.plots = {'z': ('pMove', 'pFest')}\nplot.plot()\n"
+}

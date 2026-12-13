@@ -1,0 +1,34 @@
+{
+ "name": "conveyor",
+ "files": [
+  "conveyor.geo",
+  "conveyor.mesh"
+ ],
+ "entries": [
+  {
+   "name": "conveyor.py",
+   "header": "This example shows, how one can simulate the conveyor of\ncomplex form, using mask-parameter in NewtonIntegrator.\nThe elements of conveyor are getting the velocity, but\nare blocked from motion.\nConveyor element have a groupMask=5 which is after bitwise AND\noperator with mask=2 in NewtonIntegrator gives 0 and prevents motion.",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "DomainLimiter",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+    "Law2_ScGeom_ViscElPhys_Basic",
+    "NewtonIntegrator",
+    "SpherePack",
+    "Vector3",
+    "View",
+    "ViscElMat",
+    "facetBunker",
+    "gmsh",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# This example shows, how one can simulate the conveyor of\n# complex form, using mask-parameter in NewtonIntegrator.\n# The elements of conveyor are getting the velocity, but\n# are blocked from motion.\n# Conveyor element have a groupMask=5 which is after bitwise AND\n# operator with mask=2 in NewtonIntegrator gives 0 and prevents motion.\n#\n# So the interacting particles are getting motion from interaction\n# with conveyor\n\n## PhysicalParameters\nDensity = 1000\nfrictionAngle = 0.4\ntc = 0.001\nen = 0.3\nes = 0.3\n\nimport yade.geom\n\n## Import wall's geometry\nmat = O.materials.append(ViscElMat(density=Density, frictionAngle=frictionAngle, tc=tc, en=en, et=es))\n\nsp = pack.SpherePack()\nsp.makeCloud((-0.3, 0.05, 0.05), (0.3, 0.7, 0.5), rMean=0.03, rRelFuzz=0.001)\nparticles = O.bodies.append([sphere(c, r, mask=3) for c, r in sp])\n\nfrom yade import ymport\n\nfctIds = O.bodies.append(ymport.gmsh('conveyor.mesh', scale=0.001, color=(1, 0, 0)))\nvoxIds = O.bodies.append(geom.facetBunker(center=[0, 1.5, -0.7], dBunker=1.1, dOutput=0.2, hBunker=0.2, hOutput=0.2, hPipe=0.1, mask=5))\n\nfor i in fctIds:\n\tO.bodies[i].state.vel = Vector3(0, 0.2, 0)  # Set conveyor velocity\n\n## Timestep\nO.dt = .2 * tc\n\n## Engines\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0, gravity=[0, 0, -9.81], mask=2),\n        DomainLimiter(lo=(-0.6, 0.0, -1.0), hi=(0.6, 2.0, 1.0), iterPeriod=200),\n]\n\nfrom yade import qt\n\nqt.View()\n#O.saveTmp()\n#O.run()\n"
+  }
+ ]
+}

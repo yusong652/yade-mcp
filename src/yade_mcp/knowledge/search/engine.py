@@ -1,9 +1,11 @@
 """Keyword search over the documentation sources, using BM25."""
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
+from yade_mcp.knowledge.examples import ExamplesLoader
 from yade_mcp.knowledge.loader import APILoader
 from yade_mcp.knowledge.manual import ManualLoader
 from yade_mcp.knowledge.search.document import SearchDocument
@@ -11,6 +13,8 @@ from yade_mcp.knowledge.search.indexing.bm25_indexer import BM25Indexer
 from yade_mcp.knowledge.search.scoring.bm25_scorer import BM25Scorer
 
 DOCS_ROOT = Path(__file__).parent.parent / "resources" / "python_api_docs"
+
+_WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
 def _python_api_documents() -> list[SearchDocument]:
@@ -110,7 +114,30 @@ def _manual_documents() -> list[SearchDocument]:
     ]
 
 
-_SOURCES = {"python_api": _python_api_documents, "manual": _manual_documents}
+def _examples_documents() -> list[SearchDocument]:
+    """The example scripts as search documents: one per script.
+
+    A script is found by its file name, by what it says of itself, and by its
+    directories and the YADE names it uses. Those names are keywords and no part
+    of its name: a class name must find the class before the scripts that use it.
+    """
+    return [
+        SearchDocument(
+            name=names[-1].removesuffix(".py"),
+            description=script.get("header", ""),
+            keywords=[*names[:-1], *script["uses"]],
+            category="examples",
+            metadata={
+                "id": "examples:" + "/".join(names),
+                "browse_path": "/".join(names),
+                "uses": {used.lower() for used in script["uses"]},
+            },
+        )
+        for names, script in ExamplesLoader.walk_scripts()
+    ]
+
+
+_SOURCES = {"python_api": _python_api_documents, "manual": _manual_documents, "examples": _examples_documents}
 
 
 class DocSearch:
@@ -137,6 +164,14 @@ class DocSearch:
 
         scored = scorer.batch_score(query, documents)
         scored.sort(key=lambda x: x[1], reverse=True)
+        if source == "examples":
+            # One YADE name asked of the examples alone means "the scripts that use it": those come
+            # first, in the order of their scores. Not across sources, or the 236 scripts with a
+            # NewtonIntegrator would stand before every other class; and not in a query of several
+            # words, where "sphere" or "box" is as likely a word as the function of that name.
+            words = _WORD.findall(query) if len(query.split()) == 1 else []
+            asked = words[-1].lower() if words else None  # "pack.randomDensePack" asks for randomDensePack
+            scored.sort(key=lambda x: asked in x[0].metadata["uses"], reverse=True)
 
         results: list[dict[str, Any]] = []
         for doc, score, _info in scored[:top_k]:

@@ -11,7 +11,7 @@ from yade_mcp.knowledge.search import DocSearch
 from yade_mcp.utils import DocQuery, DocSource, SearchLimit
 
 SOURCE_DESCRIPTION = (
-    "Documentation tree to search: 'python_api' or 'manual'. Omit to search both at once; each hit is then "
+    "Documentation tree to search: 'python_api', 'manual' or 'examples'. Omit to search all at once; each hit is then "
     "tagged with its source."
 )
 
@@ -25,15 +25,21 @@ def register(mcp: FastMCP) -> None:
         source: DocSource | None = Field(None, description=SOURCE_DESCRIPTION),
         limit: SearchLimit = 10,
     ) -> dict[str, Any]:
-        """Search YADE documentation by keywords, like grep; every hit carries a path for yade_browse_doc.
+        """Search YADE documentation by keywords; every hit carries a path for yade_browse_doc.
 
-        Hits come best first. Without source it searches python_api and manual together.
+        The search ranks by words, it does not match text exactly: hits come best first, and the
+        last ones may share little with the query. Without source it searches every tree together.
         - python_api: the C++ classes (engines, functors, materials, shapes, ...) with their
           attributes and methods, and the functions and classes of the Python modules (utils,
           pack, geom, gridpfacet, plot, export, ymport, ...). A hit carries one sentence of
           description; a function hit also its signature.
         - manual: the sections of the user manual, the DEM formulation and the topic guides,
           by title and text. A hit is the section's path.
+        - examples: the scripts of YADE's examples/ directory, by file name and directory, by what
+          the script says of itself, and by the YADE classes and module functions it uses. The
+          rest of the code is not searched. With source='examples', a query that is one class or
+          function name puts the scripts that use it first; hits after those only resemble the
+          name. A hit carries the script's own first sentence, when it has one.
 
         Use it when you have keywords but not the name or the place in the tree; with a path,
         yade_browse_doc gives the full documentation.
@@ -42,7 +48,7 @@ def register(mcp: FastMCP) -> None:
         for result in DocSearch.search(query, top_k=limit, source=source.value if source else None):
             entry: dict[str, Any] = {"path": result["browse_path"]}
             # A manual section has no summary of its own: its path of titles says what it is.
-            description = first_sentence(result["description"]) if result["source"] == "python_api" else ""
+            description = first_sentence(result["description"]) if result["source"] != "manual" else ""
             if description:
                 entry["description"] = description
             if result.get("signature"):

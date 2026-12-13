@@ -1,0 +1,26 @@
+{
+ "name": "mill.py",
+ "header": "Small showcase posted at http://www.youtube.com/watch?v=KUv26xlh89I,\nin response to pfc3d's http://www.youtube.com/watch?v=005rdDBoe4w.\nPhysical correctness is not the focus, the geometry and similar look is.\n\nYou can take this file as instruction on how to build parametric surfaces,\nand how to make videos as well.",
+ "uses": [
+  "Bo1_Facet_Aabb",
+  "Bo1_Sphere_Aabb",
+  "ForceResetter",
+  "Ig2_Facet_Sphere_ScGeom",
+  "Ig2_Sphere_Sphere_ScGeom",
+  "InsertionSortCollider",
+  "InteractionLoop",
+  "Ip2_FrictMat_FrictMat_FrictPhys",
+  "Law2_ScGeom_FrictPhys_CundallStrack",
+  "NewtonIntegrator",
+  "PWaveTimeStep",
+  "RotationEngine",
+  "SpherePack",
+  "Vector3",
+  "View",
+  "facet",
+  "gtsSurface2Facets",
+  "sphere",
+  "sweptPolylines2gtsSurface"
+ ],
+ "code": "\"\"\"\nSmall showcase posted at http://www.youtube.com/watch?v=KUv26xlh89I,\nin response to pfc3d's http://www.youtube.com/watch?v=005rdDBoe4w.\nPhysical correctness is not the focus, the geometry and similar look is.\n\nYou can take this file as instruction on how to build parametric surfaces,\nand how to make videos as well.\n\"\"\"\nfrom yade import pack\nfrom numpy import linspace\n# geometry parameters\nbumpNum = 20\nbumpHt, bumpTipAngle = 0.07, 60 * pi / 180\nmillRad, millDp = 1, 1  # radius and depth (cylinder length) of the mill\nsphRad, sphRadFuzz = 0.03, .8  # mean radius and relative fuzz of the radius (random, uniformly distributed between sphRad*(1-.5*sphRadFuzz)…sphRad*(1+.5*sphRadFuzz))\ndTheta = pi / 24  # circle division angle\n\n###\n### mill geometry (parameteric)\n###\nbumpPeri = 2 * bumpHt * tan(.5 * bumpTipAngle)  # length of a bump on the perimeter of the mill\nbumpAngle = bumpPeri / millRad  # angle of one bump from the axis of the mill\ninterBumpAngle = 2 * pi / bumpNum\nbumpRad = millRad - bumpHt\npts = []\nthMin = 0\nfor i in range(0, bumpNum):\n\tthMin += interBumpAngle\n\tthMax = thMin + interBumpAngle - bumpAngle\n\tthTip = thMax + .5 * bumpAngle\n\t# the circular parts spanning from thMin to thMax\n\tn = int(interBumpAngle / dTheta)\n\tfor th0 in linspace(thMin, thMax, n, endpoint=True):\n\t\tpts.append(Vector3(-.5 * millDp, millRad * cos(th0), millRad * sin(th0)))\n\t# tip of the bump\n\tpts.append(Vector3(-.5 * millDp, bumpRad * cos(thTip), bumpRad * sin(thTip)))\n# close the curve\npts += [pts[0]]\n# make the second contour, just shifted by millDp; ppts contains both\nppts = [pts, [p + Vector3(millDp, 0, 0) for p in pts]]\nmill = pack.sweptPolylines2gtsSurface(ppts, threshold=.01 * min(dTheta * millRad, bumpHt))  #,capStart=True,capEnd=True)\nmillIds = O.bodies.append(pack.gtsSurface2Facets(mill, color=(1, 0, 1), wire=False))  # add triangles, save their ids\n# make the caps less comfortably, but looking better as two triangle couples over the mill\nmrs2 = millRad * sqrt(2)\ncap1, cap2 = [Vector3(0, 0, mrs2), Vector3(0, -mrs2, 0),\n              Vector3(0, 0, -mrs2)], [Vector3(0, 0, mrs2), Vector3(0, 0, -mrs2), Vector3(0, mrs2, 0)]  # 2 triangles at every side\nfor xx in -.5 * millDp, .5 * millDp:\n\tmillIds += O.bodies.append(\n\t        [facet([p + Vector3(xx, 0, 0) for p in cap1], color=(0, 0, 0)),\n\t         facet([p + Vector3(xx, 0, 0) for p in cap2], color=(0, 0, 0))]\n\t)\n\n# define domains for initial cloud of red and blue spheres\npackHt = .8 * millRad  # size of the area\nbboxes = [\n        (Vector3(-.5 * millDp, -.5 * packHt, -.5 * packHt), Vector3(.5 * millDp, 0, .5 * packHt)),\n        (Vector3(-.5 * millDp, 0, -.5 * packHt), Vector3(.5 * millDp, .5 * packHt, .5 * packHt))\n]\ncolors = (1, 0, 0), (0, 0, 1)\nfor i in (0, 1):  # red and blue spheres\n\tsp = pack.SpherePack()\n\tbb = bboxes[i]\n\tvol = (bb[1][0] - bb[0][0]) * (bb[1][1] - bb[0][1]) * (bb[1][2] - bb[0][2])\n\tsp.makeCloud(bb[0], bb[1], sphRad, sphRadFuzz, int(.25 * vol / ((4. / 3) * pi * sphRad**3)), False)\n\tO.bodies.append([sphere(s[0], s[1], color=colors[i]) for s in sp])\n\nprint(\"Numer of grains\", len(O.bodies) - len(millIds))\n\nO.dt = .5 * PWaveTimeStep()\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        NewtonIntegrator(damping=.3, gravity=(0, 0, -50)),\n        RotationEngine(rotateAroundZero=True, zeroPoint=(0, 0, 0), rotationAxis=(1, 0, 0), angularVelocity=-20, ids=millIds),\n        #SnapshotEngine(iterPeriod=30,fileBase='/tmp/mill-',viewNo=0,label='snapshooter'),\n        #VTKRecorder(iterPeriod=100,recorders=['all'],fileName='/tmp/millVTK-')\n]\n\nO.saveTmp()\nfrom yade import qt\n\nv = qt.View()\nv.eyePosition = (3, .8, .96)\nv.upVector = (-.4, -.4, .8)\nv.viewDir = (-.9, -.25, -.3)\nv.axes = True\nv.sceneRadius = 1.9\n#O.run(20000); O.wait()\n#encodeVideoFromFrames(snapshooter['savedSnapshots'],out='/tmp/mill.ogg',fps=30)\n"
+}

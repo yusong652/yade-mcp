@@ -1,0 +1,85 @@
+{
+ "name": "chained-cylinders",
+ "entries": [
+  {
+   "name": "chained-cylinder-roots.py",
+   "header": "Experiment beam-like behaviour with chained cylinders + CohFrict connexions",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_ChainedCylinder_Aabb",
+    "Bo1_Sphere_Aabb",
+    "BoundDispatcher",
+    "ChainedState",
+    "CohFrictMat",
+    "ForceResetter",
+    "FrictMat",
+    "Ig2_Box_Sphere_ScGeom",
+    "Ig2_ChainedCylinder_ChainedCylinder_ScGeom6D",
+    "Ig2_Sphere_ChainedCylinder_CylScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_CohFrictMat_CohFrictMat_CohFrictPhys",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_CylScGeom_FrictPhys_CundallStrack",
+    "Law2_ScGeom6D_CohFrictPhys_CohesionMoment",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "SpherePack",
+    "Vector3",
+    "aabbWalls",
+    "chainedCylinder",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n#--- bruno.chareyre@grenoble-inp.fr ---\n\n# Experiment beam-like behaviour with chained cylinders + CohFrict connexions\n\nfrom yade import pack\nfrom yade.gridpfacet import *\n\nyoung = 4.0e6\npoisson = 3\ndensity = 1e3\nfrictionAngle1 = radians(15)\nfrictionAngle2 = radians(15)\nfrictionAngle3 = radians(15)\nO.dt = 5e-4\n\nO.materials.append(FrictMat(young=4000000.0, poisson=0.5, frictionAngle=frictionAngle1, density=1600, label='spheremat'))\nO.materials.append(FrictMat(young=1.0e6, poisson=0.2, density=2.60e3, frictionAngle=frictionAngle2, label='walllmat'))\n\nNs = 90\nsp = pack.SpherePack()\n\n#cohesive spheres crash because sphere-cylnder functor geneteragets ScGeom3D\n#O.materials.append(CohFrictMat(young=1.0e5,poisson=0.03,density=2.60e2,frictionAngle=frictionAngle,label='spheremat'))\n\nif os.path.exists(\"cloud4cylinders\" + repr(Ns)):\n\tprint(\"loading spheres from file\")\n\tsp.load(\"cloud4cylinders\" + repr(Ns))\nelse:\n\tprint(\"generating spheres\")\n\tNs = sp.makeCloud(Vector3(-0.3, 0.2, -1.0), Vector3(+0.3, +0.5, +1.0), -1, .2, Ns, False, 0.8)\n\tsp.save(\"cloud4cylinders\" + repr(Ns))\n\nO.bodies.append([sphere(center, rad, material='spheremat') for center, rad in sp])\nwalls = aabbWalls((Vector3(-0.3, -0.15, -1), Vector3(+0.3, +1.0, +1)), thickness=.1, material='walllmat')\nwallIds = O.bodies.append(walls)\n\nO.initializers = [BoundDispatcher([Bo1_Sphere_Aabb(), Bo1_ChainedCylinder_Aabb(), Bo1_Box_Aabb()])]\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_ChainedCylinder_Aabb(), Bo1_Sphere_Aabb(), Bo1_Box_Aabb()]),\n        InteractionLoop(\n                [Ig2_ChainedCylinder_ChainedCylinder_ScGeom6D(),\n                 Ig2_Sphere_ChainedCylinder_CylScGeom(),\n                 Ig2_Sphere_Sphere_ScGeom(),\n                 Ig2_Box_Sphere_ScGeom()],\n                [Ip2_CohFrictMat_CohFrictMat_CohFrictPhys(setCohesionNow=True, setCohesionOnNewContacts=False, label='ipf'),\n                 Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom6D_CohFrictPhys_CohesionMoment(label='law'),\n                 Law2_ScGeom_FrictPhys_CundallStrack(),\n                 Law2_CylScGeom_FrictPhys_CundallStrack()]\n        ),\n        ## Motion equation\n        NewtonIntegrator(damping=0.05, label='newton', gravity=[1, -9.81, 0]),\n]\n\n#Assemble cylinders in sinusoidal shapes\nO.materials.append(\n        CohFrictMat(\n                young=young,\n                poisson=poisson,\n                density=3.0 * density,\n                frictionAngle=frictionAngle3,\n                normalCohesion=1e40,\n                shearCohesion=1e40,\n                momentRotationLaw=True,\n                label='cylindermat'\n        )\n)\nNe = 30\ndy = 0.03\ndx = 0.2\ndz = 0.2\nNc = 1  #nb. of additional chains\nfor j in range(-Nc, Nc + 1):\n\tdyj = abs(float(j)) * dy\n\tdxj = abs(float(j)) * dx\n\tdzj = float(j) * dz\n\tfor i in range(0, Ne):\n\t\tomega = 20 / float(Ne)\n\t\thy = 0.0\n\t\thz = 0.05\n\t\thx = 1.5\n\t\tpx = float(i) * hx / float(Ne) - 0.8 + dxj\n\t\tpy = sin(float(i) * omega) * hy + dyj\n\t\tpz = cos(float(i) * omega) * hz + dzj\n\t\tpx2 = float(i + 1.) * hx / float(Ne) - 0.8 + dxj\n\t\tpy2 = sin(float(i + 1.) * omega) * hy + dyj\n\t\tpz2 = cos(float(i + 1.) * omega) * hz + dzj\n\t\tchainedCylinder(begin=Vector3(pz, py, px), radius=0.02, end=Vector3(pz2, py2, px2), color=Vector3(0.6, 0.5, 0.5), material='cylindermat')\n\t\tif (i == Ne - 1):  #close the chain with a node of size 0\n\t\t\tprint(\"closing chain\")\n\t\t\tb = chainedCylinder(\n\t\t\t        begin=Vector3(pz2, py2, px2), radius=0.02, end=Vector3(pz2, py2, px2), color=Vector3(0.6, 0.5, 0.5), material='cylindermat'\n\t\t\t)\n\t\t\tb.state.blockedDOFs = 'xyzXYZ'\n\tChainedState.currentChain = ChainedState.currentChain + 1\n\nO.saveTmp()\n"
+  },
+  {
+   "name": "chained-cylinder-spring.py",
+   "header": "Experiment beam-like behaviour with chained cylinders + CohFrict connexions",
+   "uses": [
+    "Bo1_ChainedCylinder_Aabb",
+    "Bo1_Sphere_Aabb",
+    "CohFrictMat",
+    "ForceResetter",
+    "Ig2_ChainedCylinder_ChainedCylinder_ScGeom6D",
+    "Ig2_Sphere_ChainedCylinder_CylScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_CohFrictMat_CohFrictMat_CohFrictPhys",
+    "Law2_ScGeom6D_CohFrictPhys_CohesionMoment",
+    "NewtonIntegrator",
+    "PyRunner",
+    "Vector3",
+    "View",
+    "addData",
+    "chainedCylinder",
+    "plot"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n#--- bruno.chareyre@grenoble-inp.fr ---\n\n# Experiment beam-like behaviour with chained cylinders + CohFrict connexions\n\nfrom yade.gridpfacet import *\n\nyoung = 1.0e6\npoisson = 4\ndensity = 2.60e3\nfrictionAngle = radians(30)\nO.materials.append(\n        CohFrictMat(\n                young=young,\n                poisson=poisson,\n                density=density,\n                frictionAngle=frictionAngle,\n                normalCohesion=1e13,\n                shearCohesion=1e13,\n                momentRotationLaw=True,\n                label='mat'\n        )\n)\nO.dt = 1e-4\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_ChainedCylinder_Aabb(), Bo1_Sphere_Aabb()]),\n        InteractionLoop(\n                [Ig2_ChainedCylinder_ChainedCylinder_ScGeom6D(), Ig2_Sphere_ChainedCylinder_CylScGeom()],\n                [Ip2_CohFrictMat_CohFrictMat_CohFrictPhys(setCohesionNow=True, setCohesionOnNewContacts=True)],\n                [Law2_ScGeom6D_CohFrictPhys_CohesionMoment(label='law')]\n        ),\n        ## Motion equation\n        NewtonIntegrator(damping=0.15, gravity=[0, -9.81, 0]),\n        PyRunner(iterPeriod=500, command='history()'),\n        #PyRunner(iterPeriod=5000,command='if O.iter<21000 : yade.qt.center()')\n]\n\n#Generate a spiral\nNe = 200\nfor i in range(0, Ne):\n\tomega = 60.0 / float(Ne)\n\thy = 0.10\n\thz = 0.15\n\tpx = float(i) * (omega / 60.0)\n\tpy = sin(float(i) * omega) * hy\n\tpz = cos(float(i) * omega) * hz\n\tpx2 = float(i + 1.) * (omega / 60.0)\n\tpy2 = sin(float(i + 1.) * omega) * hy\n\tpz2 = cos(float(i + 1.) * omega) * hz\n\tchainedCylinder(begin=Vector3(pz, py, px), radius=0.005, end=Vector3(pz2, py2, px2), color=Vector3(0.6, 0.5, 0.5))\n\n\ndef outp(id=1):\n\tfor i in O.interactions:\n\t\tif i.id1 == 1:\n\t\t\tprint(i.phys.shearForce)\n\t\t\tprint(i.phys.normalForce)\n\t\t\treturn i\n\n\nO.bodies[Ne - 1].state.blockedDOFs = 'xyzXYZ'\nyade.qt.View()\n\n#plot some results\nfrom yade import plot\n\nplot.plots = {'t': ('pos1', None, 'vel1')}\n\n\ndef history():\n\tplot.addData(\n\t        pos1=O.bodies[0].state.pos[1],  # potential elastic energy\n\t        vel1=O.bodies[0].state.vel[1],\n\t        t=O.time\n\t)\n\n\n#yade.qt.Renderer().bound=True\nplot.plot(subPlots=False)\nO.saveTmp()\n#O.bodies[0].state.angVel=Vector3(0.05,0,0)\n"
+  },
+  {
+   "name": "CohesiveCylinderSphere.py",
+   "uses": [
+    "Bo1_ChainedCylinder_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ChainedState",
+    "CohFrictMat",
+    "ForceResetter",
+    "Ig2_ChainedCylinder_ChainedCylinder_ScGeom6D",
+    "Ig2_Sphere_ChainedCylinder_CylScGeom6D",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_CohFrictMat_CohFrictMat_CohFrictPhys",
+    "Law2_CylScGeom6D_CohFrictPhys_CohesionMoment",
+    "Law2_ScGeom6D_CohFrictPhys_CohesionMoment",
+    "NewtonIntegrator",
+    "PyRunner",
+    "Vector3",
+    "View",
+    "chainedCylinder",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nfrom yade import qt\nfrom yade.gridpfacet import *\n\nqt.View()\n\nO.dt = 5e-07\n\nO.materials.append(\n        CohFrictMat(\n                young=8e5,\n                poisson=0.3,\n                density=4e3,\n                frictionAngle=radians(30),\n                normalCohesion=1e5,\n                shearCohesion=1e5,\n                momentRotationLaw=True,\n                label='cylindermat'\n        )\n)\n\nO.materials.append(\n        CohFrictMat(\n                young=8e5,\n                poisson=0.3,\n                density=4e3,\n                frictionAngle=radians(30),\n                normalCohesion=1e5,\n                shearCohesion=1e5,\n                momentRotationLaw=False,\n                label='spheremat'\n        )\n)\n\nrCyl = 0.006\n\ncylindersBodies = []\nfor i in arange(0, 0.3, 0.3 / 15.):\n\tcylindersBodies.append(\n\t        chainedCylinder(begin=Vector3(i, 0, 0), radius=rCyl, end=Vector3(i + 0.3 / 15., 0, 0), fixed=False, wire=False, material='cylindermat')\n\t)\nChainedState.currentChain = ChainedState.currentChain + 1\nO.bodies[0].state.blockedDOFs = 'xyzXYZ'\nO.bodies[-1].state.blockedDOFs = 'xyzXYZ'\n\nIdSphere = O.bodies.append(sphere([0.15, 0, 2. * rCyl], rCyl, wire=False, fixed=False, material='spheremat'))\n\n\ndef main():\n\tif O.iter > 50000:\n\t\tO.bodies[IdSphere].dynamic = False\n\t\tO.bodies[IdSphere].state.vel[2] = 0.1\n\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([\n                Bo1_ChainedCylinder_Aabb(),\n                Bo1_Sphere_Aabb(),\n        ]),\n        InteractionLoop(\n                #Geometric interactions\n                [\n                        Ig2_ChainedCylinder_ChainedCylinder_ScGeom6D(),\n                        Ig2_Sphere_ChainedCylinder_CylScGeom6D(),  #used for the cohesive sphere-cylinder interaction\n                        #\t\tIg2_Sphere_Sphere_ScGeom6D()\n                ],\n                #Physical interactions\n                [\n                        Ip2_CohFrictMat_CohFrictMat_CohFrictPhys(setCohesionNow=True, setCohesionOnNewContacts=True, label='ipf'),\n                        #\t\tIp2_FrictMat_FrictMat_FrictPhys()\n                ],\n                #LContact Laws:\n                [\n                        Law2_ScGeom6D_CohFrictPhys_CohesionMoment(),\n                        Law2_CylScGeom6D_CohFrictPhys_CohesionMoment(),  #used for the cohesive sphere-cylinder interaction\n                        #\t\tLaw2_ScGeom_FrictPhys_CundallStrack(),\n                ]\n        ),\n        ## Motion equation\n        NewtonIntegrator(gravity=(0, 0, 0), damping=0.3, label='newton'),\n        PyRunner(command='main()', iterPeriod=1000),\n]\n"
+  }
+ ]
+}

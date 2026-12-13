@@ -1,0 +1,27 @@
+{
+ "name": "spheresFactory.py",
+ "header": "Simple script which shows how to create an inlet.",
+ "uses": [
+  "Bo1_Facet_Aabb",
+  "Bo1_Sphere_Aabb",
+  "BoxFactory",
+  "DomainLimiter",
+  "ForceResetter",
+  "FrictMat",
+  "Ig2_Facet_Sphere_ScGeom",
+  "Ig2_Sphere_Sphere_ScGeom",
+  "InsertionSortCollider",
+  "InteractionLoop",
+  "Ip2_FrictMat_FrictMat_MindlinPhys",
+  "Law2_ScGeom_MindlinPhys_Mindlin",
+  "MatchMaker",
+  "NewtonIntegrator",
+  "PyRunner",
+  "SpherePWaveTimeStep",
+  "View",
+  "center",
+  "facetBox",
+  "stats"
+ ],
+ "code": "# -*- encoding=utf-8 -*-\n\"\"\"Simple script which shows how to create an inlet.\n\"\"\"\n\nshotsId, steelId = O.materials.append(\n        [\n                FrictMat(young=50e9, density=6000, poisson=.2, label='shots'),\n                FrictMat(young=210e9, density=7800, poisson=.3, label='steel'),\n        ]\n)\n## same as\n#\n# shotsId,steelId=O.materials.index('shots'),O.materials.index('steel')\n#\n\nO.bodies.append(geom.facetBox(center=(0, 0, 0), extents=(30e-3, 30e-3, 0), wallMask=32, wire=False, material='steel', color=(0, 1, .3)))\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()], verletDist=.05 * .29e-3),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [\n                        Ip2_FrictMat_FrictMat_MindlinPhys(\n                                # define restitution coefficients between different pairs of material ids, see the functor's documentation for details\n                                #en=MatchMaker(fallback='zero',matches=((steelId,shotsId,.4),(shotsId,shotsId,1)))\n                                en=MatchMaker(matches=((steelId, shotsId, .4), (shotsId, shotsId, 1)))\n                        )\n                ],\n                [Law2_ScGeom_MindlinPhys_Mindlin(label='contactLaw')]\n        ),\n        NewtonIntegrator(damping=0),\n        ## CircularFactory: disk if length=0 or cylinder if length>0\n        #CircularFactory(maxParticles=10000,radius=8e-3,length=16e-3,center=(0,-15e-3,15e-3),rMin=0.28e-3,rMax=0.29e-3,vMin=100,vMax=100,vAngle=0,massFlowRate=100./60,normal=(0,1.5,-1),label='factory',materialId=shotsId),\n        ## BoxFactory: a line, plane or cuboid\n        BoxFactory(\n                maxParticles=10000,\n                extents=(8e-3, 8e-3, 8e-3),\n                center=(0, -15e-3, 15e-3),\n                rMin=0.28e-3,\n                rMax=0.29e-3,\n                vMin=100,\n                vMax=100,\n                vAngle=0,\n                massFlowRate=100. / 60,\n                normal=(0, 1.5, -1),\n                label='factory',\n                materialId=shotsId\n        ),\n        DomainLimiter(lo=(-30e-3, -30e-3, 0), hi=(30e-3, 30e-3, 60e-3), iterPeriod=200),\n        #VTKRecorder(recorders=['spheres','facets','velocity'],fileName='/tmp/nozzle-',iterPeriod=500),\n\n        # run this every once in a while, to finalize the simulation at some point\n        PyRunner(iterPeriod=10000, command='if factory.numParticles>=factory.maxParticles: O.stopAtIter=O.iter+8000; timing.stats()')\n]\n# the timestep must be smaller because of high linear velocities of particles\n# we cannot use PWaveTimeStep directly, since there are no spheres generated yet\nO.dt = SpherePWaveTimeStep(factory.rMin, O.materials[factory.materialId].density, O.materials[factory.materialId].young)\nO.saveTmp()\n#O.timingEnabled=True\nfrom yade import timing\ntry:\n\tfrom yade import qt\n\t# setup 3d view\n\tv = qt.View()\n\tv.upVector = (0, 0, 1)\n\tv.viewDir = (-1, 0, -.3)\n\tv.center(median=False)\nexcept ImportError:\n\tpass\nO.run()\n"
+}

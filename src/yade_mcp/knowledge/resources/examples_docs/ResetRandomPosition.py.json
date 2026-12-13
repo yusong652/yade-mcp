@@ -1,0 +1,25 @@
+{
+ "name": "ResetRandomPosition.py",
+ "uses": [
+  "Bo1_Facet_Aabb",
+  "Bo1_Sphere_Aabb",
+  "ForceResetter",
+  "Ig2_Facet_Sphere_ScGeom",
+  "Ig2_Sphere_Sphere_ScGeom",
+  "InsertionSortCollider",
+  "InteractionLoop",
+  "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+  "Law2_ScGeom_ViscElPhys_Basic",
+  "NewtonIntegrator",
+  "Renderer",
+  "ResetRandomPosition",
+  "SpherePack",
+  "Vector3",
+  "View",
+  "ViscElMat",
+  "gtsSurface2Facets",
+  "sphere",
+  "sweptPolylines2gtsSurface"
+ ],
+ "code": "# -*- encoding=utf-8 -*-\n\nfrom yade import pack, export, qt\nimport gts, os\n\n\ndef Plane(v1, v2, v3, v4):\n\tpts = [[Vector3(v1), Vector3(v2), Vector3(v3), Vector3(v4)]]\n\treturn pack.sweptPolylines2gtsSurface(pts, capStart=True, capEnd=True)\n\n\n# Parameters\ntc = 0.001  # collision time\nen = 0.3  # normal restitution coefficient\nes = 0.3  # tangential restitution coefficient\nfrictionAngle = radians(35)  #\ndensity = 2700\n# facets material\nfacetMat = O.materials.append(ViscElMat(frictionAngle=frictionAngle, tc=tc, en=en, et=es))\n# default spheres material\ndfltSpheresMat = O.materials.append(ViscElMat(density=density, frictionAngle=frictionAngle, tc=tc, en=en, et=es))\n\nO.dt = .2 * tc  # time step\n\nRs = 0.02  # mean particle radius\nRf = 0.01  # dispersion (Rs±Rf*Rs)\nnSpheres = 1000  # number of particles\n\n# Create geometry\npln = Plane((-.5, -.5, 0), (.5, -.5, -.05), (.5, .5, 0), (-.5, .5, -.05))\nplnIds = O.bodies.append(pack.gtsSurface2Facets(pln, material=facetMat, color=(0, 1, 0)))\n\nfct = Plane((-.25, -.25, .5), (.25, -.25, .5), (.25, .25, .5), (-.25, .25, .5))\nfctIds = O.bodies.append(pack.gtsSurface2Facets(fct, material=facetMat, color=(1, 0, 0), noBound=True))\n\n# Create spheres\nsp = pack.SpherePack()\nsp.makeCloud(Vector3(-.5, -.5, 0), Vector3(.5, .5, .2), Rs, Rf, int(nSpheres), False)\nspheres = O.bodies.append([sphere(s[0], s[1], color=(0.929, 0.412, 0.412), material=dfltSpheresMat) for s in sp])\n\n# Create engines\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0, gravity=[0, 0, -9.81]),\n        ResetRandomPosition(\n                virtPeriod=0.01, factoryFacets=fctIds, velocity=(0, 0, -2), subscribedBodies=spheres, point=(0, 0, -.5), normal=(0, 0, 1), maxAttempts=100\n        ),\n]\n\nrenderer = qt.Renderer()\nqt.View()\nO.saveTmp()\nO.run()\n"
+}

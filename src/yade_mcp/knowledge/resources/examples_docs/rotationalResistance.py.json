@@ -1,0 +1,26 @@
+{
+ "name": "rotationalResistance.py",
+ "uses": [
+  "Bo1_Facet_Aabb",
+  "Bo1_Sphere_Aabb",
+  "ForceResetter",
+  "Ig2_Facet_Sphere_ScGeom",
+  "Ig2_Sphere_Sphere_ScGeom",
+  "InsertionSortCollider",
+  "InteractionLoop",
+  "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+  "Law2_ScGeom_ViscElPhys_Basic",
+  "NewtonIntegrator",
+  "Omega",
+  "PyRunner",
+  "Quaternion",
+  "Vector3",
+  "View",
+  "ViscElMat",
+  "addData",
+  "facetBox",
+  "plot",
+  "sphere"
+ ],
+ "code": "# -*- encoding=utf-8 -*-\nfrom yade import utils, plot\n\no = Omega()\nfr = 0.5\nrho = 2000\ntc = 0.001\nen = 0.7\net = 0.7\no.dt = 0.0001 * tc\n\nr = 0.002\n\nmat1 = O.materials.append(ViscElMat(frictionAngle=fr, mR=0.05, mRtype=1, density=rho, tc=tc, en=en, et=et))\nmat2 = O.materials.append(ViscElMat(frictionAngle=fr, mR=0.05, mRtype=2, density=rho, tc=tc, en=en, et=et))\n\noriBody = Quaternion(Vector3(1, 0, 0), (pi / 28))\n\nid1 = O.bodies.append(sphere(center=[0, 0, 2 * r], radius=r, material=mat1))\nid2 = O.bodies.append(geom.facetBox(center=(0, -16.0 * r, -2 * r), orientation=oriBody, extents=(r, 17.0 * r, 0), material=mat1, color=(0, 0, 1)))\n\nid3 = O.bodies.append(sphere(center=[10 * r, 0, 2 * r], radius=r, material=mat2))\nid4 = O.bodies.append(geom.facetBox(center=(10 * r, -16.0 * r, -2 * r), orientation=oriBody, extents=(r, 17.0 * r, 0), material=mat2, color=(0, 0, 1)))\n\no.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0, gravity=[0, 0, -9.81]),\n        PyRunner(command='addPlotData()', iterPeriod=10000, dead=False, label='graph'),\n]\n\n\ndef addPlotData():\n\tf1 = [0, 0, 0]\n\ts1 = O.bodies[id1].state.pos[1]\n\ts2 = O.bodies[id3].state.pos[1]\n\tplot.addData(sc=O.time, fc1=s1, fc2=s2)\n\n\nplot.plots = {'sc': ('fc1', 'fc2')}\nplot.plot()\n\nfrom yade import qt\n\nqt.View()\n"
+}

@@ -6,13 +6,15 @@ from fastmcp import FastMCP
 from pydantic import Field
 
 from yade_mcp.contracts import build_error, build_ok
+from yade_mcp.knowledge.examples import ExamplesLoader, is_script
 from yade_mcp.knowledge.loader import APILoader
 from yade_mcp.knowledge.manual import ManualLoader
 from yade_mcp.utils import DocSource
 
 SOURCE_DESCRIPTION = (
     "Documentation tree: 'python_api' (YADE's classes by inheritance, and the functions and classes of its "
-    "Python modules), 'manual' (the user manual, the DEM formulation and the topic guides, by section)."
+    "Python modules), 'manual' (the user manual, the DEM formulation and the topic guides, by section), "
+    "'examples' (the scripts of YADE's examples/ directory, by directory)."
 )
 
 PATH_DESCRIPTION = (
@@ -24,7 +26,10 @@ PATH_DESCRIPTION = (
     "and classes of yade.pack, 'module.pack.randomDensePack' one function)\n"
     "- manual: '/'-separated, a file's name then section titles, matched without regard to case or "
     "punctuation ('user' is the user manual, 'user/Scene construction/Base engines/Functors choice' one "
-    "section, 'formulation/Motion integration/Numerical damping' another)"
+    "section, 'formulation/Motion integration/Numerical damping' another)\n"
+    "- examples: '/'-separated, the file's path inside YADE's examples/ directory, with or without a leading "
+    "'examples/', whatever the case ('pfacet' is a directory, 'pfacet/gts-pfacet.py' one script, "
+    "'examples/triax-tutorial/script-session1.py' another)"
 )
 
 
@@ -45,17 +50,26 @@ def register(mcp: FastMCP) -> None:
         - manual: YADE's own manual as written, by section: how to build and run a simulation
           and which functors go together (user), what the method computes (formulation), how
           the parts fit (introduction), and guides to couplings, MPI, high precision, ...
+        - examples: the scripts YADE ships in examples/, as they are. Most are complete
+          simulations, which show which engines, functors and materials go together; the rest
+          post-process, plot, or are helper modules of the others. They are not run or checked
+          here, and some are old.
         Each level lists what is below it, so start at the top of a tree when unsure and descend.
 
-        A response holds the node's own content (doc for python_api, text for manual) and what
-        is below it (entries); to descend, append the tree's separator and an entry's name to
-        the path. An entry with a count has that many leaves below it; an entry with a
-        signature is a function.
+        A response holds the node's own content (doc for python_api, text for manual, code for
+        an example script) and what is below it (entries); to descend, append the tree's
+        separator and an entry's name to the path. An entry with a count has that many leaves
+        below it; an entry with a signature is a function. An entry's description is the first
+        sentence of its documentation; for an example script, of what the script says of itself
+        in its docstring or opening comment, and a script that says nothing has none.
 
         In a class doc, 'inherited' names the members that come from the category's root class
         (Engine, Material, Shape, ...); they are documented at that class, e.g. 'engine.Engine'.
         Every class also has dict() and updateAttrs(), documented at 'runtime.Serializable'.
         Where manual text points to another section, it gives that section's manual path.
+        An examples directory may hold 'text' (its README) and 'files': the names of whatever
+        else is in it and in its folders without scripts (meshes, tables, OpenFOAM cases, shell
+        scripts, ...). This tool does not serve those files.
 
         Use yade_query_doc when you only have keywords; its results are paths for this tool.
         """
@@ -127,8 +141,40 @@ def _browse_manual(path: str) -> dict[str, Any]:
     return build_ok(data)
 
 
+def _browse_examples(path: str) -> dict[str, Any]:
+    """One script (its code) or one directory of examples/ (its README, its entries, its other files)."""
+    resolved = ExamplesLoader.resolve_path(path)
+    node = resolved["node"]
+    entries = ExamplesLoader.list_entries(node)
+    where = "/".join(resolved["segments"])
+
+    if "error" in resolved:
+        details: dict[str, Any] = {"path": where} if where else {}
+        if entries:
+            details["available"] = [entry["name"] for entry in entries]
+        return build_error("invalid_path", resolved["error"], details or None)
+
+    data: dict[str, Any] = {}
+    if where:
+        # The names as they are in YADE, whatever case the caller used.
+        data["path"] = where
+    if is_script(node):
+        data["code"] = node["code"]
+        return build_ok(data)
+    if node.get("text"):
+        data["text"] = node["text"]
+    data["entries"] = entries
+    if node.get("files"):
+        data["files"] = node["files"]
+    return build_ok(data)
+
+
 def _without(doc: dict[str, Any], *keys: str) -> dict[str, Any]:
     return {key: value for key, value in doc.items() if key not in keys}
 
 
-_BROWSERS = {DocSource.PYTHON_API: _browse_python_api, DocSource.MANUAL: _browse_manual}
+_BROWSERS = {
+    DocSource.PYTHON_API: _browse_python_api,
+    DocSource.MANUAL: _browse_manual,
+    DocSource.EXAMPLES: _browse_examples,
+}

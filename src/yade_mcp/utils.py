@@ -71,6 +71,7 @@ class DocSource(str, Enum):
 
     PYTHON_API = "python_api"
     MANUAL = "manual"
+    EXAMPLES = "examples"
 
 
 # Documentation search query

@@ -1,0 +1,92 @@
+{
+ "name": "grids",
+ "entries": [
+  {
+   "name": "CohesiveGridConnectionSphere.py",
+   "header": "Same example as CohesiveCylinderSphere.py but using gridConnections instead of chainedCylinder.",
+   "uses": [
+    "Bo1_GridConnection_Aabb",
+    "Bo1_Sphere_Aabb",
+    "CohFrictMat",
+    "ForceResetter",
+    "Ig2_GridNode_GridNode_GridNodeGeom6D",
+    "Ig2_Sphere_GridConnection_ScGridCoGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_CohFrictMat_CohFrictMat_CohFrictPhys",
+    "Law2_ScGeom6D_CohFrictPhys_CohesionMoment",
+    "Law2_ScGridCoGeom_CohFrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PyRunner",
+    "View",
+    "gridConnection",
+    "gridNode",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\"\"\"\nSame example as CohesiveCylinderSphere.py but using gridConnections instead of chainedCylinder.\n\"\"\"\nfrom yade import qt\nfrom yade.gridpfacet import *\nfrom numpy import linspace\n\n### Engines need to be defined first since the function gridConnection creates the interaction\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([\n                Bo1_Sphere_Aabb(),\n                Bo1_GridConnection_Aabb(),\n        ]),\n        InteractionLoop(\n                # Geometric interactions\n                [\n                        Ig2_GridNode_GridNode_GridNodeGeom6D(),\n                        Ig2_Sphere_GridConnection_ScGridCoGeom(),  # used for the cohesive sphere-cylinder interaction\n                ],\n                [\n                        # Interaction phusics\n                        Ip2_CohFrictMat_CohFrictMat_CohFrictPhys(setCohesionNow=True, setCohesionOnNewContacts=False),\n                ],\n                # Interaction law\n                [\n                        Law2_ScGeom6D_CohFrictPhys_CohesionMoment(),\n                        Law2_ScGridCoGeom_CohFrictPhys_CundallStrack(),  # used for the cohesive sphere-cylinder interaction\n                ]\n        ),\n        NewtonIntegrator(gravity=(0, 0, 0), damping=0.3, label='newton'),\n        PyRunner(command='main()', iterPeriod=1000),\n]\n\nO.dt = 5e-07\n\nO.materials.append(\n        CohFrictMat(\n                young=8e5,\n                poisson=0.3,\n                density=4e3,\n                frictionAngle=radians(30),\n                normalCohesion=1e5,\n                shearCohesion=1e5,\n                momentRotationLaw=True,\n                label='gridNodeMat'\n        )\n)\n\nO.materials.append(\n        CohFrictMat(\n                young=8e5,\n                poisson=0.3,\n                density=4e3,\n                frictionAngle=radians(30),\n                normalCohesion=1e5,\n                shearCohesion=1e5,\n                momentRotationLaw=True,\n                label='gridCoMat'\n        )\n)\n\nO.materials.append(\n        CohFrictMat(\n                young=8e5,\n                poisson=0.3,\n                density=4e3,\n                frictionAngle=radians(30),\n                normalCohesion=4e4,\n                shearCohesion=1e5,\n                momentRotationLaw=False,\n                label='spheremat'\n        )\n)\n\nrCyl = 0.006\nnL = 15\nL = 0.3\n\n### Create all nodes first :\nnodesIds = []\nfor i in linspace(0, L, nL):\n\tnodesIds.append(O.bodies.append(gridNode([i, 0, 0], rCyl, wire=False, fixed=False, material='gridNodeMat')))\n\n### Now create connection between the nodes\nfor i, j in zip(nodesIds[:-1], nodesIds[1:]):\n\tO.bodies.append(gridConnection(i, j, rCyl, material='gridCoMat'))\n\n### Set fixed nodes\nO.bodies[nodesIds[0]].state.blockedDOFs = 'xyzXYZ'\nO.bodies[nodesIds[-1]].state.blockedDOFs = 'xyzXYZ'\n\nIdSphere = O.bodies.append(sphere([0.15, 0, 2. * rCyl], rCyl, wire=False, fixed=False, material='spheremat'))\n\n\ndef main():\n\tglobal Fn, Ft\n\tif O.iter > 50000:\n\t\tO.bodies[IdSphere].dynamic = False\n\t\tO.bodies[IdSphere].state.vel[2] = 0.1\n\n\nqt.View()\nO.saveTmp()\n"
+  },
+  {
+   "name": "GridConnection_Spring.py",
+   "header": "Experiment beam-like behaviour with chained cylinders + CohFrict connexions",
+   "uses": [
+    "Bo1_GridConnection_Aabb",
+    "Bo1_Sphere_Aabb",
+    "CohFrictMat",
+    "ForceResetter",
+    "GlobalStiffnessTimeStepper",
+    "Ig2_GridNode_GridNode_GridNodeGeom6D",
+    "Ig2_Sphere_GridConnection_ScGridCoGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_CohFrictMat_CohFrictMat_CohFrictPhys",
+    "Law2_ScGeom6D_CohFrictPhys_CohesionMoment",
+    "Law2_ScGridCoGeom_CohFrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PyRunner",
+    "Vector3",
+    "View",
+    "addData",
+    "gridConnection",
+    "gridNode",
+    "plot"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n#--- bruno.chareyre@grenoble-inp.fr ---\n\n# Experiment beam-like behaviour with chained cylinders + CohFrict connexions\n\nfrom yade.gridpfacet import *\n\nyoung = 1.0e10\npoisson = 4\ndensity = 2.60e3\nfrictionAngle = radians(30)\nO.materials.append(\n        CohFrictMat(\n                young=young,\n                poisson=poisson,\n                density=density,\n                frictionAngle=frictionAngle,\n                normalCohesion=1e13,\n                shearCohesion=1e13,\n                momentRotationLaw=True,\n                label='mat'\n        )\n)\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([\n                Bo1_Sphere_Aabb(),\n                Bo1_GridConnection_Aabb(),\n        ]),\n        InteractionLoop(\n                # Geometric interactions\n                [\n                        Ig2_GridNode_GridNode_GridNodeGeom6D(),\n                        Ig2_Sphere_GridConnection_ScGridCoGeom(),  # used for the cohesive sphere-cylinder interaction\n                ],\n                [\n                        # Interaction phusics\n                        Ip2_CohFrictMat_CohFrictMat_CohFrictPhys(setCohesionNow=True, setCohesionOnNewContacts=True),\n                ],\n                # Interaction law\n                [\n                        Law2_ScGeom6D_CohFrictPhys_CohesionMoment(),\n                        Law2_ScGridCoGeom_CohFrictPhys_CundallStrack(),  # used for the cohesive sphere-cylinder interaction\n                ]\n        ),\n        GlobalStiffnessTimeStepper(active=1, timeStepUpdateInterval=100, timestepSafetyCoefficient=0.8, label='ts'),\n        NewtonIntegrator(gravity=(0, -9.81, 0), damping=0.15, label='newton'),\n        PyRunner(iterPeriod=500, command='history()'),\n]\n\n### Generate a spiral\n\n### Create all nodes first\nnodesIds = []\nrCyl = 0.005\nNe = 200\nfor i in range(0, Ne + 1):\n\tomega = 60.0 / float(Ne)\n\thy = 0.10\n\thz = 0.15\n\tpx = float(i) * (omega / 60.0)\n\tpy = sin(float(i) * omega) * hy\n\tpz = cos(float(i) * omega) * hz\n\tnodesIds.append(O.bodies.append(gridNode([px, py, pz], rCyl, wire=False, fixed=False, color=Vector3(0.6, 0.5, 0.5), material='mat')))\n\n### Now create connection between the nodes\nfor i, j in zip(nodesIds[:-1], nodesIds[1:]):\n\tO.bodies.append(gridConnection(i, j, rCyl, color=Vector3(0.6, 0.5, 0.5), material='mat'))\n\n\ndef outp(id=1):\n\tfor i in O.interactions:\n\t\tif i.id1 == 1:\n\t\t\tprint(i.phys.shearForce)\n\t\t\tprint(i.phys.normalForce)\n\t\t\treturn i\n\n\nO.bodies[Ne - 1].state.blockedDOFs = 'xyzXYZ'\nyade.qt.View()\n\n#plot some results\nfrom yade import plot\n\nplot.plots = {'t': ('pos1', None, 'vel1')}\n\n\ndef history():\n\tplot.addData(\n\t        pos1=O.bodies[0].state.pos[1],  # potential elastic energy\n\t        vel1=O.bodies[0].state.vel[1],\n\t        t=O.time\n\t)\n\n\n#yade.qt.Renderer().bound=True\nplot.plot(subPlots=False)\nO.saveTmp()\n#O.bodies[0].state.angVel=Vector3(0.05,0,0)\n"
+  },
+  {
+   "name": "Simple_Grid_Falling.py",
+   "uses": [
+    "Bo1_GridConnection_Aabb",
+    "CohFrictMat",
+    "ForceResetter",
+    "Ig2_GridNode_GridNode_GridNodeGeom6D",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_CohFrictMat_CohFrictMat_CohFrictPhys",
+    "Law2_ScGeom6D_CohFrictPhys_CohesionMoment",
+    "NewtonIntegrator",
+    "View",
+    "gridConnection",
+    "gridNode"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\nfrom yade import pack, geom, qt\nfrom yade.gridpfacet import *\nfrom pylab import *\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([\n                Bo1_GridConnection_Aabb(),\n        ]),\n        InteractionLoop(\n                [Ig2_GridNode_GridNode_GridNodeGeom6D()], [Ip2_CohFrictMat_CohFrictMat_CohFrictPhys(setCohesionNow=True, setCohesionOnNewContacts=False)],\n                [Law2_ScGeom6D_CohFrictPhys_CohesionMoment()]\n        ),\n        NewtonIntegrator(gravity=(0, 0, -10), damping=0.1, label='newton')\n]\n\nO.materials.append(\n        CohFrictMat(\n                young=3e2,\n                poisson=0.3,\n                density=1e1,\n                frictionAngle=radians(10),\n                normalCohesion=1e7,\n                shearCohesion=1e7,\n                momentRotationLaw=True,\n                label='spheremat'\n        )\n)\n\n### Parameters of a rectangular grid ###\nL = 0.1  #length [m]\nl = 0.05  #width\t[m]\nnbL = 10  #number of nodes for the length\t[#]\nnbl = 5  #number of nodes for the width\t[#]\nr = L / 100.  #radius\ncolor = [255. / 255., 102. / 255., 0. / 255.]\nnodesIds = []\n#Create all nodes first :\nfor i in range(0, nbL):\n\tfor j in range(0, nbl):\n\t\tnodesIds.append(O.bodies.append(gridNode([i * L / nbL, j * l / nbl, 0], r, wire=False, fixed=False, material='spheremat', color=color)))\n\n#Create connection between the nodes\nfor i in range(0, len(nodesIds)):\n\tfor j in range(i + 1, len(nodesIds)):\n\t\tdist = (O.bodies[i].state.pos - O.bodies[j].state.pos).norm()\n\t\tif (dist <= L / nbL * 1.01):\n\t\t\tO.bodies.append(gridConnection(i, j, r, color=color))\n\n#Set a fixed node\nO.bodies[0].dynamic = False\n\nO.dt = 1e-05\nO.saveTmp()\nqt.View()\n"
+  },
+  {
+   "name": "Simple_GridConnection_Falling.py",
+   "uses": [
+    "Bo1_GridConnection_Aabb",
+    "CohFrictMat",
+    "ForceResetter",
+    "Ig2_GridNode_GridNode_GridNodeGeom6D",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_CohFrictMat_CohFrictMat_CohFrictPhys",
+    "Law2_ScGeom6D_CohFrictPhys_CohesionMoment",
+    "NewtonIntegrator",
+    "View",
+    "gridConnection",
+    "gridNode"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\nfrom yade import pack, geom, qt\nfrom yade.gridpfacet import *\nfrom pylab import *\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_GridConnection_Aabb()]),\n        InteractionLoop(\n                [Ig2_GridNode_GridNode_GridNodeGeom6D()], [Ip2_CohFrictMat_CohFrictMat_CohFrictPhys(setCohesionNow=True, setCohesionOnNewContacts=False)],\n                [Law2_ScGeom6D_CohFrictPhys_CohesionMoment()]\n        ),\n        NewtonIntegrator(gravity=(0, 0, -10), damping=0.1, label='newton')\n]\n\nO.materials.append(\n        CohFrictMat(young=3e2, poisson=0.3, density=1e1, frictionAngle=radians(10), normalCohesion=1e7, shearCohesion=1e7, momentRotationLaw=True, label='mat')\n)\n\n### Parameters ###\nL = 0.1  #length [m]\nn = 10  #number of nodes for the length\t[#]\nr = L / 100.  #radius\ncolor = [255. / 255., 102. / 255., 0. / 255.]\n\n### Create all nodes first\nnodeIds = []\nfor i in range(0, n):\n\tnodeIds.append(O.bodies.append(gridNode([i * L / n, 0, 0], r, wire=False, fixed=False, material='mat', color=color)))\n\n### Create connections between the nodes\nconnectionIds = []\nfor i, j in zip(nodeIds[:-1], nodeIds[1:]):\n\tconnectionIds.append(O.bodies.append(gridConnection(i, j, r, color=color)))\n\n### Set a fixed node\nO.bodies[0].dynamic = False\n\nO.dt = 1e-06\nO.saveTmp()\nqt.View()\n"
+  }
+ ]
+}

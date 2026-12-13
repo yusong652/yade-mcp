@@ -1,0 +1,81 @@
+{
+ "name": "tetra",
+ "entries": [
+  {
+   "name": "oneTetra.py",
+   "header": "Script to test tetra gl functions and prescribed motion",
+   "uses": [
+    "Bo1_Tetra_Aabb",
+    "ForceResetter",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "NewtonIntegrator",
+    "PyRunner",
+    "View",
+    "tetra"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n################################################################################\n#\n# Script to test tetra gl functions and prescribed motion\n#\n################################################################################\nv1 = (0, 0, 0)\nv2 = (1, 0, 0)\nv3 = (0, 1, 0)\nv4 = (0, 0, 1)\n\nt1 = tetra((v1, v2, v3, v4), color=(0, 1, 0))\nO.bodies.append((t1))\n\n\ndef changeVelocity():\n\tif O.iter == 50000:\n\t\tt1.state.vel = (-1, 0, 0)\n\tif O.iter == 100000:\n\t\tt1.state.vel = (0, 1, -1)\n\tif O.iter == 150000:\n\t\tt1.state.vel = (0, 0, 0)\n\t\tt1.state.angMom = (0, 0, 10)\n\tif O.iter == 200000:\n\t\tO.pause()\n\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Tetra_Aabb()]),\n        InteractionLoop([], [], []),\n        NewtonIntegrator(damping=0.2),\n        PyRunner(iterPeriod=1, command=\"changeVelocity()\"),\n]\nO.step()\n\ntry:\n\tfrom yade import qt\n\tqt.View()\nexcept:\n\tpass\n\nO.dt = 1e-5\nt1.state.vel = (1, 0, 0)\nO.run()\n"
+  },
+  {
+   "name": "oneTetraPoly.py",
+   "header": "Script to test tetra gl functions and prescribed motion",
+   "uses": [
+    "Bo1_Polyhedra_Aabb",
+    "ForceResetter",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "NewtonIntegrator",
+    "PyRunner",
+    "View",
+    "tetraPoly"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n################################################################################\n#\n# Script to test tetra gl functions and prescribed motion\n#\n################################################################################\nv1 = (0, 0, 0)\nv2 = (1, 0, 0)\nv3 = (0, 1, 0)\nv4 = (0, 0, 1)\n\nt1 = tetraPoly((v1, v2, v3, v4), color=(0, 1, 0))\nO.bodies.append((t1))\n\n\ndef changeVelocity():\n\tif O.iter == 50000:\n\t\tt1.state.vel = (-1, 0, 0)\n\tif O.iter == 100000:\n\t\tt1.state.vel = (0, 1, -1)\n\tif O.iter == 150000:\n\t\tt1.state.vel = (0, 0, 0)\n\t\tt1.state.angMom = (0, 0, 10)\n\tif O.iter == 200000:\n\t\tO.pause()\n\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Polyhedra_Aabb()]),\n        InteractionLoop([], [], []),\n        NewtonIntegrator(damping=0.2),\n        PyRunner(iterPeriod=1, command=\"changeVelocity()\"),\n]\nO.step()\n\ntry:\n\tfrom yade import qt\n\tqt.View()\nexcept:\n\tpass\n\nO.dt = 1e-5\nt1.state.vel = (1, 0, 0)\nO.run()\n"
+  },
+  {
+   "name": "twoTetras.py",
+   "header": "Python script to test tetra-tetra contact detection for different possible\ncontact modes. Some tests are run twice to test the symmetry of the law.",
+   "uses": [
+    "Bo1_Tetra_Aabb",
+    "ElastMat",
+    "ForceResetter",
+    "Ig2_Tetra_Tetra_TTetraSimpleGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ElastMat_ElastMat_NormPhys",
+    "Law2_TTetraSimpleGeom_NormPhys_Simple",
+    "NewtonIntegrator",
+    "PyRunner",
+    "View",
+    "addData",
+    "angularMomentum",
+    "kineticEnergy",
+    "momentum",
+    "tetra"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n################################################################################\n#\n# Python script to test tetra-tetra contact detection for different possible\n# contact modes. Some tests are run twice to test the symmetry of the law.\n#\n# It runs several tests, making pause before each one. If run with GUI, you can\n# adjust the viewer\n#\n# During the test, momentum, angular momentum and kinetic energy is tracked in\n# plot.data. You can use plot.plot() to see the results (in sime modes the\n# energy is not conserved for instace).\n#\n################################################################################\nfrom yade import qt, plot\n\nO.materials.append(ElastMat(young=1e10))\nO.dt = 4e-5\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Tetra_Aabb()]),\n        InteractionLoop([Ig2_Tetra_Tetra_TTetraSimpleGeom()], [Ip2_ElastMat_ElastMat_NormPhys()], [Law2_TTetraSimpleGeom_NormPhys_Simple()]),\n        NewtonIntegrator(damping=0),\n        PyRunner(iterPeriod=500, command=\"addPlotData()\"),\n        PyRunner(iterPeriod=1, command=\"runExamples()\"),\n]\n\n\ndef addPlotData():\n\tp = utils.momentum()\n\tl = utils.angularMomentum()\n\tplot.addData(\n\t        i=O.iter,\n\t        e=utils.kineticEnergy(),\n\t        px=p[0],\n\t        py=p[1],\n\t        pz=p[2],\n\t        lx=l[0],\n\t        ly=l[1],\n\t        lz=l[2],\n\t)\n\n\ndef prepareExample(vertices1, vertices2, vel1=(0, 0, 0), vel2=(0, 0, 0), amom1=(0, 0, 0), amom2=(0, 0, 0), label=''):\n\tO.interactions.clear()\n\tO.bodies.clear()\n\tt1 = tetra(vertices1, color=(0, 1, 0), wire=False)\n\tt2 = tetra(vertices2, color=(0, 1, 1), wire=False)\n\tO.bodies.append((t1, t2))\n\tt1.state.vel = vel1\n\tt2.state.vel = vel2\n\tt1.state.angMom = amom1\n\tt2.state.angMom = amom2\n\tif label:\n\t\tprint(label)\n\tO.pause()\n\tO.step()\n\n\ndef runExamples():\n\tdt = 20000\n\tif O.iter == 1:\n\t\tvertices1 = ((0, 0, 0), (2, 0, 0), (0, 2, 0), (0, 0, 2))\n\t\tvertices2 = ((1, 1, 1), (3, 1, 1), (1, 3, 1), (1, 1, 3))\n\t\tprepareExample(vertices1, vertices2, vel2=(-1, -1, -1), label='\\ntesting vertex-triangle contact...\\n')\n\tif O.iter == 1 * dt:\n\t\tplot.data = {}\n\t\tvertices1 = ((1, 1, 1), (3, 1, 1), (1, 3, 1), (1, 1, 3))\n\t\tvertices2 = ((0, 0, 0), (2, 0, 0), (0, 2, 0), (0, 0, 2))\n\t\tprepareExample(vertices1, vertices2, vel1=(-1, -1, -1), label='\\ntesting vertex-triangle contact 2...\\n')\n\telif O.iter == 2 * dt:\n\t\tvertices1 = ((0, 0, 0), (0, 0, 1.1), (1, 0, 1), (0, 1, .9))\n\t\tvertices2 = ((0, .5, 1.4), (-.5, .5, .6), (-1.6, 0, 1), (-1.6, 1.1, 1))\n\t\tprepareExample(vertices1, vertices2, vel2=(1, 0, 0), amom2=(0, 10, 0), label='\\ntesting edge-edge contact\\n')\n\telif O.iter == 3 * dt:\n\t\tvertices1 = ((0, 0, 0), (0, 0, 1.1), (1, 0, 1), (0, 1, .9))\n\t\tvertices2 = ((-.5, .5, .6), (0, .5, 1.4), (-1.6, 1.1, 1), (-1.6, 0, 1))\n\t\tprepareExample(vertices1, vertices2, vel2=(1, 0, 0), amom2=(0, 10, 0), label='\\ntesting edge-edge contact\\n')\n\telif O.iter == 4 * dt:\n\t\tvertices1 = ((.1, -.4, -.3), (-.3, -.4, 2), (3, -.2, 2), (-.1, 3, 2))\n\t\tvertices2 = ((.5, 1.5, 2.3), (1.5, .5, 2.3), (2, 2, 3), (0, 0, 3))\n\t\tprepareExample(vertices1, vertices2, vel2=(0, 0, -1), amom2=(0, 0, 0), label='\\ntesting edge-triangle contact\\n')\n\telif O.iter == 5 * dt:\n\t\tvertices1 = ((.1, -.4, -.3), (-.3, -.4, 2), (3, -.2, 2), (-.1, 3, 2))\n\t\tvertices2 = ((-.5, 2.5, 2.3), (2.5, -.5, 2.3), (2, 2, 3), (0, 0, 3))\n\t\tprepareExample(vertices1, vertices2, vel2=(0, 0, -1), amom2=(0, 0, 0), label='\\ntesting edge-triangle contact 2\\n')\n\telif O.iter == 6 * dt:\n\t\tvertices1 = ((1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 1))\n\t\tvertices2 = ((.5, .5, 1.2), (0, .1, 2), (2, 0, 2), (0, 1, 2))\n\t\tprepareExample(vertices1, vertices2, vel2=(0, 0, -1), label='\\ntesting vertex-edge contact\\n')\n\telif O.iter == 7 * dt:\n\t\tvertices1 = ((.5, .5, 1.2), (0, .1, 2), (2, 0, 2), (0, 1, 2))\n\t\tvertices2 = ((1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 1))\n\t\tprepareExample(vertices1, vertices2, vel1=(0, 0, -1), label='\\ntesting vertex-edge contact 2\\n')\n\telif O.iter == 8 * dt:\n\t\tvertices1 = ((0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1))\n\t\tvertices2 = ((0, 0, 1.2), (.9, .8, 2), (-.7, .61, 2.3), (0, -.7, 2.1))\n\t\tprepareExample(vertices1, vertices2, vel2=(0, 0, -1), label='\\ntesting vertex-edge contact\\n')\n\telif O.iter == 9 * dt:\n\t\tvertices1 = ((0, 0, 1.2), (.9, .8, 2), (-.7, .61, 2.3), (0, -.7, 2.1))\n\t\tvertices2 = ((0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1))\n\t\tprepareExample(vertices1, vertices2, vel1=(0, 0, -1), label='\\ntesting vertex-edge contact 2\\n')\n\telif O.iter == 10 * dt:\n\t\tO.pause()\n\n\nviewer = qt.View()\nplot.plots = {'i': 'e', 'i ': ('px', 'py', 'pz'), 'i  ': ('lx', 'ly', 'lz')}\n\nO.step()\nO.step()\nO.step()\n"
+  },
+  {
+   "name": "twoTetrasPoly.py",
+   "header": "Python script to test tetra-tetra contact detection for different possible\ncontact modes. Some tests are run twice to test the symmetry of the law.",
+   "uses": [
+    "Bo1_Polyhedra_Aabb",
+    "ForceResetter",
+    "Ig2_Polyhedra_Polyhedra_PolyhedraGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys",
+    "Law2_PolyhedraGeom_PolyhedraPhys_Volumetric",
+    "NewtonIntegrator",
+    "PolyhedraMat",
+    "PyRunner",
+    "View",
+    "addData",
+    "angularMomentum",
+    "kineticEnergy",
+    "momentum",
+    "tetraPoly"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n################################################################################\n#\n# Python script to test tetra-tetra contact detection for different possible\n# contact modes. Some tests are run twice to test the symmetry of the law.\n#\n# It runs several tests, making pause before each one. If run with GUI, you can\n# adjust the viewer\n#\n# During the test, momentum, angular momentum and kinetic energy is tracked in\n# plot.data. You can use plot.plot() to see the results (in sime modes the\n# energy is not conserved for instace).\n#\n################################################################################\nfrom yade import qt, plot\n\nmat = PolyhedraMat()\nmat.density = 2600  #kg/m^3\nmat.Ks = 2000000\nmat.Kn = 1E9  #Pa\nmat.frictionAngle = 0.5  #rad\nO.materials.append(mat)\n\nO.dt = 4e-5\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Polyhedra_Aabb()]),\n        InteractionLoop(\n                [Ig2_Polyhedra_Polyhedra_PolyhedraGeom()], [Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys()], [Law2_PolyhedraGeom_PolyhedraPhys_Volumetric()]\n        ),\n        NewtonIntegrator(damping=0),\n        PyRunner(iterPeriod=500, command=\"addPlotData()\"),\n        PyRunner(iterPeriod=1, command=\"runExamples()\"),\n]\n\n\ndef addPlotData():\n\tp = utils.momentum()\n\tl = utils.angularMomentum()\n\tplot.addData(\n\t        i=O.iter,\n\t        e=utils.kineticEnergy(),\n\t        px=p[0],\n\t        py=p[1],\n\t        pz=p[2],\n\t        lx=l[0],\n\t        ly=l[1],\n\t        lz=l[2],\n\t)\n\n\ndef prepareExample(vertices1, vertices2, vel1=(0, 0, 0), vel2=(0, 0, 0), amom1=(0, 0, 0), amom2=(0, 0, 0), label=''):\n\tO.interactions.clear()\n\tO.bodies.clear()\n\tt1 = tetraPoly(vertices1, color=(0, 1, 0), wire=False)\n\tt2 = tetraPoly(vertices2, color=(0, 1, 1), wire=False)\n\tO.bodies.append((t1, t2))\n\tt1.state.vel = vel1\n\tt2.state.vel = vel2\n\tt1.state.angMom = amom1\n\tt2.state.angMom = amom2\n\tif label:\n\t\tprint(label)\n\tO.pause()\n\tO.step()\n\n\ndef runExamples():\n\tdt = 20000\n\tif O.iter == 1:\n\t\tvertices1 = ((0, 0, 0), (2, 0, 0), (0, 2, 0), (0, 0, 2))\n\t\tvertices2 = ((1, 1, 1), (3, 1, 1), (1, 3, 1), (1, 1, 3))\n\t\tprepareExample(vertices1, vertices2, vel2=(-1, -1, -1), label='\\ntesting vertex-triangle contact...\\n')\n\tif O.iter == 1 * dt:\n\t\tplot.data = {}\n\t\tvertices1 = ((1, 1, 1), (3, 1, 1), (1, 3, 1), (1, 1, 3))\n\t\tvertices2 = ((0, 0, 0), (2, 0, 0), (0, 2, 0), (0, 0, 2))\n\t\tprepareExample(vertices1, vertices2, vel1=(-1, -1, -1), label='\\ntesting vertex-triangle contact 2...\\n')\n\telif O.iter == 2 * dt:\n\t\tvertices1 = ((0, 0, 0), (0, 0, 1.1), (1, 0, 1), (0, 1, .9))\n\t\tvertices2 = ((0, .5, 1.4), (-.5, .5, .6), (-1.6, 0, 1), (-1.6, 1.1, 1))\n\t\tprepareExample(vertices1, vertices2, vel2=(1, 0, 0), amom2=(0, 10, 0), label='\\ntesting edge-edge contact\\n')\n\telif O.iter == 3 * dt:\n\t\tvertices1 = ((0, 0, 0), (0, 0, 1.1), (1, 0, 1), (0, 1, .9))\n\t\tvertices2 = ((-.5, .5, .6), (0, .5, 1.4), (-1.6, 1.1, 1), (-1.6, 0, 1))\n\t\tprepareExample(vertices1, vertices2, vel2=(1, 0, 0), amom2=(0, 10, 0), label='\\ntesting edge-edge contact\\n')\n\telif O.iter == 4 * dt:\n\t\tvertices1 = ((.1, -.4, -.3), (-.3, -.4, 2), (3, -.2, 2), (-.1, 3, 2))\n\t\tvertices2 = ((.5, 1.5, 2.3), (1.5, .5, 2.3), (2, 2, 3), (0, 0, 3))\n\t\tprepareExample(vertices1, vertices2, vel2=(0, 0, -1), amom2=(0, 0, 0), label='\\ntesting edge-triangle contact\\n')\n\telif O.iter == 5 * dt:\n\t\tvertices1 = ((.1, -.4, -.3), (-.3, -.4, 2), (3, -.2, 2), (-.1, 3, 2))\n\t\tvertices2 = ((-.5, 2.5, 2.3), (2.5, -.5, 2.3), (2, 2, 3), (0, 0, 3))\n\t\tprepareExample(vertices1, vertices2, vel2=(0, 0, -1), amom2=(0, 0, 0), label='\\ntesting edge-triangle contact 2\\n')\n\telif O.iter == 6 * dt:\n\t\tvertices1 = ((1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 1))\n\t\tvertices2 = ((.5, .5, 1.2), (0, .1, 2), (2, 0, 2), (0, 1, 2))\n\t\tprepareExample(vertices1, vertices2, vel2=(0, 0, -1), label='\\ntesting vertex-edge contact\\n')\n\telif O.iter == 7 * dt:\n\t\tvertices1 = ((.5, .5, 1.2), (0, .1, 2), (2, 0, 2), (0, 1, 2))\n\t\tvertices2 = ((1, 0, 0), (0, 1, 0), (0, 0, 1), (1, 1, 1))\n\t\tprepareExample(vertices1, vertices2, vel1=(0, 0, -1), label='\\ntesting vertex-edge contact 2\\n')\n\telif O.iter == 8 * dt:\n\t\tvertices1 = ((0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1))\n\t\tvertices2 = ((0, 0, 1.2), (.9, .8, 2), (-.7, .61, 2.3), (0, -.7, 2.1))\n\t\tprepareExample(vertices1, vertices2, vel2=(0, 0, -1), label='\\ntesting vertex-edge contact\\n')\n\telif O.iter == 9 * dt:\n\t\tvertices1 = ((0, 0, 1.2), (.9, .8, 2), (-.7, .61, 2.3), (0, -.7, 2.1))\n\t\tvertices2 = ((0, 0, 0), (1, 0, 0), (0, 1, 0), (0, 0, 1))\n\t\tprepareExample(vertices1, vertices2, vel1=(0, 0, -1), label='\\ntesting vertex-edge contact 2\\n')\n\telif O.iter == 10 * dt:\n\t\tO.pause()\n\n\nviewer = qt.View()\nplot.plots = {'i': 'e', 'i ': ('px', 'py', 'pz'), 'i  ': ('lx', 'ly', 'lz')}\n\nO.step()\nO.step()\nO.step()\n"
+  }
+ ]
+}

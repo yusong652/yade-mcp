@@ -1,0 +1,41 @@
+{
+ "name": "polyhedraBreak",
+ "text": "The script was used for the paper [Gladk_2017]",
+ "entries": [
+  {
+   "name": "uniaxial_compression.py",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Polyhedra_Aabb",
+    "Bo1_Wall_Aabb",
+    "Controller",
+    "ForceResetter",
+    "Ig2_Facet_Polyhedra_PolyhedraGeom",
+    "Ig2_Polyhedra_Polyhedra_PolyhedraGeom",
+    "Ig2_Wall_Polyhedra_PolyhedraGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys",
+    "Law2_PolyhedraGeom_PolyhedraPhys_Volumetric",
+    "NewtonIntegrator",
+    "Polyhedra",
+    "PolyhedraMat",
+    "PyRunner",
+    "Renderer",
+    "SplitPolyMohrCoulomb",
+    "TranslationEngine",
+    "Vector3",
+    "View",
+    "addData",
+    "facetBox",
+    "kineticEnergy",
+    "plot",
+    "polyhedra",
+    "readParamsFromTable",
+    "saveGnuplot",
+    "textPolyhedra"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nfrom yade import plot, polyhedra_utils, ymport, export\nimport os.path\n\nutils.readParamsFromTable(\n        descriptionIn='noDescription',\n        frictionIn=0.6,\n        factorR=1e4,\n        densityIn=2500.0,\n        youngIn=1e14,\n        poissonIn=0.3,\n        numP=2,\n        C=0.06,\n        Z=1,\n        sizeB=0.035,\n        highB=0.0315,\n        odt=1e-5,\n        vtkP=1000,\n        maxIter=200002,\n        velT=10e-4,\n        velL=2e-4,\n        velB=2e-4,\n        tolerance=0.05,\n        startPos=0.035,\n        strength=1e-2,\n        strengthTau=5e-3,\n        Wei_m=3,\n        Wei_S0=8e5,\n        Wei_V0=1e-9,\n        Wei_P=0.6,\n        sigmaCZ=5e9,\n        sigmaCD=1e10,\n)\n\nfrom yade.params.table import *\n\nyoungIn = youngIn / factorR\nsigmaCZ = sigmaCZ / factorR\nsigmaCD = sigmaCD / factorR\n#odt     = odt*factorR\n\nmat1 = PolyhedraMat(\n        density=densityIn,\n        young=youngIn,\n        poisson=poissonIn,\n        frictionAngle=frictionIn,\n        IsSplitable=True,\n        strength=1e-2,\n        strengthTau=3e-3,\n        sigmaCZ=sigmaCZ,\n        sigmaCD=sigmaCD,\n        Wei_m=Wei_m,\n        Wei_S0=Wei_S0,\n        Wei_V0=Wei_V0,\n        Wei_P=Wei_P\n)\n\n#O.bodies.append(utils.wall(0,axis=2,sense=1,        color=[0,1,1], material = mat1))\n#O.bodies.append(utils.wall(-sizeB/2,axis=1,sense=1, color=[0,1,1], material = mat1))\n#O.bodies.append(utils.wall(-sizeB/2,axis=0,sense=1, color=[0,1,1], material = mat1))\n\n#t = polyhedra_utils.polyhedralBall(sizeB, 50, mat1, (0,0,0))\n#t.state.pos = (0.,0.,0.020)\n#O.bodies.append(t)\n\ntopmesh = O.bodies.append(geom.facetBox((0., 0., startPos), (sizeB / 2.0, sizeB / 2.0, 0.), material=mat1))\nleftmesh = O.bodies.append(geom.facetBox((0., sizeB / 2.0, sizeB / 2.0), (sizeB / 2.0, 0., sizeB / 2.0), material=mat1))\nbackmesh = O.bodies.append(geom.facetBox((sizeB / 2.0, 0., sizeB / 2.0), (0., sizeB / 2.0, sizeB / 2.0), material=mat1))\n\nvertices = [[0, 0, 0], [sizeB, 0, 0], [sizeB, sizeB, 0], [sizeB, sizeB, sizeB], [0, sizeB, 0], [0, sizeB, sizeB], [0, 0, sizeB], [sizeB, 0, sizeB]]\nt = polyhedra_utils.polyhedra(mat1, v=vertices, fixed=True)\nt.state.pos = (0, 0, sizeB / 2)\nO.bodies.append(t)\n\"\"\"\ni1 = ymport.textPolyhedra('new2.poly',shift=[0.012, 0.018, 0.0],material=mat1)\nimportedStones = O.bodies.append(i1[1])\n\"\"\"\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Polyhedra_Aabb(), Bo1_Wall_Aabb(), Bo1_Facet_Aabb()], verletDist=.05 * sizeB),\n        InteractionLoop(\n                [Ig2_Facet_Polyhedra_PolyhedraGeom(),\n                 Ig2_Wall_Polyhedra_PolyhedraGeom(),\n                 Ig2_Polyhedra_Polyhedra_PolyhedraGeom()], [Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys()], [Law2_PolyhedraGeom_PolyhedraPhys_Volumetric()]\n        ),\n        NewtonIntegrator(damping=0.8, gravity=(0, 0, -9.81)),\n        #PolyhedraSplitter(iterPeriod=1,label='Splitter'),\n        SplitPolyMohrCoulomb(iterPeriod=10, dead=False, label='Splitter', fileName=\"./StressData\"),\n        TranslationEngine(translationAxis=[0, 0, -1], velocity=velT, ids=topmesh, label='TT'),\n        TranslationEngine(translationAxis=[0, -1, 0], velocity=velL, ids=leftmesh, label='TL'),\n        TranslationEngine(translationAxis=[-1, 0, 0], velocity=velB, ids=backmesh, label='TB'),\n        PyRunner(command='addPlotData()', iterPeriod=10),\n        PyRunner(command='breakControl()', iterPeriod=10, dead=False),\n]\n\nO.dt = odt\n\nfT = Vector3.Zero\nfL = Vector3.Zero\nfB = Vector3.Zero\nmaxFT = Vector3.Zero\nmaxFL = Vector3.Zero\nmaxFB = Vector3.Zero\n\n\ndef addPlotData():\n\tglobal fT, maxFT\n\tglobal fL, maxFL\n\tglobal fB, maxFB\n\tfT = Vector3.Zero\n\tfL = Vector3.Zero\n\tfB = Vector3.Zero\n\tfor i in topmesh:\n\t\tif (O.forces.f(i)):\n\t\t\tfT += O.forces.f(i)\n\n\tfor i in leftmesh:\n\t\tif (O.forces.f(i)):\n\t\t\tfL += O.forces.f(i)\n\n\tfor i in backmesh:\n\t\tif (O.forces.f(i)):\n\t\t\tfB += O.forces.f(i)\n\n\tif (fT.norm() > maxFT.norm()):\n\t\tmaxFT = fT\n\n\tif (fL.norm() > maxFL.norm()):\n\t\tmaxFL = fL\n\n\tif (fB.norm() > maxFB.norm()):\n\t\tmaxFB = fB\n\n\tSigmaT = fT[2] / (sizeB * sizeB) * factorR\n\tuT = startPos - O.bodies[topmesh[0]].state.pos[2]\n\tSigmaL = fL[1] / (sizeB * sizeB) * factorR\n\tuL = sizeB - O.bodies[leftmesh[0]].state.pos[1]\n\tSigmaB = fB[0] / (sizeB * sizeB) * factorR\n\tuB = sizeB - O.bodies[backmesh[0]].state.pos[0]\n\tSigmaLT = 0.\n\tif (SigmaT):\n\t\tSigmaLT = SigmaL / SigmaT\n\tplot.addData(time=O.time, time2=O.time, Energy=utils.kineticEnergy(), SigmaT=SigmaT, uT=uT, SigmaL=SigmaL, uL=uL, SigmaB=SigmaB, uB=uB, SigmaLT=SigmaLT)\n\n\tfor i in O.interactions:\n\t\tif (isinstance(O.bodies[i.id1].shape, Polyhedra)):\n\t\t\tprint(\"%d\\t%g\\t%g\\n\" % (i.id1, i.geom.penetrationVolume, O.bodies[i.id1].shape.GetVolume()))\n\t\tif (isinstance(O.bodies[i.id2].shape, Polyhedra)):\n\t\t\tprint(\"%d\\t%g\\t%g\\n\" % (i.id2, i.geom.penetrationVolume, O.bodies[i.id2].shape.GetVolume()))\n\n\ndef breakControl():\n\tif (len(O.bodies) > 7):\n\t\tsigmaResT = maxFT[2] / (sizeB * sizeB) * factorR\n\t\tuT = startPos - O.bodies[topmesh[0]].state.pos[2]\n\t\tprint(\"STOP!!!!!!!!!!!!!!!!\")\n\t\tprint('maxFT = %g;' % (sigmaResT))\n\t\tplot.saveGnuplot(descriptionIn + 'plot')\n\t\tif (not (os.path.isfile('./resFile'))):\n\t\t\tfWT = open('./resFile', 'w')\n\t\t\tfWT.write('m\\tV0\\tP\\tSCz\\tSCd\\todt\\tSRES\\tfactorR\\tU\\n')\n\t\t\tfWT.close()\n\n\t\tfW = open('./resFile', 'a')\n\t\tfW.write(('%g\\t%g\\t%g\\t%g\\t%g\\t%g\\t%g\\t%g\\t%g\\n' % (Wei_m, Wei_V0, Wei_P, sigmaCZ, sigmaCD, odt, sigmaResT, factorR, uT)))\n\t\tfW.close()\n\t\tO.pause()\n\n\nplot.plots = {'time': ('Energy'), 'uT': ('SigmaT'), 'uL': ('SigmaL'), 'uB': ('SigmaB'), 'time2': ('SigmaLT')}\n\nplot.plot()\n\nfrom yade import qt\n\nqt.Controller()\nV = qt.View()\n\nR = yade.qt.Renderer()\nR.bgColor = (1., 1., 1.)\n\"\"\"\nO.run(100000, True)\n\"\"\"\n"
+  }
+ ]
+}

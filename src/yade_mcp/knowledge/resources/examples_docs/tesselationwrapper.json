@@ -1,0 +1,14 @@
+{
+ "name": "tesselationwrapper",
+ "entries": [
+  {
+   "name": "tesselationWrapper.py",
+   "header": "Example usage of a TesselationWrapper object for getting microscale quantities.",
+   "uses": [
+    "TesselationWrapper",
+    "TriaxialTest"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n#2012 Bruno Chareyre <bruno.chareyre@grenoble-inp.fr>\n\"\"\"Example usage of a TesselationWrapper object for getting microscale quantities.\"\"\"\n# See Catalano2014a for the definition of micro-strain\n# (http://dx.doi.org/10.1002/nag.2198 or free-access at arxiv http://arxiv.org/pdf/1304.4895.pdf)\n\ntt = TriaxialTest()\ntt.generate(\"test.yade\")\nO.load(\"test.yade\")\nO.run(100, True)\nTW = TesselationWrapper()\nTW.triangulate()  #compute regular Delaunay triangulation, don’t construct tesselation\nTW.computeVolumes()  #will silently tesselate the packing, then compute volume of each Voronoi cell\nTW.volume(10)  #get volume associated to sphere of id 10\nTW.setState(0)  #store current positions internaly for later use as the \"0\" state\nO.run(100, True)  #make particles move a little (let's hope they will!)\nTW.setState(1)  #store current positions internaly in the \"1\" (deformed) state\n\n#Now we can define strain by comparing states 0 and 1, and average them at the particles scale\nTW.defToVtk(\"strain.vtk\")\n"
+  }
+ ]
+}

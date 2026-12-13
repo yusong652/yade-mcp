@@ -1,6 +1,6 @@
 """Refresh the knowledge base of the doc tools from YADE itself.
 
-Two sources, each with its own entry script in scripts/:
+Three sources, each with its own entry script in scripts/:
 
 ``python_api`` (refresh_api_docs.py, runs inside YADE)
     Walks yade.wrapper and the Python modules of the running build and
@@ -43,11 +43,20 @@ Two sources, each with its own entry script in scripts/:
         python scripts/refresh_manual_docs.py <trunk clone> --rev <commit>
 
     Take the commit the API docs were scraped from (the one the yadedaily
-    build was made of), so both sources describe the same YADE.
+    build was made of), so every source describes the same YADE.
 
-A second run of either writes the same bytes.
+``examples`` (refresh_examples_docs.py, plain Python, no YADE)
+    Reads the scripts and READMEs of examples/ out of the same clone and
+    writes src/yade_mcp/knowledge/resources/examples_docs::
+
+        python scripts/refresh_examples_docs.py <trunk clone> --rev <commit>
+
+    Run it after the API refresh: for each script it records which classes
+    and module functions of the python_api docs the code uses.
+
+A second run of any of them writes the same bytes.
 
 Modules: ``rst`` (rst read as plain text, shared), ``classes`` and ``modules``
 (what the running YADE has), ``store`` (the python_api tree on disk: merge and
-index.json), ``api`` (the python_api refresh itself), ``manual``.
+index.json), ``api`` (the python_api refresh itself), ``manual``, ``examples``.
 """

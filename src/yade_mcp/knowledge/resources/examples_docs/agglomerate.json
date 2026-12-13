@@ -1,0 +1,78 @@
+{
+ "name": "agglomerate",
+ "text": "A series of scripts that prepare and agglomerate packing, i.e. cohesive elastic aggregates, each composed of dense particle packing\n\nA general idea:\n- create a \"macro\" particles as large spheres using makeCloud\n- \"mesh\" these macroparticles with smaller spheres\n- run compression to make the loose packing denser\n- save the result\n- use the resulting packing in actual simulation\n\nScripts in order to run:\n- makeCloud.py  ... a script to prepare loose packing of macro particles using makeCloud\n- divide.py     ... a script to divide the macro particles from previous step into clump of particles\n- compress.py   ... a script to create dense packing of agglomerates\n- simulation.py ... use of prepared dense packing of agglomerates in a simple simulation",
+ "entries": [
+  {
+   "name": "compress.py",
+   "header": "Compress the loose packing into dense packing. Each agglomerate is\nconsidered as clump in this stage",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Box_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "TriaxialStressController",
+    "View",
+    "aabbWalls",
+    "randomColor",
+    "textExt"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n######################################################################\n# Compress the loose packing into dense packing. Each agglomerate is\n# considered as clump in this stage\n######################################################################\nfrom yade import export, ymport\nimport random\n\nrandom.seed(1)\n\n# add walls first\ndim = (15, 15, 15)\nwalls = aabbWalls(((0, 0, 0), (dim)))\nwallIds = O.bodies.append(walls)\n\n# load spheres from file, including information of their agglomerates ids\nattrs = []\nprint(\"\\nPlease see README if you have errors when running this example.\\n\")\nsp = ymport.textExt('/tmp/divided.txt', format='x_y_z_r_attrs', attrs=attrs)\nn = max(int(a[0]) for a in attrs) + 1\ncolors = [randomColor() for _ in range(n)]\nagglomerates = [[] for _ in range(n)]\nfor s, a in zip(sp, attrs):\n\taa = int(a[0])\n\ts.agglomerate = aa\n\ts.shape.color = colors[aa]\n\tagglomerates[aa].append(s)\nfor a in agglomerates:\n\tO.bodies.appendClumped(a)\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()]),\n        InteractionLoop([Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()]),\n        TriaxialStressController(\n                thickness=0,\n                stressMask=7,\n                internalCompaction=False,\n                label='compressor',\n        ),\n        NewtonIntegrator(damping=.6),\n]\nO.dt = PWaveTimeStep()\n\n# compress the sample\ncompressor.goal1 = compressor.goal2 = compressor.goal3 = -1e-7\nO.run(50000, True)\ncompressor.goal1 = compressor.goal2 = compressor.goal3 = -1e-5\nO.run(30000, True)\n\n# save the result, including information of agglomerates which the particle belongs to\nexport.textExt('/tmp/compressed.txt', 'x_y_z_r_attrs', attrs=['b.agglomerate'])\n\ntry:\n\tfrom yade import qt\n\tqt.View()\nexcept:\n\tpass\n"
+  },
+  {
+   "name": "divide.py",
+   "header": "A script for subdivision of macro perticles into a dense packing of\nsmaller particles",
+   "uses": [
+    "View",
+    "inSphere",
+    "randomColor",
+    "randomDensePack",
+    "text",
+    "textExt"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n######################################################################\n# A script for subdivision of macro perticles into a dense packing of\n# smaller particles\n#\n# Each aggragate is a dense packing, but macroscopically the packing\n# is loose\n######################################################################\nfrom yade import export, ymport\nimport random\n\nrandom.seed(1)  # to make colors always the same\n\n# load macroparticles\nprint(\"\\nPlease see README if you have errors when running this example.\\n\")\nsp = ymport.text('/tmp/cloud.txt')\ncolors = [randomColor() for s in sp]\n# each macroparticle is filled randomDensePack\nfor si, s in enumerate(sp):\n\tsphere = pack.inSphere(s.state.pos, s.shape.radius)\n\tsp1 = pack.randomDensePack(\n\t        sphere,\n\t        spheresInCell=500,\n\t        radius=.2,\n\t        memoizeDb='/tmp/agglomeratepackaux.db',\n\t        returnSpherePack=True,\n\t)\n\tids = sp1.toSimulation(color=colors[si])  # add the result to simulation with uniform color\n\tfor i in ids:\n\t\tO.bodies[i].agglomerate = si  # tell each particle who is its agglomerate\n\n# save the result, including information of agglomerates which the particle belongs to\nexport.textExt('/tmp/divided.txt', 'x_y_z_r_attrs', attrs=['b.agglomerate'])\n\ntry:\n\tfrom yade import qt\n\tqt.View()\nexcept:\n\tpass\n"
+  },
+  {
+   "name": "makeCloud.py",
+   "header": "A script for prepare loose packing of macro particles",
+   "uses": [
+    "SpherePack",
+    "View",
+    "text"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n######################################################################\n# A script for prepare loose packing of macro particles\n######################################################################\nfrom yade import export\n\ndim = (15, 15, 15)  # dimensions for makeCloud\nradius = 1\nfuzz = 0.2\n\n# use of makeCloud function\nsp = pack.SpherePack()\nsp.makeCloud((0, 0, 0), dim, rMean=radius, rRelFuzz=fuzz, seed=1)\nsp.toSimulation()\n\n# save the result\nexport.text('/tmp/cloud.txt')\n\ntry:\n\tfrom yade import qt\n\tqt.View()\nexcept:\n\tpass\n"
+  },
+  {
+   "name": "simulation.py",
+   "header": "Gravity deposition as a simple simulation illustrating creation of\ncohesive contacts and deleting the unwanted between different\nagglomerates",
+   "uses": [
+    "Bo1_Sphere_Aabb",
+    "Bo1_Wall_Aabb",
+    "CpmMat",
+    "ForceResetter",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "Ig2_Wall_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_CpmMat_CpmMat_CpmPhys",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_CpmPhys_Cpm",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "Sphere",
+    "View",
+    "randomColor",
+    "textExt",
+    "wall"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n######################################################################\n# Gravity deposition as a simple simulation illustrating creation of\n# cohesive contacts and deleting the unwanted between different\n# agglomerates\n#\n# Using CpmMat, but the same procedure can be used with any material\n######################################################################\nfrom yade import ymport\n\nwall = O.bodies.append(wall((0, 0, 3), 2))\n\nO.materials.append(CpmMat(neverDamage=True, frictionAngle=0))\n\n# load spheres from file, including information of their agglomerates ids\nattrs = []\nprint(\"\\nPlease see README if you have errors when running this example.\\n\")\nsp = ymport.textExt('/tmp/compressed.txt', format='x_y_z_r_attrs', attrs=attrs)\nn = max(int(a[0]) for a in attrs) + 1\ncolors = [randomColor() for _ in range(n)]\nfor s, a in zip(sp, attrs):\n\taa = int(a[0])\n\ts.agglomerate = aa\n\ts.shape.color = colors[aa]\nO.bodies.append(sp)\n\nfactor = 1.5\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(aabbEnlargeFactor=factor, label='bo1aabbs'),\n                               Bo1_Wall_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(interactionDetectionFactor=factor, label='ig2sss'),\n                 Ig2_Wall_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys(), Ip2_CpmMat_CpmMat_CpmPhys(cohesiveThresholdIter=1)],\n                [Law2_ScGeom_FrictPhys_CundallStrack(), Law2_ScGeom_CpmPhys_Cpm()]\n        ),\n        NewtonIntegrator(damping=0.2, gravity=(0, 0, -30)),\n]\nO.dt = PWaveTimeStep()\n\n# create cohesive interactions, possible also between different agglomerates\nO.step()\nig2sss.interactionDetectionFactor = bo1aabbs.aabbEnlargeFactor = 1\n\n# delete the inter-agglomerate interactions\nfor i in O.interactions:\n\tb1, b2 = [O.bodies[ii] for ii in (i.id1, i.id2)]\n\tif not (isinstance(b1.shape, Sphere) and isinstance(b2.shape, Sphere)):\n\t\tcontinue\n\tif b1.agglomerate != b2.agglomerate:\n\t\tO.interactions.erase(i.id1, i.id2)\nO.step()\n\ntry:\n\tfrom yade import qt\n\tqt.View()\nexcept:\n\tpass\n"
+  }
+ ]
+}

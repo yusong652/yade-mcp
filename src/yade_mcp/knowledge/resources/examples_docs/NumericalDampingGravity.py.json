@@ -1,0 +1,26 @@
+{
+ "name": "NumericalDampingGravity.py",
+ "header": "this example demonstrates the difference between including gravity in the numerical damping versus not",
+ "uses": [
+  "Bo1_Box_Aabb",
+  "Bo1_Sphere_Aabb",
+  "ForceResetter",
+  "FrictMat",
+  "Ig2_Box_Sphere_ScGeom",
+  "Ig2_Sphere_Sphere_ScGeom",
+  "InsertionSortCollider",
+  "InteractionLoop",
+  "Ip2_FrictMat_FrictMat_FrictPhys",
+  "Law2_ScGeom_FrictPhys_CundallStrack",
+  "NewtonIntegrator",
+  "PWaveTimeStep",
+  "PyRunner",
+  "Vector3",
+  "View",
+  "aabbWalls",
+  "addData",
+  "plot",
+  "sphere"
+ ],
+ "code": "#this example demonstrates the difference between including gravity in the numerical damping versus not\n#\n# two particles are created, one with numerical damping applied, and one without\n# The particles start at the same vertical position with an initial upward velocity in free ball, and then eventually fall\n# down under gravity to impact a bottom wall.\n#\n# If the below variable is set to true (default behavior), then gravity is damped, so the two particles have different behaviors\n# both under free fall and when in contact with the bottom wall.\n#\n# If the below variable is set to false, then gravity is not damped, so the two particles have identical motion under free fall\n# but different behavior when contacting the bottom wall, as the contact forces are damped for one but not the other.\n\ndampGrav = True\n\n###############################################################################3\n\nimport matplotlib.pyplot as pyplot\nfrom yade import qt, plot\n\nqt.View()  #open the controlling and visualization interfaces\n\nbox_x = 0.05\nbox_y = 0.05\nbox_z = 0.05\n\nparticle_dia = 0.005\n\nmn = Vector3(0, box_y, 0)\nmx = Vector3(box_x, 2 * box_y, box_z)  #corners of the initial packing\nthick = 2 * particle_dia  # the thickness of the walls\n\nbigmx = (mx[0], 3 * mx[1], mx[2])\n\nO.materials.append(FrictMat(young=2e8, poisson=0.3, frictionAngle=0, density=8000, label='spheres'))\n\nball1 = sphere((mx[0] / 2, 2 * mx[1], mx[2] / 2), particle_dia / 2, material='spheres')\nball1Id = O.bodies.append(ball1)\n\nball2 = sphere((mx[0] / 2, 2 * mx[1], mx[2] / 2 + 2 * particle_dia), particle_dia / 2, material='spheres')\nball2Id = O.bodies.append(ball2)\nO.bodies[ball2Id].state.isDamped = False\n\nO.bodies[ball1Id].state.vel[1] = 1\nO.bodies[ball2Id].state.vel[1] = 1\n\nwalls = utils.aabbWalls([mn, bigmx], thickness=thick, oversizeFactor=1.5, material='spheres')\nwallIds = O.bodies.append(walls)\n\n#turn on gravity and let it settle\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()]),\n        InteractionLoop([Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()]),\n        NewtonIntegrator(gravity=(0, -9.81, 0), damping=0.2, dampGravity=dampGrav),\n        PyRunner(command='addPlotData()', iterPeriod=2),\n]\nO.dt = .2 * PWaveTimeStep()\n\n\ndef addPlotData():\n\tplot.addData(time=O.time, DampedParticlePosition=O.bodies[ball1Id].state.pos[1], UndampedParticlePosition=O.bodies[ball2Id].state.pos[1])\n\n\nplot.plots = {'time': ('DampedParticlePosition', 'UndampedParticlePosition')}\nplot.plot()\n\n#O.run(-1, True)\n"
+}

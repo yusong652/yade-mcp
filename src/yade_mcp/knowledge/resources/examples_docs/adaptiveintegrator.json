@@ -1,0 +1,50 @@
+{
+ "name": "adaptiveintegrator",
+ "entries": [
+  {
+   "name": "simple-scene-plot-NewtonIntegrator.py",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Box_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "PyRunner",
+    "addData",
+    "box",
+    "plot",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nimport matplotlib\n\nmatplotlib.use('Qt5Agg')\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()]),\n        InteractionLoop([Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()]),\n        NewtonIntegrator(damping=0.0, gravity=(0, 0, -9.81)),\n        ###\n        ### NOTE this extra engine:\n        ###\n        ### You want snapshot to be taken every 1 sec (realTimeLim) or every 50 iterations (iterLim),\n        ### whichever comes soones. virtTimeLim attribute is unset, hence virtual time period is not taken into account.\n        PyRunner(iterPeriod=20, command='myAddPlotData()')\n]\nO.bodies.append(box(center=[0, 0, 0], extents=[.5, .5, .5], fixed=True, color=[1, 0, 0]))\nO.bodies.append(sphere([0, 0, 2], 1, color=[0, 1, 0]))\nO.dt = .002 * PWaveTimeStep()\n\n############################################\n##### now the part pertaining to plots #####\n############################################\n\nfrom yade import plot\n## we will have 2 plots:\n## 1. t as function of i (joke test function)\n## 2. i as function of t on left y-axis ('|||' makes the separation) and z_sph, v_sph (as green circles connected with line) and z_sph_half again as function of t\nplot.plots = {'i': ('t'), 't': ('z_sph', None, ('v_sph', 'go-'), 'z_sph_half')}\n\n\n## this function is called by plotDataCollector\n## it should add data with the labels that we will plot\n## if a datum is not specified (but exists), it will be NaN and will not be plotted\ndef myAddPlotData():\n\tsph = O.bodies[1]\n\t## store some numbers under some labels\n\tplot.addData(t=O.time, i=O.iter, z_sph=sph.state.pos[2], z_sph_half=.5 * sph.state.pos[2], v_sph=sph.state.vel.norm())\n\n\nprint(\"Now calling plot.plot() to show the figures. The timestep is artificially low so that you can watch graphs being updated live.\")\nplot.liveInterval = .2\nplot.plot(subPlots=False)\nO.run(int(5. / O.dt))\n#plot.saveGnuplot('/tmp/a')\n## you can also access the data in plot.data['i'], plot.data['t'] etc, under the labels they were saved.\n"
+  },
+  {
+   "name": "simple-scene-plot-RungeKuttaCashKarp54.py",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "GeneralIntegratorInsertionSortCollider",
+    "GravityEngine",
+    "Ig2_Box_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "PyRunner",
+    "RungeKuttaCashKarp54Integrator",
+    "Vector3",
+    "addData",
+    "box",
+    "plot",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# \tBurak ER\n#\tburak.er@btu.edu.tr\n# \tgithub.com/burak-er\n#\tMechanical Engineering Department\n#\tBursa Technical University\n#\nimport matplotlib\n\nmatplotlib.use('Qt5Agg')\n\n# Use an integrator engine that is derived from the interface Integrator.\n\n#RungeKuttaCashKarp54Integrator integrator performs one step of simulation for the given tolerances. Whether the time step is given, it completes it then stops.\n\nintegrator = RungeKuttaCashKarp54Integrator(\n        [\n                ForceResetter(),\n                GeneralIntegratorInsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()]),\n                InteractionLoop(\n                        [Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()]\n                ),\n                GravityEngine(gravity=Vector3(0, 0, -9.81)),\n                PyRunner(virtPeriod=1e-99, command='myAddPlotData()')  #use virtPeriod on this integrator.\n        ]\n)\n\n#Tolerances can be set for the optimum accuracy\nintegrator.rel_err = 1e-6\nintegrator.abs_err = 1e-6\n\nO.engines = [\n        integrator,\n]\n\nO.bodies.append(box(center=[0, 0, 0], extents=[.5, .5, .5], fixed=True, color=[1, 0, 0]))\nO.bodies.append(sphere([0, 0, 2], 1, color=[0, 1, 0]))\nO.dt = 1e-2  # this signifies the endpoint. It is not much important for the accuracy of the integration where accuracy is defined by rel_err and abs_err of the integrator.\n\n############################################\n##### now the part pertaining to plots #####\n############################################\n\nfrom yade import plot\n## we will have 2 plots:\n## 1. t as function of i (joke test function)\n## 2. i as function of t on left y-axis ('|||' makes the separation) and z_sph, v_sph (as green circles connected with line) and z_sph_half again as function of t\nplot.plots = {'i': ('t'), 't': ('z_sph', None, ('v_sph', 'go-'), 'z_sph_half')}\n\n\n## this function is called by plotDataCollector\n## it should add data with the labels that we will plot\n## if a datum is not specified (but exists), it will be NaN and will not be plotted\ndef myAddPlotData():\n\tsph = O.bodies[1]\n\t## store some numbers under some labels\n\tplot.addData(t=O.time, i=O.iter, z_sph=sph.state.pos[2], z_sph_half=.5 * sph.state.pos[2], v_sph=sph.state.vel.norm())\n\n\nprint(\"Now calling plot.plot() to show the figures. The timestep is artificially low so that you can watch graphs being updated live.\")\nplot.liveInterval = .2\nplot.plot(subPlots=False)\nprint(\"Number of threads \", os.environ['OMP_NUM_THREADS'])\nO.run(int(5. / O.dt))\n#plot.saveGnuplot('/tmp/a')\n## you can also access the data in plot.data['i'], plot.data['t'] etc, under the labels they were saved.\n"
+  }
+ ]
+}

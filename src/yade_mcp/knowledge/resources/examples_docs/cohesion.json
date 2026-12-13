@@ -1,0 +1,27 @@
+{
+ "name": "cohesion",
+ "entries": [
+  {
+   "name": "assignCohesionRemote.py",
+   "header": "This exemple originated from a discussion in yade-dev/answers on Gitlab [1].\nIt shows how to create cohesive bonds between distant particles when the initial configuration\nis assumed force-free.\n[1] https://gitlab.com/yade-dev/answers/-/issues/4022",
+   "uses": [
+    "Bo1_Sphere_Aabb",
+    "CohFrictMat",
+    "ForceResetter",
+    "Ig2_Sphere_Sphere_ScGeom6D",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_CohFrictMat_CohFrictMat_CohFrictPhys",
+    "Law2_ScGeom6D_CohFrictPhys_CohesionMoment",
+    "NewtonIntegrator",
+    "PyRunner",
+    "Vector3",
+    "addData",
+    "createInteraction",
+    "plot",
+    "sphere"
+   ],
+   "code": "\"\"\"\nThis exemple originated from a discussion in yade-dev/answers on Gitlab [1].\nIt shows how to create cohesive bonds between distant particles when the initial configuration\nis assumed force-free.\n[1] https://gitlab.com/yade-dev/answers/-/issues/4022\n\"\"\"\n\nfrom yade import pack, plot\nimport math\n\n#Define materials\ncohMat = CohFrictMat(young=1e7, poisson=0.3, frictionAngle=radians(30), density=2600, isCohesive=True, normalCohesion=1e5, shearCohesion=1e5)\n\n#Create spheres\nrad = 0.05\n#desiredEquilibriumDistance = 0.02 #Desired equilibrium distance between sphere centers\ninitialSeparation = 0.01  # Initial separation beyond equilibrium\ns1 = sphere([0, 0, 0], radius=rad, material=cohMat, fixed=True)\ns2 = sphere([2 * rad + initialSeparation, 0, 0], radius=rad, material=cohMat)\ns3 = sphere([3.5 * rad + 2 * initialSeparation, 0, 0], radius=0.5 * rad, material=cohMat)\n\n#Add initial velocity to s2\ns2.state.vel = Vector3(0.1, 0, 0)  # 0.1 m/s in positive x direction\n\n#Add spheres to the scene\nO.bodies.append((s1, s2, s3))\n\n#Define engines\nO.engines = [\n        ForceResetter(),\n        #we enlarge detection distance for the collider to detect all neighbors within a certain range\n        #it is later reverted for performance                                                    reasons.\n        InsertionSortCollider([Bo1_Sphere_Aabb(aabbEnlargeFactor=1.5)], label=\"collider\"),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom6D(interactionDetectionFactor=1.5, label=\"ig2\")],\n                [Ip2_CohFrictMat_CohFrictMat_CohFrictPhys(setCohesionNow=False, setCohesionOnNewContacts=False, label=\"physFunctor\")],\n                [Law2_ScGeom6D_CohFrictPhys_CohesionMoment()]\n        ),\n        NewtonIntegrator(damping=0),\n        PyRunner(command='addPlotData()', iterPeriod=1)\n]\n\n\n#Function to add plot data\ndef addPlotData():\n\tplot.addData(n=O.iter, fn=O.forces.f(0)[0], un=s2.state.pos[0] - s1.state.pos[0] - 2 * rad)\n\n\n#Set up plot\nplot.plots = {'n': ('fn', None, 'un')}\nplot.plot()\n\n#Set time step\nO.dt = 5e-5\n\n#detect all interactions within 1.5 radius distance\ncollider.__call__()\n\n#loop over the interactions found by collider\n#they are all virtual, so we need \"all()\" to see them iterable\nfor i in O.interactions.all():\n\t#you may want additional conditions here depending on the use case\n\tif (True):\n\t\ti = createInteraction(i.id1, i.id2)  # now it is real, not virtual\n\t\tphysFunctor.setCohesion(i, cohesive=True, resetDisp=True)\n\n## Run simulation\n\n#No need to detect distant neighbors any more, the collider will be faster like this\ncollider.aabbEnlargeFactor = 1\nig2.interactionDetectionFactor = 1\n\nO.run(2000, True)\n"
+  }
+ ]
+}

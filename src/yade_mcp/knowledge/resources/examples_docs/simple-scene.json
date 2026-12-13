@@ -1,0 +1,138 @@
+{
+ "name": "simple-scene",
+ "entries": [
+  {
+   "name": "2SpheresNormVisc.py",
+   "header": "This script plots the viscous and normal forces of the contact\nof 2 spheres",
+   "uses": [
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+    "Law2_ScGeom_ViscElPhys_Basic",
+    "NewtonIntegrator",
+    "Omega",
+    "PyRunner",
+    "View",
+    "ViscElMat",
+    "addData",
+    "plot",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n#\n# This script plots the viscous and normal forces of the contact\n# of 2 spheres\n\nfrom yade import utils, plot, qt\n\no = Omega()\n\n# Physical parameters\nfr = 0.5\nrho = 2000\ntc = 0.0001\nen = 0.7\net = 0.7\no.dt = 0.000002 * tc\nRad = 2.0e-3\n\n# Add material\nmat1 = O.materials.append(ViscElMat(frictionAngle=fr, tc=tc, en=en, et=et))\n\n# Add spheres\nid1 = O.bodies.append(sphere(center=[0, 0, 0], radius=Rad, material=mat1, fixed=True))\nid2 = O.bodies.append(sphere(center=[0, 0, (2.0 * Rad)], radius=Rad, material=mat1, fixed=False))\n\nO.bodies[id2].state.vel[2] = -1.0\n# Add engines\no.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom()],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0, gravity=[0, 0, -9.81]),\n        PyRunner(command='addPlotData()', iterPeriod=100),\n]\n\n\n# Function to add data to plot\ndef addPlotData():\n\ttry:\n\t\tdelta = (O.bodies[id2].state.pos[2] - O.bodies[id1].state.pos[2]) - (2 * Rad)\n\t\tplot.addData(\n\t\t        delta=delta,\n\t\t        time1=O.time,\n\t\t        time2=O.time,\n\t\t        time3=O.time,\n\t\t        time4=O.time,\n\t\t        Fn=O.interactions[0, 1].phys.normalForceEl,\n\t\t        Fv=O.interactions[0, 1].phys.normalForceVisc,\n\t\t        deltaDot=O.bodies[id2].state.vel[2] - O.bodies[id1].state.vel[2]\n\t\t)\n\texcept:\n\t\tpass\n\n\nplot.plots = {'time1': ('delta'), 'time2': ('deltaDot'), 'time3': ('Fn'), 'time4': ('Fv')}\nplot.plot()\n\nO.run(1)\nqt.View()\n\n#O.wait() ; plot.saveGnuplot('sim-data_Sphere')\n"
+  },
+  {
+   "name": "save-then-reload.py",
+   "header": "This short modified version of examples/triax-tutorial/script-session1.py shows how to reload saved states and continue\nwithout the need to save user variables and functions separately (a typical issue as seen in e.g.\nhttps://answers.launchpad.net/yade/+question/665314).\nHere the technique is combined with batch execution, getting some parameters from readParamsFromTable(),\nbut it is not a requirement.\nComments on the simulation itself can be found in script-session1.py",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "FrictMat",
+    "GlobalStiffnessTimeStepper",
+    "Ig2_Box_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PyRunner",
+    "SpherePack",
+    "TriaxialStressController",
+    "Vector3",
+    "aabbWalls",
+    "addData",
+    "readParamsFromTable",
+    "setContactFriction",
+    "sphere",
+    "unbalancedForce"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n#  Copyright (C) 2010 by Bruno Chareyre                                  *\n#  bruno.chareyre_at_grenoble-inp.fr                                     *\n\n## This short modified version of examples/triax-tutorial/script-session1.py shows how to reload saved states and continue\n## without the need to save user variables and functions separately (a typical issue as seen in e.g.\n## https://answers.launchpad.net/yade/+question/665314).\n## Here the technique is combined with batch execution, getting some parameters from readParamsFromTable(),\n## but it is not a requirement.\n## Comments on the simulation itself can be found in script-session1.py\n\nnRead = readParamsFromTable(num_spheres=1001, compFricDegree=30, key='_triax_base_', unknownOk=True)\nfrom yade.params import table\n\n## Define the filename for saved state. By including paramater values in the name\n## we make sure that a new state is generated for each parameter set - including a different 'key' name.\ninitStateFilename = \"confined_N=\" + table.key + str(table.num_spheres) + \"_fric=\" + str(table.compFricDegree) + \"_.yade.gz\"\n\n## Check if a saved state exists and proceed to function/variable declarations as usual.\nimport os.path\n\nsavedState = os.path.exists(initStateFilename)\n\n## user defined variables\nnum_spheres = table.num_spheres\nkey = table.key\ntargetPorosity = 0.43\ncompFricDegree = table.compFricDegree\nfinalFricDegree = 30\nrate = -0.02\ndamp = 0.2\nstabilityThreshold = 0.01\nyoung = 5e6\nmn, mx = Vector3(0, 0, 0), Vector3(1, 1, 1)\n\nimport time\n\nstartTime = time.time()\n\n## user function saving variables, it will not be saved with the simulation; which is ok since it is always re-defined here.\nfrom yade import plot\n\n\ndef history():\n\tplot.addData(\n\t        e11=-triax.strain[0],\n\t        e22=-triax.strain[1],\n\t        e33=-triax.strain[2],\n\t        ev=-triax.strain[0] - triax.strain[1] - triax.strain[2],\n\t        s11=-triax.stress(triax.wall_right_id)[0],\n\t        s22=-triax.stress(triax.wall_top_id)[1],\n\t        s33=-triax.stress(triax.wall_front_id)[2],\n\t        i=O.iter\n\t)\n\n\nO.materials.append(FrictMat(young=young, poisson=0.5, frictionAngle=radians(compFricDegree), density=2600, label='spheres'))\nO.materials.append(FrictMat(young=young, poisson=0.5, frictionAngle=0, density=0, label='walls'))\nwalls = aabbWalls([mn, mx], thickness=0, material='walls')\nwallIds = O.bodies.append(walls)\n\n## the cloud generation is made conditional only because makeCloud() takes time for large num_spheres. Regenerating an initial\n## cloud before reloading a saved state would be harmless but useless since the cloud will be replaced by the saved state anyway.\n## materials defined hereabove will also be replaced by the the reloaded ones (which are identical) with no real impact on\n## initialization time, hence no real need for a condition in that case\nfrom yade import pack\n\nsp = pack.SpherePack()\nif not savedState:\n\tsp.makeCloud(mn, mx, -1, 0.3333, num_spheres, False, 0.95, seed=1)\n\tO.bodies.append([sphere(center, rad, material='spheres') for center, rad in sp])\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()]),\n        InteractionLoop([Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()]),\n        GlobalStiffnessTimeStepper(active=1, timeStepUpdateInterval=100, timestepSafetyCoefficient=0.8),\n        TriaxialStressController(\n                maxMultiplier=1. + 2e4 / young, finalMaxMultiplier=1. + 2e3 / young, thickness=0, stressMask=7, internalCompaction=True, label=\"triax\"\n        ),\n        PyRunner(iterPeriod=20, command='history()', label='recorder'),\n        NewtonIntegrator(damping=damp, label=\"newton\")\n]\n\ntriax.goal1 = triax.goal2 = triax.goal3 = -10000\n\n## If no dense state has been generated previously proceed to confinement, else reload\nif not savedState:\n\tprint(\n\t        \"No saved state - running isotropic confinement for num_spheres=\", str(table.num_spheres), \", compFricDegree=\", str(table.compFricDegree),\n\t        \", key='\", str(table.key), \"'\"\n\t)\n\twhile 1:\n\t\tO.run(1000, True)\n\t\tunb = unbalancedForce()\n\t\tprint('unbalanced force:', unb, ' mean stress: ', triax.meanStress)\n\t\tif unb < stabilityThreshold and abs(-10000 - triax.meanStress) / 10000 < 0.001:\n\t\t\tbreak\n\twhile triax.porosity > targetPorosity:\n\t\tcompFricDegree = 0.95 * compFricDegree\n\t\tsetContactFriction(radians(compFricDegree))\n\t\tO.run(500, 1)\n\tprint(\"Confinement achieved, save then proceed to deviatoric loading\")\n\tO.save(initStateFilename)\nelse:\n\tprint(\n\t        \"Saved state found - reload then proceed to deviatoric loading for num_spheres=\", str(table.num_spheres), \", compFricDegree=\",\n\t        str(table.compFricDegree), \", key='\", str(table.key), \"'\"\n\t)\n\tO.load(initStateFilename)\n\n## Run triaxial simulation starting from a dense  packing\ntriax.internalCompaction = False\nsetContactFriction(radians(finalFricDegree))\ntriax.stressMask = 5\ntriax.goal2 = rate\ntriax.goal1 = -10000\ntriax.goal3 = -10000\nnewton.damping = 0.1\n\nO.run(100, True)\n\nprint(\"Total execution time (savedState=\", str(savedState), \"): \", str(time.time() - startTime), \"s\")\n"
+  },
+  {
+   "name": "simple-scene-default-engines.py",
+   "header": "Demonstrate scene construction using the default list of engines\nNote that it is no longer necessary to define O.dt\nSee simple-scene.py for the complete version with explicit engines definition",
+   "uses": [
+    "NewtonIntegrator",
+    "box",
+    "sphere",
+    "typedEngine"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\n## Demonstrate scene construction using the default list of engines\n## Note that it is no longer necessary to define O.dt\n## See simple-scene.py for the complete version with explicit engines definition\n\ntypedEngine(\"NewtonIntegrator\").gravity = (0, 0, -9.81)\ntypedEngine(\"NewtonIntegrator\").damping = 0.1\nO.bodies.append(box(center=[0, 0, 0], extents=[.5, .5, .5], color=[0, 0, 1], fixed=True))\nO.bodies.append(sphere([0, 0, 2], 1, color=[0, 1, 0]))\nO.save('/tmp/a.xml.bz2')\n"
+  },
+  {
+   "name": "simple-scene-energy-tracking.py",
+   "header": "interesting parameters          #####",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Sphere_Aabb",
+    "CohFrictMat",
+    "ForceResetter",
+    "GlobalStiffnessTimeStepper",
+    "Ig2_Box_Sphere_ScGeom6D",
+    "Ig2_Sphere_Sphere_ScGeom6D",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_CohFrictMat_CohFrictMat_CohFrictPhys",
+    "Law2_ScGeom6D_CohFrictPhys_CohesionMoment",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "PyRunner",
+    "addData",
+    "box",
+    "plot",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\n############################################\n##### interesting parameters          #####\n############################################\n# Cundall non-viscous damping\n# try zero damping and watch total energy...\ndamping = 0.2\n# initial angular velocity\nangVel = 3.0\n# use two spheres?\ntwo_spheres = True\n# sphere rotating more?\nrotate_in_two_directions = True\n\n############################################\n##### material                         #####\n############################################\n\nimport matplotlib\n\nmatplotlib.use('Qt5Agg')\nO.materials.append(\n        CohFrictMat(\n                young=3e8,\n                poisson=0.3,\n                frictionAngle=radians(30),\n                density=2600,\n                isCohesive=False,\n                alphaKr=0.031,\n                alphaKtw=0.031,\n                momentRotationLaw=False,\n                etaRoll=5.0,\n                label='granular_material'\n        )\n)\n\n############################################\n##### calculation loop                 #####\n############################################\nlaw = Law2_ScGeom6D_CohFrictPhys_CohesionMoment(always_use_moment_law=False)\ng = 9.81\n\nO.trackEnergy = True\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()]),\n        InteractionLoop([Ig2_Sphere_Sphere_ScGeom6D(), Ig2_Box_Sphere_ScGeom6D()], [Ip2_CohFrictMat_CohFrictMat_CohFrictPhys()], [law]),\n        GlobalStiffnessTimeStepper(active=1, timeStepUpdateInterval=50, timestepSafetyCoefficient=.0001),\n        NewtonIntegrator(damping=damping, kinSplit=True, gravity=(0, 0, -g)),\n        PyRunner(iterPeriod=20, command='myAddPlotData()')\n]\n\nO.bodies.append(box(center=[0, 0, 0], extents=[.5, .5, .5], fixed=True, color=[1, 0, 0], material='granular_material'))\nO.bodies.append(sphere([0, 0, 2], 1, color=[0, 1, 0], material='granular_material'))\nif (two_spheres):\n\tO.bodies.append(sphere([0, 0, 4], 1, color=[0, 1, 0], material='granular_material'))\nO.dt = .002 * PWaveTimeStep()\nO.bodies[1].state.angVel[1] = angVel\nif (rotate_in_two_directions):\n\tO.bodies[1].state.angVel[2] = angVel\n\n############################################\n##### now the part pertaining to plots #####\n############################################\n\nfrom yade import plot\n## we will have 2 plots:\n## 1. t as function of i (joke test function)\n## 2. i as function of t on left y-axis ('|||' makes the separation) and z_sph, v_sph (as green circles connected with line) and z_sph_half again as function of t\n\nplot.labels = {\n        't': 'time [s]',\n        'normal_Work': 'Normal work: W=kx^2/2',\n        'shear_Work': 'Shear work: W=kx^2/2',\n        'E_kin_translation': 'Translation energy: E_kin=m*V^2/2',\n        'E_kin_rotation': r'Rotation energy: E_kin=I*$\\omega$^2/2',\n        'E_pot': 'Gravitational potential: E_pot=m*g*h',\n        'E_plastic': r'Plastic dissipation on shearing: E_pl=F*$\\Delta$F/k',\n        'total': 'total',\n        'total_plus_damp': 'total + damping'\n}\n\nplot.plots = {\n        't':\n                (\n                        ('normal_Work', 'b-'), ('shear_Work', 'r-'), ('E_kin_translation', 'b-.'), ('E_kin_rotation', 'r-.'), ('E_plastic', 'c-'),\n                        ('E_pot', 'y-'), ('total', 'k:'), ('total_plus_damp', 'k-')\n                )\n}\n\n\n## this function is called by plotDataCollector\n## it should add data with the labels that we will plot\n## if a datum is not specified (but exists), it will be NaN and will not be plotted\ndef myAddPlotData():\n\tnormal_Work = law.normElastEnergy()\n\tshear_Work = law.shearElastEnergy()\n\tE_kin_translation = 0\n\tE_kin_rotation = 0\n\tE_pot = 0\n\tE_plastic = 0\n\tE_tracker = dict(list(O.energy.items()))\n\n\tif (two_spheres):  ## for more bodies we better use the energy tracker, because it's tracking all bodies\n\t\tE_kin_translation = E_tracker['kinTrans']\n\t\tE_kin_rotation = E_tracker['kinRot']\n\t\tE_pot = E_tracker['gravWork']\n\n\telse:  ## for one sphere we can just calculate, and it will be correct\n\t\tsph = O.bodies[1]\n\t\th = sph.state.pos[2]\n\t\tV = sph.state.vel.norm()\n\t\tw = sph.state.angVel.norm()\n\t\tm = sph.state.mass\n\t\tI = sph.state.inertia[0]\n\t\tE_kin_translation = m * V**2.0 / 2.0\n\t\tE_kin_rotation = I * w**2.0 / 2.0\n\t\tE_pot = m * g * h\n\n\tif ('plastDissip' in E_tracker):\n\t\tE_plastic = E_tracker['plastDissip']\n\n\ttotal = normal_Work + shear_Work + E_plastic + E_kin_translation + E_kin_rotation + E_pot\n\ttotal_plus_damp = 0\n\tif (damping != 0):\n\t\ttotal_plus_damp = total + E_tracker['nonviscDamp']\n\telse:\n\t\ttotal_plus_damp = total\n\tplot.addData(\n\t        t=O.time,\n\t        normal_Work=normal_Work,\n\t        shear_Work=shear_Work,\n\t        E_kin_translation=E_kin_translation,\n\t        E_kin_rotation=E_kin_rotation,\n\t        E_pot=E_pot,\n\t        E_plastic=E_plastic,\n\t        total=total,\n\t        total_plus_damp=total_plus_damp,\n\t)\n\n\nprint(\"Now calling plot.plot() to show the figures. The timestep is artificially low so that you can watch graphs being updated live.\")\nplot.liveInterval = 2\nplot.plot(subPlots=False)\n#from yade import qt\n#qt.View()\nO.run(int(20. / O.dt))\n#plot.saveGnuplot('/tmp/a')\n## you can also access the data in plot.data['t'], etc, under the labels they were saved.\n"
+  },
+  {
+   "name": "simple-scene-plot.py",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Box_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "PyRunner",
+    "addData",
+    "box",
+    "plot",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nimport matplotlib\n\nmatplotlib.use('Qt5Agg')\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()]),\n        InteractionLoop([Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()]),\n        NewtonIntegrator(damping=.2, gravity=(0, 0, -9.81)),\n        ###\n        ### NOTE this extra engine:\n        ###\n        ### You want snapshot to be taken every 1 sec (realTimeLim) or every 50 iterations (iterLim),\n        ### whichever comes soones. virtTimeLim attribute is unset, hence virtual time period is not taken into account.\n        PyRunner(iterPeriod=20, command='myAddPlotData()')\n]\nO.bodies.append(box(center=[0, 0, 0], extents=[.5, .5, .5], fixed=True, color=[1, 0, 0]))\nO.bodies.append(sphere([0, 0, 2], 1, color=[0, 1, 0]))\nO.dt = .002 * PWaveTimeStep()\n\n############################################\n##### now the part pertaining to plots #####\n############################################\n\nfrom yade import plot\n## we will have 2 plots:\n## 1. t as function of i (joke test function)\n## 2. i as function of t on left y-axis ('|||' makes the separation) and z_sph, v_sph (as green circles connected with line) and z_sph_half again as function of t\nplot.plots = {'i': ('t'), 't': ('z_sph', None, ('v_sph', 'go-'), 'z_sph_half')}\n\n\n## this function is called by plotDataCollector\n## it should add data with the labels that we will plot\n## if a datum is not specified (but exists), it will be NaN and will not be plotted\ndef myAddPlotData():\n\tsph = O.bodies[1]\n\t## store some numbers under some labels\n\tplot.addData(t=O.time, i=O.iter, z_sph=sph.state.pos[2], z_sph_half=.5 * sph.state.pos[2], v_sph=sph.state.vel.norm())\n\n\nprint(\"Now calling plot.plot() to show the figures. The timestep is artificially low so that you can watch graphs being updated live.\")\nplot.liveInterval = .2\nplot.plot(subPlots=False)\nO.run(int(2. / O.dt))\n#plot.saveGnuplot('/tmp/a')\n## you can also access the data in plot.data['i'], plot.data['t'] etc, under the labels they were saved.\n"
+  },
+  {
+   "name": "simple-scene.py",
+   "header": "Omega is the super-class that orchestrates the whole program.\nIt holds the entire simulation (MetaBody), takes care of loading/saving,\nstarting/stopping the simulation, loads plugins and more.",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Controller",
+    "ForceResetter",
+    "Ig2_Box_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "Omega",
+    "PWaveTimeStep",
+    "View",
+    "box",
+    "highlightNone",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\n## Omega is the super-class that orchestrates the whole program.\n## It holds the entire simulation (MetaBody), takes care of loading/saving,\n## starting/stopping the simulation, loads plugins and more.\n\no = Omega()  # for advaned folks: this creates default MetaBody as well\n\n## Engines are called consecutively at each iteration. Their order matters.\n##\n## Some of them work by themselves (GlobalEngine, PartialEngine - the difference of these two is unimportant).\n##\n## MetaEngines act as dispatchers and based on the type of objects they operate on, different EngineUnits are called.\no.engines = [\n        ## Resets forces and momenta the act on bodies\n        ForceResetter(),\n        ## associates bounding volume - in this case, AxisAlignedBoundingBox (Aabb) - to each body.\n        ## Using bounding boxes created, find possible body collisions.\n        ## These possible collisions are inserted in O.interactions container (Scene::interactions in c++).\n        InsertionSortCollider([\n                Bo1_Sphere_Aabb(),\n                Bo1_Box_Aabb(),\n        ]),\n        InteractionLoop(\n                ## Decide whether the potential collisions are real; if so, create geometry information about each potential collision.\n                ## Here, the decision about which EngineUnit to use depends on types of _both_ bodies.\n                ## Note that there is no EngineUnit for box-box collision. They are not implemented.\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom()],\n                ## Create physical information about the interaction.\n                ## This may consist in deriving contact rigidity from elastic moduli of each body, for example.\n                ## The purpose is that the contact may be \"solved\" without reference to related bodies,\n                ## only with the information contained in contact geometry and physics.\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                ## \"Solver\" of the contact, also called (consitutive) law.\n                ## Based on the information in interaction physics and geometry, it applies corresponding forces on bodies in interaction.\n                [Law2_ScGeom_FrictPhys_CundallStrack()]\n        ),\n        ## Apply gravity: all bodies will have gravity applied on them.\n        ## Note the engine parameter 'gravity', a vector that gives the acceleration.\n        ## Forces acting on bodies are damped to artificially increase energy dissipation in simulation.\n        ## (In this model, the restitution coefficient of interaction is 1, which is not realistic.)\n        ## This MetaEngine acts on all PhysicalActions and selects the right EngineUnit base on type of the PhysicalAction.\n        #\n        # note that following 4 engines (till the end) can be replaced by an optimized monolithic version:\n        NewtonIntegrator(damping=0.1, gravity=[0, 0, -9.81])\n]\n\n## The yade.utils module contains some handy functions, like yade.utils.box and yade.utils.sphere.\n## After this import, they will be accessible as utils.box and utils.sphere.\n### UPDATE: utils is loaded automatically, no longer need to import\n#from yade import utils\n\n## create bodies in the simulation: one box in the origin and one floating above it.\n##\n## The box:\n## * extents: half-size of the box. [.5,.5,.5] is unit cube\n## * center: position of the center of the box\n## * dynamic: it is not dynamic, i.e. will not move during simulation, even if forces are applied to it\n\no.bodies.append(box(center=[0, 0, 0], extents=[.5, .5, .5], color=[0, 0, 1], fixed=True))\n\n## The sphere\n##\n## * First two arguments are radius and center, respectively. They are used as \"positional arguments\" here:\n## python will deduce based on where they are what they mean.\n##\n## It could also be written without using sphere - see gui/py/utils.py for the code of the sphere function\no.bodies.append(sphere([0, 0, 2], 1, color=[0, 1, 0]))\n\n## Estimate timestep from p-wave speed and multiply it by safety factor of .2\no.dt = .01 * PWaveTimeStep()\n\n## Save the scene to file, so that it can be loaded later. Supported extension are: .xml, .xml.gz, .xml.bz2.\no.save('/tmp/a.xml.bz2')\n#o.run(100000); o.wait(); print o.iter/o.realtime,'iterations/sec'\n\n\ndef onBodySelect(id):\n\tprint(\"Selected:\", id)\n\thighlightNone()\n\tfor i in O.interactions.withBody(id):\n\t\tO.bodies[i.id2 if i.id1 == id else i.id1].shape.highlight = True\n\t\tprint(i.id1, i.id2, i.phys, i.geom)\n\n\ntry:\n\tfrom yade import qt\n\tqt.View()\n\tqt.Controller()\nexcept ImportError:\n\tpass\nO.run(20000)\n"
+  }
+ ]
+}

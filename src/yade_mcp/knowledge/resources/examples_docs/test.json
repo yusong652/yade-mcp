@@ -1,0 +1,1184 @@
+{
+ "name": "test",
+ "entries": [
+  {
+   "name": "batch",
+   "files": [
+    "params.table"
+   ],
+   "entries": [
+    {
+     "name": "sim.py",
+     "uses": [
+      "PyRunner",
+      "readParamsFromTable"
+     ],
+     "code": "# -*- encoding=utf-8 -*-\n# see https://yade-dem.org/doc/user.html#batch-queuing-and-execution-yade-batch\n\nreadParamsFromTable(unknownOk=True, important=6, unimportant='foo', this=-1, notInTable='notInTable')\nfrom yade.params import table\n\nprint(O.tags['description'])\nprint('important', table.important)\nprint('unimportant', table.unimportant)\nprint(O.tags['params'].replace(',', '_'))\nprint(O.tags['defaultParams'])\nimport time\n#time.sleep(5)\nO.engines = [PyRunner(command='time.sleep(.005)', iterPeriod=1)]\nO.run(1000, True)\nprint('finished')\nimport sys\n\nsys.stdout.flush()\nsys.exit(0)\n"
+    }
+   ]
+  },
+  {
+   "name": "beam-l6geom.py",
+   "header": "Demonstrate L6Geom class with suspended hook-shaped beam fixed at one side, subject to gravity",
+   "uses": [
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Gl1_L3Geom",
+    "Gl1_L6Geom",
+    "Ig2_Sphere_Sphere_L6Geom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_L6Geom_FrictPhys_Linear",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "Renderer",
+    "Vector3",
+    "View",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n#\n# Demonstrate L6Geom class with suspended hook-shaped beam fixed at one side, subject to gravity\n#\nimport numpy\n# radius, number and distance of spheres\nrad, num = 1, 6\ndist = 1.9999 * rad\n# one arm\nO.bodies.append([sphere((0, y, 0), rad, wire=True) for y in numpy.arange(0, 2 * num - 1, dist)])\n# the lateral arm\nO.bodies.append([sphere((x, (num - 1) * 2 * rad, 0), rad, wire=True) for x in numpy.arange(dist, 1 + num / 2, dist)])\n# support sphere\nO.bodies[0].state.blockedDOFs = 'xyzXYZ'\n# small dt to see in realtime how it swings; real critical is higher, but much less than p-wave\nO.dt = .01 * PWaveTimeStep()\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb()]),\n        InteractionLoop([Ig2_Sphere_Sphere_L6Geom(distFactor=-1)], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_L6Geom_FrictPhys_Linear(charLen=1)]),\n        NewtonIntegrator(damping=0.1, gravity=(0, 0, -9.81)),\n]\nO.saveTmp()\n\ntry:\n\tfrom yade import qt\n\tv = qt.View()\n\tv.axes = True\n\tv.viewDir = Vector3(-0.888, -0.2, -0.4144)\n\tv.eyePosition = Vector3(18.16, 8.235, 5.12)\n\tv.sceneRadius = 7.5\n\tv.upVector = Vector3(-0.46, 0.3885, 0.798)\n\tv.screenSize = (900, 900)\n\trr = qt.Renderer()\n\trr.intrGeom = True\n\tGl1_L6Geom.phiScale = 30\n\tGl1_L3Geom.uScale = 20\n\t#O.engines=O.engines+[\n\t#\tqt.SnapshotEngine(fileBase=O.tmpFilename(),label='snapper',iterPeriod=300,deadTimeout=20),\n\t#\tPyRunner(iterPeriod=330000,command='makeVideo(snapper.snapshots,out=\"beam-l6geom.avi\"); snapper.dead=True; O.pause()')\n\t#]\nexcept ImportError:\n\tpass\nO.run()\n"
+  },
+  {
+   "name": "callback.py",
+   "uses": [
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "FrictMat",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "SumIntrForcesCb",
+    "sphere",
+    "typedEngine"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nO.materials.append(FrictMat(young=30e9, poisson=.2, density=4000, frictionAngle=.5))\nO.bodies.append([sphere((0, 0, 0), 1, fixed=True), sphere((0, 0, 2.1), 1)])\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb()]),\n        InteractionLoop([Ig2_Sphere_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()]),\n        NewtonIntegrator(damping=0.2, label='newton', gravity=(0, 0, -9.81))\n]\nO.dt = PWaveTimeStep()\n\ndisp = typedEngine('InteractionLoop')\n\ndisp.callbacks = [SumIntrForcesCb()]\n#newton.callbacks=[SumBodyForcesCb()]\nprint(O.numThreads)\nO.step()\n"
+  },
+  {
+   "name": "clump-facet.py",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "Vector3",
+    "View",
+    "facet",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([\n                Bo1_Sphere_Aabb(),\n                Bo1_Facet_Aabb(),\n        ]),\n        InteractionLoop([Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()]),\n        NewtonIntegrator(damping=0.2),\n]\n\ns1 = sphere((2, 2, 0), 1)\ns2 = sphere((-2, 2, 0), 1, fixed=True)\nf1 = facet(((0, 0, -2), (0, 0, 2), (+5, 0, 0)), wire=False)\nf2 = facet(((0, 0, -2), (0, 0, 2), (-5, 0, 0)), wire=False)\n# needs to assign (any) nonzero mass and inertia to facets. Total mass and inertia of clump itself can be assigned independently\nf1.state.mass = f2.state.mass = 1\nf2.state.inertia = f2.state.inertia = (1, 1, 1)\nO.bodies.append((s1, s2))\nclumpId, facetsId = O.bodies.appendClumped((f1, f2))\ns = O.bodies[clumpId].state\n# now we can assign arbitrary inertia of the overall clump\ns.mass = 5000\ns.inertia = 10000 * Vector3(1, 1, 1)\ns.blockedDOFs = 'xyzXY'\nO.forces.setPermT(clumpId, (0, 0, 1e1))\n\nO.dt = 5e-5\ntry:\n\tfrom yade import qt\n\tqt.View()\nexcept:\n\tpass\n"
+  },
+  {
+   "name": "clump.py",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Box_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "box",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([\n                Bo1_Sphere_Aabb(),\n                Bo1_Box_Aabb(),\n        ]),\n        InteractionLoop([Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()]),\n        NewtonIntegrator(damping=.2, exactAsphericalRot=True, gravity=[0, 0, -9.81])\n]\n# support\nO.bodies.append(box([0, 0, -1.5], [3, 3, .2], fixed=True))\n# stand-alone sphere\nO.bodies.append(sphere([0, 0, 0], .5))\n# clumps\nrelPos = [(0, -.5, -.5), (0, .5, 0), (.5, 0, 0), (0, 0, .5)]\ncoords = [(-2, 0, 0), (2, 0, 0), (0, 2, 0), (0, -2, 0)]\nfor i, cc in enumerate(coords):\n\t# This shorthand command does something like this:\n\t# O.bodies.appendClumped([sphere(...),sphere(...),sphere(...)])\n\t# and returns tuple of clumpId,[bodyId1,bodyId2,bodyId3]\n\tclump, spheres = O.bodies.appendClumped(\n\t        [sphere([relPos[j][0] + coords[i][0], relPos[j][1] + coords[i][1], relPos[j][2] + coords[i][2]], .5) for j in range(0, i + 1)]\n\t)\n\tprint(clump, spheres)\nO.dt = PWaveTimeStep()\nO.saveTmp('init')\n"
+  },
+  {
+   "name": "clumpPack.py",
+   "header": "create a few clump configurations by hand",
+   "uses": [
+    "Bo1_Sphere_Aabb",
+    "Bo1_Wall_Aabb",
+    "ForceResetter",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "Ig2_Wall_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "SpherePack",
+    "wall"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# create a few clump configurations by hand\nfrom yade import pack\n\nc1 = pack.SpherePack([((0, 0, 0), .5), ((.5, 0, 0), .5), ((0, .5, 0), .3)])\nc2 = pack.SpherePack([((0, 0, 0), .5), ((.7, 0, 0), .3), ((.9, 0, 0), .2)])\nsp = pack.SpherePack()\nprint('Generated # of clumps:', sp.makeClumpCloud((0, 0, 0), (15, 15, 15), [c1, c2], periodic=False))\nsp.toSimulation()\n\nO.bodies.append(wall(position=0, axis=2))\n\nO.engines = [\n        #SubdomainBalancer(),\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Wall_Aabb()]),\n        InteractionLoop([Ig2_Sphere_Sphere_ScGeom(), Ig2_Wall_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()]),\n        NewtonIntegrator(damping=.4, gravity=(0, 0, -100))\n]\nO.dt = .7 * PWaveTimeStep()\nO.saveTmp()\nO.step()\n"
+  },
+  {
+   "name": "collider-stride-triax.py",
+   "header": "Playground for tuning collider strides depending on maximum velocity.",
+   "uses": [
+    "InsertionSortCollider",
+    "NewtonIntegrator",
+    "TriaxialTest",
+    "reset",
+    "stats",
+    "typedEngine"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\"\"\" Playground for tuning collider strides depending on maximum velocity. \"\"\"\n\nfrom yade import timing\nimport os.path\n\nloadFrom = '/tmp/triax.xml'\n#if not os.path.exists(loadFrom):\nTriaxialTest(numberOfGrains=2000, noFiles=True).generate(loadFrom)\nO.load(loadFrom)\n\ncollider = typedEngine('InsertionSortCollider')\nnewton = typedEngine('NewtonIntegrator')\n\n# use striding; say \"if 0:\" to disable striding and compare to regular runs\nif 1:\n\t# length by which bboxes will be made larger\n\tcollider.verletDist = .2 * O.bodies[100].shape.radius\n\nO.step()  # filter out initialization\nO.timingEnabled = True\ntotalTime = 0\n# run a few times 500 steps, show timings to see what is the trend\n# notably, the percentage of collider time should decrease as the max velocity decreases as well\nfor i in range(0, 5):\n\tO.run(1000, True)\n\ttiming.stats()\n\ttotalTime += sum([e.execTime for e in O.engines])\n\tprint('Number of interactions: %d (real ratio: %g)' % (len(O.interactions), float(O.interactions.countReal()) / len(O.interactions)))\n\tprint('=======================================================')\n\ttiming.reset()\n\nprint('Total time: %g s' % (totalTime / 1e9))\n#quit()\n"
+  },
+  {
+   "name": "collider-stride.py",
+   "header": "check visually whether swept bounding boxes work as expected",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Controller",
+    "ForceResetter",
+    "FrictMat",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "Renderer",
+    "Vector3",
+    "View",
+    "facet",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n#\n# check visually whether swept bounding boxes work as expected\n#\n\nmat = O.materials.append(FrictMat(young=30e9, poisson=.2, density=4000, frictionAngle=.5))\n\nO.bodies.append([facet([[1, 0, 0], [-1, 2, 0], [-1, -2, 0]], material=mat), sphere([0, 0, 2], .5, color=(0, 1, 0), material=mat)])\nO.bodies[1].state.vel = Vector3(0, 0, -1)\nO.dt = PWaveTimeStep()\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()], label='isc'),\n        InteractionLoop(\n                [Ig2_Facet_Sphere_ScGeom(), Ig2_Sphere_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        NewtonIntegrator(damping=0, gravity=[0, 0, -100])\n]\n\nfrom yade import timing, qt\ntry:\n\trenderer = qt.Renderer()\n\t#renderer['Body_bounding_volume']=True\n\tqt.Controller()\n\tqt.View()\nexcept ImportError:\n\tpass\n\nO.timingEnabled = True\nO.saveTmp()\nO.step()\n"
+  },
+  {
+   "name": "collider-sweep-simple.py",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Controller",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "Renderer",
+    "View",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nO.bodies.append(sphere([0, 0, 10], .5))\n#O.bodies.append(sphere([0,0,0],.5,fixed=True))\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()], label='collider'),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        NewtonIntegrator(damping=.1, gravity=[0, 0, -1e4])\n]\ncollider.verletDist = .5\nO.dt = 8e-2 * PWaveTimeStep()\nO.saveTmp()\nfrom yade import timing\n\nO.timingEnabled = True\nfrom yade import qt\n\nr = qt.Renderer()\n#r['Body_bounding_volume']=True\nv = qt.View()\nqt.Controller()\nv.ortho = True\n#v.viewDir=O.bodies[0].phys.pos; v.lookAt=O.bodies[0].phys.pos;  v.upVector=(0,0,1);\nO.run(2, True)\n"
+  },
+  {
+   "name": "combined-kinematic-engine.py",
+   "uses": [
+    "CombinedKinematicEngine",
+    "ForceResetter",
+    "NewtonIntegrator",
+    "PyRunner",
+    "RotationEngine",
+    "TranslationEngine",
+    "Vector3",
+    "View",
+    "facetBox"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nbox = geom.facetBox(center=(0, 0, 0), extents=(1, 2, 3), color=(0, 1, 0))\nO.bodies.append(box)\nids = [b.id for b in box]\n\n# set this parameter according to your computer power to make the simulation vizualization slower of faster\ncoeff = 5.0\n\nnIterPerOneCycle = int(50000 / coeff)\nvel = 10000 * coeff\nangVel = 8000 * coeff\n\n\n# function for changing motion, sets transEngine.translationAxis, rotEngine.angularVelocity and rotEngine.zeroPoint\ndef updateKinematicEngines():\n\tpart = (O.iter // nIterPerOneCycle) % 4\n\tif part == 0:  # fist part\n\t\tv = Vector3(1, 0, 0)\n\t\tav = 0\n\telif part == 1:  # second part\n\t\tv = Vector3(0, 1, 0)\n\t\tav = angVel\n\telif part == 2:  # third part\n\t\tv = Vector3(-1, 0, 0)\n\t\tav = -2 * angVel\n\telif part == 3:  # fourth part\n\t\tv = Vector3(0, -1, 0)\n\t\tav = angVel\n\ttransEngine.translationAxis = v\n\trotEngine.angularVelocity = av\n\trotEngine.zeroPoint += v * vel * O.dt\n\n\nO.engines = [\n        ForceResetter(),\n        PyRunner(iterPeriod=1, command=\"updateKinematicEngines()\"),\n        # construct CombinedKinematicEngine with label, add (with +) TranslationEngine and RotationEngine\n        CombinedKinematicEngine(ids=ids, label='combEngine') + TranslationEngine(translationAxis=(1, 0, 0), velocity=vel) +\n        RotationEngine(rotationAxis=(0, 0, 1), angularVelocity=0, rotateAroundZero=True, zeroPoint=(0, 0, 0)),\n        NewtonIntegrator(damping=0.2),\n]\n\n# get TranslationEngine and RotationEngine from CombinedKinematicEngine\ntransEngine, rotEngine = combEngine.comb[0], combEngine.comb[1]\nprint()\nprint('transEngine:', transEngine)\nprint('rotEngine:', rotEngine)\nprint()\n\ntry:\n\tfrom yade import qt\n\tqt.View()\nexcept:\n\tprint('No graphics, sorry..')\n\nO.run()\n"
+  },
+  {
+   "name": "Damping_HM.py",
+   "header": "Script to test the contact damping in HM (both in the normal and shear direction)",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Controller",
+    "ForceEngine",
+    "ForceResetter",
+    "FrictMat",
+    "Ig2_Box_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_MindlinPhys",
+    "Law2_ScGeom_MindlinPhys_Mindlin",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "PyRunner",
+    "View",
+    "addData",
+    "box",
+    "plot",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# 2010 Chiara Modenese <c.modenese@gmail.com>\n\n# Script to test the contact damping in HM (both in the normal and shear direction)\n\n#__________________________________________________________________\n# Geometry sphere and box\nr2 = 1e-2  # radii [m]\np2 = [r2, 0, 0]  # center positions [m]\ncenter = [-r2 / 2., 0, 0]  # center [m]\nextents = [r2 / 2., 3 * r2, 3 * r2]  # half edge lenght [m]\n\n#__________________________________________________________________\n# Material\nyoung = 600.0e6  # [N/m^2]\npoisson = 0.6\ndensity = 2.60e3  # [kg/m^3]\nfrictionAngle = radians(26)  # [rad]\n\n# Append geometry and material\nO.materials.append(FrictMat(young=young, poisson=poisson, density=density, frictionAngle=frictionAngle))\nO.bodies.append(box(center=center, extents=extents, fixed=True, wire=True))  # body id=0\nO.bodies.append(sphere(p2, r2, fixed=True, wire=True))  # body id=1\nm_sphere = O.bodies[1].state.mass\nO.bodies[0].state.mass = m_sphere  # set the mass of the box the same as the mass of the sphere\nO.bodies[1].state.blockedDOFs = 'XYZ'  # block particles rotations\n\n#__________________________________________________________________\n# list of engines\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_MindlinPhys(label='damping')],\n                [Law2_ScGeom_MindlinPhys_Mindlin(label='contactLaw')]\n        ),\n        ForceEngine(force=(-20, 0, 0), ids=[1], label='force'),\n        NewtonIntegrator(damping=0.0),\n        PyRunner(iterPeriod=1, command='myAddPlotData()'),\n]\n\n#__________________________________________________________________\n# define contact damping coefficients\ndamping.betan = 0.5  # normal direction\ndamping.betas = 0.0  # shear direction\ndamping.useDamping = True\n\n#__________________________________________________________________\n# time step\nO.dt = .2 * PWaveTimeStep()\nO.saveTmp('init')\n\n#__________________________________________________________________\nfrom yade import qt\n\nqt.View()\nqt.Controller()\n\n#__________________________________________________________________\n# plot some results\nfrom yade import plot\n\nplot.labels = dict(Fn='$Normal\\,force$', un='$Overlapping$', time='$Time$', time_='$Time$', Fs='$Shear\\,force$', t='$Time$')\nplot.plots = {'time': ('un',), 'time_': ('Fn',), 't': ('Fs')}\n\n\ndef myAddPlotData():\n\ti = O.interactions[0, 1]\n\tplot.addData(Fn=i.phys.normalForce[0], Fs=i.phys.shearForce[1], un=i.geom.penetrationDepth, time=O.time, time_=O.time, t=O.time)\n\n\n# We will have:\n# 1) data in graphs (if you call plot.plot())\n# 2) data in file (if you call plot.saveGnuplot('/home/chia/Desktop/Output/out')\n# 3) data in memory as plot.data['un'], plot.data['fn'], etc. under the labels they were saved\n\nO.run(1000, True)\n\n# Now test the shear direction, having previously obtained a constant normal overlapping\ndamping.betas = 0.5\nforce.force = (-20, 5, 0)  # assign a force also in the shear direction\nO.run(1000, True)\nplot.plot(subPlots=False)\n\n# NOTE about the results:\n# In the graphs, you will see the behaviour both of the normal and shear force. As expected from the damped solution, their values oscillate around the equilibrium position, which is eventually reached after few iterations.\n"
+  },
+  {
+   "name": "energy.py",
+   "uses": [
+    "Bo1_Sphere_Aabb",
+    "Bo1_Wall_Aabb",
+    "ForceResetter",
+    "Ig2_Sphere_Sphere_L3Geom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "Ig2_Wall_Sphere_L3Geom",
+    "Ig2_Wall_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_L3Geom_FrictPhys_ElPerfPl",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "PyRunner",
+    "SpherePack",
+    "addData",
+    "kineticEnergy",
+    "plot",
+    "readParamsFromTable",
+    "sphere",
+    "wall"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nfrom yade import pack, plot\n\nreadParamsFromTable(useL3Geom=True, nonviscDamp=0, frictAngle=0, useClumps=False, noTableOk=True)\nfrom yade.params import table\n\nif 1:\n\tsp = pack.SpherePack()\n\t# bunch of balls, with an infinite plane just underneath\n\tif not table.useClumps:\n\t\tsp.makeCloud((0, 0, 0), (1, 1, 1), .05, .5)\n\t\t# use clumps of 2 spheres instead, to have rotation without friction\n\telse:\n\t\tsp.makeClumpCloud((0, 0, 0), (1, 1, 1), [pack.SpherePack([((0, 0, 0), .05), ((0, 0, .08), .02)])], periodic=False)\n\tsp.toSimulation()\nelse:\n\tO.bodies.append(sphere((0, 0, 2), radius=.5))  # one single bouncing ball\nO.bodies.append(wall(position=0, axis=2, sense=1))\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Wall_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_L3Geom(approxMask=0), Ig2_Wall_Sphere_L3Geom(approxMask=0)], [Ip2_FrictMat_FrictMat_FrictPhys(frictAngle=table.frictAngle)],\n                [Law2_L3Geom_FrictPhys_ElPerfPl(noSlip=False, noBreak=False)]\n        ) if table.useL3Geom else InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Wall_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys(frictAngle=table.frictAngle)],\n                [Law2_ScGeom_FrictPhys_CundallStrack()]\n        ),\n        NewtonIntegrator(damping=table.nonviscDamp, kinSplit=True, gravity=(0, 0, -9.81)),\n        PyRunner(iterPeriod=1, command='addPlotData()'),\n]\nO.dt = .1 * PWaveTimeStep()\n\n\ndef addPlotData():\n\tEk, maxId = kineticEnergy(findMaxId=True)\n\tplot.addData(i=O.iter, total=O.energy.total(), maxId=maxId, **O.energy)\n\n\n# turn on energy tracking\nO.trackEnergy = True\nO.saveTmp()\n# the callable should return list of strings, plots will be updated automatically\nplot.plots = {'i': [O.energy.keys, None, 'total']}\n\n#from yade import timing\n#O.timingEnabled=True\n#timing.stats()\nplot.plot(subPlots=False)\n"
+  },
+  {
+   "name": "exact-rot-facet.py",
+   "header": "TODO: verify that the code for facet & hasShear is physically correct!",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Controller",
+    "ElasticContactLaw",
+    "ForceResetter",
+    "IGeomDispatcher",
+    "IPhysDispatcher",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "Renderer",
+    "RotationEngine",
+    "View",
+    "facet",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n##\n## TODO: verify that the code for facet & hasShear is physically correct!\n##\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb(), Bo1_Facet_Aabb()]),\n        IGeomDispatcher([\n                Ig2_Sphere_Sphere_ScGeom(),\n                Ig2_Facet_Sphere_ScGeom(),\n        ]),\n        IPhysDispatcher([Ip2_FrictMat_FrictMat_FrictPhys()]),\n        ElasticContactLaw(),\n        RotationEngine(ids=[1], rotationAxis=[1, 0, 0], angularVelocity=.01),\n        NewtonIntegrator(damping=0.2)\n]\n\nscale = .1\nO.bodies.append(facet([[scale, 0, 0], [-scale, -scale, 0], [-scale, scale, 0]], fixed=True, color=[1, 0, 0]))\nO.bodies.append(sphere([0, 0, .99 * scale], 1 * scale, color=[0, 1, 0], wire=True, fixed=True))\n\nO.dt = .4 * PWaveTimeStep()\nfrom yade import qt\n\nqt.View()\nrenderer = qt.Renderer()\nrenderer.intrGeom = True\nqt.Controller()\nO.step()\nO.step()\nO.step()\nO.run(20000)\n"
+  },
+  {
+   "name": "exact-rot.py",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Controller",
+    "ElasticContactLaw",
+    "ForceResetter",
+    "IGeomDispatcher",
+    "IPhysDispatcher",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "Renderer",
+    "RotationEngine",
+    "View",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()]),\n        IGeomDispatcher([\n                Ig2_Sphere_Sphere_ScGeom(),\n                Ig2_Facet_Sphere_ScGeom(),\n        ]),\n        IPhysDispatcher([Ip2_FrictMat_FrictMat_FrictPhys()]),\n        ElasticContactLaw(),\n        RotationEngine(ids=[1], rotationAxis=(1, 0, 0), angularVelocity=.01),\n        RotationEngine(ids=[0], rotationAxis=(1, 1, 1), angularVelocity=-.02),\n        NewtonIntegrator(damping=.2, gravity=(0, 0, -9.81))\n]\n\nO.bodies.append(sphere([0, 0, 0], 1, fixed=True, color=[1, 0, 0], wire=True))\nO.bodies.append(sphere([0, sqrt(2), sqrt(2)], 1, color=[0, 1, 0], wire=True))\n\nO.dt = .01 * PWaveTimeStep()\nO.saveTmp()\n#o.run(100000); o.wait(); print o.iter/o.realtime,'iterations/sec'\nfrom yade import qt\n\nqt.View()\nrenderer = qt.Renderer()\nrenderer.intrGeom = True\nqt.Controller()\nO.step()\nO.step()\nO.step()\nO.run(20000)\n"
+  },
+  {
+   "name": "facet-box.py",
+   "uses": [
+    "facetBox"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nO.bodies.append(geom.facetBox((0, 0, 0), (10, 5, 2)))\nO.bodies.append(geom.facetBox((0, 0, 10), (10, 5, 2), wallMask=0b110011, wire=False))\nO.bodies.append(geom.facetBox((0, 10, 5), (10, 5, 2), wallMask=0b101010, wire=False))\n"
+  },
+  {
+   "name": "facet-sphere-ViscElBasic-peri.py",
+   "header": "Testing facet-sphere interaction in periodic case.\nPass, if the sphere is rolling from left to right through the period.",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+    "Law2_ScGeom_ViscElPhys_Basic",
+    "NewtonIntegrator",
+    "ViscElMat",
+    "facet",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\n# Testing facet-sphere interaction in periodic case.\n# Pass, if the sphere is rolling from left to right through the period.\n\nsphereRadius = 0.1\ntc = 0.001  # collision time\nen = 0.3  # normal restitution coefficient\nes = 0.3  # tangential restitution coefficient\ndensity = 2700\nfrictionAngle = radians(35)  #\nfacetMat = O.materials.append(ViscElMat(frictionAngle=frictionAngle, tc=tc, en=en, et=es))\nsphereMat = O.materials.append(ViscElMat(density=density, frictionAngle=frictionAngle, tc=tc, en=en, et=es))\n\n#floor\nn = 5\ns = 1. / n\nfor i in range(0, n):\n\tfor j in range(0, n):\n\t\tO.bodies.append(\n\t\t        [\n\t\t                facet([(i * s, j * s, 0.1), (i * s, (j + 1) * s, 0.1), ((i + 1) * s, (j + 1) * s, 0.1)], material=facetMat),\n\t\t                facet([(i * s, j * s, 0.1), ((i + 1) * s, j * s, 0.1), ((i + 1) * s, (j + 1) * s, 0.1)], material=facetMat),\n\t\t        ]\n\t\t)\n\n# Spheres\nsphId = O.bodies.append([sphere((0.5, 0.5, 0.2), 0.1, material=sphereMat)])\nO.bodies[sphId[-1]].state.vel = (0.5, 0, 0)\n\n## Engines\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0, gravity=[0, 0, -9.81]),\n]\n\nO.periodic = True\nO.cell.refSize = (1, 1, 1)\n\nO.dt = .01 * tc\n\nO.saveTmp()\n"
+  },
+  {
+   "name": "facet-sphere-ViscElBasic.py",
+   "header": "Testing facet-sphere interaction.\nA facet is rotated around Z axis.  Test pass, if a sphere at (0,0) position is not moving (because in this case no transfer moment from the facet to the sphere), but a sphere at facet's edge moves with the facet (for this sphere blocked the rotation DOFs in order to remove rolling).",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+    "Law2_ScGeom_ViscElPhys_Basic",
+    "NewtonIntegrator",
+    "RotationEngine",
+    "View",
+    "ViscElMat",
+    "facet",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\n# Testing facet-sphere interaction.\n# A facet is rotated around Z axis.  Test pass, if a sphere at (0,0) position is not moving (because in this case no transfer moment from the facet to the sphere), but a sphere at facet's edge moves with the facet (for this sphere blocked the rotation DOFs in order to remove rolling).\n\n## PhysicalParameters\nDensity = 2400\nfrictionAngle = radians(35)\ntc = 0.001\nen = 0.3\nes = 0.3\n\n## Import wall's geometry\nfacetMat = O.materials.append(ViscElMat(frictionAngle=frictionAngle, tc=tc, en=en, et=es))\nsphereMat = O.materials.append(ViscElMat(density=Density, frictionAngle=frictionAngle, tc=tc, en=en, et=es))\n\nfacetId = O.bodies.append(facet([(-1, 0, 0), (1, 1, 0), (1, -1, 0)], material=facetMat, color=(1, 0, 0)))\n\nsphIds = O.bodies.append([sphere((0, 0, 0.1), 0.1, material=sphereMat, color=(0, 1, 0)), sphere((0.9, 0, 0.1), 0.1, material=sphereMat, color=(0, 1, 0))])\n\nO.bodies[sphIds[1]].state.blockedDOFs = 'XYZ'\n\n## Timestep\nO.dt = .1 * tc\n\n## Engines\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0, gravity=[0, 0, -9.81]),\n        RotationEngine(ids=[facetId], rotationAxis=[0, 0, 1], rotateAroundZero=True, angularVelocity=0.1)\n]\n\nfrom yade import qt\n\nqt.View()\nO.saveTmp()\n#O.run()\n"
+  },
+  {
+   "name": "facet-sphere.py",
+   "header": "Test case for sphere-facet interaction.",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Controller",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "Renderer",
+    "Vector3",
+    "facet",
+    "reset",
+    "sphere",
+    "stats"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# © Václav Šmilauer <eudoxos@arcig.cz>\n#\n# Test case for sphere-facet interaction.\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n        #SpatialQuickSortCollider(),\n        InteractionLoop(\n                [Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        NewtonIntegrator(damping=0.01, gravity=[0, 0, -10]),\n]\n\nO.bodies.append([facet([[-1, -1, 0], [1, -1, 0], [0, 1, 0]], fixed=True, color=[1, 0, 0]),\n                 facet([[1, -1, 0], [\n                         0,\n                         1,\n                         0,\n                 ], [1, .5, .5]], fixed=True)])\n\nimport random\nfor i in range(0, 100):\n\ts = sphere([random.gauss(0, 1), random.gauss(0, 1), random.uniform(1, 2)], random.uniform(.02, .05))\n\ts.state.vel = Vector3(random.gauss(0, .1), random.gauss(0, .1), random.gauss(0, .1))\n\tO.bodies.append(s)\n\nO.dt = PWaveTimeStep()\nO.run()\nO.saveTmp('init')\n\nif 0:\n\tfrom yade import qt\n\trenderer = qt.Renderer()\n\trenderer['Interaction_geometry'] = True\n\tqt.Controller()\n#except ImportError: pass\nO.saveTmp()\nO.loadTmp()\n\nif 0:\n\tO.timingEnabled = True\n\tfrom yade import timing\n\tfor i in range(4):\n\t\ttiming.reset()\n\t\tO.loadTmp('init')\n\t\tO.run(100000, True)\n\t\ttiming.stats()\n\tquit()\n"
+  },
+  {
+   "name": "flat-collider.py",
+   "header": "this script demonstrates how to benchmark using timingEnabled: how to measure how much time each module takes.",
+   "uses": [
+    "FlatGridCollider",
+    "ForceResetter",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "inAlignedBox",
+    "regularHexa",
+    "regularOrtho",
+    "stats"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# this script demonstrates how to benchmark using timingEnabled: how to measure how much time each module takes.\nfrom yade import pack, timing\n#O.bodies.append([\tsphere((0.2,0,0),.5,fixed=True), sphere((0.2,0.0,1.01),.5), ])\nO.bodies.append(pack.regularHexa(pack.inAlignedBox((0, 0, 0), (10, 10, 1)), radius=.5, gap=0, fixed=True))\nO.bodies.append(pack.regularOrtho(pack.inAlignedBox((3, 3, 3), (7, 7, 4)), radius=.05, gap=0))\nO.engines = [\n        ForceResetter(),\n        FlatGridCollider(step=.2, aabbMin=(0, 0, 0), aabbMax=(10, 10, 5), verletDist=0.005),\n        # InsertionSortCollider([Bo1_Sphere_Aabb()],sweepLength=0.005),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        NewtonIntegrator(damping=0.4, gravity=[0, 0, -10]),\n]\nO.dt = .6 * PWaveTimeStep()\nO.saveTmp()\n#O.step()\n#while True:\n#\tO.step()\n#\tif len(O.interactions)>0 or O.bodies[1].state.pos[2]<.97: break\nprint('This will take a while, drink a coffee ;)')\nO.timingEnabled = True\nO.run(5000, True)\ntiming.stats()\nimport sys\n#sys.exit(0)\n"
+  },
+  {
+   "name": "force-network-video.py",
+   "uses": [
+    "PyRunner",
+    "Renderer",
+    "SnapshotEngine",
+    "TriaxialTest",
+    "View",
+    "makeVideo"
+   ],
+   "code": "print(\n        30 * '*' + ' WARNING ' + 30 * '*' +\n        '\\nFor hardware/driver/...? reasons related to 3d, this script might\\nsometimes crash when the first snapshot is taken with message such as\\n\\n\\tQGLContext::makeCurrent(): Failed.\\n\\nor\\n\\n\\tFatal IO error 11 (Resource temporarily unavailable) on X server :0.0.\\n\\nA workaround is to open the 3d view by hand, rather than having it\\nopen by SnapshotEngine automatically when the first snapshot is\\nabout to be taken. Sometimes only the message is displayed,\\nwithout crash.\\n'\n        + 25 * '*' + ' This is a known bug. ' + 25 * '*'\n)\nTriaxialTest(noFiles=True).load()\nyade.qt.View()\n\nfrom yade import qt\n\nO.engines = O.engines + [\n        qt.SnapshotEngine(fileBase=O.tmpFilename(), label='snapshotter', iterPeriod=5, ignoreErrors=False),\n        PyRunner(iterPeriod=500, command='finito()')\n]\nrr = qt.Renderer()\nrr.shape, rr.intrPhys = False, True\n\n\ndef finito():\n\t\"\"\"This function will be called after 500 steps. Since SnapshotEngine waits for a new 3d view to open,\n\tit must run after the script has finished and the command line appears\n\t(see old bug report on old site: https://bugs.launchpad.net/yade/+bug/622669).\n\n\tFor that reason, O.run() is at the end of the script and this function will be called\n\tonce we want to exit really.\n\t\"\"\"\n\tmakeVideo(snapshotter.snapshots, out='/tmp/video.avi')\n\tprint(\"Video saved in /tmp/video.avi\")\n\timport sys\n\tos._exit(0)\n\n\nO.run()\n"
+  },
+  {
+   "name": "genCylLSM.py",
+   "header": "This example shows how LSMGenGeo generates Cylinder \nwith given parameters.\n\nBe sure LSMGenGeo library is installed.\n\nThe result is:\n        2 files:\n                \"cyl.geo\" is the geometry file which can be imported into YADE with ymport.gengeoFile() function\n                \"cyl.vtk\" is the VTK-filed which can be opened by any VTK-based software, for example Paraview\n        spheres, imported into the YADE simulation, according to generated geometry\n\nhttp://www.access.edu.au/lsmgengeo_python_doc/current/pythonapi/html/GenGeo-module.html\nhttps://svn.esscc.uq.edu.au/svn/esys3/lsm/contrib/LSMGenGeo/",
+   "uses": [
+    "Controller",
+    "Cylinder",
+    "FrictMat",
+    "Vector3",
+    "View",
+    "gengeo",
+    "gengeoFile"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\"\"\"\nThis example shows how LSMGenGeo generates Cylinder \nwith given parameters.\n\nBe sure LSMGenGeo library is installed.\n\nThe result is:\n\t2 files:\n\t\t\"cyl.geo\" is the geometry file which can be imported into YADE with ymport.gengeoFile() function\n\t\t\"cyl.vtk\" is the VTK-filed which can be opened by any VTK-based software, for example Paraview\n\tspheres, imported into the YADE simulation, according to generated geometry\n\nhttp://www.access.edu.au/lsmgengeo_python_doc/current/pythonapi/html/GenGeo-module.html\nhttps://svn.esscc.uq.edu.au/svn/esys3/lsm/contrib/LSMGenGeo/\n\"\"\"\nfrom yade import pack, ymport\n\ntry:\n\tfrom GenGeo import *\nexcept ImportError:\n\tfrom gengeo import *\n\nimport sys\n\nfileName = \"cyl\"\nradius = 15\nlength = 100\n\nminRadius = 0.5\nmaxRadius = 2.0\n\norigin = Vector3(0.0, 0.0, 0.0)\naxis = Vector3(0.0, 0.0, 1.0)\n\nminPoint = Vector3(-radius, -radius, -length)\nmaxPoint = Vector3(radius, radius, length)\n\nbox = CylinderVol(origin=origin, axis=axis, radius=radius, length=2.0 * length)\n\nmntable = MNTable3D(minPoint=minPoint, maxPoint=maxPoint, gridSize=2.5 * maxRadius, numGroups=1)\n\npacker = InsertGenerator3D(minRadius=minRadius, maxRadius=maxRadius, insertFails=1000, maxIterations=1000, tolerance=1.0e-6, seed=0)\n\n## FIXME: caling generatePacking causes SIGSEGV/SIGABRT stack trace points to an error inside function http://esys.geocomp.uq.edu.au/gengeo_doxygen_doc/snapshot/html/classfit__3d__sphere__fn.html\n##        maybe some data for this function call is badly prepared?\npacker.generatePacking(volume=box, ntable=mntable, groupID=0)\n\n#Write data to files\nmntable.write(fileName + \".geo\", 1)\nmntable.write(fileName + \".vtu\", 2)\n\n#Add material\nO.materials.append(FrictMat(young=1e9, poisson=.25, frictionAngle=0.5, density=1e3))\n\n#Parameters, which will be passed into spheres and facets creators\nkw = {'material': 0}\n\n#Import the GenGeo geometry directly into the YADE simulation\nO.bodies.append(ymport.gengeo(mntable, shift=[-1.0, -1.0, -1.0], scale=2.0, color=(1, 1, 0), **kw))\n\ntry:\n\tfrom yade import qt\n\tqt.Controller()\n\tqt.View()\nexcept ImportError:\n\tpass\n"
+  },
+  {
+   "name": "helix.py",
+   "header": "script for testing InterpolatingHelixEngine: sphere going in a sphere-like motion around bar",
+   "uses": [
+    "Controller",
+    "ForceResetter",
+    "InterpolatingHelixEngine",
+    "NewtonIntegrator",
+    "box",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# script for testing InterpolatingHelixEngine: sphere going in a sphere-like motion around bar\nO.bodies.append([box([0, 0, 0], [.005, .005, 1], fixed=True), sphere([0, .1, -1], .04, fixed=False)])\nO.engines = [\n        ForceResetter(),\n        InterpolatingHelixEngine(\n                ids=[1],\n                times=[10, 20, 30, 40, 50, 60, 70, 80, 90, 100],\n                angularVelocities=[1, 2, 3, 4, 5, 3, 1, -1, -3, 0],\n                rotationAxis=[0, 0, 1],\n                zeroPoint=[0, 0, 0],\n                wrap=True,\n                slope=.003,\n                label='spiral'\n        ),\n        NewtonIntegrator(damping=0.2)\n]\nO.dt = 4e-6\nO.saveTmp('initial')\nfrom yade import qt\n\nqt.Controller()\n"
+  },
+  {
+   "name": "HertzMindlinExtended",
+   "entries": [
+    {
+     "name": "HertzMindlinExtended_periodicSimpleShear.py",
+     "header": "script for periodic simple shear test, with periodic boundary\nfirst compresses to attain some isotropic stress (checkStress),\nthen loads in shear (checkDistorsion)",
+     "uses": [
+      "Bo1_Sphere_Aabb",
+      "ForceResetter",
+      "FrictMat",
+      "FrictMatCDM",
+      "Gl1_Sphere",
+      "Ig2_Facet_Sphere_ScGeom",
+      "Ig2_Sphere_Sphere_ScGeom",
+      "Ig2_Wall_Sphere_ScGeom",
+      "InsertionSortCollider",
+      "InteractionLoop",
+      "Ip2_FrictMatCDM_FrictMatCDM_MindlinPhysCDM",
+      "Ip2_FrictMat_FrictMatCDM_MindlinPhysCDM",
+      "Ip2_FrictMat_FrictMat_MindlinPhys",
+      "Law2_ScGeom_MindlinPhysCDM_HertzMindlinCDM",
+      "Law2_ScGeom_MindlinPhys_Mindlin",
+      "Matrix3",
+      "NewtonIntegrator",
+      "PWaveTimeStep",
+      "PyRunner",
+      "SpherePack",
+      "inAlignedBox",
+      "normalShearStressTensors",
+      "plot",
+      "regularHexa",
+      "saveDataTxt",
+      "scalarOnColorScale"
+     ],
+     "code": "# encoding: utf-8\n\n# script for periodic simple shear test, with periodic boundary\n# first compresses to attain some isotropic stress (checkStress),\n# then loads in shear (checkDistorsion)\n#\n# the initial packing is either regular (hexagonal), with empty bands along the boundary,\n# or periodic random cloud of spheres\n#\n#--------------------------------------------------------------------------------------------------\n# standard example is adapted to use Hertz-Mindlin contact law OR Conical Damage Model\n# Hertz-Minlin: purly elastic contact\n# Conical Damage Model: elastic-plastic contact, plus pressure dependent inter-particle friction coefficient\n#--------------------------------------------------------------------------------------------------\n# for implementation of Conical Damage Model see:\n# Suhr, B. & Six, K. Parametrisation of a DEM model for railway ballast under different load cases Granular Matter, 2017, 19, 64\n# Suhr & Six 2016: On the effect of stress dependent interparticle friction in direct shear tests, Powder Technology , (2016) 294:211 - 220, https://arxiv.org/abs/1810.03308\n#--------------------------------------------------------------------------------------------------\n# Conical Damage Model details:\n# normal contact:\n#   sigmaMax=1e99 -> Hertzian contact, purely elastic\n#   sigmaMax finite,  0<= alpha <= pi -> elastic-plastic contact\n# tangential contact:\n#   c1,c2 >0: usage of pressure dependent inter-particle friction coefficient\n#   c1=c2=0.0: constant inter-particle friction coefficient\n\n# setup the periodic boundary\nO.periodic = True\nO.cell.refSize = (2, 2, 2)\n\nfrom yade import pack, plot\nimport numpy as np\n\n#------------------------choose contact law:\n#makeCDM=1 use Conical Damage Model\n#makeCDM=0 use Hertz-Mindlin model\nmakeCDM = 1\n\n#specify friction parameters to be used\n#use constant interparticle friction coefficient:\n#frict=0.5\n#c1=0.0 # write zero here ...\n#c2=0.0 # ... and here\n##use pressure dependent inter-particle friction coefficient:\nfrict = .25\nc1 = 1.3\nc2 = 1.26e-5\n\nif makeCDM == 0:\n\tO.materials.append(FrictMat(young=1e7, poisson=0.3, frictionAngle=np.arctan(frict), density=1000.0, label=\"Material1\"))\nelse:\n\t#O.materials.append(RoughFrictMat(young=E, poisson=0.28, frictionAngle=0.01, density=2600.,jrc=0.35, jcs=1e6, phiR=0.52, A0=A0, label=\"ballast\"))#ballast\n\tO.materials.append(\n\t        FrictMatCDM(\n\t                young=1e7,\n\t                poisson=0.3,\n\t                frictionAngle=np.arctan(frict),\n\t                density=1000.0,\n\t                sigmaMax=5e5,\n\t                alpha=np.radians(82.0),\n\t                c1=c1,\n\t                c2=c2,\n\t                label=\"Material1\"\n\t        )\n\t)  #ballast\n\n#for both contact laws:\n#ATTENTION geometric functors for Sphere-Wall Sphere-Facet contacts use Hertzian theory\nGeomFunctorList = [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom(hertzian=True), Ig2_Wall_Sphere_ScGeom(hertzian=True)]\n\n# the \"if 0:\" block will be never executed, therefore the \"else:\" block will be\n# to use cloud instead of regular packing, change to \"if 1:\" or something similar\nif 0:\n\t# create cloud of spheres and insert them into the simulation\n\t# we give corners, mean radius, radius variation\n\tsp = pack.SpherePack()\n\tsp.makeCloud((0, 0, 0), (2, 2, 2), rMean=.1, rRelFuzz=.1, periodic=True, seed=1)\n\t# insert the packing into the simulation\n\tsp.toSimulation(color=(0, 0, 1))  # pure blue\nelse:\n\t# in this case, add dense packing\n\tO.bodies.append(pack.regularHexa(pack.inAlignedBox((0, 0, 0), (2, 2, 2)), radius=.1, gap=0, color=(0, 0, 1)))\n\n# simulation loop (will be run at every step)\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb()]),\n        InteractionLoop(\n                #[Ig2_Sphere_Sphere_ScGeom()],\n                #[Ip2_FrictMat_FrictMat_FrictPhys()],\n                #[Law2_ScGeom_FrictPhys_CundallStrack()]\n                GeomFunctorList,\n                [Ip2_FrictMatCDM_FrictMatCDM_MindlinPhysCDM(),\n                 Ip2_FrictMat_FrictMatCDM_MindlinPhysCDM(),\n                 Ip2_FrictMat_FrictMat_MindlinPhys()],\n                [Law2_ScGeom_MindlinPhysCDM_HertzMindlinCDM(label=\"lawHMCDM\"),\n                 Law2_ScGeom_MindlinPhys_Mindlin(label=\"lawHM\")]\n        ),\n        NewtonIntegrator(damping=.4),\n        # run checkStress function (defined below) every second\n        # the label is arbitrary, and is used later to refer to this engine\n        PyRunner(command='checkStress()', iterPeriod=100, label='checker'),\n        # record data for plotting every 100 steps; addData function is defined below\n        PyRunner(command='addData()', iterPeriod=100, label='plotter', dead=True)\n]\n\n# set the integration timestep to be 1/2 of the \"critical\" timestep\nO.dt = .5 * PWaveTimeStep()\n\n# prescribe isotropic normal deformation (constant strain rate)\n# of the periodic cell\nO.cell.velGrad = Matrix3(-.1, 0, 0, 0, -.1, 0, 0, 0, -.1)\n\n# when to stop the isotropic compression (used inside checkStress)\nlimitMeanStress = 5e5\n\n\n# called every second by the PyRunner engine\ndef checkStress():\n\t# stress tensor as the sum of normal and shear contributions\n\t# Matrix3.Zero is the intial value for sum(...)\n\tstress = sum(normalShearStressTensors(), Matrix3.Zero)\n\tprint('mean stress', stress.trace() / 3.)\n\t# if mean stress is below (bigger in absolute value) limitMeanStress, start shearing\n\tif stress.trace() / 3. > limitMeanStress:\n\t\t# apply constant-rate distorsion on the periodic cell\n\t\tO.cell.velGrad = Matrix3(0, 0, .1, 0, 0, 0, 0, 0, 0)\n\t\t# change the function called by the checker engine\n\t\t# (checkStress will not be called anymore)\n\t\tchecker.command = 'checkDistorsion()'\n\t\tplotter.dead = False\n\t\t# block rotations of particles to increase tanPhi, if desired\n\t\t# disabled by default\n\t\tif 0:\n\t\t\tfor b in O.bodies:\n\t\t\t\t# block X,Y,Z rotations, translations are free\n\t\t\t\tb.state.blockedDOFs = 'XYZ'\n\t\t\t\t# stop rotations if any, as blockedDOFs block accelerations really\n\t\t\t\tb.state.angVel = (0, 0, 0)\n\n\n# called from the 'checker' engine periodically, during the shear phase\ndef checkDistorsion():\n\t# if the distorsion value is >.3, exit; otherwise do nothing\n\tif abs(O.cell.trsf[0, 2]) > .3:\n\t\t# save data from addData(...) before exiting into file\n\t\t# use O.tags['id'] to distinguish individual runs of the same simulation\n\t\tplot.saveDataTxt(O.tags['id'] + '.txt')\n\t\t# exit the program\n\t\t#import sys\n\t\t#sys.exit(0) # no error (0)\n\t\tO.pause()\n\n\n# called periodically to store data history\ndef addData():\n\t# get the stress tensor (as 3x3 matrix)\n\tstress = sum(normalShearStressTensors(), Matrix3.Zero)\n\tRmean = 0.0\n\tmuMean = 0.0\n\tcount = 0\n\tfor i in O.interactions:\n\t\tDa = i.geom.refR1\n\t\tDb = i.geom.refR2\n\t\tcount = count + 1\n\t\tif makeCDM:\n\t\t\tyieldCont = lawHMCDM.ratioYieldingContacts()\n\t\t\tRmean = Rmean + i.phys.R\n\t\telse:\n\t\t\tyieldCont = 0\n\t\t\tRmean = Rmean + (Da * Db / (Da + Db))\n\t\tmuMean = muMean + i.phys.tangensOfFrictionAngle\n\t# give names to values we are interested in and save them\n\tplot.addData(\n\t        exz=O.cell.trsf[0, 2],\n\t        szz=stress[2, 2],\n\t        sxz=stress[0, 2],\n\t        tanPhi=stress[0, 2] / stress[2, 2],\n\t        i=O.iter,\n\t        averageContactRadius=Rmean / float(count),\n\t        PercentYieldCont=yieldCont * 100,\n\t        averageMu=muMean / float(count)\n\t)\n\t# color particles based on rotation amount\n\tfor b in O.bodies:\n\t\t# rot() gives rotation vector between reference and current position\n\t\tb.shape.color = scalarOnColorScale(b.state.rot().norm(), 0, pi / 2.)\n\n\n# define what to plot (3 plots in total)\n## exz(i), [left y axis, separate by None:] szz(i), sxz(i)\n## szz(exz), sxz(exz)\n## tanPhi(i)\n# note the space in 'i ' so that it does not overwrite the 'i' entry\n#plot.plots={'i':('exz',None,'szz','sxz'),'exz':('szz','sxz'),'i ':('tanPhi',)}\n#plot.plots={'exz':('szz','sxz'),'exz ':('R',None,'yieldCont',)}\nplot.plots = {'exz': ('szz', 'sxz'), 'exz ': ('averageContactRadius'), 'exz  ': ('PercentYieldCont',), 'exz   ': ('averageMu',)}\n\n# better show rotation of particles\nGl1_Sphere.stripes = True\n\n# open the plot on the screen\nplot.plot()\n\nO.saveTmp()\n"
+    },
+    {
+     "name": "HertzMindlinExtended_singleContact.py",
+     "header": "script with one single contact between a sphere and a wall/facet/sphere\nsee the effect of contact laws:\nHertz-Minlin: purly elastic contact\nConical Damage Model: elastic-plastic contact, plus pressure dependent inter-particle friction coefficient",
+     "uses": [
+      "Bo1_Box_Aabb",
+      "Bo1_Facet_Aabb",
+      "Bo1_Polyhedra_Aabb",
+      "Bo1_Sphere_Aabb",
+      "Bo1_Wall_Aabb",
+      "ForceResetter",
+      "FrictMat",
+      "FrictMatCDM",
+      "Ig2_Facet_Sphere_ScGeom",
+      "Ig2_Sphere_Sphere_ScGeom",
+      "Ig2_Wall_Sphere_ScGeom",
+      "InsertionSortCollider",
+      "InteractionLoop",
+      "Ip2_FrictMatCDM_FrictMatCDM_MindlinPhysCDM",
+      "Ip2_FrictMat_FrictMatCDM_MindlinPhysCDM",
+      "Ip2_FrictMat_FrictMat_MindlinPhys",
+      "Law2_ScGeom_MindlinPhysCDM_HertzMindlinCDM",
+      "Law2_ScGeom_MindlinPhys_Mindlin",
+      "NewtonIntegrator",
+      "PWaveTimeStep",
+      "PyRunner",
+      "Vector3",
+      "View",
+      "addData",
+      "facetBox",
+      "plot",
+      "saveDataTxt",
+      "sphere",
+      "wall"
+     ],
+     "code": "#script with one single contact between a sphere and a wall/facet/sphere\n#see the effect of contact laws:\n#Hertz-Minlin: purly elastic contact\n#Conical Damage Model: elastic-plastic contact, plus pressure dependent inter-particle friction coefficient\n#--------------------------------------------------------------------------------------------------\n#for implementation of Conical Damage Model see:\n#Suhr, B. & Six, K. Parametrisation of a DEM model for railway ballast under different load cases Granular Matter, 2017, 19, 64\n#--------------------------------------------------------------------------------------------------\n# Conical Damage Model details:\n# normal contact:\n#   sigmaMax=1e99 -> Hertzian contact, purely elastic\n#   sigmaMax finite,  0<= alpha <= pi/2 -> elastic-plastic contact\n# tangential contact:\n#   c1,c2 >0: usage of pressure dependent inter-particle friction coefficient\n#   c1=c2=0.0: constant inter-particle friction coefficient\n\nfrom yade import plot\nimport numpy as np\n\nfrom yade import qt\n\nqt.View()  # To visualize the system!\n\n#------------------------choose contact law:\n#makeCDM=1 use Conical Damage model\n#makeCDM=0 use Hertz-Mindlin model\nmakeCDM = 1\n\n#------------------------choose type of particle, which collides with the sphere:\nTYPE = 'SPHERE'  #, 'FACET'# 'WALL'#\n\n#------------------------- sphere radius and position\nrad_p = 0.1\nL = 1.0\n\n#-------------------------Define materials\ndensity = 3000\nyoung = 1e10\npoisson = 0.2\n\nsigmaMax = 6e7  #\nalpha = np.radians(85)  # in radians, 0<= alpha <= pi/2\n\nMat = O.materials.append(FrictMat(young=young, density=density, poisson=poisson, frictionAngle=np.arctan(0.1)))\nMatCDM = O.materials.append(\n        FrictMatCDM(young=young, density=density, poisson=poisson, frictionAngle=np.arctan(0.1), sigmaMax=sigmaMax, alpha=alpha, c1=0.0, c2=0.0)\n)\n\nif makeCDM == 1:\n\tusedMat = MatCDM\nelse:\n\tusedMat = Mat\n\n#for both contact laws:\n#ATTENTION geometric functors for Sphere-Wall Sphere-Facet contacts use Hertzian theory\nGeomFunctorList = [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom(hertzian=True), Ig2_Wall_Sphere_ScGeom(hertzian=True)]\n\n#-------------------------Define engines\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb(), Bo1_Box_Aabb(),\n                               Bo1_Wall_Aabb(), Bo1_Polyhedra_Aabb()], allowBiggerThanPeriod=True),\n        InteractionLoop(\n                GeomFunctorList, [Ip2_FrictMatCDM_FrictMatCDM_MindlinPhysCDM(),\n                                  Ip2_FrictMat_FrictMatCDM_MindlinPhysCDM(),\n                                  Ip2_FrictMat_FrictMat_MindlinPhys()],\n                [Law2_ScGeom_MindlinPhysCDM_HertzMindlinCDM(label=\"lawHMCDM\"),\n                 Law2_ScGeom_MindlinPhys_Mindlin(label=\"lawHM\")]\n        ),\n        PyRunner(command='pausing()', iterPeriod=1, label=\"checker\"),\n        PyRunner(command='addPlotData()', iterPeriod=1, label=\"plotter\"),\n        NewtonIntegrator(gravity=(0, 0, 0.0), damping=0.0)\n]\n\n#------------------- Sphere which will contact ...  ----------------------\n\nO.bodies.append([sphere((L / 5.0, L / 2.0, -rad_p), rad_p, material=usedMat)])\nBody1 = O.bodies[-1]\n\n#------------------- ... one of the following 3 objects ----------------------\n\n### ------------------- (I) Facetbox\nif TYPE == 'FACET':\n\tO.bodies.append(geom.facetBox(center=(L / 2.0, L / 2.0, L / 2.0), extents=(L / 2.0, L / 2.0, L / 2.0), material=usedMat, fixed=True))\n\tBody2 = O.bodies[10]\n\n### ------------------- (II) Plate\nelif TYPE == 'WALL':\n\tO.bodies.append(utils.wall((L / 5.0, L / 2.0, 0.0), axis=2, sense=0, material=usedMat))\n\tBody2 = O.bodies[-1]\n\n## ------------------- (III) Sphere\nelse:\n\tTYPE = 'SPHERE'  # otherwise choose sphere\n\tO.bodies.append([sphere((L / 5.0, L / 2.0, rad_p), rad_p, material=usedMat, fixed=True)])\n\tBody2 = O.bodies[-1]\n\n# ------------------------- apply velovity on body1 -------------------------\nvel = 0.05\nO.bodies[Body1.id].state.vel = Vector3(0, 0, vel)\n\n\n#-------------------------Define pyRunners\ndef pausing():\n\tif (O.iter >= stopAtIter - 1):\n\t\tprint(\"pause at iter: \", O.iter)\n\t\tif makeCDM == 1:\n\t\t\tplot.saveDataTxt('CDMsingle' + TYPE + '.txt', vars=('i', 'overlap', 'Fz', 'yieldCont', 'contactRadius', 'stress'))\n\t\telse:\n\t\t\tplot.saveDataTxt('HMclassicSingle' + TYPE + '.txt', vars=('i', 'overlap', 'Fz', 'yieldCont', 'contactRadius', 'stress'))\n\t\tO.pause()\n\n\ndef addPlotData():\n\tif O.interactions[Body2.id, Body1.id].geom:\n\t\tFz = O.forces.f(Body2.id)[2]\n\t\tDa = O.interactions[Body2.id, Body1.id].geom.refR1\n\t\tDb = O.interactions[Body2.id, Body1.id].geom.refR2\n\t\tdelta = O.interactions[Body2.id, Body1.id].geom.penetrationDepth\n\t\tif makeCDM:\n\t\t\tyieldCont = lawHMCDM.ratioYieldingContacts()\n\t\t\tcontactRadius = O.interactions[Body2.id, Body1.id].phys.R\n\t\t\tRorg = (Da * Db / (Da + Db))\n\t\t\tafac = (1 - np.sin(alpha)) / np.sin(alpha)\n\t\t\tdelta_el = max((delta - (contactRadius - Rorg) * afac), 0)\n\t\telse:\n\t\t\tyieldCont = 0\n\t\t\tcontactRadius = (Da * Db / (Da + Db))\n\t\t\tdelta_el = delta\n\t\tEs = young / 2.0 / (1 - poisson**2)\n\t\tstress = 2 * Es / np.pi * np.sqrt(delta_el / contactRadius)\n\t\tplot.addData(Fz=Fz, overlap=delta, contactRadius=contactRadius, yieldCont=yieldCont, stress=stress, i=O.iter)\n\telse:\n\t\treturn\n\n\n####### set timestep to a fraction of the critical timestep\nO.dt = .8 * PWaveTimeStep()\nstopAtIter = int(300)\nO.run()\n\nO.wait()\n\n## plotting\nplot.plots = {'overlap': ('stress',), 'overlap ': ('contactRadius',), ' overlap ': ('Fz',)}\nplot.plot()\n"
+    }
+   ]
+  },
+  {
+   "name": "interpolating-force.py",
+   "header": "script showing how to use InterpolatingDirectedForceEngine,\nsimply pushing one free sphere agains a fixed one with varying force",
+   "uses": [
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "InterpolatingDirectedForceEngine",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "PyRunner",
+    "View",
+    "addData",
+    "plot",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# 2009 Václav Šmilauer <eudoxos@arcig.cz>\n\n# script showing how to use InterpolatingDirectedForceEngine,\n# simply pushing one free sphere agains a fixed one with varying force\n#\n# The force evolution is sine wave, but it could really be any data\n\nfrom numpy import arange\n\nnPulses = 4  # run for total of 4 pulses\nfreq = 10.  # 5 pulses per second\ntimes = arange(0, 1 / freq, .01 / freq)  # generate 100 points equally distributed over the period (can be much more)\nmaxMag = 1e5  # maximum magnitude of applied force\nmagnitudes = [.5 * maxMag * (sin(t * (freq * 2 * pi)) + 1) for t in times]  # generate points on sine wave over 1 period, but shifted up to be ∈(0,2)\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb()]),\n        InteractionLoop([Ig2_Sphere_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()]),\n        # ids: what bodies is force applied to\n        # direction: direction of the force (normalized automatically), constant\n        # magnitudes: series of force magnitude\n        # times: time points at which magnitudes are defined\n        # wrap: continue from t0 once t_last is reached\n        # label: automatically defines python variable of that name pointing to this engine\n        InterpolatingDirectedForceEngine(ids=[1], direction=[0, 0, -1], magnitudes=magnitudes, times=times, wrap=True, label='forcer'),\n        # without damping, the interaction never stabilizes and oscillates wildly… try it\n        NewtonIntegrator(damping=0.01),\n        # collect some data to plot periodically (every 50 steps)\n        PyRunner(iterPeriod=1, command='myAddPlotData()')\n]\n\nO.bodies.append([sphere([0, 0, 0], 1, fixed=True, color=[1, 0, 0]), sphere([0, 0, 2], 1, color=[0, 1, 0])])\n\n# elastic timestep\nO.dt = .5 * PWaveTimeStep()\n\n# callback for plotDataCollector\nimport yade.plot as yp\n\n\ndef myAddPlotData():\n\typ.addData(t=O.time, F_applied=forcer.force[2], supportReaction=O.forces.f(0)[2])\n\n\nO.saveTmp()\n\n# try open 3d view, if not running in pure console mode\ntry:\n\timport yade.qt\n\tyade.qt.View()\nexcept ImportError:\n\tpass\n\n# run so many steps such that prescribed number of pulses is done\nO.run(int((nPulses / freq) / O.dt), True)\n\n# plot the time-series of force magnitude\nimport pylab\n\npylab.plot(times, magnitudes, label='Force magnitude over 1 pulse')\npylab.legend(('Force magnitude',))\npylab.xlabel('t')\npylab.grid(True)\n# plot some recorded data\nyp.plots = {'t': ('F_applied', 'supportReaction')}\nyp.plot()\n"
+  },
+  {
+   "name": "kinematic.py",
+   "header": "Deomonstrate composition of KinematicEngine's with +:\nThe first engine is composed (from translation and 2 independent rotations, one global and one local)\nThe second engine does the same on body #1 as the first one does on #0 (the local rotation is not present)",
+   "uses": [
+    "HelixEngine",
+    "NewtonIntegrator",
+    "RotationEngine",
+    "TranslationEngine",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# Deomonstrate composition of KinematicEngine's with +:\n# The first engine is composed (from translation and 2 independent rotations, one global and one local)\n# The second engine does the same on body #1 as the first one does on #0 (the local rotation is not present)\n\nO.bodies.append([sphere((-1, 0, 0), .3, color=(1, 0, .5), fixed=False, wire=True), sphere((1, 0, 0), .3, color=(0, 1, 0), fixed=False, wire=True)])\n\nO.engines = [\n        # only ids of the 1st engine are used\n        TranslationEngine(ids=[0], translationAxis=(0, 0, 1), velocity=.1) + RotationEngine(rotationAxis=(0, 0, 1), angularVelocity=1, rotateAroundZero=True) +\n        RotationEngine(rotationAxis=(1, 0, 0), angularVelocity=.3, rotateAroundZero=False),\n        HelixEngine(ids=[1], rotationAxis=(0, 0, 1), angularVelocity=1, linearVelocity=.1),\n        NewtonIntegrator(damping=0.2, warnNoForceReset=False),\n]\nO.dt = 1e-6\nO.saveTmp()\n"
+  },
+  {
+   "name": "mindlin.py",
+   "header": "SCRIPT TO TEST A NEW CONSTITUTIVE LAW (MINDLIN - nonlinear elastic model)",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Controller",
+    "ForceResetter",
+    "FrictMat",
+    "Ig2_Box_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_MindlinPhys",
+    "Law2_ScGeom_MindlinPhys_Mindlin",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "PyRunner",
+    "View",
+    "addData",
+    "plot",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n##\n## SCRIPT TO TEST A NEW CONSTITUTIVE LAW (MINDLIN - nonlinear elastic model)\n\n## list of engines\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()]),\n        InteractionLoop([Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_MindlinPhys()], [Law2_ScGeom_MindlinPhys_Mindlin()]),\n        NewtonIntegrator(damping=0.0, gravity=(10, 0, 0)),\n        ###\n        ### NOTE this extra engine:\n        ###\n        ### You want snapshot to be taken every 1 sec (realTimeLim) or every 50 iterations (iterLim),\n        ### whichever comes soones. virtTimeLim attribute is unset, hence virtual time period is not taken into account.\n        PyRunner(iterPeriod=1, command='myAddPlotData()')\n]\n\n## define and append material\nmat = FrictMat(young=600.0e6, poisson=0.6, density=2.60e3, frictionAngle=radians(26), label='Friction')\nO.materials.append(mat)\n\n## create two spheres (one will be fixed) and append them\n\ns0 = sphere([0, 0, 0], 1, color=[0, 1, 0], fixed=False, wire=True, material='Friction')\ns1 = sphere([2, 0, 0], 1, color=[0, 2, 0], fixed=True, wire=True, material='Friction')\nO.bodies.append(s0)\nO.bodies.append(s1)\n\n## time step\nO.dt = .2 * PWaveTimeStep()\nO.saveTmp('Mindlin')\n\nfrom yade import qt\n\nqt.View()\nqt.Controller()\n\n############################################\n##### now the part pertaining to plots #####\n############################################\n\nfrom yade import plot\n## make one plot: step as function of fn\nplot.plots = {'un': ('fn')}\n\n## this function is called by plotDataCollector\n## it should add data with the labels that we will plot\n## if a datum is not specified (but exists), it will be NaN and will not be plotted\n\n\ndef myAddPlotData():\n\tif O.interactions[0, 1].isReal:\n\t\ti = O.interactions[0, 1]\n\t\t## store some numbers under some labels\n\t\tplot.addData(fn=i.phys.normalForce[0], step=O.iter, un=2 * s0.shape.radius - s1.state.pos[0] + s0.state.pos[0], kn=i.phys.kn)\n\n\nO.run(100, True)\nplot.plot(subPlots=False)\n\n## We will have:\n## 1) data in graphs (if you call plot.plot())\n## 2) data in file (if you call plot.saveGnuplot('/tmp/a')\n## 3) data in memory as plot.data['step'], plot.data['fn'], plot.data['un'], etc. under the labels they were saved\n"
+  },
+  {
+   "name": "multi",
+   "files": [
+    "multi.out",
+    "multi.table"
+   ],
+   "entries": [
+    {
+     "name": "multi.py",
+     "uses": [
+      "Bo1_Box_Aabb",
+      "Bo1_Sphere_Aabb",
+      "ForceResetter",
+      "FrictMat",
+      "Ig2_Box_Sphere_ScGeom",
+      "Ig2_Sphere_Sphere_ScGeom",
+      "InsertionSortCollider",
+      "InteractionLoop",
+      "Ip2_FrictMat_FrictMat_FrictPhys",
+      "Law2_ScGeom_FrictPhys_CundallStrack",
+      "NewtonIntegrator",
+      "PWaveTimeStep",
+      "PyRunner",
+      "addData",
+      "box",
+      "readParamsFromTable",
+      "saveGnuplot",
+      "sphere"
+     ],
+     "code": "# -*- encoding=utf-8 -*-\n#\n# https://yade-dem.org/wiki/ScriptParametricStudy\n#\n## read parameters from table here\nfrom yade import plot\n\nreadParamsFromTable(gravity=-9.81, density=2400, initialSpeed=10, noTableOk=True)\nfrom yade.params.table import *\n\nprint(gravity, density, initialSpeed)\n\nO.materials.append(FrictMat(young=30e9, density=density, poisson=.3))  ## use the 'density' parameter here\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([\n                Bo1_Sphere_Aabb(),\n                Bo1_Box_Aabb(),\n        ]),\n        InteractionLoop([Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom()], [\n                Ip2_FrictMat_FrictMat_FrictPhys(),\n        ], [\n                Law2_ScGeom_FrictPhys_CundallStrack(),\n        ]),\n        PyRunner(iterPeriod=100, command='myAddPlotData()', label='plotDataCollector'),\n        NewtonIntegrator(damping=0.4, gravity=(0, 0, gravity))  ## here we use the 'gravity' parameter\n]\nO.bodies.append([box([0, 50, 0], extents=[1, 50, 1], fixed=True, color=[1, 0, 0]), sphere([0, 0, 10], 1, color=[0, 1, 0])])\n\nO.bodies[1].state.vel = (0, initialSpeed, 0)  ## assign initial velocity\n\nO.dt = .8 * PWaveTimeStep()\n\n\n## o.saveTmp('initial')\ndef myAddPlotData():\n\ts = O.bodies[1]\n\tplot.addData({'t': O.time, 'y_sph': s.state.pos[1], 'z_sph': s.state.pos[2]})\n\n\nplot.plots = {'y_sph': ('z_sph',)}\n\n# run 30000 iterations\nO.run(20000, True)\n\n# write some results to a common file\n# (we rely on the fact that 2 processes will not write results at exactly the same time)\n# 'a' means to open for appending\n#file('multi.out','a').write('%s %g %g %g %g\\n'%(O.tags['description'],gravity,density,initialSpeed,O.bodies[1].state.pos[1]))\nfile('multi.out', 'a').write('%g %g %g %g\\n' % (gravity, density, initialSpeed, O.bodies[1].state.pos[1]))\nprint('gnuplot', plot.saveGnuplot(O.tags['id']))\n"
+    }
+   ]
+  },
+  {
+   "name": "pack-cloud.py",
+   "header": "Generate random periodic sphere packing using SpherePack::makeCloud",
+   "uses": [
+    "Bo1_Sphere_Aabb",
+    "BoundDispatcher",
+    "SpherePack",
+    "Vector3",
+    "View",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\"\"\" Generate random periodic sphere packing using SpherePack::makeCloud \"\"\"\nfrom yade import pack\n\np = pack.SpherePack()\nO.cellSize = Vector3(10, 10, 10)\nprint(p.makeCloud(Vector3(0, 0, 0), Vector3(10, 10, 10), .5, .5, 200, True))\nfor s in p:\n\tO.bodies.append(sphere(s[0], s[1]))\nO.engines = [BoundDispatcher([Bo1_Sphere_Aabb()])]\nfrom yade import qt\n\nqt.View()\n"
+  },
+  {
+   "name": "pack-inConvexPolyhedron.py",
+   "uses": [
+    "Vector3",
+    "View",
+    "inConvexPolyhedron",
+    "randomColor",
+    "regularHexa"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nfrom yade import pack\nimport random\n\nrandom.seed(1)\n\n# a cube\np1 = Vector3(-9, -2, -2)\np2 = p1 + (1, 1, 1)\npred1 = pack.inConvexPolyhedron((\n        (p1, (+1, 0, 0)),\n        (p1, (0, +1, 0)),\n        (p1, (0, 0, +1)),\n        (p2, (-1, 0, 0)),\n        (p2, (0, -1, 0)),\n        (p2, (0, 0, -1)),\n))\n\n# a tetrahedron\np1 = Vector3(-7, -2, -2)\np2 = p1 + (1, 1, 1)\npred2 = pack.inConvexPolyhedron((\n        (p1, (+1, 0, 0)),\n        (p1, (0, +1, 0)),\n        (p1, (0, 0, +1)),\n        (p2, (-1, -1, -1)),\n))\n\n# random polyhedron\ncenter = Vector3(-2, -2, -2)\ndMin = 1\ndMax = 1.2\nn = 20\nplanes = []\nfor i in range(n):\n\td = random.random() * (dMax - dMin) + dMin  # distance of plane from center, random number in range (dMin,dMax)\n\t# http://mathworld.wolfram.com/HyperspherePointPicking.html\n\tnormal = Vector3([random.gauss(0, 10) for _ in range(3)])  # random normal vector\n\tnormal.normalize()\n\tplanes.append((center - d * normal, normal))\npred3 = pack.inConvexPolyhedron(planes)\n\ntry:  # should be ValueError, since the 3 planes does not form closed polyhedron and finding its bounds should fail\n\tpred4 = pack.inConvexPolyhedron((\n\t        ((0, 0, 0), (+1, 0, 0)),\n\t        ((0, 0, 0), (0, +1, 0)),\n\t        ((0, 0, 0), (0, 0, +1)),\n\t))\nexcept ValueError:\n\tprint('ValueError successfully detected')\nelse:\n\traise RuntimeError(\"ValueError should have been detected...\")\n\nr = .05\nfor p in (pred1, pred2, pred3):\n\tO.bodies.append(pack.regularHexa(p, r, 0, color=randomColor()))\n\ntry:\n\tfrom yade import qt\n\tv = qt.View()\n\tv.axes = True\nexcept:\n\tpass\n"
+  },
+  {
+   "name": "pack-predicates.py",
+   "uses": [
+    "PredicateUnion",
+    "inSphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nfrom yade.pack import *\n\ns1 = inSphere((0, 0, 0), 1)\ns2 = inSphere((0, 0, 1), 1)\n# construct using explicit composition\ns12 = PredicateUnion(s1, s2)\nprint(s12.aabb(), s12((0, 0, .5), 0))\n# constuct the same predicate with operators\nprint((s1 | s2).aabb(), (s1 | s2)((0, 0, .5), 0))\n# predicate difference: points in s1 and not in s2\nprint((s1 - s2).aabb())\nprint((s1 - s2)((0, 0, 1.5), 0))\nprint((s1 - s2)((0, 0, -0.5), 0))\n"
+  },
+  {
+   "name": "paraview-spheres-solid-section",
+   "entries": [
+    {
+     "name": "export_text.py",
+     "uses": [
+      "Vector3",
+      "inAlignedBox",
+      "randomDensePack",
+      "text",
+      "text2vtk",
+      "text2vtkSection"
+     ],
+     "code": "# -*- encoding=utf-8 -*-\nmaxCorner = (10, 10, 10)\ncenter = (5, 5, 5)\nnormal = (1, 1, 1)\n\nfrom yade import pack, export\n\npred = pack.inAlignedBox(Vector3.Zero, maxCorner)\nO.bodies.append(pack.randomDensePack(pred, radius=1., rRelFuzz=.5, spheresInCell=500))\n\nexport.text('/tmp/test.txt')\n# text2vtk and text2vtkSection function can be copy-pasted from yade/py/export.py into separate py file to avoid executing yade or to use pure python\nexport.text2vtk('/tmp/test.txt', '/tmp/test.vtk')\nexport.text2vtkSection('/tmp/test.txt', '/tmp/testSection.vtk', point=center, normal=normal)\n\n# now open paraview, click \"Tools\" menu -> \"Python Shell\", click \"Run Script\", choose \"pv_section.py\" from this directiory\n# or just run python pv_section.py\n# and enjoy :-)\n"
+    },
+    {
+     "name": "pv_section.py",
+     "header": "Script taken from paraview's \"python trace\", with slighly renaming and deleting unnecessary code\nTo be run by pvpython or Paraview, not Yade (!)\nIn paraview: Tools -> Python shell, then click Run Script and choose this file",
+     "uses": [
+      "Cylinder",
+      "Sphere"
+     ],
+     "code": "#!/usr/bin/pvpython\n# Script taken from paraview's \"python trace\", with slighly renaming and deleting unnecessary code\n# To be run by pvpython or Paraview, not Yade (!)\n# In paraview: Tools -> Python shell, then click Run Script and choose this file\n\n# should correspond to the values in export_text.py\ncenter = (5, 5, 5)\nnormal = (1, 1, 1)\n\nmaxRadius = 1.5\n\nfrom paraview.simple import *\n\nview = GetActiveViewOrCreate('RenderView')\n\ntestvtk = LegacyVTKReader(FileNames=['/tmp/test.vtk'], guiName=\"test.vtk\")\n\nglyph1 = Glyph(Input=testvtk, GlyphType='Sphere', Scalars=['POINTS', 'radius'])\nglyph1.GlyphType.Radius = 1.0\nglyph1.GlyphType.ThetaResolution = 16\nglyph1.GlyphType.PhiResolution = 16\nglyph1.ScaleMode = 'scalar'\nglyph1.ScaleFactor = 1.0\nglyph1.GlyphMode = 'All Points'\n\nclip = Clip(Input=glyph1)\nclip.ClipType.Origin = center\nclip.ClipType.Normal = normal\n\ntestSectionvtk = LegacyVTKReader(FileNames=['/tmp/testSection.vtk'], guiName=\"testSection.vtk\")\n\nsections = Glyph(Input=testSectionvtk, GlyphType='Cylinder', Vectors=['POINTS', 'normal'], Scalars=['POINTS', 'radius'])\nsections.GlyphType.Height = 0.01\nsections.GlyphType.Radius = 1.0\nsections.GlyphType.Resolution = 16\nsections.GlyphTransform.Rotate = [0.0, 0.0, -90.0]\nsections.ScaleMode = 'scalar'\nsections.ScaleFactor = 1.0\nsections.GlyphMode = 'All Points'\n\nclipDisplay = Show(clip, view)\nColorBy(clipDisplay, ('POINTS', 'radius'))\nradiusLUT = GetColorTransferFunction('radius')\nradiusLUT.RescaleTransferFunction(0.0, maxRadius)\n\n# either this:\n#   HideScalarBarIfNotNeeded(radiusLUT, view)\n# or this command:\n#   clipDisplay.SetScalarBarVisibility(view, False)\n# depending on paraview version. Can we chack paraview version inside script? Maybe https://public.kitware.com/pipermail/paraview/2014-May/031180.html\n\nsectionsDisplay = Show(sections, view)\nColorBy(sectionsDisplay, ('POINTS', 'radiusOrig'))\nradiusOrigLUT = GetColorTransferFunction('radiusOrig')\nradiusOrigLUT.RescaleTransferFunction(0.0, maxRadius)\n\n# either this:\n#   HideScalarBarIfNotNeeded(radiusOrigLUT, view)\n# or this command:\n#   sectionsDisplay.SetScalarBarVisibility(view, False)\n# depending on paraview version. Can we chack paraview version inside script? Maybe https://public.kitware.com/pipermail/paraview/2014-May/031180.html\n\nSetActiveSource(sections)\n\nview.ResetCamera()\nview.OrientationAxesVisibility = False\nview.Background = [1.0, 1.0, 1.0]\nview.ViewSize = [600, 600]\nview.CameraFocalPoint = center\nview.CameraPosition = [-10, 12, -16]\nview.CameraViewUp = [1, 0, 0]\nview.CameraParallelScale = 0\n\nRenderAllViews()\nout = \"/tmp/test.png\"\nSaveScreenshot(out)\nprint(\"Screenshot saved to {}\".format(out))\n"
+    }
+   ]
+  },
+  {
+   "name": "performance",
+   "files": [
+    "performance.db"
+   ],
+   "entries": [
+    {
+     "name": "checkPerf.py",
+     "uses": [
+      "Bo1_Facet_Aabb",
+      "Bo1_Sphere_Aabb",
+      "ForceResetter",
+      "Ig2_Facet_Sphere_ScGeom",
+      "Ig2_Sphere_Sphere_ScGeom",
+      "InsertionSortCollider",
+      "InteractionLoop",
+      "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+      "Law2_ScGeom_ViscElPhys_Basic",
+      "NewtonIntegrator",
+      "Vector3",
+      "ViscElMat",
+      "facetBox",
+      "getSpheresVolume",
+      "inSphere",
+      "regularHexa",
+      "reset",
+      "spheresPackDimensions",
+      "stats"
+     ],
+     "code": "# -*- encoding=utf-8 -*-\n\nfrom yade import pack, export, geom, timing, bodiesHandling\nimport time, numpy\n\n# The original regular test parameters\nradRAD = [\n        23.658,  #5000 elements\n        40.455,  #25000 elements\n        50.97,  #50000 elements\n        64.218,  #100000 elements\n        80.91,  #200000 elements\n        #109.811,\t\t\t#500000 elements\n]\n\niterN = [\n        12000,  #5000 elements\n        2500,  #25000 elements\n        1400,  #50000 elements\n        800,  #100000 elements\n        200,  #200000 elements\n        #10,\t\t\t\t#500000 elements\n]\n\ncoefCor = [\n        110,\n        28,\n        18,\n        9,\n        2,\n        #0.1,\n]\n\nnumberTests = 3\nnumThreads = os.environ['OMP_NUM_THREADS'] if (len(os.environ['OMP_NUM_THREADS']) == 2) else ('0' + os.environ['OMP_NUM_THREADS'])\n\nif (yade.runtime.opts.stdperformance):\n\tradRAD = [30.77]\n\titerN = [7000]\n\tcoefCor = [9]\n\tnumberTests = int(yade.runtime.opts.stdperformance)\n\tprint(\n\t        \"\\033[93m Running --stdperformance \" + str(yade.runtime.opts.stdperformance) + \" times, testing: 10000 spheres, \" + str(iterN) +\n\t        \" iterations, average over \" + str(numberTests) + \" runs. Threads: \" + str(numThreads) + \"\\033[0m\"\n\t)\nelif (yade.runtime.opts.quickperformance):\n\tradRAD = [23.658]\n\titerN = [2000]\n\tcoefCor = [110]\n\tnumberTests = 2\n\tprint(\n\t        \"\\033[93m Running --quickperformance test: 5000 spheres, \" + str(iterN) + \" iterations, average over \" + str(numberTests) + \" runs. Threads: \" +\n\t        str(numThreads) + \"\\033[0m\"\n\t)\nelse:\n\tprint(\"\\033[93m Running regular --performance test. Threads: \" + str(numThreads) + \"\\033[0m\")\n\niterVel = []\ntestTime = []\nparticlesNumber = []\ndata = []\n\ninitIter = 1  # number of initial iterations excluded from performance check (e.g. Collider is initialised in first step therefore exclude first step from performance check)\n\ntStartAll = time.time()\n\n\ndef calcAverageSoFar(numberSoFar, iterVelSoFar, lenTests, ii):\n\titerVelNumpy = numpy.empty(numberSoFar)\n\tfor z in range(numberSoFar):\n\t\titerVelNumpy[z] = iterVelSoFar[z * lenTests + ii]\n\tavgVel = numpy.average(iterVelNumpy)\n\tdispVel = numpy.std(iterVelNumpy) / numpy.average(iterVelNumpy) * 100.0\n\treturn iterVelNumpy, avgVel, dispVel\n\n\nwhile len(iterVel) < (numberTests * len(radRAD)):\n\tfor i in range(len(radRAD)):\n\t\trR = radRAD[i]\n\t\tnbIter = iterN[i]\n\t\tO.reset()\n\n\t\ttc = 0.001\n\t\ten = .003\n\t\tes = .003\n\t\tfrictionAngle = radians(35)\n\t\tdensity = 2300\n\t\tdefMat = O.materials.append(ViscElMat(density=density, frictionAngle=frictionAngle, tc=tc, en=en, et=es))\n\n\t\tO.dt = .1 * tc  # time step\n\t\trad = 0.5  # particle radius\n\t\ttolerance = 0.0001\n\n\t\tSpheresID = []\n\t\tSpheresID += O.bodies.append(\n\t\t        pack.regularHexa(pack.inSphere((Vector3(0.0, 0.0, 0.0)), rad), radius=rad / rR, gap=rad / rR * 0.5, material=defMat)\n\t\t)\n\n\t\tgeometryParameters = bodiesHandling.spheresPackDimensions(SpheresID)\n\t\tprint(len(SpheresID))\n\n\t\tfloorId = []\n\t\tfloorId += O.bodies.append(geom.facetBox(geometryParameters['center'], geometryParameters['extends'] / 2.0 * 1.05, material=defMat))  #Floor\n\n\t\t#Calculate the mass of spheres\n\t\tsphMass = getSpheresVolume() * density\n\n\t\t# Create engines\n\t\tO.engines = [\n\t\t        ForceResetter(),\n\t\t        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n\t\t        InteractionLoop(\n\t\t                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n\t\t                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n\t\t                [Law2_ScGeom_ViscElPhys_Basic()],\n\t\t        ),\n\t\t        NewtonIntegrator(damping=0, gravity=[0, -9.81, 0]),\n\t\t]\n\n\t\tprint(\"number of bodies %d\" % len(O.bodies))\n\t\t# Initialize the collider else it is not possible to compare the results with different nbIter\n\t\tO.run(initIter, 1)\n\t\tO.timingEnabled = True\n\t\ttiming.reset()\n\t\ttStart = time.time()\n\t\t# run nbIter iterations\n\t\tO.run(nbIter)\n\t\tO.wait()\n\n\t\ttEnd = time.time()\n\t\tprint()\n\t\tprint('Elapsed ', tEnd - tStart, ' sec')\n\t\tprint('Performance ', nbIter / (tEnd - tStart), ' iter/sec')\n\t\tprint('Extrapolation on 1e5 iters ', (tEnd - tStart) / nbIter * 1e5 / 3600., ' hours')\n\t\tprint(\"=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*=*\")\n\t\ttiming.stats()\n\t\titerVel += [nbIter / (tEnd - tStart)]\n\t\ttestTime += [tEnd - tStart]\n\t\tparticlesNumber += [len(O.bodies)]\n\ntEndAll = time.time()\ncommonTime = tEndAll - tStartAll\n\nprint(\"Common time \", commonTime, \"s\")\nprint()\nprint()\n\nprint(\"___________________________________________________\")\nprint()\nprint(\"\\033[93m SUMMARY\\033[0m\")\nprint()\nscoreIterVel = 0.0\n\nfor i in range(len(radRAD)):\n\titerVelNumpy, avgVel, dispVel = calcAverageSoFar(numberTests, iterVel, len(radRAD), i)\n\tif (dispVel > 10.):\n\t\tprint(\"Calculation velocity is unstable, try to close all programs and start performance tests again\")\n\n\tprint(particlesNumber[i], \" spheres,\\033[93m calculation velocity=\", avgVel, \"iter/sec +/-\", dispVel, \"%\\033[0m\")\n\tdata += [[particlesNumber[i], avgVel, avgVel * dispVel / 100.]]\n\tscoreIterVel += avgVel / coefCor[i] * 1000.0\nprint()\nscoreIterVel = int(scoreIterVel)\n## write output file for graph\nimport subprocess\n\ncmd = \"cat /proc/cpuinfo | grep \\'model name\\' | uniq\"\n#processor = subprocess.check_output(cmd, shell=True).lstrip('model name\\t:').strip() # needs python >=2.7.0\nprocess = subprocess.Popen(cmd, stdout=subprocess.PIPE, shell=True)\nprocessor = process.communicate()[0].decode().lstrip('model name\\t:').strip()\ncmd = \"cat /proc/cpuinfo | grep processor | wc -l\"\n#cores = subprocess.check_output(\"cat /proc/cpuinfo | grep processor | wc -l\", shell=True).strip() # needs python >=2.7.0\nprocess = subprocess.Popen(cmd, stdout=subprocess.PIPE, shell=True)\ncores = process.communicate()[0].decode().strip()\nheader = '# ' + processor + ' (' + cores + ' cores)'\nfilename = version + \"_j\" + numThreads + \".dat\"\n#numpy.savetxt(filename,numpy.array(data),fmt=['%i','%g','%g'], header=header) # needs numpy >=1.7.0\nfid = open(filename, 'w')\nfid.write(header + \"\\n\")\nfor l in data:\n\tfid.write(\"%d %f %f\\n\" % (l[0], l[1], l[2]))\nfid.close()\nprint(\"Summary saved to \" + filename)\nprint()\nprint(\"SCORE: \" + str(scoreIterVel))\nprint(\"Number of threads: \", os.environ['OMP_NUM_THREADS'])\nprint(\"___________________________________________________\")\nprint()\n\nif (not yade.runtime.opts.quickperformance):\n\tprint(\"CPU info:\")\n\tcmd = \"lscpu\"\n\t#cpuinfo=subprocess.check_output(cmd, shell=True) # needs python >=2.7.0\n\tprocess = subprocess.Popen(cmd, stdout=subprocess.PIPE, shell=True)\n\tcpuinfo = process.communicate()[0].decode().lstrip('model name\\t:').strip()\n\tprint(cpuinfo)\n\nsys.exit(0)\n"
+    },
+    {
+     "name": "simpleColorsNoPerformance.py",
+     "header": "This is the same simulation as examples/test/performance/checkPerf.py, but does not perform a benchmark.\nIt can be used to see the --stdbenchmark simulation in the 3D view.",
+     "uses": [
+      "Bo1_Facet_Aabb",
+      "Bo1_Sphere_Aabb",
+      "ForceResetter",
+      "Ig2_Facet_Sphere_ScGeom",
+      "Ig2_Sphere_Sphere_ScGeom",
+      "InsertionSortCollider",
+      "InteractionLoop",
+      "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+      "Law2_ScGeom_ViscElPhys_Basic",
+      "NewtonIntegrator",
+      "PyRunner",
+      "Renderer",
+      "Vector3",
+      "View",
+      "ViscElMat",
+      "facetBox",
+      "getSpheresVolume",
+      "inSphere",
+      "regularHexa",
+      "reset",
+      "spheresPackDimensions",
+      "views"
+     ],
+     "code": "# -*- encoding=utf-8 -*-\n#\n# This is the same simulation as examples/test/performance/checkPerf.py, but does not perform a benchmark.\n# It can be used to see the --stdbenchmark simulation in the 3D view.\n\nfrom yade import pack, export, geom, timing, bodiesHandling, math\nfrom yade.math import Real\nimport time, numpy\nif (math == sys.modules['math']):\n\traise RuntimeError(\"To avoid precision problems avoid the native python math and use yade.math\")\n\nradRAD = Real('30.77')\nnbIter = 7000\ninitIter = 1  # number of initial iterations excluded from performance check (e.g. Collider is initialised in first step therefore exclude first step from performance check)\ntStartAll = time.time()\nO.reset()\ntc = Real('0.001')\nen = Real('.003')\nes = Real('.003')\nfrictionAngle = math.radiansHP1(35)\ndensity = Real(2300)\ndefMat = O.materials.append(ViscElMat(density=density, frictionAngle=frictionAngle, tc=tc, en=en, et=es))\n\nO.dt = Real('.1') * tc  # time step\nrad = Real('0.5')  # particle radius\ntolerance = Real('0.0001')\n\nSpheresID = []\nSpheresID += O.bodies.append(pack.regularHexa(pack.inSphere((Vector3(0, 0, 0)), rad), radius=rad / radRAD, gap=(rad / radRAD) / 2, material=defMat))\n\ngeometryParameters = bodiesHandling.spheresPackDimensions(SpheresID)\nprint(len(SpheresID))\n\nfloorId = []\nfloorId += O.bodies.append(geom.facetBox(geometryParameters['center'], geometryParameters['extends'] / 2 * Real('1.05'), material=defMat))  # Floor\n\n#Calculate the mass of spheres\nsphMass = getSpheresVolume() * density\n\niterPyRunnerPeriod = 100\n# Create engines\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0, gravity=[0, Real('-9.81'), 0]),\n        PyRunner(dead=False, command='colorEnergyKinetic.go()', initRun=True, iterPeriod=iterPyRunnerPeriod, firstIterRun=iterPyRunnerPeriod - 1),\n        PyRunner(dead=True, command='colorEnergyNormalForce.go()', initRun=True, iterPeriod=iterPyRunnerPeriod, firstIterRun=iterPyRunnerPeriod - 1),\n]\n\nprint(\"number of bodies %d\" % len(O.bodies))\n\nif (opts.nogui == False):\n\tyade.qt.View()  # create a GUI view\n\t#Gl1_Sphere.stripes = True    # mark spheres with stripes\n\trr = yade.qt.Renderer()  # get instance of the renderer\n\t#rr.intrAllWire = True        # draw wires\n\t#rr.intrPhys = True           # draw the normal forces between the spheres.\n\trr.bgColor = Vector3(1, 1, 1)  # white background\n\t# If one needs to exactly copy camera position and settings between two different yade sessions, the following commands can be used:\n\t# https://yade-dem.org/doc/yade.qt.html#yade.qt._GLViewer.views\n\tv = yade.qt.views()[0]\n\tv.lookAt, v.viewDir, v.eyePosition, v.upVector = (\n\t        (1.4550, 1.4473, 4.8060), (-0.2770, -0.2842, -0.9178), (1.7320, 1.7315, 5.7239), (-0.08516, 0.9587, -0.2711)\n\t)\n\tprint(\"Press o/p keys to adjust camera's focal length. (press h for help)\")\n\n\n# FIXME: we should have some nice general way for this.\n# Spheres coloring\ndef colorScale(maxVal, val):\n\timport math\n\tgray = val / maxVal if maxVal != 0 else 1.0\n\treturn [math.sqrt(gray), gray * gray, math.sin(gray * 2 * math.pi + 0.3)]\n\n\nclass SimpleColor:\n\n\tdef __init__(self, exclude, function, O, maxV):\n\t\tself.exclude = exclude\n\t\tself.function = function\n\t\tself.O = O\n\t\tself.maxV = maxV  # use this to have same color scale on whole simulation.\n\n\tdef go(self):\n\t\tmaxValue = self.maxV if self.maxV else 0\n\t\tif (not self.maxV):\n\t\t\tfor body in self.O.bodies:\n\t\t\t\tif (body.id not in self.exclude):\n\t\t\t\t\tmaxValue = max(maxValue, self.function(body, self.O))\n\t\tfor body in self.O.bodies:\n\t\t\tif (body.id not in self.exclude):\n\t\t\t\tcolor = colorScale(maxVal=maxValue, val=self.function(body, self.O))\n\t\t\t\tbody.shape.color = color\n\t\t# print(\"maxValue = \",maxValue) # find the optimal value for self.maxV\n\n\ndef kineticEnergy(body, O):\n\treturn (body.state.mass * body.state.vel.norm()**2) / 2\n\n\ndef totalForce(body, O):\n\treturn O.forces.f(body.id).norm()\n\n\ndef totalMoment(body, O):\n\treturn O.forces.m(body.id).norm()\n\n\nexcludeColoring = floorId\nmaxEKinValue = 0.2036816691496742\ncolorEnergyKinetic = SimpleColor(excludeColoring, kineticEnergy, O, maxEKinValue)\ncolorTotalForce = SimpleColor(excludeColoring, totalForce, O, None)\ncolorMoment = SimpleColor(excludeColoring, totalMoment, O, None)\n\n# color spheres on start\ncolorEnergyKinetic.go()\n"
+    }
+   ]
+  },
+  {
+   "name": "periodic-geom-compare.py",
+   "header": "Test and demonstrate use of PeriTriaxController.",
+   "uses": [
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Sphere_Sphere_L3Geom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_L3Geom_FrictPhys_ElPerfPl",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "Matrix3",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "PeriTriaxController",
+    "SpherePack",
+    "Vector3",
+    "View",
+    "readParamsFromTable",
+    "runningInBatch",
+    "stats"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# 2009 © Václav Šmilauer <eudoxos@arcig.cz>\n\"Test and demonstrate use of PeriTriaxController.\"\nfrom yade import pack\n\nO.periodic = True\nO.cell.setBox(.1, .1, .1)\nO.cell.trsf = Matrix3().Identity\n\nsp = pack.SpherePack()\nradius = 5e-3\nnum = sp.makeCloud(Vector3().Zero, O.cell.refSize, radius, .6, -1, periodic=True)  # min,max,radius,rRelFuzz,spheresInCell,periodic\nsp.toSimulation()\n\n# specify which family of geometry functors to use\nreadParamsFromTable(noTableOk=True, geom='sc')\nfrom yade.params.table import geom\n\nif geom == 'sc':\n\tloop = InteractionLoop([Ig2_Sphere_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()])\nelif geom == 'l3':\n\tloop = InteractionLoop([Ig2_Sphere_Sphere_L3Geom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_L3Geom_FrictPhys_ElPerfPl()])\nelif geom == 'l3a':\n\tloop = InteractionLoop([Ig2_Sphere_Sphere_L3Geom(approxMask=63)], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_L3Geom_FrictPhys_ElPerfPl()])\nelse:\n\traise ValueError('geom must be one of sc, d3d, l3, l3a (not %s)' % geom)\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb()], verletDist=.05 * radius),\n        loop,\n        NewtonIntegrator(damping=.6),\n]\nO.dt = 0.5 * PWaveTimeStep()\ntry:\n\tfrom yade import qt\n\tqt.View()\nexcept:\n\tpass\n\nO.cell.velGrad = Matrix3(-.1, .03, 0, 0, -.1, 0, 0, 0, -.1)\nO.saveTmp()\n#O.run(10000,True);\n#rrr=qt.Renderer(); rrr.intrAllWire,rrr.intrGeom=True,False\n\nif runningInBatch():\n\tO.timingEnabled = True\n\tO.run(300000, True)\n\tO.timingEnabled\n\tfrom yade import timing\n\ttiming.stats()\n"
+  },
+  {
+   "name": "psd.py",
+   "header": "demonstrate how to generate sphere packing based on arbitrary PSD (particle size distribution)\nshow the difference between size-based and mass-based (≡ volume-based in our case) PSD",
+   "uses": [
+    "SpherePack",
+    "plot",
+    "psd"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n#\n# demonstrate how to generate sphere packing based on arbitrary PSD (particle size distribution)\n# show the difference between size-based and mass-based (≡ volume-based in our case) PSD\n#\nimport matplotlib\n\nmatplotlib.rc('axes', grid=True)\nfrom yade import pack\nimport pylab\n# PSD given as points of piecewise-linear function\npsdSizes, psdCumm = [.02, 0.04, 0.045, .05, .06, .08, .12], [0., 0.1, 0.3, 0.3, .3, .7, 1.]\npylab.plot(psdSizes, psdCumm, label='precribed mass PSD')\nsp0 = pack.SpherePack()\nsp0.makeCloud((0, 0, 0), (1, 1, 1), psdSizes=psdSizes, psdCumm=psdCumm, distributeMass=True)\nsp1 = pack.SpherePack()\nsp1.makeCloud((0, 0, 0), (1, 1, 1), psdSizes=psdSizes, psdCumm=psdCumm, distributeMass=True, num=5000)\nsp2 = pack.SpherePack()\nsp2.makeCloud((0, 0, 0), (1, 1, 1), psdSizes=psdSizes, psdCumm=psdCumm, distributeMass=True, num=20000)\npylab.semilogx(*sp0.psd(bins=30, mass=True), label='Mass PSD of (free) %d random spheres' % len(sp0))\npylab.semilogx(*sp1.psd(bins=30, mass=True), label='Mass PSD of (imposed) %d random spheres' % len(sp1))\npylab.semilogx(*sp2.psd(bins=30, mass=True), label='Mass PSD of (imposed) %d random spheres (scaled down)' % len(sp2))\n\npylab.legend()\n\n# uniform distribution of size (sp3) and of mass (sp4)\nsp3 = pack.SpherePack()\nsp3.makeCloud((0, 0, 0), (1, 1, 1), rMean=0.03, rRelFuzz=2 / 3., distributeMass=False)\nsp4 = pack.SpherePack()\nsp4.makeCloud((0, 0, 0), (1, 1, 1), rMean=0.03, rRelFuzz=2 / 3., distributeMass=True)\npylab.figure()\npylab.plot(*(sp3.psd(mass=True) + ('g',) + sp4.psd(mass=True) + ('r',)))\npylab.legend(['Mass PSD of size-uniform distribution', 'Mass PSD of mass-uniform distribution'])\n\npylab.figure()\npylab.plot(*(sp3.psd(mass=False) + ('g',) + sp4.psd(mass=False) + ('r',)))\npylab.legend(['Size PSD of size-uniform distribution', 'Size PSD of mass-uniform distribution'])\npylab.show()\n\npylab.show()\n"
+  },
+  {
+   "name": "qt4-attributes.py",
+   "uses": [
+    "Body",
+    "Matrix3",
+    "OpenGLRenderer",
+    "Serializable",
+    "VTKRecorder",
+    "Vector3",
+    "text"
+   ],
+   "code": "from PyQt4.QtCore import *\nfrom PyQt4.QtGui import *\nfrom PyQt4 import QtGui\n#from PyQt4 import Qwt5\n\nimport re\nimport logging\n\nlogging.basicConfig(level=logging.INFO)\n#from logging import debug,info,warning,error\n\n\nclass AttrEditor(object):\n\n\tdef __init__(self, ser, attr):\n\t\tself.ser, self.attr = ser, attr\n\t\tself.hot = False\n\t\tself.widget = None\n\n\tdef refresh(self):\n\t\tpass\n\n\tdef update(self):\n\t\tpass\n\n\tdef isHot(self, hot=True):\n\t\t\"Called when the widget gets focus; mark it hot, change colors etc.\"\n\t\tif hot == self.hot:\n\t\t\treturn\n\t\tself.hot = hot\n\t\tp = QPalette()\n\t\tif hot:\n\t\t\tp.setColor(QPalette.WindowText, Qt.red)\n\t\tself.setPalette(p)\n\t\tself.repaint()\n\t\tprint(self.attr, ('hot' if hot else 'cold'))\n\n\tdef sizeHint(self):\n\t\treturn QSize(180, 12)\n\n\nclass AttrEditor_Bool(AttrEditor, QCheckBox):\n\n\tdef __init__(self, parent, ser, attr):\n\t\tAttrEditor.__init__(self, ser, attr)\n\t\tQCheckBox.__init__(self, parent)\n\t\tself.clicked.connect(self.update)\n\n\tdef refresh(self):\n\t\tself.setChecked(getattr(self.ser, self.attr))\n\n\tdef update(self):\n\t\tsetattr(self.ser, self.attr, self.isChecked())\n\n\nclass AttrEditor_Int(AttrEditor, QSpinBox):\n\n\tdef __init__(self, parent, ser, attr):\n\t\tAttrEditor.__init__(self, ser, attr)\n\t\tQSpinBox.__init__(self, parent)\n\t\tself.setRange(int(-1e10), int(1e10))\n\t\tself.setSingleStep(1)\n\t\tself.valueChanged.connect(self.update)\n\n\tdef refresh(self):\n\t\tself.setValue(getattr(self.ser, self.attr))\n\n\tdef update(self):\n\t\tsetattr(self.ser, self.attr, self.value())\n\t\tself.isHot(False)\n\n\nclass AttrEditor_Str(AttrEditor, QLineEdit):\n\n\tdef __init__(self, parent, ser, attr):\n\t\tAttrEditor.__init__(self, ser, attr)\n\t\tQLineEdit.__init__(self, parent)\n\t\tself.textEdited.connect(self.isHot)\n\t\tself.editingFinished.connect(self.update)\n\n\tdef refresh(self):\n\t\tself.setText(getattr(self.ser, self.attr))\n\n\tdef update(self):\n\t\tsetattr(self.ser, self.attr, str(self.text()))\n\t\tself.isHot(False)\n\n\nclass AttrEditor_Float(AttrEditor, QLineEdit):\n\n\tdef __init__(self, parent, ser, attr):\n\t\tAttrEditor.__init__(self, ser, attr)\n\t\tQLineEdit.__init__(self, parent)\n\t\tself.textEdited.connect(self.isHot)\n\t\tself.editingFinished.connect(self.update)\n\n\tdef refresh(self):\n\t\tself.setText(str(getattr(self.ser, self.attr)))\n\n\tdef update(self):\n\t\ttry:\n\t\t\tsetattr(self.ser, self.attr, float(self.text()))\n\t\texcept ValueError:\n\t\t\tself.refresh()\n\t\tself.isHot(False)\n\n\nclass AttrEditor_Vector3(AttrEditor, QFrame):\n\n\tdef __init__(self, parent, ser, attr):\n\t\tAttrEditor.__init__(self, ser, attr)\n\t\tQFrame.__init__(self, parent)\n\t\tself.setContentsMargins(0, 0, 0, 0)\n\t\tself.box = QHBoxLayout(self)\n\t\tself.box.setSpacing(0)\n\t\tself.box.setMargin(0)\n\t\tself.widgets = []\n\t\tfor i in range(3):\n\t\t\tw = QLineEdit('')\n\t\t\tself.box.addWidget(w)\n\t\t\tself.widgets.append(w)\n\t\t\tw.textEdited.connect(self.isHot)\n\t\t\tw.editingFinished.connect(self.update)\n\n\tdef refresh(self):\n\t\tval = getattr(self.ser, self.attr)\n\t\tfor i in range(3):\n\t\t\tself.widgets[i].setText(str(val[i]))\n\n\tdef update(self):\n\t\ttry:\n\t\t\tval = getattr(self.ser, self.attr)\n\t\t\tfor i in range(3):\n\t\t\t\tif self.widgets[i].isModified():\n\t\t\t\t\tval[i] = float(self.widgets[i].text())\n\t\t\tprint('setting', val)\n\t\t\tsetattr(self.ser, self.attr, val)\n\t\texcept ValueError:\n\t\t\tself.refresh()\n\t\tself.isHot(False)\n\n\nclass AttrEditor_ListStr(AttrEditor, QPlainTextEdit):\n\n\tdef __init__(self, parent, ser, attr):\n\t\tAttrEditor.__init__(self, ser, attr)\n\t\tQPlainTextEdit.__init__(self, parent)\n\t\tself.setLineWrapMode(QPlainTextEdit.NoWrap)\n\t\tself.setFixedHeight(80)\n\t\tself.textChanged.connect(self.update)\n\n\tdef refresh(self):\n\t\tlst = getattr(self.ser, self.attr)\n\t\tself.setPlainText('\\n'.join(lst))\n\n\tdef update(self):\n\t\tif self.hasFocus():\n\t\t\tself.isHot()\n\t\tt = self.toPlainText()\n\t\tsetattr(self.ser, self.attr, str(t).strip().split('\\n'))\n\t\tif not self.hasFocus():\n\t\t\tself.isHot(False)\n\n\nclass SerializableEditor(QWidget):\n\t\"Class displaying and modifying serializable attributes of a yade object.\"\n\timport collections\n\timport logging\n\n\t# each attribute has one entry associated with itself\n\tclass EntryData(object):\n\n\t\tdef __init__(self, name, T):\n\t\t\tself.name, self.T = name, T\n\t\t\tself.lineNo, self.widget = None, None\n\n\tdef __init__(self, ser, parent=None):\n\t\t\"Construct window, *ser* is the object we want to show.\"\n\t\tQtGui.QWidget.__init__(self, parent)\n\t\tself.ser = ser\n\t\tself.entries = []\n\t\tlogging.debug('New Serializable of type %s' % ser.__class__.__name__)\n\t\tself.setWindowTitle(str(ser))\n\t\tself.mkWidgets()\n\t\tself.refreshTimer = QTimer()\n\t\tself.refreshTimer.timeout.connect(self.refreshEvent)\n\t\tself.refreshTimer.start(500)\n\n\tdef getListTypeFromDocstring(self, attr):\n\t\t\"Guess type of array by scanning docstring for :yattrtype: and parsing its argument; ugly, but works.\"\n\t\tdoc = getattr(self.ser.__class__, attr).__doc__\n\t\tif doc == None:\n\t\t\terror(\"Attribute %s has no docstring.\" % attr)\n\t\t\treturn None\n\t\tm = re.search(r':yattrtype:`([^`]*)`', doc)\n\t\tif not m:\n\t\t\terror(\"Attribute %s does not contain :yattrtype:`....` (docstring is '%s'\" % (attr, doc))\n\t\t\treturn None\n\t\tcxxT = m.group(1)\n\t\tlogging.debug('Got type \"%s\" from :yattrtype:' % cxxT)\n\n\t\tdef vecTest(T, cxxT):\n\t\t\tregexp = r'^\\s*(std\\s*::)?\\s*vector\\s*<\\s*(std\\s*::)?\\s*(' + T + r')\\s*>\\s*$'\n\t\t\tm = re.match(regexp, cxxT)\n\t\t\treturn m\n\n\t\tvecMap = {\n\t\t        'int': int,\n\t\t        'long': int,\n\t\t        'Body::id_t': int,\n\t\t        'size_t': int,\n\t\t        'Real': float,\n\t\t        'float': float,\n\t\t        'double': float,\n\t\t        'Vector3r': Vector3,\n\t\t        'Matrix3r': Matrix3,\n\t\t        'string': str\n\t\t}\n\t\tfor T, ret in list(vecMap.items()):\n\t\t\tif vecTest(T, cxxT):\n\t\t\t\tlogging.debug(\"Got type %s from cxx type %s\" % (ret.__name__, cxxT))\n\t\t\t\treturn (ret,)\n\t\terror(\"Unable to guess python type from cxx type '%s'\" % cxxT)\n\t\treturn None\n\n\tdef mkAttrEntries(self):\n\t\td = self.ser.dict()\n\t\tfor attr, val in list(self.ser.dict().items()):\n\t\t\tif isinstance(val, list):\n\t\t\t\tif len(val) == 0:\n\t\t\t\t\tt = self.getListTypeFromDocstring(attr)\n\t\t\t\telse:\n\t\t\t\t\tt = (val[0].__class__,)  # 1-tuple is list of the contained type\n\t\t\telse:\n\t\t\t\tt = val.__class__\n\t\t\t#logging.debug('Attr %s is of type %s'%(attr,((t[0].__name__,) if isinstance(t,tuple) else t.__name__)))\n\t\t\tself.entries.append(self.EntryData(name=attr, T=t))\n\n\tdef mkWidget(self, entry):\n\t\ttypeMap = {\n\t\t        bool: AttrEditor_Bool,\n\t\t        str: AttrEditor_Str,\n\t\t        int: AttrEditor_Int,\n\t\t        float: AttrEditor_Float,\n\t\t        Vector3: AttrEditor_Vector3,\n\t\t        (str,): AttrEditor_ListStr\n\t\t}\n\t\tKlass = typeMap.get(entry.T, None)\n\t\tif not Klass:\n\t\t\treturn None\n\t\twidget = Klass(self, self.ser, entry.name)\n\t\twidget.setFocusPolicy(Qt.StrongFocus)\n\t\treturn widget\n\n\tdef mkWidgets(self):\n\t\tself.mkAttrEntries()\n\t\tgrid = QtGui.QGridLayout()\n\t\tfor lineNo, entry in enumerate(self.entries):\n\t\t\tgrid.addWidget(QtGui.QLabel(entry.name), lineNo, 0)\n\t\t\tentry.widget = self.mkWidget(entry)\n\t\t\tif entry.widget:\n\t\t\t\tgrid.addWidget(entry.widget, lineNo, 1)\n\t\t\telse:\n\t\t\t\tgrid.addWidget(QtGui.QLabel('<i>unhandled type</i>'), lineNo, 1)\n\t\tself.setLayout(grid)\n\t\tself.refreshEvent()\n\n\tdef refreshEvent(self):\n\t\tfor e in self.entries:\n\t\t\tif e.widget and not e.widget.hot:\n\t\t\t\te.widget.refresh()\n\n\nvr = VTKRecorder()\ns1 = SerializableEditor(vr)\ns1.show()\ns2 = SerializableEditor(OpenGLRenderer())\ns2.show()\n#import time\n#def aa():\n#\tprint vr.dict(); time.sleep(1)\n"
+  },
+  {
+   "name": "qt4-pyqglviewer.py",
+   "header": "install pyqglviewer from https://launchpad.net/~nakednous/+ppa-packages",
+   "uses": [
+    "OpenGLRenderer",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# install pyqglviewer from https://launchpad.net/~nakednous/+ppa-packages\nfrom PyQGLViewer import *\n\n\nclass Viewer(QGLViewer):\n\n\tdef __init__(self):\n\t\tQGLViewer.__init__(self)\n\t\tself.renderer = OpenGLRenderer()\n\n\tdef init(self):\n\t\tself.setAxisIsDrawn(True)\n\t\tself.setGridIsDrawn(True)\n\n\tdef draw(self):\n\t\tself.renderer.render()\n\n\nO.bodies.append([sphere((0, 0, -.4), .3), sphere((0, 0, .4), .3)])\n\nviewer = Viewer()\nviewer.setWindowTitle('Yade')\nviewer.show()\n"
+  },
+  {
+   "name": "randomOrientation.py",
+   "header": "viusally testing utils.randomOrientation function",
+   "uses": [
+    "View",
+    "box",
+    "randomOrientation"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# viusally testing utils.randomOrientation function\nn = 100\nO.bodies.append([box((0, 0, 0), (10, 1, .1), orientation=randomOrientation()) for _ in range(n)])\nO.step()\nyade.qt.View()\n"
+  },
+  {
+   "name": "remove-body.py",
+   "header": "Test case for sphere-facet interaction.",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Controller",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "View",
+    "facet",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# © Václav Šmilauer <eudoxos@arcig.cz>\n#\n# Test case for sphere-facet interaction.\n\n#O.bodyContainer=\"BodyVector\"\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()], nBins=5, sweepLength=5e-3),\n        #SpatialQuickSortCollider(),\n        InteractionLoop(\n                [Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        NewtonIntegrator(damping=0.01, gravity=[0, 0, -10]),\n]\nO.bodies.append([facet([[-1, -1, 0], [1, -1, 0], [0, 1, 0]], fixed=True, color=[1, 0, 0]),\n                 facet([[1, -1, 0], [\n                         0,\n                         1,\n                         0,\n                 ], [1, .5, .5]], fixed=True)])\n\n#Gl1_Facet(normals=True)\n\nimport random, sys\n\n\ndef addRandomSphere():\n\treturn O.bodies.append(sphere([random.gauss(0, 1), random.gauss(0, 1), random.uniform(1, 2)], random.uniform(.02, .05)))\n\tO.bodies[len(O.bodies) - 1].state.vel = [random.gauss(0, .1), random.gauss(0, .1), random.gauss(0, .1)]\n\n\nfor i in range(0, 100):\n\taddRandomSphere()\n\nO.dt = 1e-4\n#O.run()\nO.saveTmp('init')\nfrom yade import qt\n\nqt.Controller()\nqt.View()\nif 1:\n\tfor i in range(0, 1000):\n\t\tO.run(50, True)\n\t\tif random.choice([True, False]):\n\t\t\tidOld = random.randint(2, len(O.bodies) - 1)\n\t\t\tO.bodies.erase(idOld)\n\t\t\tprint(\"-%d\" % idOld, end=' ')\n\t\telse:\n\t\t\tidNew = addRandomSphere()\n\t\t\tprint(\"+%d\" % idNew, end=' ')\n\t\tsys.stdout.flush()\n"
+  },
+  {
+   "name": "shear.py",
+   "header": "script for testing ScGeom shear computation\nRuns the same 2-sphere setup for useShear=False and for useShear=True",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ElasticContactLaw",
+    "ForceResetter",
+    "IGeomDispatcher",
+    "IPhysDispatcher",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "NewtonIntegrator",
+    "PyRunner",
+    "RotationEngine",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n#\n# script for testing ScGeom shear computation\n# Runs the same 2-sphere setup for useShear=False and for useShear=True\n#\n\nO.bodies.append([sphere([0, 0, 0], .5000001, fixed=True, color=(1, 0, 0)), sphere([0, 0, 1], .5000001, fixed=False, color=(0, 0, 1))])\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n        IGeomDispatcher([Ig2_Sphere_Sphere_ScGeom()]),\n        IPhysDispatcher([Ip2_FrictMat_FrictMat_FrictPhys()]),\n        RotationEngine(rotationAxis=[1, 1, 0], angularVelocity=.001, ids=[1]),\n        ElasticContactLaw(label='elasticLaw'),\n        PyRunner(iterPeriod=10000, command='interInfo()'),\n        NewtonIntegrator(damping=0.2)\n]\n\nO.dt = 1e-8\nO.saveTmp('init')\n\n\ndef interInfo():\n\ti = O.interactions[0, 1]\n\tif 1:\n\t\tprint(O.time, i.phys.shearForce)\n\telse:\n\t\tr1, r2 = O.bodies[0].shape.radius, O.bodies[1].shape.radius\n\t\ttheta = [e['angularVelocity'] for e in O.engines if e.name == 'RotationEngine'][0]\n\t\tf = .5 * (r1 + r2) * theta * O.time * i.phys['ks']\n\t\tprint(O.time, i.phys.shearForce, f, i.phys.shearForce[0] / f)\n\n\nprint('=========== no shear ============')\nO.run(100000, True)\nnIter = O.iter\nprint('============= shear =============')\nO.loadTmp('init')\n#elasticLaw['useShear']=True\nO.run(nIter, True)\nquit()\n"
+  },
+  {
+   "name": "sphere-sphere-ViscElBasic-peri.py",
+   "header": "Testing sphere-sphere interaction in periodic case.\nPass, if the spheres moves along the X axis, interacting through the period.",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+    "Law2_ScGeom_ViscElPhys_Basic",
+    "NewtonIntegrator",
+    "ViscElMat",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\n# Testing sphere-sphere interaction in periodic case.\n# Pass, if the spheres moves along the X axis, interacting through the period.\n\nsphereRadius = 0.1\ntc = 0.001  # collision time\nen = 1  # normal restitution coefficient\nes = 1  # tangential restitution coefficient\ndensity = 2700\nfrictionAngle = radians(35)  #\nsphereMat = O.materials.append(ViscElMat(density=density, frictionAngle=frictionAngle, tc=tc, en=en, et=es))\n\n# Spheres\nsphId = O.bodies.append([sphere((0.4, 0.5, 0.5), 0.1, material=sphereMat), sphere((0.6, 0.5, 0.5), 0.1, material=sphereMat)])\nO.bodies[sphId[-1]].state.vel = (0.5, 0, 0)\nO.bodies[sphId[0]].state.vel = (-0.5, 0, 0)\n\n## Engines\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom()],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0),\n]\n\nO.periodic = True\nO.cell.setBox(1, 1, 1)\n\nO.dt = .01 * tc\n\nO.saveTmp()\n"
+  },
+  {
+   "name": "subdomain-balancer.py",
+   "uses": [
+    "Bo1_Sphere_Aabb",
+    "Bo1_Wall_Aabb",
+    "ForceResetter",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "Ig2_Wall_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "SpherePack",
+    "View",
+    "readParamsFromTable",
+    "stats",
+    "wall"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nfrom yade import pack, timing\n\nreadParamsFromTable(noTableOk=True, num=12000)\nimport yade.params.table\n\nsp = pack.SpherePack()\nsp.makeCloud((0, 0, 0), (1, 1, 1), .03 * ((12000. / yade.params.table.num)**(1 / 3.)), .5)\nsp.toSimulation()\nO.bodies.append(wall((0, 0, 0), axis=2))\nO.bodies.append(wall((0, 0, 0), axis=1))\n#O.bodies.append(wall((0,0,0),axis=0))\n#O.bodies.append(wall((0,2,0),axis=1))\n#O.bodies.append(wall((2,0,0),axis=0))\nO.engines = ([SubdomainBalancer(axesOrder='xyz', colorize=True)] if 'SubdomainBalancer' in dir() else []) + [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Wall_Aabb()], verletDist=.05 * .05),\n        InteractionLoop([Ig2_Sphere_Sphere_ScGeom(), Ig2_Wall_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()]),\n        NewtonIntegrator(damping=0.2, gravity=(0, 0, -10)),\n        #PyRunner(iterPeriod=5000,command='O.pause(); timing.stats();')\n]\nO.dt = PWaveTimeStep()\nO.timingEnabled = True\n#O.step(); #O.run(10000,True)\ntiming.stats()\nfrom yade import qt\n\nqt.View()\n#O.step()\n#O.run(5000,True)\n"
+  },
+  {
+   "name": "test-sphere-facet-corner.py",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Controller",
+    "ForceResetter",
+    "FrictMat",
+    "Ig2_Facet_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "Renderer",
+    "facet",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\n## PhysicalParameters\nYoung = 7e6\nPoisson = 0.2\nDensity = 2700\n\n# Append a material\nmat = O.materials.append(FrictMat(young=Young, poisson=Poisson, density=Density, frictionAngle=radians(26)))\n\nO.bodies.append(\n        [\n                sphere([0, 0, 0.6], 0.25, material=mat),\n                facet([[-0.707, -0.707, 0.1], [0, 1.414, 0], [1.414, 0, 0]], dynamic=False, color=[1, 0, 0], material=mat),\n                facet([[0, 1.414, 0], [1.414, 0, 0], [0.707, 0.707, -2.0]], dynamic=False, color=[1, 0, 0], material=mat)\n        ]\n)\n\n## Engines\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        NewtonIntegrator(damping=.3, gravity=(0, 0, -10))\n]\n\n## Timestep\nO.dt = 5e-6\nO.saveTmp()\n\ntry:\n\tfrom yade import qt\n\trenderer = qt.Renderer()\n\trenderer.wire = True\n\trenderer.intrPhys = True\n\tqt.Controller()\nexcept ImportError:\n\tpass\n"
+  },
+  {
+   "name": "test-sphere-facet.py",
+   "header": "Test case for sphere-facet interaction preserving the original contact orientation.\nZ-gravity is being increased every 4000 iterations, the sphere dives more into the facet and stabilizes,\netc. This process continues even if the sphere center passes on the other side of the facet and,\n(if distant transient interactions are allowed in the collider) if the sphere passes in its entirety to\nthe other side of the facet. The interaction, however, still pushes in the same sense.",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Controller",
+    "ForceResetter",
+    "FrictMat",
+    "Ig2_Facet_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PyRunner",
+    "Renderer",
+    "facet",
+    "reset",
+    "sphere",
+    "stats"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# © Václav Šmilauer <eudoxos@arcig.cz>\n#\n# Test case for sphere-facet interaction preserving the original contact orientation.\n# Z-gravity is being increased every 4000 iterations, the sphere dives more into the facet and stabilizes,\n# etc. This process continues even if the sphere center passes on the other side of the facet and,\n# (if distant transient interactions are allowed in the collider) if the sphere passes in its entirety to\n# the other side of the facet. The interaction, however, still pushes in the same sense.\n#\n# After the gravity reaches some value, it is reset and the sphere should be pushed from the facet towards\n# its original position. When the contact on the original side is lost, the interaction should be deleted.\n#\n#\n# The only tunable sign places the sphere either on the top ot at the bottom of the facet\n# and sets gravity accordingly. It can be +1 or -1\n#\nsign = -1\n#\n\n## PhysicalParameters\nYoung = 7e6\nPoisson = 0.2\nDensity = 2700\n\n# Append a material\nmat = O.materials.append(FrictMat(young=Young, poisson=Poisson, density=Density, frictionAngle=radians(26)))\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        NewtonIntegrator(damping=.3, gravity=(0, 0, -10), label='integrator'),\n        PyRunner(iterPeriod=4000, command='setGravity()'),\n]\nO.bodies.append(\n        [\n                facet([[-1, -1, 0], [1, -1, 0], [0, 1, 0]], fixed=True, color=[1, 0, 0], material=mat),\n                sphere([0, 0, sign * .49999], radius=.5, wire=True, material=mat),\n        ]\n)\nO.timingEnabled = True\nO.saveTmp()\nO.dt = 1e-4\n\nprint('** virgin dispatch matrix:')\nO.engines[2].lawDispatcher.dispMatrix()\nprint('** class indices')\nO.run(1000, True)\nprint('** used dispatch matrix')\nO.engines[2].lawDispatcher.dispMatrix()\n\n\ndef setGravity():\n\tgz = integrator.gravity[2]\n\tintegrator.gravity = [0, 0, 1.05 * gz]\n\tif abs(gz) >= 2500:\n\t\tprint(\"Gravity reset & slow down\")\n\t\tO.dt = 1e-6\n\t\tintegrator.gravity = [0, 0, 0]\n\tif abs(gz) > 0:\n\t\tprint(gz)\n\n\ntry:\n\tfrom yade import qt\n\trenderer = qt.Renderer()\n\trenderer.intrGeom = True\n\tqt.Controller()\nexcept ImportError:\n\tpass\n\nfrom yade import timing\n\nO.run(100000, True)\ntiming.stats()\ntiming.reset()\nO.loadTmp()\nO.run(100000, True)\ntiming.stats()\n"
+  },
+  {
+   "name": "test_Ip2_FrictMat_CpmMat_FrictPhys.py",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "CpmMat",
+    "ForceResetter",
+    "FrictMat",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_CpmMat_CpmMat_CpmPhys",
+    "Ip2_FrictMat_CpmMat_FrictPhys",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_CpmPhys_Cpm",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "Vector3",
+    "View",
+    "facet",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nfrom yade import *\nfrom yade import plot, qt\nimport sys\n\nyoung = 25e9\npoisson = .2\nsigmaT = 3e6\nfrictionAngle = atan(1)\ndensity = 4800  ## 4800  # twice the density, since porosity is about .5 (.62)\nepsCrackOnset = 1e-4\nrelDuctility = 300\nintRadius = 1.5\n\nconcMat = O.materials.append(CpmMat(young=young, poisson=poisson, density=4800, sigmaT=3e6, relDuctility=30, epsCrackOnset=1e-4, neverDamage=False))\nfrictMat = O.materials.append(FrictMat(young=young, poisson=poisson, density=4800))\n\nb1 = sphere((0, 0, 0), 1, material=concMat)\nb1.state.vel = Vector3(1, 0, 0)\nb2 = sphere((0, 5, 0), 1, material=concMat)\nb2.state.vel = Vector3(2, -2, 0)\nb3 = sphere((0, -4, 0), 1, material=frictMat)\nb3.state.vel = Vector3(1, 3, 0)\nb4 = facet(((2, -5, -5), (2, -5, 10), (2, 10, -5)), material=frictMat)\n\nO.bodies.append((b1, b2, b3, b4))\n\nO.dt = 5e-6\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()], [\n                        Ip2_CpmMat_CpmMat_CpmPhys(),\n                        Ip2_FrictMat_CpmMat_FrictPhys(),\n                        Ip2_FrictMat_FrictMat_FrictPhys(),\n                ], [Law2_ScGeom_CpmPhys_Cpm(), Law2_ScGeom_FrictPhys_CundallStrack()]\n        ),\n        NewtonIntegrator(damping=0.2, label='newton'),\n]\nO.step()\n\ntry:\n\tfrom yade import qt\n\tqt.View()\nexcept:\n\tO.run()\n"
+  },
+  {
+   "name": "triax-basic-without-plots.py",
+   "header": "the script demonstrates a simple case of triaxial simulation using TriaxialCompressionEngine. More elaborated examples can be found in the triax-tutorial folder",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "FrictMat",
+    "GlobalStiffnessTimeStepper",
+    "Ig2_Box_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "SpherePack",
+    "TriaxialCompressionEngine",
+    "Vector3",
+    "aabbWalls",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# the script demonstrates a simple case of triaxial simulation using TriaxialCompressionEngine. More elaborated examples can be found in the triax-tutorial folder\nfrom yade import pack\n\nsp = pack.SpherePack()\n## corners of the initial packing\nmn, mx = Vector3(0, 0, 0), Vector3(10, 10, 10)\n\n## box between mn and mx, avg radius ± ½(20%), 2k spheres\nsp.makeCloud(minCorner=mn, maxCorner=mx, rRelFuzz=.2, num=2000)\n\n## create material #0, which will be used as default\nO.materials.append(FrictMat(young=15e6, poisson=.4, frictionAngle=radians(30), density=2600, label='spheres'))\nO.materials.append(FrictMat(young=15e6, poisson=.4, frictionAngle=0, density=0, label='frictionless'))\n\n## copy spheres from the packing into the scene\n## use default material, don't care about that for now\nO.bodies.append([sphere(center, rad, material='spheres') for center, rad in sp])\n## create walls around the packing\nwalls = aabbWalls(thickness=1e-10, material='frictionless')\nwallIds = O.bodies.append(walls)\n\ntriax = TriaxialCompressionEngine(\n        wall_bottom_id=wallIds[2],\n        wall_top_id=wallIds[3],\n        wall_left_id=wallIds[0],\n        wall_right_id=wallIds[1],\n        wall_back_id=wallIds[4],\n        wall_front_id=wallIds[5],\n        internalCompaction=False,\n        ## define the rest of triax params here\n        ## see in pkg/dem/PreProcessor/TriaxialTest.cpp:524 etc\n        ## which are assigned in the c++ preprocessor actually\n        sigmaIsoCompaction=-50e3,\n        sigmaLateralConfinement=-50e3,\n        max_vel=10,\n        strainRate=0.01,\n        label=\"triax\"\n)\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()]),\n        InteractionLoop([Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()]),\n        GlobalStiffnessTimeStepper(active=1, timeStepUpdateInterval=100, timestepSafetyCoefficient=0.8),\n        triax,\n        # you can add TriaxialStateRecorder and such here…\n        NewtonIntegrator(damping=.4)\n]\n"
+  },
+  {
+   "name": "triax-basic.py",
+   "header": "the script demonstrates a simple case of triaxial simulation using TriaxialCompressionEngine. More elaborated examples can be found in the triax-tutorial folder",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "FrictMat",
+    "GlobalStiffnessTimeStepper",
+    "Ig2_Box_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PyRunner",
+    "SpherePack",
+    "TriaxialCompressionEngine",
+    "Vector3",
+    "aabbWalls",
+    "addData",
+    "plot",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# the script demonstrates a simple case of triaxial simulation using TriaxialCompressionEngine. More elaborated examples can be found in the triax-tutorial folder\nfrom yade import pack\n\nsp = pack.SpherePack()\n## corners of the initial packing\nmn, mx = Vector3(0, 0, 0), Vector3(10, 10, 10)\n\n## box between mn and mx, avg radius ± ½(20%), 2k spheres\nsp.makeCloud(minCorner=mn, maxCorner=mx, rRelFuzz=.2, num=2000)\n\n## create material #0, which will be used as default\nO.materials.append(FrictMat(young=15e6, poisson=.4, frictionAngle=radians(30), density=2600, label='spheres'))\nO.materials.append(FrictMat(young=15e6, poisson=.4, frictionAngle=0, density=0, label='frictionless'))\n\n## copy spheres from the packing into the scene\n## use default material, don't care about that for now\nO.bodies.append([sphere(center, rad, material='spheres') for center, rad in sp])\n## create walls around the packing\nwalls = aabbWalls(thickness=1e-10, material='frictionless')\nwallIds = O.bodies.append(walls)\n\ntriax = TriaxialCompressionEngine(\n        wall_bottom_id=wallIds[2],\n        wall_top_id=wallIds[3],\n        wall_left_id=wallIds[0],\n        wall_right_id=wallIds[1],\n        wall_back_id=wallIds[4],\n        wall_front_id=wallIds[5],\n        internalCompaction=False,\n        ## define the rest of triax params here\n        ## see in pkg/dem/PreProcessor/TriaxialTest.cpp:524 etc\n        ## which are assigned in the c++ preprocessor actually\n        sigmaIsoCompaction=-50e3,\n        sigmaLateralConfinement=-50e3,\n        max_vel=10,\n        strainRate=0.01,\n        label=\"triax\"\n)\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()]),\n        InteractionLoop([Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()]),\n        GlobalStiffnessTimeStepper(active=1, timeStepUpdateInterval=100, timestepSafetyCoefficient=0.8),\n        triax,\n        # you can add TriaxialStateRecorder and such here…\n        NewtonIntegrator(damping=.4)\n]\n\nfrom yade import plot\n\nO.engines = O.engines[0:5] + [PyRunner(iterPeriod=20, command='history()', label='recorder')] + O.engines[5:7]\n\n\ndef history():\n\tplot.addData(\n\t        e11=-triax.strain[0],\n\t        e22=-triax.strain[1],\n\t        e33=-triax.strain[2],\n\t        s11=-triax.stress(0)[0],\n\t        s22=-triax.stress(2)[1],\n\t        s33=-triax.stress(4)[2],\n\t        i=O.iter\n\t)\n\n\nplot.plots = {'i': ('e11', 'e22', 'e33', None, 's11', 's22', 's33')}\n\nO.saveTmp()\nplot.plot()\n"
+  },
+  {
+   "name": "triax-cohesive.py",
+   "header": "This variant of triax-basic.py shows the usage of cohesive contact laws and moments at contacts",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Sphere_Aabb",
+    "CohFrictMat",
+    "ForceResetter",
+    "FrictMat",
+    "GlobalStiffnessTimeStepper",
+    "Ig2_Box_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom6D",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_CohFrictMat_CohFrictMat_CohFrictPhys",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom6D_CohFrictPhys_CohesionMoment",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PyRunner",
+    "SpherePack",
+    "TriaxialCompressionEngine",
+    "Vector3",
+    "aabbWalls",
+    "addData",
+    "plot",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# 2012 ©Bruno Chareyre <bruno.chareyre@grenoble-inp.fr>\n# This variant of triax-basic.py shows the usage of cohesive contact laws and moments at contacts\n\nfrom yade import pack\n\nsp = pack.SpherePack()\n## corners of the initial packing\nmn, mx = Vector3(0, 0, 0), Vector3(10, 10, 10)\n\n## box between mn and mx, avg radius ± ½(20%), 2k spheres\nsp.makeCloud(minCorner=mn, maxCorner=mx, rRelFuzz=.2, num=600)\n\n## create material #0, which will be used as default\nO.materials.append(\n        CohFrictMat(\n                young=15e6,\n                poisson=0.4,\n                density=2600,\n                frictionAngle=radians(30),\n                normalCohesion=1e6,\n                shearCohesion=1e6,\n                momentRotationLaw=True,\n                etaRoll=0.1,\n                label='spheres'\n        )\n)\nO.materials.append(FrictMat(young=15e6, poisson=.4, frictionAngle=0, density=0, label='frictionlessWalls'))\n\n## copy spheres from the packing into the scene\nO.bodies.append([sphere(center, rad, material='spheres') for center, rad in sp])\n## create walls around the packing\nwalls = aabbWalls(material='frictionlessWalls')\nwallIds = O.bodies.append(walls)\n\ntriax = TriaxialCompressionEngine(\n        wall_bottom_id=wallIds[2],\n        wall_top_id=wallIds[3],\n        wall_left_id=wallIds[0],\n        wall_right_id=wallIds[1],\n        wall_back_id=wallIds[4],\n        wall_front_id=wallIds[5],\n        internalCompaction=False,\n        sigmaIsoCompaction=-50e3,\n        sigmaLateralConfinement=-50e3,\n        max_vel=10,\n        strainRate=0.03,\n        label=\"triax\"\n)\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()]),\n        InteractionLoop(\n                #box-sphere interactions will be the simple normal-shear law, we use ScGeom for them\n                [Ig2_Sphere_Sphere_ScGeom6D(), Ig2_Box_Sphere_ScGeom()],\n                #Boxes will be frictional (FrictMat), so the sphere-box physics is FrictMat vs. CohFrictMat, the Ip type will be found via the inheritance tree (CohFrictMat is a FrictMat) and will result in FrictPhys interaction physics\n                #and will result in a FrictPhys\n                [Ip2_FrictMat_FrictMat_FrictPhys(), Ip2_CohFrictMat_CohFrictMat_CohFrictPhys(label=\"cohesiveIp\")],\n                #Finally, two different contact laws for sphere-box and sphere-sphere\n                [\n                        Law2_ScGeom_FrictPhys_CundallStrack(),\n                        Law2_ScGeom6D_CohFrictPhys_CohesionMoment(\n                                useIncrementalForm=True,  #useIncrementalForm is turned on as we want plasticity on the contact moments\n                                always_use_moment_law=\n                                False,  #if we want \"rolling\" friction even if the contact is not cohesive (or cohesion is broken), we will have to turn this true somewhere\n                                label='cohesiveLaw'\n                        )\n                ]\n        ),\n        GlobalStiffnessTimeStepper(active=1, timeStepUpdateInterval=100, timestepSafetyCoefficient=0.5),\n        triax,\n        NewtonIntegrator(damping=.4)\n]\n\nfrom yade import plot\n\nO.engines = O.engines[0:5] + [PyRunner(iterPeriod=20, command='history()', label='recorder')] + O.engines[5:7]\n\n\ndef history():\n\tplot.addData(\n\t        e11=-O.engines[4].strain[0],\n\t        e22=-O.engines[4].strain[1],\n\t        e33=-O.engines[4].strain[2],\n\t        s11=-O.engines[4].stress(0)[0],\n\t        s22=-O.engines[4].stress(2)[1],\n\t        s33=-O.engines[4].stress(4)[2],\n\t        i=O.iter\n\t)\n\n\nplot.plots = {'i': (('e11', \"bo\"), ('e22', \"ro\"), ('e33', \"go\"), None, ('s11', \"bx\"), ('s22', \"rx\"), ('s33', \"gx\"))}\nplot.plot()\n\nprint(\"computing, be patient...\")\n#First run without moment and without cohesion\nO.run(7000, True)\n\n#This will reload the autosaved compacted sample\nO.reload()\n\n#second run with rolling friction\nO.engines[2].lawDispatcher.functors[1].always_use_moment_law = True\nO.run(6000, True)\nO.reload()\n\n#third run with rolling friction + cohesion\nO.engines[2].lawDispatcher.functors[1].always_use_moment_law = True\n#We assign cohesion to all contacts at the next iteration\nO.engines[2].physDispatcher.functors[1].setCohesionNow = True\nO.run(6000, True)\n"
+  },
+  {
+   "name": "unv-read",
+   "files": [
+    "shell.unv"
+   ],
+   "entries": [
+    {
+     "name": "unvRead.py",
+     "header": "Example of ymport.unv function\nReads facets from shell.unv and adds them to simulation",
+     "uses": [
+      "View",
+      "unv"
+     ],
+     "code": "# -*- encoding=utf-8 -*-\n# Example of ymport.unv function\n# Reads facets from shell.unv and adds them to simulation\n\nfrom yade import ymport\n\nfacets = ymport.unv('shell.unv', shift=(100, 200, 300), scale=1000)\nO.bodies.append([f for f in facets])\n\ntry:\n\timport qt\n\tqt.View()\nexcept:\n\tpass\n"
+    },
+    {
+     "name": "unvReadVTKExport.py",
+     "header": "Example of ymport.unv function and also export.VTKExporter.exportFacetsAsMesh\nReads facets from shell.unv and saves them as one mesh to vtk file",
+     "uses": [
+      "VTKExporter",
+      "unv"
+     ],
+     "code": "# -*- encoding=utf-8 -*-\n# Example of ymport.unv function and also export.VTKExporter.exportFacetsAsMesh\n# Reads facets from shell.unv and saves them as one mesh to vtk file\n\nfrom yade import ymport, export\n\nf, n, ct = ymport.unv('shell.unv', returnConnectivityTable=True)\nO.bodies.append(f)\nvtk = export.VTKExporter('test')\nvtk.exportFacetsAsMesh(connectivityTable=ct)\n"
+    }
+   ]
+  },
+  {
+   "name": "vtk-exporter",
+   "entries": [
+    {
+     "name": "vtkExporter.py",
+     "uses": [
+      "PolyhedraMat",
+      "Quaternion",
+      "VTKExporter",
+      "Vector3",
+      "createInteraction",
+      "facet",
+      "polyhedra",
+      "polyhedralBall",
+      "sphere"
+     ],
+     "code": "# -*- encoding=utf-8 -*-\nfrom yade import export, polyhedra_utils\n\nmat = PolyhedraMat()\n\nO.bodies.append((\n        polyhedra_utils.polyhedra(mat, (1, 2, 3), 0),\n        polyhedra_utils.polyhedralBall(2, 20, mat, (-2, -2, 4)),\n))\nO.bodies[-1].state.pos = (-2, -2, -2)\nO.bodies[-1].state.ori = Quaternion((1, 1, 2), 1)\nO.bodies[-2].state.pos = (-2, -2, 3)\nO.bodies[-2].state.ori = Quaternion((1, 2, 0), 1)\n\nO.step()\n\nO.bodies.append(\n        (\n                sphere((0, 0, 0), 1),\n                sphere((0, 3, 0), 1),\n                sphere((0, 2, 4), 2),\n                sphere((0, 5, 2), 1.5),\n                facet([Vector3(0, -3, -1), Vector3(0, -2, 5), Vector3(5, 4, 0)]),\n                facet([Vector3(0, -3, -1), Vector3(0, -2, 5), Vector3(-5, 4, 0)]),\n        )\n)\n\nfor i, j in ((0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)):\n\tcreateInteraction(i + 2, j + 2)\n\nvtkExporter = export.VTKExporter('/tmp/vtkExporterTesting')\nvtkExporter.exportSpheres(what=dict(dist='b.state.pos.norm()'))\nvtkExporter.exportFacets(what={'pos': 'b.state.pos'})\nvtkExporter.exportInteractions(what=dict(kn='i.phys.kn'))\nvtkExporter.exportContactPoints(what={'nn': 'i.geom.normal'})\nvtkExporter.exportPolyhedra(what=dict(n='b.id'))\n"
+    }
+   ]
+  },
+  {
+   "name": "vtkPeriodicCell.py",
+   "header": "Simple script to test VTK export of periodic cell",
+   "uses": [
+    "Matrix3",
+    "VTKExporter",
+    "VTKRecorder",
+    "randomPeriPack"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n######################################################################\n# Simple script to test VTK export of periodic cell\n######################################################################\n# enable periodic cell\nO.periodic = True\n# insert some bodies\nsp = randomPeriPack(radius=1, initSize=(10, 20, 30), memoizeDb='/tmp/vtkPeriodicCell.sqlite')\nsp.toSimulation()\n# transform the cell a bit\nO.cell.hSize *= Matrix3(1, .1, .1, .1, 1, 0, .1, 0, 1)  # skew the cell in xy and xz plane\nO.cell.hSize *= Matrix3(1, 0, 0, 0, .8, .6, 0, -.6, .8)  # rotate it along x axis\n\nO.step()\n\n# test of export.VTKExporter\nfrom yade import export\n\nvtk1 = export.VTKExporter('/tmp/vtkPeriodicCell-VTKExporter')\nvtk1.exportSpheres()\nvtk1.exportPeriodicCell()\n\n# test of VTKReorder\nvtk2 = VTKRecorder(fileName='/tmp/vtkPeriodicCell-VTKRecorder-', recorders=['spheres', 'pericell'])\nvtk2()  # do the export\n"
+  },
+  {
+   "name": "wall.py",
+   "header": "Show basic wall functionality (infinite axis-aligned planes).",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Bo1_Wall_Aabb",
+    "Controller",
+    "ForceResetter",
+    "FrictMat",
+    "Gl1_Wall",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "Ig2_Wall_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "View",
+    "sphere",
+    "wall"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\"\"\"\nShow basic wall functionality (infinite axis-aligned planes).\n\"\"\"\n\nO.materials.append(FrictMat(young=30e9, density=1000, poisson=.2, frictionAngle=.5))\nO.bodies.append([wall(1, axis=2, sense=-1), wall(-5, axis=0, sense=1), wall(1, axis=1), wall((1, 0, 0), 0), sphere([0, 0, 0], .5), sphere([-4, -4, -3], .5)])\nGl1_Wall(div=10)\n\nfrom yade import qt\n\nqt.Controller()\nqt.View()\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb(), Bo1_Wall_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom(), Ig2_Wall_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        NewtonIntegrator(damping=0.01, gravity=[1e2, 1e2, 1e2]),\n]\n\nO.dt = PWaveTimeStep()\nO.save('/tmp/a.xml')\nO.saveTmp()\n\nO.run()\n#O.bodies.append([\n#\tfacet([[-1,-1,0],[1,-1,0],[0,1,0]],dynamic=False,color=[1,0,0],young=1e3),\n#\tfacet([[1,-1,0],[0,1,0,],[1,.5,.5]],dynamic=False,young=1e3)\n#])\n#import random\n"
+  },
+  {
+   "name": "WireMatPM",
+   "entries": [
+    {
+     "name": "net-2part-displ-unloading.py",
+     "uses": [
+      "Bo1_Sphere_Aabb",
+      "Controller",
+      "ForceResetter",
+      "Ig2_Sphere_Sphere_ScGeom",
+      "InsertionSortCollider",
+      "InteractionLoop",
+      "Ip2_WireMat_WireMat_WirePhys",
+      "Law2_ScGeom_WirePhys_WirePM",
+      "NewtonIntegrator",
+      "PyRunner",
+      "Quaternion",
+      "Renderer",
+      "StepDisplacer",
+      "Vector3",
+      "View",
+      "WireMat",
+      "addData",
+      "plot",
+      "sphere"
+     ],
+     "code": "# -*- encoding=utf-8 -*-\nfrom yade import ymport, qt, plot\n\n## definition of some colors for colored text output in terminal\nBLUE = '\\033[94m'\nGREEN = '\\033[92m'\nYELLOW = '\\033[93m'\nRED = '\\033[91m'\nBLACK = '\\033[0m'\n\n#### short description of script\nprint(\n        BLUE + '''\nSimple test for two particles to test the contact law for the WireMat\nby unsing the ''' + RED + '''StepDisplacer''' + BLUE + ''' with loading and unloading.\n''' + BLACK\n)\n\n#### define parameters for the net\n# mesh opening size\nmos = 80. / 1000.\na = mos / sqrt(3)\n# wire diameter\nd = 2.7 / 1000.\n# particle radius\nradius = d * 5.\n# define piecewise lineare stress-strain curve\nstrainStressValues = [(0.0019230769, 2.5e8), (0.0192, 3.2195e8), (0.05, 3.8292e8), (0.15, 5.1219e8), (0.25, 5.5854e8), (0.3, 5.6585e8), (0.35, 5.6585e8)]\n# elastic material properties\nparticleVolume = 4. / 3. * pow(radius, 3) * pi\nparticleMass = 3.9 / 1000.\ndensity = particleMass / particleVolume\nyoung = strainStressValues[0][1] / strainStressValues[0][0]\npoisson = 0.3\n\n#### material definition\nnetMat = O.materials.append(\n        WireMat(\n                young=young,\n                poisson=poisson,\n                frictionAngle=radians(30),\n                density=density,\n                isDoubleTwist=False,\n                diameter=d,\n                strainStressValues=strainStressValues,\n                lambdaEps=0.4,\n                lambdak=0.21\n        )\n)\n\n#### create boddies, default: dynamic=True\nO.bodies.append(sphere([0, 0, 0], radius, wire=False, color=[1, 0, 0], highlight=False, material=netMat))\nO.bodies.append(sphere([0, a, 0], radius, wire=False, color=[0, 1, 0], highlight=False, material=netMat))\n\nFixedSphere = O.bodies[0]\nMovingSphere = O.bodies[1]\n\nFixedSphere.dynamic = False\nMovingSphere.dynamic = False\n\n\ndef addPlotData():\n\tif O.iter < 1:\n\t\tplot.addData(Fn=0., un=0.)\n\t\t#plot.saveGnuplot('net-2part-displ-unloading')\n\telse:\n\t\ttry:\n\t\t\ti = O.interactions[FixedSphere.id, MovingSphere.id]\n\t\t\tplot.addData(Fn=i.phys.normalForce.norm(), un=(O.bodies[1].state.pos[1] - O.bodies[0].state.pos[1]) - a)\n\t\t\t#plot.saveGnuplot('net-2part-displ-unloading')\n\t\texcept:\n\t\t\tprint(\"No interaction!\")\n\t\t\tO.pause()\n\n\n#### define simulation to create link\ninteractionRadius = 2.\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(aabbEnlargeFactor=interactionRadius, label='aabb')]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(interactionDetectionFactor=interactionRadius, label='Ig2ssGeom')],\n                [Ip2_WireMat_WireMat_WirePhys(linkThresholdIteration=1, label='interactionPhys')],\n                [Law2_ScGeom_WirePhys_WirePM(linkThresholdIteration=1, label='interactionLaw')]\n        ),\n        NewtonIntegrator(damping=0.),\n        PyRunner(initRun=True, iterPeriod=1, command='addPlotData()')\n]\n\n#### plot some results\nplot.plots = {'un': ('Fn',)}\nplot.plot(noShow=False, subPlots=False)\n\n#### create link (no time step needed since loading is involved in this step)\nO.step()  # create cohesive link (cohesiveTresholdIteration=1)\n\n#### initializes now the interaction detection factor\naabb.aabbEnlargeFactor = -1.\nIg2ssGeom.interactionDetectionFactor = -1.\n\n## time step definition\n## no time step definition is required since setVelocities=False in StepDisplacer\n\n#### define simulation loading\nO.engines = [StepDisplacer(ids=[1], mov=Vector3(0, +1e-5, 0), rot=Quaternion().Identity, setVelocities=False)] + O.engines\n\nprint('Loading (press enter)')\ninput()\nO.run(100, True)\n\n#### define simulation unloading\nO.engines = [StepDisplacer(ids=[1], mov=Vector3(0, -1.3e-5, 0), rot=Quaternion().Identity, setVelocities=False)] + O.engines[1:]\n\nprint('Unloading (press enter)')\ninput()\nO.run(50, True)\n\n#### define simulation reloading\nO.engines = [StepDisplacer(ids=[1], mov=Vector3(0, +1.6e-5, 0), rot=Quaternion().Identity, setVelocities=False)] + O.engines[1:]\n\nprint('Reloading (press enter)')\ninput()\nO.run(500, True)\n\n#### define simulation unloading\nO.engines = [StepDisplacer(ids=[1], mov=Vector3(0, -1.45e-5, 0), rot=Quaternion().Identity, setVelocities=False)] + O.engines[1:]\n\nprint('Reunloading (press enter)')\ninput()\nO.run(10, True)\n\n#### define simulation reloading\nO.engines = [StepDisplacer(ids=[1], mov=Vector3(0, +1.6e-5, 0), rot=Quaternion().Identity, setVelocities=False)] + O.engines[1:]\n\nprint('Reloading (press enter)')\ninput()\nO.run(500, True)\n\n#### to see it\nv = qt.Controller()\nv = qt.View()\nrr = qt.Renderer()\nrr.intrAllWire = True\n"
+    },
+    {
+     "name": "net-2part-displ.py",
+     "uses": [
+      "Bo1_Sphere_Aabb",
+      "Controller",
+      "ForceResetter",
+      "Ig2_Sphere_Sphere_ScGeom",
+      "InsertionSortCollider",
+      "InteractionLoop",
+      "Ip2_WireMat_WireMat_WirePhys",
+      "Law2_ScGeom_WirePhys_WirePM",
+      "NewtonIntegrator",
+      "PyRunner",
+      "Quaternion",
+      "Renderer",
+      "StepDisplacer",
+      "Vector3",
+      "View",
+      "WireMat",
+      "addData",
+      "plot",
+      "sphere"
+     ],
+     "code": "# -*- encoding=utf-8 -*-\nfrom yade import ymport, qt, plot\n\n## definition of some colors for colored text output in terminal\nBLUE = '\\033[94m'\nGREEN = '\\033[92m'\nYELLOW = '\\033[93m'\nRED = '\\033[91m'\nBLACK = '\\033[0m'\n\n#### short description of script\nprint(BLUE + 'Simple test for two particles to test contact law with ' + RED + 'StepDisplacer' + BLUE + '.' + BLACK)\n\n#### define parameters for the net\n# mesh opening size\nmos = 80. / 1000.\na = mos / sqrt(3)\n# wire diameter\nd = 2.7 / 1000.\n# particle radius\nradius = d * 5.\n# define piecewise lineare stress-strain curve\nstrainStressValues = [(0.0019230769, 2.5e8), (0.0192, 3.2195e8), (0.05, 3.8292e8), (0.15, 5.1219e8), (0.25, 5.5854e8), (0.3, 5.6585e8), (0.35, 5.6585e8)]\n# elastic material properties\nparticleVolume = 4. / 3. * pow(radius, 3) * pi\nparticleMass = 3.9 / 1000.\ndensity = particleMass / particleVolume\nyoung = strainStressValues[0][1] / strainStressValues[0][0]\npoisson = 0.3\n\n#### material definition\nnetMat = O.materials.append(\n        WireMat(\n                young=young,\n                poisson=poisson,\n                frictionAngle=radians(30),\n                density=density,\n                isDoubleTwist=False,\n                diameter=d,\n                strainStressValues=strainStressValues,\n                lambdaEps=0.4,\n                lambdak=0.21\n        )\n)\n\n#### create boddies, default: dynamic=True\nO.bodies.append(sphere([0, 0, 0], radius, wire=False, color=[1, 0, 0], highlight=False, material=netMat, fixed=True))\nO.bodies.append(sphere([0, a, 0], radius, wire=False, color=[0, 1, 0], highlight=False, material=netMat))\n\nFixedSphere = O.bodies[0]\nMovingSphere = O.bodies[1]\n\nFixedSphere.dynamic = False\nMovingSphere.dynamic = False\n\n\n#### define addPlotData\ndef addPlotData():\n\tif O.iter < 1:\n\t\tplot.addData(Fn=0., un=0.)\n\t\t#plot.saveGnuplot('net-2part-displ')\n\telse:\n\t\ttry:\n\t\t\ti = O.interactions[FixedSphere.id, MovingSphere.id]\n\t\t\tplot.addData(Fn=i.phys.normalForce.norm(), un=(O.bodies[1].state.pos[1] - O.bodies[0].state.pos[1]) - a)\n\t\t\t#plot.saveGnuplot('net-2part-displ')\n\t\texcept:\n\t\t\tprint(\"No interaction!\")\n\t\t\tO.pause()\n\n\n#### define simulation to create link\ninteractionRadius = 2.\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(aabbEnlargeFactor=interactionRadius, label='aabb')]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(interactionDetectionFactor=interactionRadius, label='Ig2ssGeom')],\n                [Ip2_WireMat_WireMat_WirePhys(linkThresholdIteration=1, label='interactionPhys')],\n                [Law2_ScGeom_WirePhys_WirePM(linkThresholdIteration=1, label='interactionLaw')]\n        ),\n        NewtonIntegrator(damping=0.),\n        PyRunner(initRun=True, iterPeriod=1, command='addPlotData()')\n]\n\n#### plot some results\nplot.plots = {'un': ('Fn',)}\nplot.plot(noShow=False, subPlots=False)\n\n#### create link (no time step needed since loading is involved in this step)\nO.step()  # create link (cohesiveTresholdIteration=1)\n\n#### initializes now the interaction detection factor\naabb.aabbEnlargeFactor = -1.\nIg2ssGeom.interactionDetectionFactor = -1.\n\n#### time step definition\n## no time step definition is required since setVelocities=False in StepDisplacer\n\n#### define simulation loading\nO.engines = [StepDisplacer(ids=[1], mov=Vector3(0, +1e-5, 0), rot=Quaternion().Identity, setVelocities=False)] + O.engines\n\n#### to see it\nv = qt.Controller()\nv = qt.View()\nrr = qt.Renderer()\nrr.intrAllWire = True\n"
+    },
+    {
+     "name": "net-2part-strain.py",
+     "uses": [
+      "Bo1_Sphere_Aabb",
+      "Controller",
+      "ForceResetter",
+      "Ig2_Sphere_Sphere_ScGeom",
+      "InsertionSortCollider",
+      "InteractionLoop",
+      "Ip2_WireMat_WireMat_WirePhys",
+      "Law2_ScGeom_WirePhys_WirePM",
+      "NewtonIntegrator",
+      "PyRunner",
+      "Renderer",
+      "UniaxialStrainer",
+      "View",
+      "WireMat",
+      "addData",
+      "plot",
+      "sphere",
+      "uniaxialTestFeatures"
+     ],
+     "code": "# -*- encoding=utf-8 -*-\nfrom yade import ymport, qt\n\n## definition of some colors for colored text output in terminal\nBLUE = '\\033[94m'\nGREEN = '\\033[92m'\nYELLOW = '\\033[93m'\nRED = '\\033[91m'\nBLACK = '\\033[0m'\n\n#### short description of script\nprint(BLUE + 'Simple test for two particles to test contact law with ' + RED + 'UniaxialStrainer' + BLUE + '.' + BLACK)\n\n#### define parameters for the net\n# mesh opening size\nmos = 80. / 1000.\na = mos / sqrt(3)\n# wire diameter\nd = 2.7 / 1000.\n# particle radius\nradius = d * 5.\n# define piecewise lineare stress-strain curve\nstrainStressValues = [(0.0019230769, 2.5e8), (0.0192, 3.2195e8), (0.05, 3.8292e8), (0.15, 5.1219e8), (0.25, 5.5854e8), (0.3, 5.6585e8), (0.35, 5.6585e8)]\n# elastic material properties\nparticleVolume = 4. / 3. * pow(radius, 3) * pi\nparticleMass = 3.9 / 1000.\ndensity = particleMass / particleVolume\nyoung = strainStressValues[0][1] / strainStressValues[0][0]\npoisson = 0.3\n\n#### material definition\nnetMat = O.materials.append(\n        WireMat(\n                young=young,\n                poisson=poisson,\n                frictionAngle=radians(30),\n                density=density,\n                isDoubleTwist=False,\n                diameter=d,\n                strainStressValues=strainStressValues,\n                lambdaEps=0.4,\n                lambdak=0.21\n        )\n)\n\n#### create boddies, default: dynamic=True\nO.bodies.append(sphere([0, 0, 0], radius, wire=False, color=[1, 0, 0], highlight=False, material=netMat))\nO.bodies.append(sphere([0, a, 0], radius, wire=False, color=[0, 1, 0], highlight=False, material=netMat))\n\nFixedSphere = O.bodies[0]\nMovingSphere = O.bodies[1]\n\nFixedSphere.dynamic = True\nMovingSphere.dynamic = True\n\n#### initialize values for UniaxialStrainer\nbb = uniaxialTestFeatures(axis=1)\nnegIds, posIds, axis, crossSectionArea = bb['negIds'], bb['posIds'], bb['axis'], bb['area']\nstrainRateTension = 1. / a\nsetSpeeds = True\n\n#### define simulation to create link\ninteractionRadius = 2.\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(aabbEnlargeFactor=interactionRadius, label='aabb')]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(interactionDetectionFactor=interactionRadius, label='Ig2ssGeom')],\n                [Ip2_WireMat_WireMat_WirePhys(linkThresholdIteration=1, label='interactionPhys')],\n                [Law2_ScGeom_WirePhys_WirePM(linkThresholdIteration=1, label='interactionLaw')]\n        ),\n        NewtonIntegrator(damping=0.)\n]\n\n#### create link (no time step needed since loading is involved in this step)\nO.step()  # create cohesive link (cohesiveTresholdIteration=1)\n\n#### initializes now the interaction detection factor\naabb.aabbEnlargeFactor = -1.\nIg2ssGeom.interactionDetectionFactor = -1.\n\n## time step definition\nO.dt = 1e-5\n## critical time step proposed by Bertrand\n#O.dt = 0.2*sqrt(particleMass/(2.*O.interactions[0,1].phys.kn))\n\n#### plot some results\nfrom yade import plot\n\nplot.plots = {'un': ('Fn',)}\nplot.plot(noShow=False, subPlots=False)\n\n\ndef addPlotData():\n\ttry:\n\t\ti = O.interactions[FixedSphere.id, MovingSphere.id]\n\t\tplot.addData(Fn=i.phys.normalForce.norm(), un=(O.bodies[1].state.pos[1] - O.bodies[0].state.pos[1]) - a)\n\t\t#plot.saveGnuplot('net-2part-strain')\n\texcept:\n\t\tprint(\"No interaction!\")\n\t\tO.pause()\n\n\n#### define simulation\nO.engines += [\n        UniaxialStrainer(\n                strainRate=strainRateTension,\n                axis=axis,\n                asymmetry=1,\n                posIds=posIds,\n                negIds=negIds,\n                crossSectionArea=crossSectionArea,\n                blockDisplacements=True,\n                blockRotations=True,\n                setSpeeds=setSpeeds,\n                label='strainer'\n        )\n] + [PyRunner(initRun=True, iterPeriod=1, command='addPlotData()')]\n\n#### to see it\nv = qt.Controller()\nv = qt.View()\nrr = qt.Renderer()\nrr.intrAllWire = True\n"
+    }
+   ]
+  },
+  {
+   "name": "wm3-wrap.py",
+   "header": "constructors, constants as static objects",
+   "uses": [
+    "Quaternion",
+    "Vector3"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# constructors, constants as static objects\nx, y, z, one = Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ, Vector3(1, 1, 1)\nx2 = Vector3(x)\n# conversions to sequence types\nlist(x2)\ntuple(x2)\n# operations and operators\nx + y + z == one\nx.dot(y) == 0\nx.cross(y) == z\n# methods\none.norm()\n\n# quaternions\n# construction (implicit conversion of 3-tuple or list of length 3 to Vector3)\nq1 = Quaternion((0, 0, 1), pi / 2)\nq2 = Quaternion(Vector3(0, 0, 1), pi / 2)\nq1 == q2\n# rotating vector\nq1 * x == y  # almost, due to rounding\n# rotation composition\nq1 * q1 * x\n# inverse rotation\nq1.conjugate()\n# convert to axis-angle representation\naxis, angle = q1.toAxisAngle()\n"
+  }
+ ]
+}
