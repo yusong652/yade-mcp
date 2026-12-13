@@ -1,0 +1,21 @@
+{
+ "name": "hdaps.py",
+ "header": "With Thinkpad laptops, control the sphere's motion by tilting the\nlaptop.",
+ "uses": [
+  "Bo1_Facet_Aabb",
+  "Bo1_Sphere_Aabb",
+  "ForceResetter",
+  "HdapsGravityEngine",
+  "Ig2_Facet_Sphere_ScGeom",
+  "InsertionSortCollider",
+  "InteractionLoop",
+  "Ip2_FrictMat_FrictMat_FrictPhys",
+  "Law2_ScGeom_FrictPhys_CundallStrack",
+  "NewtonIntegrator",
+  "PWaveTimeStep",
+  "View",
+  "facetBox",
+  "sphere"
+ ],
+ "code": "# -*- encoding=utf-8 -*-\n\n# With Thinkpad laptops, control the sphere's motion by tilting the\n# laptop.\n\nO.bodies.append(geom.facetBox(center=(0, 0, .1), extents=(.5, .5, .1), wallMask=31, color=(0, 0, 1)) + [sphere((0, 0, .1), .04, color=(1, 1, 1))])\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop([Ig2_Facet_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()]),\n        HdapsGravityEngine(calibrate=(-495, -495), calibrated=True, zeroGravity=(0, 0, -1)),\n        NewtonIntegrator(damping=.3),\n]\nO.dt = PWaveTimeStep()\n\nimport yade.qt\n\nyade.qt.View()\nO.run()\n"
+}

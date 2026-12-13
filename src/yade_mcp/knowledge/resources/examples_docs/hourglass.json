@@ -1,0 +1,38 @@
+{
+ "name": "hourglass",
+ "files": [
+  ".gitignore",
+  "hourglass.geo",
+  "hourglass.mesh"
+ ],
+ "entries": [
+  {
+   "name": "hourglass.py",
+   "header": "If you want to change the number of generated particles,\nchange it in line 44. Do not forget yo increase the firstIterRun\nin line 62 not to revolute the hourglass before particles are\nsettled down at the bottom.",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "CircularFactory",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+    "Law2_ScGeom_ViscElPhys_Basic",
+    "NewtonIntegrator",
+    "Omega",
+    "PyRunner",
+    "Renderer",
+    "RotationEngine",
+    "VTKRecorder",
+    "Vector3",
+    "View",
+    "ViscElMat",
+    "gmsh",
+    "readParamsFromTable"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# Anton Gladky <gladk@debian.org>\n\n# If you want to change the number of generated particles,\n# change it in line 44. Do not forget yo increase the firstIterRun\n# in line 62 not to revolute the hourglass before particles are\n# settled down at the bottom.\n\nfrom yade import ymport\nimport time\n\nutils.readParamsFromTable(\n        descriptionIn='noDescription',\n        frIn=0.5,\n        enIn=0.01,\n        etIn=0.01,\n        tcIn=0.0001,  # Frictionangle (rad), strength-parameter\n        rhoIn=1500.0,  # Density\n        dumpVTKIn=4000  # Periods of dumps in iterations\n)\n\nfrom yade.params.table import *\n\nimport shutil\n\ntry:\n\tshutil.rmtree('cpt')\nexcept OSError:\n\tpass\nos.mkdir('cpt')\n\nfolderNameBase = 'cpt/' + str(descriptionIn)\nfolderName = folderNameBase\nos.mkdir(folderNameBase)\n\no = Omega()\no.dt = 0.05 * tcIn\nrotPeriod = 0.01\nrotPeriodIter = int(rotPeriod / o.dt)\n\nmat1 = O.materials.append(ViscElMat(\n        frictionAngle=frIn,\n        density=rhoIn,\n        tc=tcIn,\n        en=enIn,\n        et=etIn,\n))\nid_HourGl = O.bodies.append(ymport.gmsh(\"hourglass.mesh\", scale=1.0, material=mat1, color=(0, 0, 1), mask=5))\n\no.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()], verletDist=(2.0e-3), label='collider', ompThreads=1),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0, gravity=Vector3(0, 0, -90.81), label='newt'),\n        CircularFactory(\n                maxParticles=1500,  #Number of generated particles\n                center=(0.0e-3, 0.0e-3, 20.0e-3),\n                radius=(12.0e-3),\n                PSDsizes=[0.5e-3],\n                PSDcum=[1.0],\n                vMin=0.1,\n                vMax=0.1,\n                vAngle=0,\n                massFlowRate=0.01,\n                normal=(0.0, 0.0, -1.0),\n                label='factorySpheres',\n                mask=3,\n                materialId=mat1,\n                stopIfFailed=False\n        ),\n        RotationEngine(\n                ids=id_HourGl,\n                angularVelocity=math.pi / rotPeriod,\n                rotateAroundZero=True,\n                rotationAxis=Vector3(1, 0, 0),\n                zeroPoint=Vector3(0., 0., 0.),\n                label='rotEng',\n                dead=True\n        ),\n        VTKRecorder(\n                iterPeriod=dumpVTKIn,\n                fileName=folderName + '/spheres-',\n                mask=2,\n                recorders=['spheres', 'velocity', 'colors', 'intr', 'ids', 'mask', 'materialId', 'stress'],\n                label='VTK_box1'\n        ),\n        VTKRecorder(iterPeriod=dumpVTKIn, fileName=folderName + '/facetB-', mask=4, recorders=['facets'], label='VTK_box2'),\n        PyRunner(iterPeriod=rotPeriodIter, initRun=False, firstIterRun=13000, command='startStepRotation()'),\n]\n\n\ndef startStepRotation():\n\tif (rotEng.dead):\n\t\trotEng.dead = False\n\telse:\n\t\trotEng.dead = True\n\n\nfrom yade import qt\n\nqt.View()\nr = qt.Renderer()\n"
+  }
+ ]
+}

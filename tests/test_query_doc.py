@@ -38,7 +38,7 @@ async def test_hits_name_their_source_only_when_every_tree_is_searched():
     across = (await _call("yade_query_doc", {"query": "friction material"}))["data"]["entries"]
     within = (await _call("yade_query_doc", {"query": "friction material", "source": "python_api"}))["data"]["entries"]
 
-    assert across and all(e["source"] in ("python_api", "manual") for e in across)
+    assert across and all(e["source"] in ("python_api", "manual", "examples") for e in across)
     assert within and all("source" not in e for e in within)
 
 

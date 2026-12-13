@@ -1,0 +1,35 @@
+{
+ "name": "stl-gts",
+ "text": "This example shows, how to perform the following conversion:\nGEO->STL->GTS->Yade(clumps)\n\nThen GTS-file (mesh) is importing into Yade-Script and new spheres\nare adding as a clump within the volume of this mesh.\n\nThe script requires gmsh and libgts-bin installed.",
+ "files": [
+  "cone.geo",
+  "convert2stl.sh"
+ ],
+ "entries": [
+  {
+   "name": "gts-stl.py",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "PyRunner",
+    "View",
+    "addData",
+    "gtsSurface2Facets",
+    "inGtsSurface",
+    "plot",
+    "regularHexa",
+    "stats"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# © 2009 Václav Šmilauer <eudoxos@arcig.cz>\n# © 2013 Anton Gladky <gladk@debian.org>\n\nfrom yade import pack\nimport gts, os.path, locale\n\nsurf = gts.read(open('cone.gts'))\n\nif surf.is_closed():\n\tpred = pack.inGtsSurface(surf)\n\taabb = pred.aabb()\n\tdim0 = aabb[1][0] - aabb[0][0]\n\tradius = dim0 / 70.  # get some characteristic dimension, use it for radius\n\tO.bodies.appendClumped(pack.regularHexa(pred, radius=radius, gap=radius / 4.))\n\tsurf.translate(0, -(aabb[1][1] - aabb[0][1]) / 2.0, -(aabb[1][2] - aabb[0][2]))  # move surface down so that facets are underneath the falling spheres\nO.bodies.append(pack.gtsSurface2Facets(surf, wire=True))\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()], label='collider'),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        NewtonIntegrator(damping=.1, gravity=[0, 0, -500.0]),\n        PyRunner(iterPeriod=1000, command='timing.stats(); O.pause();'),\n        PyRunner(iterPeriod=10, command='addPlotData()')\n]\nO.dt = .7 * PWaveTimeStep()\nO.saveTmp()\nO.timingEnabled = True\nO.trackEnergy = True\nfrom yade import plot\n\nplot.plots = {\n        'i': (\n                'total',\n                O.energy.keys,\n        )\n}\n\n\ndef addPlotData():\n\tplot.addData(i=O.iter, total=O.energy.total(), **O.energy)\n\n\nplot.plot(subPlots=False)\n\nfrom yade import timing\nfrom yade import qt\n\nqt.View()\n"
+  }
+ ]
+}

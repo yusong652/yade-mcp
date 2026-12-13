@@ -1,0 +1,112 @@
+{
+ "name": "cylinders",
+ "entries": [
+  {
+   "name": "bendingbeams.py",
+   "header": "An example showing various bending beams.",
+   "uses": [
+    "Bo1_GridConnection_Aabb",
+    "CohFrictMat",
+    "ForceResetter",
+    "Ig2_GridNode_GridNode_GridNodeGeom6D",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_CohFrictMat_CohFrictMat_CohFrictPhys",
+    "Law2_ScGeom6D_CohFrictPhys_CohesionMoment",
+    "NewtonIntegrator",
+    "View",
+    "cylinderConnection"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\"An example showing various bending beams.\"\n\nfrom yade.gridpfacet import *\n\n#### Parameter ####\nL = 10.  # length of the beam\nn = 12  # number of nodes used to generate the beam\nr = L / 50.  # radius of the beam element\n\n#### Engines ####\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_GridConnection_Aabb()]),\n        InteractionLoop(\n                [Ig2_GridNode_GridNode_GridNodeGeom6D()], [Ip2_CohFrictMat_CohFrictMat_CohFrictPhys(setCohesionNow=True, setCohesionOnNewContacts=False)],\n                [Law2_ScGeom6D_CohFrictPhys_CohesionMoment()]\n        ),\n        NewtonIntegrator(gravity=(0, 0, -10), damping=0.5, label='newton')\n]\n\n#### Create materials and set different properties ####\nO.materials.append(\n        CohFrictMat(\n                young=1e6, poisson=0.3, density=1e1, frictionAngle=radians(10), normalCohesion=1e7, shearCohesion=1e7, momentRotationLaw=False, label='mat1'\n        )\n)\nO.materials.append(\n        CohFrictMat(\n                young=1e6, poisson=0.3, density=1e1, frictionAngle=radians(10), normalCohesion=1e7, shearCohesion=1e7, momentRotationLaw=True, label='mat2'\n        )\n)\nO.materials.append(\n        CohFrictMat(\n                young=3e6, poisson=0.3, density=1e1, frictionAngle=radians(10), normalCohesion=1e7, shearCohesion=1e7, momentRotationLaw=True, label='mat3'\n        )\n)\nO.materials.append(\n        CohFrictMat(\n                young=1e7, poisson=0.3, density=1e1, frictionAngle=radians(10), normalCohesion=1e7, shearCohesion=1e7, momentRotationLaw=True, label='mat4'\n        )\n)\n\n#### Vertices ####\nvertices1 = []\nvertices2 = []\nvertices3 = []\nvertices4 = []\nfor i in range(0, n):\n\tvertices1.append([i * L / n, 0, 0])\n\tvertices2.append([i * L / n, 1, 0])\n\tvertices3.append([i * L / n, 2, 0])\n\tvertices4.append([i * L / n, 3, 0])\n\n#### Create cylinder connections ####\nnodesIds = []\ncylIds = []\ncylinderConnection(vertices1, r, nodesIds, cylIds, color=[1, 0, 0], highlight=False, intMaterial='mat1')\ncylinderConnection(vertices2, r, nodesIds, cylIds, color=[0, 1, 0], highlight=False, intMaterial='mat2')\ncylinderConnection(vertices3, r, nodesIds, cylIds, color=[0, 0, 1], highlight=False, intMaterial='mat3')\ncylinderConnection(vertices4, r, nodesIds, cylIds, color=[1, 1, 1], highlight=False, intMaterial='mat4')\n\n#### Set boundary conditions ####\nfor i in range(0, 4):\n\tO.bodies[nodesIds[i * n]].dynamic = False\n#   O.bodies[nodesIds[i*n]].state.blockedDOFs='xyzXYZ'\n#   O.bodies[nodesIds[i*n]].state.blockedDOFs='xyz'\n\n#### For viewing ####\nfrom yade import qt\n\nqt.View()\n\n#### Set a time step ####\nO.dt = 1e-05\n\n#### Allows to reload the simulation ####\nO.saveTmp()\n"
+  },
+  {
+   "name": "cylinder-cylinder.py",
+   "header": "An example showing how to create two cylinders which are interacting.",
+   "uses": [
+    "Bo1_GridConnection_Aabb",
+    "CohFrictMat",
+    "ForceResetter",
+    "FrictMat",
+    "Gl1_Sphere",
+    "Ig2_GridConnection_GridConnection_GridCoGridCoGeom",
+    "Ig2_GridNode_GridNode_GridNodeGeom6D",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_CohFrictMat_CohFrictMat_CohFrictPhys",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_GridCoGridCoGeom_FrictPhys_CundallStrack",
+    "Law2_ScGeom6D_CohFrictPhys_CohesionMoment",
+    "NewtonIntegrator",
+    "View",
+    "cylinder"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\"An example showing how to create two cylinders which are interacting.\"\n\nfrom yade.gridpfacet import *\n\n#### Parameter ####\nL = 1.  # length of the cylinder element\nr = 0.1  # radius of the cylinder element\nphi = 30.  # friction angle\nE = 1e6  # Young's modulus\n\n#### Engines ####\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([\n                Bo1_GridConnection_Aabb(),\n        ]),\n        InteractionLoop(\n                [\n                        Ig2_GridNode_GridNode_GridNodeGeom6D(),\n                        Ig2_GridConnection_GridConnection_GridCoGridCoGeom(),\n                ],\n                [\n                        Ip2_CohFrictMat_CohFrictMat_CohFrictPhys(setCohesionNow=True, setCohesionOnNewContacts=False),  # internal cylinder physics\n                        Ip2_FrictMat_FrictMat_FrictPhys()  # physics for external interactions, i.e., cylinder-cylinder interaction\n                ],\n                [\n                        Law2_ScGeom6D_CohFrictPhys_CohesionMoment(),  # contact law for \"internal\" cylinder forces\n                        Law2_GridCoGridCoGeom_FrictPhys_CundallStrack()  # contact law for cylinder-cylinder interaction\n                ]\n        ),\n        NewtonIntegrator(gravity=(-0., 0, -10), damping=0.5, label='newton'),\n]\n\n#### Creat materials ####\nO.materials.append(\n        CohFrictMat(\n                young=E, poisson=0.3, density=1000, frictionAngle=radians(phi), normalCohesion=1e10, shearCohesion=1e10, momentRotationLaw=True, label='cMat'\n        )\n)  # material to create the gridConnections\nO.materials.append(FrictMat(young=E, poisson=0.3, density=1000, frictionAngle=radians(phi), label='fMat'))  # material for general interactions\n\n#### Create cylinders ####\nnodesIds = []\ncylIds = []\ncylinder((0, 0, 0), (L, 0, 0), radius=r, nodesIds=nodesIds, cylIds=cylIds, fixed=True, color=[1, 0, 0], intMaterial='cMat', extMaterial='fMat')\ncylinder(\n        (L / 4, 2 * L / 3, L), (L / 4, -L / 3, L),\n        radius=r,\n        nodesIds=nodesIds,\n        cylIds=cylIds,\n        fixed=False,\n        color=[0, 1, 0],\n        intMaterial='cMat',\n        extMaterial='fMat'\n)\ncylinder((0, 2 * L / 3, L), (0, -L / 3, L), radius=r, nodesIds=nodesIds, cylIds=cylIds, fixed=False, color=[0, 1, 0], intMaterial='cMat', extMaterial='fMat')\ncylinder(\n        (L / 2, L / 2, L), (L / 2, -L / 2, L), radius=r, nodesIds=nodesIds, cylIds=cylIds, fixed=False, color=[0, 1, 1], intMaterial='cMat', extMaterial='fMat'\n)\ncylinder(\n        (3 * L / 4, L / 3, L), (3 * L / 4, -2 * L / 3, L),\n        radius=r,\n        nodesIds=nodesIds,\n        cylIds=cylIds,\n        fixed=False,\n        color=[0, 0, 1],\n        intMaterial='cMat',\n        extMaterial='fMat'\n)\ncylinder((L, L / 3, L), (L, -2 * L / 3, L), radius=r, nodesIds=nodesIds, cylIds=cylIds, fixed=False, color=[0, 0, 1], intMaterial='cMat', extMaterial='fMat')\n\n#### For viewing ####\nfrom yade import qt\n\nqt.View()\nGl1_Sphere.stripes = True\n\n#### Set a time step ####\nO.dt = 1e-06\n\n#### Allows to reload the simulation ####\nO.saveTmp()\n"
+  },
+  {
+   "name": "cylinderconnection-roots.py",
+   "header": "Beam-like behaviour with cylinderConnections for roots interaction with spheres.",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_GridConnection_Aabb",
+    "Bo1_Sphere_Aabb",
+    "CohFrictMat",
+    "ForceResetter",
+    "FrictMat",
+    "Gl1_Sphere",
+    "GlobalStiffnessTimeStepper",
+    "Ig2_Box_Sphere_ScGeom",
+    "Ig2_GridConnection_GridConnection_GridCoGridCoGeom",
+    "Ig2_GridNode_GridNode_GridNodeGeom6D",
+    "Ig2_Sphere_GridConnection_ScGridCoGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_CohFrictMat_CohFrictMat_CohFrictPhys",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_GridCoGridCoGeom_FrictPhys_CundallStrack",
+    "Law2_ScGeom6D_CohFrictPhys_CohesionMoment",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "Law2_ScGridCoGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "SpherePack",
+    "Vector3",
+    "View",
+    "aabbWalls",
+    "cylinderConnection",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\"Beam-like behaviour with cylinderConnections for roots interaction with spheres.\"\n\nfrom yade import pack\nfrom yade.gridpfacet import *\n\n#### Parameter ####\nyoung = 4.0e6\npoisson = 3\ndensity = 1e3\nfrictionAngle1 = radians(15)\nfrictionAngle2 = radians(15)\nfrictionAngle3 = radians(15)\n\n#### Engines ####\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([\n                Bo1_Box_Aabb(),\n                Bo1_Sphere_Aabb(),\n                Bo1_GridConnection_Aabb(),\n        ]),\n        InteractionLoop(\n                [\n                        Ig2_Sphere_Sphere_ScGeom(),\n                        Ig2_Box_Sphere_ScGeom(),\n                        Ig2_GridNode_GridNode_GridNodeGeom6D(),\n                        Ig2_Sphere_GridConnection_ScGridCoGeom(),\n                        Ig2_GridConnection_GridConnection_GridCoGridCoGeom()\n                ],\n                [\n                        Ip2_CohFrictMat_CohFrictMat_CohFrictPhys(setCohesionNow=True, setCohesionOnNewContacts=False),  # internal cylinder physics\n                        Ip2_FrictMat_FrictMat_FrictPhys()  # physics for external interactions, i.e., cylinder-cylinder, sphere-sphere, cylinder-sphere\n                ],\n                [\n                        Law2_ScGeom_FrictPhys_CundallStrack(),  # contact law for sphere-sphere\n                        Law2_ScGridCoGeom_FrictPhys_CundallStrack(),  # contact law for cylinder-sphere\n                        Law2_ScGeom6D_CohFrictPhys_CohesionMoment(),  # contact law for \"internal\" cylinder forces\n                        Law2_GridCoGridCoGeom_FrictPhys_CundallStrack()  # contact law for cylinder-cylinder interaction\n                ]\n        ),\n        GlobalStiffnessTimeStepper(timestepSafetyCoefficient=0.1, label='ts'),\n        NewtonIntegrator(gravity=(1, -9.81, 0), damping=0.5, label='newton'),\n]\n\n#### Spheres ####\nO.materials.append(FrictMat(young=4.0e6, poisson=0.5, frictionAngle=frictionAngle1, density=1600, label='spheremat'))\n\nNs = 90\nsp = pack.SpherePack()\n\nif os.path.exists(\"cloud4cylinders\" + repr(Ns)):\n\tprint(\"loading spheres from file\")\n\tsp.load(\"cloud4cylinders\" + repr(Ns))\nelse:\n\tprint(\"generating spheres\")\n\tNs = sp.makeCloud(Vector3(-0.3, 0.2, -1.0), Vector3(+0.3, +0.5, +1.0), -1, .2, Ns, False, 0.8)\n\tsp.save(\"cloud4cylinders\" + repr(Ns))\n\nO.bodies.append([sphere(center, rad, material='spheremat') for center, rad in sp])\n\n#### Walls ####\nO.materials.append(FrictMat(young=1.0e6, poisson=0.2, density=2.60e3, frictionAngle=frictionAngle2, label='wallmat'))\nwalls = aabbWalls((Vector3(-0.3, -0.15, -1), Vector3(+0.3, +1.0, +1)), thickness=.1, material='wallmat')\nwallIds = O.bodies.append(walls)\n\n#Assemble cylinders in sinusoidal shapes\nO.materials.append(\n        CohFrictMat(\n                young=10 * young,\n                poisson=poisson,\n                density=density,\n                frictionAngle=frictionAngle3,\n                normalCohesion=1e40,\n                shearCohesion=1e40,\n                momentRotationLaw=True,\n                label='cylindermat'\n        )\n)  # material to create the gridConnections\nO.materials.append(\n        FrictMat(young=young, poisson=poisson, density=13.0 * density, frictionAngle=frictionAngle3, label='fMat')\n)  # material for general interactions with cylinders\n\nNe = 30  # number of cylinders\ndy = 0.03\ndx = 0.2\ndz = 0.2\nNc = 1  # number of additional cylinderConnection\n\nnodesIds = []\ncylIds = []\nfor j in range(-Nc, Nc + 1):\n\tdyj = abs(float(j)) * dy\n\tdxj = abs(float(j)) * dx\n\tdzj = float(j) * dz\n\tvertices = []\n\tfor i in range(0, Ne + 1):\n\t\tomega = 20 / float(Ne)\n\t\thy = 0.0\n\t\thz = 0.05\n\t\thx = 1.5\n\t\tpx = float(i) * hx / float(Ne) - 0.8 + dxj\n\t\tpy = sin(float(i) * omega) * hy + dyj\n\t\tpz = cos(float(i) * omega) * hz + dzj\n\t\tvertices.append([pz, py, px])\n\tcylinderConnection(vertices, 0.02, nodesIds, cylIds, color=[1, 0, 0], highlight=False, intMaterial='cylindermat', extMaterial='fMat')\n\tO.bodies[nodesIds[-1]].state.blockedDOFs = 'xyzXYZ'\n\tO.bodies[nodesIds[-Ne - 1]].state.blockedDOFs = 'xyzXYZ'\n\n#### For viewing ####\nfrom yade import qt\n\nqt.View()\nGl1_Sphere.stripes = True\n\n#### Allows to reload the simulation ####\nO.saveTmp()\n"
+  },
+  {
+   "name": "mikado.py",
+   "header": "An example showing how two create cylinders with random length.",
+   "uses": [
+    "Bo1_GridConnection_Aabb",
+    "Bo1_PFacet_Aabb",
+    "CohFrictMat",
+    "ForceResetter",
+    "FrictMat",
+    "Gl1_Sphere",
+    "GlobalStiffnessTimeStepper",
+    "Ig2_GridConnection_GridConnection_GridCoGridCoGeom",
+    "Ig2_GridConnection_PFacet_ScGeom",
+    "Ig2_GridNode_GridNode_GridNodeGeom6D",
+    "Ig2_Sphere_PFacet_ScGridCoGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_CohFrictMat_CohFrictMat_CohFrictPhys",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_GridCoGridCoGeom_FrictPhys_CundallStrack",
+    "Law2_ScGeom6D_CohFrictPhys_CohesionMoment",
+    "Law2_ScGridCoGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "View",
+    "cylinder",
+    "gridConnection",
+    "gridNode",
+    "pfacet"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\"An example showing how two create cylinders with random length.\"\n\nfrom yade.gridpfacet import *\n\n#### Parameters ####\nLmin = 3.  # minimum length\nLmax = 6.  # maximum length\nn = 10  # number of cylinders in one direction\nr = 0.5  # radius of the cylinder element\nphi = 30.  # friction angle\nE = 1e6  # Young's modulus\n\n#### Engines ####\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([\n                Bo1_GridConnection_Aabb(),\n                Bo1_PFacet_Aabb(),\n        ]),\n        InteractionLoop(\n                [\n                        Ig2_GridNode_GridNode_GridNodeGeom6D(),\n                        Ig2_GridConnection_GridConnection_GridCoGridCoGeom(),  # cylinder-cylinder interaction\n                        Ig2_Sphere_PFacet_ScGridCoGeom(\n                        ),  # needed for GridNode-pFacet interaction (why is this not included in Ig2_GridConnection_PFacet_ScGeom???)\n                        Ig2_GridConnection_PFacet_ScGeom(),  # Cylinder-pFcet interaction\n                ],\n                [Ip2_CohFrictMat_CohFrictMat_CohFrictPhys(setCohesionNow=True, setCohesionOnNewContacts=False),\n                 Ip2_FrictMat_FrictMat_FrictPhys()],\n                [\n                        Law2_ScGeom6D_CohFrictPhys_CohesionMoment(),  # contact law for \"internal\" cylider forces\n                        Law2_ScGridCoGeom_FrictPhys_CundallStrack(),  # contact law for Cylinder-pFacet interaction\n                        Law2_GridCoGridCoGeom_FrictPhys_CundallStrack()  # contact law for cylinder-cylinder interaction\n                ]\n        ),\n        GlobalStiffnessTimeStepper(timestepSafetyCoefficient=0.1, label='ts'),\n        NewtonIntegrator(gravity=(0., 0, -10), damping=0.5, label='newton'),\n        #NewtonIntegrator(gravity=(-1.,0,-10),damping=0.5,label='newton'),\n]\n\n#### Creat materials ####\nO.materials.append(\n        CohFrictMat(\n                young=E, poisson=0.3, density=1000, frictionAngle=radians(phi), normalCohesion=1e10, shearCohesion=1e10, momentRotationLaw=True, label='cMat'\n        )\n)  # material to create the gridConnections\nO.materials.append(FrictMat(young=E, poisson=0.3, density=1000, frictionAngle=radians(phi), label='fMat'))  # material for general interactions\n\n#### Create cylinders ####\nnodesIds = []\ncylIds = []\next = 12.\ndxy = ext / (n - 1)\ndL = Lmax - Lmin\nrandom.seed(10)\nfor i in range(0, n):\n\ty = -ext / 2 + i * dxy\n\tfor i in range(0, n):\n\t\tx = -ext / 2 + i * dxy\n\t\tL = Lmin + dL * random.random()\n\t\tcolor = [random.random(), random.random(), random.random()]\n\t\tcylinder(\n\t\t        (x, y, 2 * r), (x, y, L + 2 * r),\n\t\t        radius=r,\n\t\t        nodesIds=nodesIds,\n\t\t        cylIds=cylIds,\n\t\t        fixed=False,\n\t\t        color=color,\n\t\t        intMaterial='cMat',\n\t\t        extMaterial='fMat'\n\t\t)\n\n#### Creat ground with pFacets ####\ncolor = [255. / 255., 102. / 255., 0. / 255.]\nn0 = O.bodies.append(gridNode([-10, -10, 0], r, wire=False, fixed=True, material='cMat', color=color))\nn1 = O.bodies.append(gridNode([10, -10, 0], r, wire=False, fixed=True, material='cMat', color=color))\nn2 = O.bodies.append(gridNode([10, 10, 0], r, wire=False, fixed=True, material='cMat', color=color))\nn3 = O.bodies.append(gridNode([-10, 10, 0], r, wire=False, fixed=True, material='cMat', color=color))\nO.bodies.append(gridConnection(n0, n1, r, color=color, material='fMat'))\nO.bodies.append(gridConnection(n1, n2, r, color=color, material='fMat'))\nO.bodies.append(gridConnection(n2, n0, r, color=color, material='fMat'))\nO.bodies.append(gridConnection(n2, n3, r, color=color, material='fMat'))\nO.bodies.append(gridConnection(n3, n0, r, color=color, material='fMat'))\nO.bodies.append(pfacet(n0, n1, n2, wire=False, material='fMat', color=color))\nO.bodies.append(pfacet(n0, n2, n3, wire=False, material='fMat', color=color))\n\n#### For viewing ####\nfrom yade import qt\n\nqt.View()\nGl1_Sphere.stripes = True\n\n#### Allows to reload the simulation ####\nO.saveTmp()\n"
+  }
+ ]
+}

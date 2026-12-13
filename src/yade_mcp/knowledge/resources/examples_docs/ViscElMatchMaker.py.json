@@ -1,0 +1,23 @@
+{
+ "name": "ViscElMatchMaker.py",
+ "header": "This example shows, how matchmaker can be used to\nset the parameters of ViscoElastic model.",
+ "uses": [
+  "Bo1_Sphere_Aabb",
+  "ForceResetter",
+  "Ig2_Sphere_Sphere_ScGeom",
+  "InsertionSortCollider",
+  "InteractionLoop",
+  "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+  "Law2_ScGeom_ViscElPhys_Basic",
+  "MatchMaker",
+  "NewtonIntegrator",
+  "Omega",
+  "PyRunner",
+  "View",
+  "ViscElMat",
+  "addData",
+  "plot",
+  "sphere"
+ ],
+ "code": "# -*- encoding=utf-8 -*-\n\n# This example shows, how matchmaker can be used to\n# set the parameters of ViscoElastic model.\n\nfrom yade import utils, plot\n\no = Omega()\nfr = 0.5\nrho = 2000\ntc = 0.001\nen = 0.5\net = 0.5\no.dt = 0.002 * tc\n\nr1 = 0.002381\nr2 = 0.002381\nmat1 = O.materials.append(ViscElMat(frictionAngle=fr, tc=tc, en=en, et=et, density=rho))\nmat2 = O.materials.append(ViscElMat(frictionAngle=fr, tc=tc, en=en, et=et, density=rho))\nmat3 = O.materials.append(ViscElMat(frictionAngle=fr, tc=tc, en=en, et=et, density=rho))\n\nid11 = O.bodies.append(sphere(center=[0, 0, 0], radius=r1, material=mat1, fixed=True, color=[0, 0, 1]))\nid12 = O.bodies.append(sphere(center=[0, 0, (r1 + r2)], radius=r2, material=mat2, fixed=False, color=[0, 0, 1]))\n\nid21 = O.bodies.append(sphere(center=[3 * r1, 0, 0], radius=r1, material=mat1, fixed=True, color=[0, 1, 0]))\nid22 = O.bodies.append(sphere(center=[3 * r1, 0, (r1 + r2)], radius=r2, material=mat3, fixed=False, color=[0, 1, 0]))\n\nid31 = O.bodies.append(sphere(center=[6 * r1, 0, 0], radius=r1, material=mat2, fixed=True, color=[1, 0, 0]))\nid32 = O.bodies.append(sphere(center=[6 * r1, 0, (r1 + r2)], radius=r2, material=mat3, fixed=False, color=[1, 0, 0]))\n\no.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb()], verletDist=(r1 + r2) * 5.0),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom()],\n                [\n                        Ip2_ViscElMat_ViscElMat_ViscElPhys(\n                                en=MatchMaker(matches=((mat1, mat2, .9), (mat1, mat3, .5), (mat2, mat3, .1))),  # Set parameters\n                                et=MatchMaker(matches=((mat1, mat2, .9), (mat1, mat3, .5), (mat2, mat3, .1))),\n                                frictAngle=MatchMaker(matches=((mat1, mat2, .1), (mat1, mat3, .2), (mat2, mat3, .3)))\n                        )\n                ],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0, gravity=[0, 0, -9.81]),\n        PyRunner(command='addPlotData()', iterPeriod=100),\n]\n\nvel = -0.50\nO.bodies[id12].state.vel = [0, 0, vel]\nO.bodies[id22].state.vel = [0, 0, vel]\nO.bodies[id32].state.vel = [0, 0, vel]\n\n\ndef addPlotData():\n\ts1 = (O.bodies[id12].state.pos[2] - O.bodies[id11].state.pos[2]) - (r1 + r2)\n\ts2 = (O.bodies[id22].state.pos[2] - O.bodies[id11].state.pos[2]) - (r1 + r2)\n\ts3 = (O.bodies[id32].state.pos[2] - O.bodies[id11].state.pos[2]) - (r1 + r2)\n\tplot.addData(mat1mat2=s1, mat1mat3=s2, mat2mat3=s3, it=O.iter)\n\n\nplot.plots = {'it': ('mat1mat2', 'mat1mat3', 'mat2mat3')}\nplot.plot()\n\nO.step()\nfrom yade import qt\n\nqt.View()\n\nprint(\"Friction coefficient for id11 and id12 is %g\" % (math.atan(O.interactions[id11, id12].phys.tangensOfFrictionAngle)))\nprint(\"Friction coefficient for id21 and id22 is %g\" % (math.atan(O.interactions[id21, id22].phys.tangensOfFrictionAngle)))\nprint(\"Friction coefficient for id31 and id32 is %g\" % (math.atan(O.interactions[id31, id32].phys.tangensOfFrictionAngle)))\n\nO.run(100000, True)\n#plot.saveGnuplot('sim-data_')\n"
+}

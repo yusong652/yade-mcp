@@ -28,7 +28,7 @@ mcp = FastMCP(
         "and for executing DEM simulations and managing long-running tasks "
         "through a yade-mcp-bridge HTTP service running inside a YADE process.\n\n"
         "Documentation is served as trees behind two tools: yade_browse_doc walks one tree "
-        "by path (source = python_api or manual) and yade_query_doc searches by keywords, across all "
+        "by path (source = python_api, manual or examples) and yade_query_doc searches by keywords, across all "
         "trees unless a source is given.\n\n"
         "Architecture: this MCP server and the YADE process are separate. "
         "Documentation tools query a local knowledge base and work independently. "

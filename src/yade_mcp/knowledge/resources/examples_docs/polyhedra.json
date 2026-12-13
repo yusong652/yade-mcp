@@ -1,0 +1,258 @@
+{
+ "name": "polyhedra",
+ "files": [
+  "horse.coarse.gts",
+  "horse.ele",
+  "horse.node"
+ ],
+ "entries": [
+  {
+   "name": "ball.py",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Polyhedra_Aabb",
+    "Bo1_Wall_Aabb",
+    "Controller",
+    "ForceResetter",
+    "Ig2_Facet_Polyhedra_PolyhedraGeom",
+    "Ig2_Polyhedra_Polyhedra_PolyhedraGeom",
+    "Ig2_Wall_Polyhedra_PolyhedraGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys",
+    "Law2_PolyhedraGeom_PolyhedraPhys_Volumetric",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "PolyhedraMat",
+    "PyRunner",
+    "View",
+    "polyhedralBall",
+    "unbalancedForce",
+    "wall"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nfrom yade import plot, polyhedra_utils\nfrom yade import qt\n\nm = PolyhedraMat()\nm.density = 2600  #kg/m^3\nm.young = 1E6  #Pa\nm.poisson = 20000 / 1E6\nm.frictionAngle = 0.6  #rad\n\nmaxLoad = 3E6\nminLoad = 1E3\n\nO.bodies.append(utils.wall(0, axis=2, sense=1, material=m))\n\nt = polyhedra_utils.polyhedralBall(0.025, 100, m, (0, 0, 0))\nt.state.pos = (0, 0, 0.5)\nO.bodies.append(t)\n\n\ndef checkUnbalanced():\n\tprint(\"unbalanced forces = %.5f, position %f, %f, %f\" % (utils.unbalancedForce(), t.state.pos[0], t.state.pos[1], t.state.pos[2]))\n\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Polyhedra_Aabb(), Bo1_Wall_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Wall_Polyhedra_PolyhedraGeom(),\n                 Ig2_Polyhedra_Polyhedra_PolyhedraGeom(),\n                 Ig2_Facet_Polyhedra_PolyhedraGeom()],\n                [Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys()],  # collision \"physics\"\n                [Law2_PolyhedraGeom_PolyhedraPhys_Volumetric()]  # contact law -- apply forces\n        ),\n        #GravityEngine(gravity=(0,0,-9.81)),\n        NewtonIntegrator(damping=0.5, gravity=(0, 0, -9.81)),\n        PyRunner(command='checkUnbalanced()', realPeriod=3, label='checker')\n]\n\nO.dt = .5 * PWaveTimeStep()\n#O.dt = 0.00025\n\nqt.Controller()\nV = qt.View()\n\nO.saveTmp()\n#O.run()\n"
+  },
+  {
+   "name": "clump.py",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Polyhedra_Aabb",
+    "Bo1_Wall_Aabb",
+    "ForceResetter",
+    "Ig2_Polyhedra_Polyhedra_PolyhedraGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys",
+    "Law2_PolyhedraGeom_PolyhedraPhys_Volumetric",
+    "NewtonIntegrator",
+    "PolyhedraMat",
+    "Quaternion",
+    "View",
+    "polyhedron"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nm = PolyhedraMat()\nm.density = 2600  #kg/m^3\nm.Ks = 20000\nm.Kn = 1E9  #Pa\nm.frictionAngle = 0.6  #rad\nO.materials.append(m)\n\n######################################################################\n# basic test\nt1 = polyhedron(((0, 0, 0), (0, 0, 1), (0, 1, 0), (0, 1, 1), (1, 0, 0), (1, 0, 1), (1, 1, 0), (1, 1, 1)))\nt2 = polyhedron(((0, 0, 1), (0, 0, 2), (0, 1, 1), (0, 1, 2), (2, 0, 1), (2, 0, 2), (2, 1, 1), (2, 1, 2)))\n\nt1.state.mass = 1e-12\nt1.state.inertia = (1e-12, 1e-12, 1e-12)\nt1.state.pos = (0, .5, 0)\n\nt2.state.ori = ((1, 2, 3), 1)\nt2.state.pos = (sqrt(2), .5, -sqrt(2))\n\nclumpId, polys = O.bodies.appendClumped((t1, t2))\nclump = O.bodies[clumpId]\ns = clump.state\ns2 = t2.state\n# if t1.mass and inertia are set to almost zero, clump properties should equal t2 properties\nprint(s.pos, s2.pos)\nprint(s.mass, s2.mass)\nprint(s.inertia, s2.inertia)\n######################################################################\n\n######################################################################\n# something more real\nwire = False\nO.bodies.clear()\nt1 = polyhedron(((0, 0, 0), (0, 0, 1), (0, 1, 0), (0, 1, 1), (1, 0, 0), (1, 0, 1), (1, 1, 0), (1, 1, 1)), color=(0, 1, 0), wire=wire)\nt2 = polyhedron(((0, 0, 1), (0, 0, 2), (0, 1, 1), (0, 1, 2), (2, 0, 1), (2, 0, 2), (2, 1, 1), (2, 1, 2)), color=(0, 1, 0), wire=wire)\nbottom = polyhedron(\n        ((-5, -5, 0), (5, -5, 0), (5, 5, 0), (-5, 5, 0), (-5, -5, -1), (5, -5, -1), (5, 5, -1), (-5, 5, -1)), fixed=True, color=(0, 1, 1), wire=wire\n)\nO.bodies.append(bottom)\nclumpId, polys = O.bodies.appendClumped((t1, t2))\ns = O.bodies[clumpId].state\ns.pos = (0, 0, 5)\ns.ori = Quaternion((1, 1, .3), 1.5)\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Polyhedra_Aabb(), Bo1_Wall_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Polyhedra_Polyhedra_PolyhedraGeom()],\n                [Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys()],\n                [Law2_PolyhedraGeom_PolyhedraPhys_Volumetric()],\n        ),\n        NewtonIntegrator(damping=0.2, label='newton'),\n]\n\nO.dt = 0.00001\n\ntry:\n\tfrom yade import qt\n\tqt.View()\nexcept:\n\tpass\nO.step()\nnewton.gravity = (0, 0, -9.81)\n######################################################################\n"
+  },
+  {
+   "name": "free-fall.py",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Polyhedra_Aabb",
+    "Bo1_Wall_Aabb",
+    "Controller",
+    "ForceResetter",
+    "Ig2_Facet_Polyhedra_PolyhedraGeom",
+    "Ig2_Polyhedra_Polyhedra_PolyhedraGeom",
+    "Ig2_Wall_Polyhedra_PolyhedraGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys",
+    "Law2_PolyhedraGeom_PolyhedraPhys_Volumetric",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "PolyhedraMat",
+    "PyRunner",
+    "View",
+    "fillBox",
+    "polyhedra",
+    "unbalancedForce"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nfrom yade import plot, polyhedra_utils\n\ngravel = PolyhedraMat()\ngravel.density = 2600  #kg/m^3\ngravel.young = 1E7  #Pa\ngravel.poisson = 0.3  #20000 / 1E7\ngravel.frictionAngle = pi / 4  #rad\n\nsteel = PolyhedraMat()\nsteel.density = 7850  #kg/m^3\nsteel.young = 10 * gravel.young\nsteel.poisson = gravel.poisson\nsteel.frictionAngle = pi / 4  #rad\n\nrubber = PolyhedraMat()\nrubber.density = 1000  #kg/m^3\nrubber.young = gravel.young / 10\nrubber.poisson = gravel.poisson\nrubber.frictionAngle = pi / 4  #rad\n\nO.bodies.append(\n        polyhedra_utils.polyhedra(\n                gravel,\n                v=((0, 0, -0.05), (0.3, 0, -0.05), (0.3, 0.3, -0.05), (0, 0.3, -0.05), (0, 0, 0), (0.3, 0, 0), (0.3, 0.3, 0), (0, 0.3, 0)),\n                fixed=True,\n                color=(0.35, 0.35, 0.35)\n        )\n)\n#O.bodies.append(utils.wall(0,axis=1,sense=1, material = gravel))\n#O.bodies.append(utils.wall(0,axis=0,sense=1, material = gravel))\n#O.bodies.append(utils.wall(0.3,axis=1,sense=-1, material = gravel))\n#O.bodies.append(utils.wall(0.3,axis=0,sense=-1, material = gravel))\n\npolyhedra_utils.fillBox((0, 0, 0), (0.3, 0.3, 0.3), gravel, sizemin=[0.025, 0.025, 0.025], sizemax=[0.05, 0.05, 0.05], seed=4)\n\n\ndef checkUnbalancedI():\n\tprint(\"iter %d, time elapsed %f,  time step %.5e, unbalanced forces = %.5f\" % (O.iter, O.realtime, O.dt, utils.unbalancedForce()))\n\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Polyhedra_Aabb(), Bo1_Wall_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Wall_Polyhedra_PolyhedraGeom(),\n                 Ig2_Polyhedra_Polyhedra_PolyhedraGeom(),\n                 Ig2_Facet_Polyhedra_PolyhedraGeom()],\n                [Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys()],  # collision \"physics\"\n                [Law2_PolyhedraGeom_PolyhedraPhys_Volumetric()]  # contact law -- apply forces\n        ),\n        #GravityEngine(gravity=(0,0,-9.81)),\n        NewtonIntegrator(damping=0.3, gravity=(0, 0, -9.81)),\n        PyRunner(command='checkUnbalancedI()', realPeriod=5, label='checker')\n]\n\nO.dt = 0.05 * PWaveTimeStep()\n\nfrom yade import qt\n\nqt.Controller()\nV = qt.View()\nV.screenSize = (550, 450)\nV.sceneRadius = 1\nV.eyePosition = (0.7, 0.5, 0.1)\nV.upVector = (0, 0, 1)\nV.lookAt = (0.15, 0.15, 0.1)\n"
+  },
+  {
+   "name": "horse.py",
+   "header": "modified script yade/examples/gts-horse/horse.py",
+   "uses": [
+    "Bo1_Polyhedra_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Sphere_Polyhedra_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "PyRunner",
+    "View",
+    "addData",
+    "ele",
+    "inGtsSurface",
+    "plot",
+    "regularHexa"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# modified script yade/examples/gts-horse/horse.py\nfrom yade import pack, ymport\nimport gts\n\nsurf = gts.read(open('horse.coarse.gts'))\npred = pack.inGtsSurface(surf)\naabb = pred.aabb()\ndim0 = aabb[1][0] - aabb[0][0]\nradius = dim0 / 40.\nO.bodies.append(pack.regularHexa(pred, radius=radius, gap=radius / 4.))\n\ntetras = ymport.ele('horse.node', 'horse.ele', shift=(0, 0, -1 * (aabb[1][2] - aabb[0][2])), wire=False, color=(0, 1, 1), fixed=True)\nO.bodies.append(tetras)\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Polyhedra_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Sphere_Polyhedra_ScGeom(edgeCoeff=.1, vertexCoeff=.05)],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        NewtonIntegrator(damping=.1, gravity=(0, 0, -5000)),\n        PyRunner(iterPeriod=10, command='addPlotData()')\n]\n\nO.dt = .4 * PWaveTimeStep()\nO.saveTmp()\nO.timingEnabled = True\nO.trackEnergy = True\nfrom yade import plot\n\nplot.plots = {\n        'i': (\n                'total',\n                O.energy.keys,\n        )\n}\n\n\ndef addPlotData():\n\tplot.addData(i=O.iter, total=O.energy.total(), **O.energy)\n\n\nplot.plot(subPlots=False)\n\nfrom yade import qt\n\nqt.View()\n"
+  },
+  {
+   "name": "irregular.py",
+   "header": "gravity deposition, continuing with oedometric test after stabilization\nshows also how to run parametric studies with yade-batch",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Polyhedra_Aabb",
+    "Bo1_Wall_Aabb",
+    "Controller",
+    "ForceResetter",
+    "Ig2_Facet_Polyhedra_PolyhedraGeom",
+    "Ig2_Polyhedra_Polyhedra_PolyhedraGeom",
+    "Ig2_Wall_Polyhedra_PolyhedraGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys",
+    "Law2_PolyhedraGeom_PolyhedraPhys_Volumetric",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "PolyhedraMat",
+    "PyRunner",
+    "View",
+    "polyhedra",
+    "unbalancedForce",
+    "waitIfBatch",
+    "wall"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# gravity deposition, continuing with oedometric test after stabilization\n# shows also how to run parametric studies with yade-batch\n\n# The components of the batch are:\n# 1. table with parameters, one set of parameters per line (ccc.table)\n# 2. utils.readParamsFromTable which reads respective line from the parameter file\n# 3. the simulation muse be run using yade-batch, not yade\n#\n# $ yade-batch --job-threads=1 03-oedometric-test.table 03-oedometric-test.py\n#\n\n# create box with free top, and ceate loose packing inside the box\nfrom yade import plot, polyhedra_utils\nfrom yade import qt\n\nm = PolyhedraMat()\nm.density = 2600  #kg/m^3\nm.young = 1E6  #Pa\nm.poisson = 20000 / 1E6\nm.frictionAngle = 0.6  #rad\n\nO.bodies.append(utils.wall(0, axis=2, sense=1, material=m))\n\nt = polyhedra_utils.polyhedra(m, size=(0.06, 0.06, 0.06), seed=5)\nt.state.pos = (0., 0., 0.5)\nO.bodies.append(t)\n\n\ndef checkUnbalanced():\n\t# at the very start, unbalanced force can be low as there is only few contacts, but it does not mean the packing is stable\n\tprint(\"unbalanced forces = %.5f, position %f, %f, %f\" % (utils.unbalancedForce(), t.state.pos[0], t.state.pos[1], t.state.pos[2]))\n\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Polyhedra_Aabb(), Bo1_Wall_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Wall_Polyhedra_PolyhedraGeom(),\n                 Ig2_Polyhedra_Polyhedra_PolyhedraGeom(),\n                 Ig2_Facet_Polyhedra_PolyhedraGeom()],\n                [Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys()],  # collision \"physics\"\n                [Law2_PolyhedraGeom_PolyhedraPhys_Volumetric()]  # contact law -- apply forces\n        ),\n        #GravityEngine(gravity=(0,0,-9.81)),\n        NewtonIntegrator(damping=0.5, gravity=(0, 0, -9.81)),\n        PyRunner(command='checkUnbalanced()', realPeriod=3, label='checker')\n]\n\nO.dt = 0.5 * PWaveTimeStep()\n\nqt.Controller()\nV = qt.View()\n\nO.saveTmp()\n#O.run()\n#O.save('./done')\nutils.waitIfBatch()\n"
+  },
+  {
+   "name": "sphere-interaction.py",
+   "uses": [
+    "Bo1_Polyhedra_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "FrictMat",
+    "Ig2_Sphere_Polyhedra_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_PolyhedraMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PolyhedraMat",
+    "Vector3",
+    "View",
+    "polyhedra",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nfrom yade import polyhedra_utils\nimport random\n\npolyMat = PolyhedraMat(young=1e10, poisson=.05)\nfrictMat = FrictMat(young=1e9, poisson=.2)\n\nO.materials.append((polyMat, frictMat))\n\npoly = polyhedra_utils.polyhedra(polyMat, (1, 2, 3))\npoly.wire = False\nsph1 = sphere((2, 2, 2), .5, material=frictMat)\nsph2 = sphere((-2, 0, 0), .5, material=frictMat)\nsph3 = sphere((0, -2, 0), .5, material=frictMat)\nO.bodies.append((poly, sph1, sph2, sph3))\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Polyhedra_Aabb(), Bo1_Sphere_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Polyhedra_ScGeom()],\n                [Ip2_FrictMat_PolyhedraMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        NewtonIntegrator(damping=0.2),\n]\n\nO.dt = 1e-7\nO.step()\n\npoly.state.blockedDOFs = 'xyzXYZ'\nfor s in (sph1, sph2, sph3):\n\tr = random.random\n\ts.state.vel = -10 * (s.state.pos + Vector3(r(), r(), r()))\n\nfrom yade import qt\n\nqt.View()\n"
+  },
+  {
+   "name": "splitter.py",
+   "header": "This script demonstrates polyhedra splitting/crushing under compression.",
+   "uses": [
+    "Bo1_Polyhedra_Aabb",
+    "Bo1_Wall_Aabb",
+    "Controller",
+    "ForceResetter",
+    "Ig2_Polyhedra_Polyhedra_PolyhedraGeom",
+    "Ig2_Wall_Polyhedra_PolyhedraGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys",
+    "Law2_PolyhedraGeom_PolyhedraPhys_Volumetric",
+    "NewtonIntegrator",
+    "PolyhedraMat",
+    "PolyhedraSplitter",
+    "View",
+    "polyhedra",
+    "wall"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# This script demonstrates polyhedra splitting/crushing under compression.\nfrom yade import polyhedra_utils\n\ngravel1 = PolyhedraMat()\ngravel1.IsSplitable = True\ngravel1.strength = 1e0\ngravel2 = PolyhedraMat()\ngravel2.IsSplitable = True\ngravel2.strength = 2e0\ngravel3 = PolyhedraMat()\ngravel3.IsSplitable = True\ngravel3.strength = 4e0\n\nsteel = PolyhedraMat()\nsteel.young = 1e10\n\nd = .05\np1 = polyhedra_utils.polyhedra(gravel1, size=(d, d, d), seed=1)\np2 = polyhedra_utils.polyhedra(gravel2, size=(d, d, d), seed=1)\np3 = polyhedra_utils.polyhedra(gravel3, size=(d, d, d), seed=1)\np2.state.pos = (2 * d, 0, 0)\np3.state.pos = (4 * d, 0, 0)\np2.state.ori = p3.state.ori = p1.state.ori\n\nd = .035\nw1 = utils.wall(+d, axis=1, sense=-1, material=steel)\nw2 = utils.wall(-d, axis=1, sense=+1, material=steel)\nv = 5e-1\nw1.state.vel = (0, -v, 0)\nw2.state.vel = (0, +v, 0)\nO.bodies.append((p1, p2, p3, w1, w2))\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Polyhedra_Aabb(), Bo1_Wall_Aabb()]),\n        InteractionLoop(\n                [Ig2_Wall_Polyhedra_PolyhedraGeom(), Ig2_Polyhedra_Polyhedra_PolyhedraGeom()], [Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys()],\n                [Law2_PolyhedraGeom_PolyhedraPhys_Volumetric()]\n        ),\n        NewtonIntegrator(damping=0.2),\n        PolyhedraSplitter(iterPeriod=100),\n]\n\nO.dt = 1e-6\n\ntry:\n\tfrom yade import qt\n\tqt.Controller()\n\tv = qt.View()\n\tv.ortho = True\nexcept:\n\tpass\n\nO.run(30000)\n"
+  },
+  {
+   "name": "tests",
+   "entries": [
+    {
+     "name": "interactinDetectionFactor.py",
+     "uses": [
+      "Bo1_Polyhedra_Aabb",
+      "ForceResetter",
+      "Ig2_Polyhedra_Polyhedra_PolyhedraGeom",
+      "InsertionSortCollider",
+      "InteractionLoop",
+      "Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys",
+      "Law2_PolyhedraGeom_PolyhedraPhys_Volumetric",
+      "NewtonIntegrator",
+      "PolyhedraMat",
+      "View",
+      "polyhedra"
+     ],
+     "code": "# -*- encoding=utf-8 -*-\nfrom yade import plot, polyhedra_utils\nfrom yade import qt\n\nm = PolyhedraMat()\nO.materials.append(m)\n\nt1, t2 = [polyhedra_utils.polyhedra(m, size=(1, 1, 1), seed=i) for i in (5, 6)]\nO.bodies.append((t1, t2))\nt2.state.pos = (3, 0, 0)\nt2.state.vel = (-1, 0, 0)\n\nfactor = 2\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Polyhedra_Aabb(aabbEnlargeFactor=factor)]),\n        InteractionLoop(\n                [Ig2_Polyhedra_Polyhedra_PolyhedraGeom(interactionDetectionFactor=factor)], [Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys()],\n                [Law2_PolyhedraGeom_PolyhedraPhys_Volumetric()]\n        ),\n        NewtonIntegrator(damping=0.2),\n]\n\nO.dt = 0.00001\n\ntry:\n\tqt.View()\nexcept:\n\tpass\n"
+    },
+    {
+     "name": "scGeom.py",
+     "uses": [
+      "Bo1_Polyhedra_Aabb",
+      "ForceResetter",
+      "FrictMat",
+      "Ig2_Polyhedra_Polyhedra_PolyhedraGeom",
+      "Ig2_Polyhedra_Polyhedra_ScGeom",
+      "InsertionSortCollider",
+      "InteractionLoop",
+      "Ip2_FrictMat_FrictMat_FrictPhys",
+      "Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys",
+      "Law2_PolyhedraGeom_PolyhedraPhys_Volumetric",
+      "Law2_ScGeom_FrictPhys_CundallStrack",
+      "NewtonIntegrator",
+      "PolyhedraMat",
+      "View",
+      "polyhedron"
+     ],
+     "code": "# -*- encoding=utf-8 -*-\nfrom yade import plot, polyhedra_utils\nfrom yade import qt\n\nscGeom = 1\n\nm = FrictMat() if scGeom else PolyhedraMat()\nO.materials.append(m)\n\nt1, t2 = [polyhedron(((-1, -1, -1), (+1, -1, -1), (-1, +1, -1), (+1, +1, -1), (-1, -1, +1), (+1, -1, +1), (-1, +1, +1), (+1, +1, +1))) for i in (0, 1)]\nO.bodies.append((t1, t2))\nt2.state.pos = (3, 0, 0)\nt2.state.vel = (-1, 0, 0)\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Polyhedra_Aabb()]),\n        InteractionLoop(\n                [Ig2_Polyhedra_Polyhedra_ScGeom() if scGeom else Ig2_Polyhedra_Polyhedra_PolyhedraGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys() if scGeom else Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack() if scGeom else Law2_PolyhedraGeom_PolyhedraPhys_Volumetric()]\n        ),\n        NewtonIntegrator(damping=0.2),\n]\n\nO.dt = 0.00001\n\ntry:\n\tqt.View()\nexcept:\n\tpass\n"
+    }
+   ]
+  },
+  {
+   "name": "textExport.py",
+   "uses": [
+    "defaultMaterial",
+    "fillBox",
+    "textPolyhedra"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nfrom yade import polyhedra_utils, export\n\npolyhedra_utils.fillBox((0, 0, 0), (0.3, 0.3, 0.3), defaultMaterial(), sizemin=(0.025, 0.025, 0.025), sizemax=(0.05, 0.05, 0.05), seed=4)\nexport.textPolyhedra('/tmp/textPolyhedra.txt')\n"
+  },
+  {
+   "name": "wall.py",
+   "uses": [
+    "Bo1_Polyhedra_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Bo1_Wall_Aabb",
+    "Controller",
+    "ForceResetter",
+    "Ig2_Facet_Polyhedra_PolyhedraGeom",
+    "Ig2_Polyhedra_Polyhedra_PolyhedraGeom",
+    "Ig2_Wall_Polyhedra_PolyhedraGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys",
+    "Law2_PolyhedraGeom_PolyhedraPhys_Volumetric",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "PolyhedraMat",
+    "PyRunner",
+    "View",
+    "polyhedra",
+    "polyhedralBall",
+    "unbalancedForce",
+    "wall"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nfrom yade import qt\nimport numpy as np\nimport random\nfrom yade import polyhedra_utils\n\nm = PolyhedraMat()\nm.density = 1000\nm.young = 5E8\nm.poisson = 5E6 / 5E8\nm.frictionAngle = 0.7\n\nsize = 0.1\nvertices = [[0, 0, 0], [size, 0, 0], [size, size, 0], [size, size, size], [0, size, 0], [0, size, size], [0, 0, size], [size, 0, size]]\n\nfor i in range(0, 10):\n\tfor j in range(0, 10):\n\t\tt = polyhedra_utils.polyhedra(m, v=vertices)\n\t\tt.state.pos = (0, (i + 0.5) * size - 5 * size, (j + 0.5) * size * 1)\n\t\tO.bodies.append(t)\n\nqt.Controller()\nV = qt.View()\nV.screenSize = (750, 550)\nV.sceneRadius = 1\nV.eyePosition = (-1.5, 1.5, 0.5)\nV.lookAt = (0, -0.5, 0)\nV.upVector = (0, 0, 1)\n\nO.bodies.append(utils.wall(0, axis=2, sense=1, material=m))\n\n\ndef checkUnbalanced():\n\tprint('iter %d, time elapsed %f, unbalanced forces = %f' % (O.iter, O.realtime, utils.unbalancedForce()))\n\tif O.iter < 200:\n\t\treturn\n\tif utils.unbalancedForce() > 0.01:\n\t\treturn\n\tAddBall()\n\n\ndef AddBall():\n\tball = polyhedra_utils.polyhedralBall(size * 1, 40, m, (-size * 2.5, 0, size * 7), mask=1)\n\tball.shape.color = (0, 0, 0.9)\n\tball.state.vel = (15, 0, 0)\n\tO.bodies.append(ball)\n\tchecker.dead = True\n\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Polyhedra_Aabb(), Bo1_Wall_Aabb()]),\n        InteractionLoop(\n                [Ig2_Wall_Polyhedra_PolyhedraGeom(),\n                 Ig2_Polyhedra_Polyhedra_PolyhedraGeom(),\n                 Ig2_Facet_Polyhedra_PolyhedraGeom()],\n                [Ip2_PolyhedraMat_PolyhedraMat_PolyhedraPhys()],  # collision \"physics\"\n                [Law2_PolyhedraGeom_PolyhedraPhys_Volumetric()]  # contact law -- apply forces\n        ),\n        #GravityEngine(gravity=(0,0,-9.81)),\n        NewtonIntegrator(damping=0.5, gravity=(0, 0, -9.81)),\n        PyRunner(command='checkUnbalanced()', realPeriod=3, label='checker')  #,\n        # wideo_recording\n        #qt.SnapshotEngine(fileBase='W',iterPeriod=50,label='snapshot')\n]\n\nO.dt = .5 * PWaveTimeStep()\nO.saveTmp()\n\n#O.run()\n\n#comment ball to see stability\n"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "name": "billiard.py",
+ "header": "The script was implemented to check the following task\nhttp://math.stackexchange.com/questions/658871/perfectly-centered-break-of-a-perfectly-aligned-pool-ball-rack/659318#659318",
+ "uses": [
+  "Bo1_Facet_Aabb",
+  "Bo1_Sphere_Aabb",
+  "ForceResetter",
+  "Ig2_Facet_Sphere_ScGeom",
+  "Ig2_Sphere_Sphere_ScGeom",
+  "InsertionSortCollider",
+  "InteractionLoop",
+  "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+  "Law2_ScGeom_ViscElPhys_Basic",
+  "NewtonIntegrator",
+  "PWaveTimeStep",
+  "Vector3",
+  "View",
+  "ViscElMat",
+  "sphere"
+ ],
+ "code": "# -*- encoding=utf-8 -*-\n\n# The script was implemented to check the following task\n# http://math.stackexchange.com/questions/658871/perfectly-centered-break-of-a-perfectly-aligned-pool-ball-rack/659318#659318\n\nmassBall = 1.0\nradiusBall = 1.0\nrowsN = 5\nvelBall = 10.0\n\nvBall = 4.0 / 3.0 * math.pi * math.pow(radiusBall, 3.0)\nrhoBall = massBall / vBall\n\n## PhysicalParameters\nDensity = rhoBall\nfrictionAngle = 0.0\nkn = 10e+11\nks = 10e+11\ncn = 0.0\ncs = 0.0\n\n## Import wall's geometry\nparam = {'kn': kn * 2.0, 'ks': ks * 2.0, 'cn': cn * 2.0, 'cs': cs * 2.0}\nsphereMat = O.materials.append(ViscElMat(density=Density, frictionAngle=frictionAngle, **param))\n\n## Spheres\nsphereIds = []\nfor r in range(0, rowsN):\n\tyPos = r * pow(3.0, 1.0 / 2.0) * radiusBall\n\tfor i in range(r + 1):\n\t\txPos = i * 2 * radiusBall - r * pow(radiusBall, 3.0 / 2.0)\n\t\tsphereIds.append(O.bodies.append(sphere([xPos, yPos, 0.0], radiusBall, material=sphereMat)))\n\n## schlagBall\n\nschlagBall = O.bodies.append(sphere([0.0, -2.0 * radiusBall, 0.0], radiusBall, material=sphereMat))\n\nO.bodies[schlagBall].state.vel = Vector3(0, velBall, 0)\n## Timestep\nO.dt = .01 * PWaveTimeStep()\n\n## Engines\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0),\n]\n\nfrom yade import qt\n\nqt.View()\n#O.run(int(0.3/O.dt), True)\n"
+}

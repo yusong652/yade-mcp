@@ -155,7 +155,7 @@ async def test_manual_hit_is_a_path_alone():
 async def test_search_over_every_tree_ranks_both_together_and_names_the_source():
     hits = (await _call("yade_query_doc", {"query": "numerical damping"}))["data"]["entries"]
 
-    assert {"manual", "python_api"} == {e["source"] for e in hits}
+    assert {"manual", "python_api"} <= {e["source"] for e in hits}
     assert hits[0] == {"path": "formulation/Motion integration/Numerical damping", "source": "manual"}
 
 

@@ -1,0 +1,53 @@
+{
+ "name": "capillary",
+ "entries": [
+  {
+   "name": "capillar.py",
+   "header": "The simulation of different capillary bridge models.\nParameters are set like in experiments of [Willett2000]",
+   "uses": [
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ViscElCapMat_ViscElCapMat_ViscElCapPhys",
+    "Law2_ScGeom_ViscElCapPhys_Basic",
+    "NewtonIntegrator",
+    "Omega",
+    "PyRunner",
+    "View",
+    "ViscElCapMat",
+    "addData",
+    "plot",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\n# The simulation of different capillary bridge models.\n# Parameters are set like in experiments of [Willett2000]\n\nfrom yade import utils, plot\n\no = Omega()\nfr = 0.5\nrho = 2000\ntc = 0.001\nen = 0.7\net = 0.7\no.dt = 0.0002 * tc\n\nr = 0.002381\n\nGamma = 20.6 * 1e-3\nTheta = 0\nVB = 74.2 * 1e-12\n\nCapillarType1 = \"Willett_numeric\"\nCapillarType2 = \"Willett_analytic\"\nCapillarType3 = \"Rabinovich\"\nCapillarType4 = \"Lambert\"\nCapillarType5 = \"Weigert\"\nCapillarType6 = \"Soulie\"\n\nmat1 = O.materials.append(\n        ViscElCapMat(frictionAngle=fr, density=rho, Vb=VB, gamma=Gamma, theta=Theta, Capillar=True, CapillarType=CapillarType1, tc=tc, en=en, et=et)\n)\nmat2 = O.materials.append(\n        ViscElCapMat(frictionAngle=fr, density=rho, Vb=VB, gamma=Gamma, theta=Theta, Capillar=True, CapillarType=CapillarType2, tc=tc, en=en, et=et)\n)\nmat3 = O.materials.append(\n        ViscElCapMat(frictionAngle=fr, density=rho, Vb=VB, gamma=Gamma, theta=Theta, Capillar=True, CapillarType=CapillarType3, tc=tc, en=en, et=et)\n)\nmat4 = O.materials.append(\n        ViscElCapMat(frictionAngle=fr, density=rho, Vb=VB, gamma=Gamma, theta=Theta, Capillar=True, CapillarType=CapillarType4, tc=tc, en=en, et=et)\n)\nmat5 = O.materials.append(\n        ViscElCapMat(frictionAngle=fr, density=rho, Vb=VB, gamma=Gamma, theta=Theta, Capillar=True, CapillarType=CapillarType5, tc=tc, en=en, et=et)\n)\nmat6 = O.materials.append(\n        ViscElCapMat(frictionAngle=fr, density=rho, Vb=VB, gamma=Gamma, theta=Theta, Capillar=True, CapillarType=CapillarType6, tc=tc, en=en, et=et)\n)\n\nid1 = O.bodies.append(sphere(center=[0, 0, 0], radius=r, material=mat1, fixed=True))\nid2 = O.bodies.append(sphere(center=[0, 0, 2 * r], radius=r, material=mat1, fixed=True))\n\nid3 = O.bodies.append(sphere(center=[3.0 * r, 0, 0], radius=r, material=mat2, fixed=True))\nid4 = O.bodies.append(sphere(center=[3.0 * r, 0, 2 * r], radius=r, material=mat2, fixed=True))\n\nid5 = O.bodies.append(sphere(center=[6.0 * r, 0, 0], radius=r, material=mat3, fixed=True))\nid6 = O.bodies.append(sphere(center=[6.0 * r, 0, 2 * r], radius=r, material=mat3, fixed=True))\n\nid7 = O.bodies.append(sphere(center=[9.0 * r, 0, 0], radius=r, material=mat4, fixed=True))\nid8 = O.bodies.append(sphere(center=[9.0 * r, 0, 2 * r], radius=r, material=mat4, fixed=True))\n\nid9 = O.bodies.append(sphere(center=[12.0 * r, 0, 0], radius=r, material=mat5, fixed=True))\nid10 = O.bodies.append(sphere(center=[12.0 * r, 0, 2 * r], radius=r, material=mat5, fixed=True))\n\nid11 = O.bodies.append(sphere(center=[15.0 * r, 0, 0], radius=r, material=mat6, fixed=True))\nid12 = O.bodies.append(sphere(center=[15.0 * r, 0, 2 * r], radius=r, material=mat6, fixed=True))\n\no.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom()],\n                [Ip2_ViscElCapMat_ViscElCapMat_ViscElCapPhys()],\n                [Law2_ScGeom_ViscElCapPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0, gravity=[0, 0, 0]),\n        PyRunner(command='addPlotData()', iterPeriod=100),\n]\n\nvel = 0.01\nO.bodies[id2].state.vel = [0, 0, vel]\nO.bodies[id4].state.vel = [0, 0, vel]\nO.bodies[id6].state.vel = [0, 0, vel]\nO.bodies[id8].state.vel = [0, 0, vel]\nO.bodies[id10].state.vel = [0, 0, vel]\nO.bodies[id12].state.vel = [0, 0, vel]\n\n\ndef addPlotData():\n\tf1 = O.forces.f(id2)\n\tf2 = O.forces.f(id4)\n\tf3 = O.forces.f(id6)\n\tf4 = O.forces.f(id8)\n\tf5 = O.forces.f(id10)\n\tf6 = O.forces.f(id12)\n\n\ts1 = (O.bodies[id2].state.pos[2] - O.bodies[id1].state.pos[2]) - 2 * r\n\tsc = s1\n\n\tplot.addData(Willett_numeric=-f1[2], Willett_analytic=-f2[2], Rabinovich=-f3[2], Lambert=-f4[2], Weigert=-f5[2], Soulie=-f6[2], sc=sc)\n\n\nplot.plots = {'sc': ('Willett_numeric', 'Willett_analytic', 'Rabinovich', 'Lambert', 'Weigert', 'Soulie')}\nplot.plot()\n\nO.step()\nfrom yade import qt\n\nqt.View()\n\nO.run(250000, True)\n#plot.saveGnuplot('sim-data_'+CapillarType1)\n"
+  },
+  {
+   "name": "liquidmigration",
+   "entries": [
+    {
+     "name": "showcase.py",
+     "header": "The script implements the show case in this article [Mani2013]",
+     "uses": [
+      "Bo1_Sphere_Aabb",
+      "ForceResetter",
+      "Ig2_Sphere_Sphere_ScGeom",
+      "InsertionSortCollider",
+      "Interaction",
+      "InteractionLoop",
+      "Ip2_ViscElCapMat_ViscElCapMat_ViscElCapPhys",
+      "Law2_ScGeom_ViscElCapPhys_Basic",
+      "NewtonIntegrator",
+      "Omega",
+      "PyRunner",
+      "View",
+      "ViscElCapMat",
+      "sphere"
+     ],
+     "code": "# -*- encoding=utf-8 -*-\n\n# The script implements the show case in this article [Mani2013]\nfrom yade import utils, plot\n\no = Omega()\nfr = 0.5\nrho = 2000\ntc = 0.001\nen = 0.7\net = 0.7\no.dt = 1.0\n\nr1 = 1.0\nr2 = 1.0\nGamma = 20.6 * 1e-3\nTheta = 0\nVB3 = 74.2 * 1e-12\n\nCapillarType = \"Lambert\"\n\nmat1 = O.materials.append(\n        ViscElCapMat(frictionAngle=fr, density=rho, Vb=VB3, gamma=Gamma, theta=Theta, Capillar=True, CapillarType=CapillarType, tc=tc, en=en, et=et)\n)\n\nd = 0.9999\n\nid1 = O.bodies.append(sphere(center=[0, 0, 0], radius=r2, material=mat1, fixed=True, color=[0, 1, 0]))\nid2 = O.bodies.append(sphere(center=[0, (r1 + r2) * d, 0], radius=r2, material=mat1, fixed=True, color=[0, 1, 0]))\nid3 = O.bodies.append(sphere(center=[(r1 + r2) * d, (r1 + r2) * d, 0], radius=r2, material=mat1, fixed=True, color=[0, 1, 0]))\nid4 = O.bodies.append(sphere(center=[(r1 + r2) * d, (r1 + r2) * d * 2, 0], radius=r2, material=mat1, fixed=True, color=[0, 1, 0]))\nid5 = O.bodies.append(sphere(center=[(r1 + r2) * d * 2, (r1 + r2) * d, 0], radius=r2, material=mat1, fixed=True, color=[0, 1, 0]))\n\nVf = 0.0e-1\nVfmin = 0.0e-1\n\nO.bodies[id1].state.Vf = Vf\nO.bodies[id1].state.Vmin = Vfmin\n\nO.bodies[id2].state.Vf = Vf\nO.bodies[id2].state.Vmin = Vfmin\n\nO.bodies[id3].state.Vf = Vf\nO.bodies[id3].state.Vmin = Vfmin\n\nO.bodies[id4].state.Vf = Vf\nO.bodies[id4].state.Vmin = Vfmin\n\nO.bodies[id5].state.Vf = Vf\nO.bodies[id5].state.Vmin = Vfmin\n\nvel = 0.0\nO.bodies[id1].state.vel = [0, 0, vel]\nO.bodies[id2].state.vel = [0, 0, -vel]\nO.bodies[id3].state.vel = [vel, 0, 0]\nO.bodies[id4].state.vel = [-vel, 0, 0]\n\no.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb()], verletDist=(r1 + r2) * 5.0),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom()],\n                [Ip2_ViscElCapMat_ViscElCapMat_ViscElCapPhys()],\n                [Law2_ScGeom_ViscElCapPhys_Basic()],\n        ),\n        LiqControl(label='lqc'),\n        NewtonIntegrator(damping=0, gravity=[0, 0, 0]),\n        PyRunner(command='showData()', iterPeriod=1),\n]\n\n\ndef showData():\n\tprint(\"Step %d\" % O.iter)\n\tprint(\"idB=%d, Vf=%s, Vmin=%s;\" % (id1, O.bodies[id1].state.Vf, O.bodies[id1].state.Vmin))\n\tprint(\"idB=%d, Vf=%s, Vmin=%s;\" % (id2, O.bodies[id2].state.Vf, O.bodies[id2].state.Vmin))\n\tprint(\"idB=%d, Vf=%s, Vmin=%s;\" % (id3, O.bodies[id3].state.Vf, O.bodies[id3].state.Vmin))\n\tprint(\"idB=%d, Vf=%s, Vmin=%s;\" % (id4, O.bodies[id4].state.Vf, O.bodies[id4].state.Vmin))\n\tprint(\"idB=%d, Vf=%s, Vmin=%s;\" % (id5, O.bodies[id5].state.Vf, O.bodies[id5].state.Vmin))\n\n\ttry:\n\t\tprint(\"Interaction[1, 2].Vb=%s\" % (O.interactions[id1, id2].phys.Vb))\n\texcept:\n\t\tpass\n\n\ttry:\n\t\tprint(\"Interaction[2, 3].Vb=%s\" % (O.interactions[id2, id3].phys.Vb))\n\texcept:\n\t\tpass\n\n\ttry:\n\t\tprint(\"Interaction[3, 4].Vb=%s\" % (O.interactions[id3, id4].phys.Vb))\n\texcept:\n\t\tpass\n\n\ttry:\n\t\tprint(\"Interaction[3, 5].Vb=%s\" % (O.interactions[id3, id5].phys.Vb))\n\texcept:\n\t\tpass\n\tprint()\n\n\nshowData()\n\nO.run(1, True)\n\nfor i in range(5):\n\tO.bodies[i].state.Vf = 0\n\tO.bodies[i].state.Vmin = 0\n\nO.interactions[id1, id2].phys.Vmax = 5.0\nlqc.addLiqInter(id1, id2, 1.0)\n\nO.interactions[id2, id3].phys.Vmax = 5.0\nlqc.addLiqInter(id2, id3, 1.0)\n\nO.interactions[id3, id4].phys.Vmax = 5.0\nlqc.addLiqInter(id3, id4, 1.0)\n\nO.interactions[id3, id5].phys.Vmax = 5.0\nlqc.addLiqInter(id3, id5, 1.0)\n\nO.run(1, True)\n\nvel = 1.0\nO.bodies[id3].state.vel = [vel, 0, 0]\nO.bodies[id4].state.vel = [vel, 0, 0]\nO.bodies[id5].state.vel = [vel, 0, 0]\n\nfrom yade import qt\n\nqt.View()\n"
+    }
+   ]
+  }
+ ]
+}

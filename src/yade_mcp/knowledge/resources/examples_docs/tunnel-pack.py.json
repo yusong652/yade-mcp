@@ -1,0 +1,15 @@
+{
+ "name": "tunnel-pack.py",
+ "header": "Simple script to create tunnel with random dense packing of spheres.\nThe tunnel is difference between an axis-aligned box and cylinder, or which\naxis is going through the bottom wall (-z) of the box.\n\nThe tunnel hole is oriented along +y, the face is in the xz plane.\n\nThe first you run this scipt, a few minutes is neede to generate the packing. It is\nsaved in /tmp/triaxPackCache.sqlite and at next time it will be only loaded (fast).",
+ "uses": [
+  "Controller",
+  "SpherePack",
+  "Vector3",
+  "View",
+  "inAlignedBox",
+  "inCylinder",
+  "randomDensePack",
+  "wall"
+ ],
+ "code": "# -*- encoding=utf-8 -*-\n\"\"\"Simple script to create tunnel with random dense packing of spheres.\nThe tunnel is difference between an axis-aligned box and cylinder, or which\naxis is going through the bottom wall (-z) of the box.\n\nThe tunnel hole is oriented along +y, the face is in the xz plane.\n\nThe first you run this scipt, a few minutes is neede to generate the packing. It is\nsaved in /tmp/triaxPackCache.sqlite and at next time it will be only loaded (fast).\n\"\"\"\n# set some geometry parameters: domain box size, tunnel radius, radius of particles\nboxSize = Vector3(5, 8, 5)\ntunnelRad = 2\nrSphere = .1\n# construct spatial predicate as difference of box and cylinder:\n# (see examples/test/pack-predicates.py for details)\n#\n# https://yade-dem.org/doc/yade.pack.html?highlight=inalignedbox#yade._packPredicates.inAlignedBox\n# https://yade-dem.org/doc/yade.pack.html?highlight=incylinder#yade._packPredicates.inCylinder\n\npred = pack.inAlignedBox((-.5 * boxSize[0], -.5 * boxSize[1], 0),\n                         (.5 * boxSize[0], .5 * boxSize[1], boxSize[2])) - pack.inCylinder((-.5 * boxSize[0], 0, 0), (.5 * boxSize[0], 0, 0), tunnelRad)\n# Use the predicate to generate sphere packing inside\n#\n# https://yade-dem.org/doc/yade.pack.html?highlight=randomdensepack#yade.pack.randomDensePack\nsp = SpherePack()\nsp = pack.randomDensePack(pred, radius=rSphere, rRelFuzz=.3, memoizeDb='/tmp/triaxPackCache.sqlite', spheresInCell=3000, returnSpherePack=True)\nsp.toSimulation()\n\n# to see it\nfrom yade import qt\n\nqt.Controller()\nqt.View()\n"
+}

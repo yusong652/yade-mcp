@@ -1,0 +1,55 @@
+{
+ "name": "ring2d",
+ "files": [
+  "ring.stl"
+ ],
+ "entries": [
+  {
+   "name": "ringCundallDamping.py",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "Renderer",
+    "RotationEngine",
+    "Sphere",
+    "View",
+    "sphere",
+    "stl"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\nfrom yade import ymport\n\nsphereRadius = 0.05\n\n## Import wall's geometry\nwalls = O.bodies.append(ymport.stl('ring.stl'))\n\n\ndef fill_cylinder_with_spheres(sphereRadius, cylinderRadius, cylinderHeight, cylinderOrigin, cylinderSlope):\n\tspheresCount = 0\n\tfor h in range(0, int(cylinderHeight / sphereRadius / 2)):\n\t\tfor r in range(1, int(cylinderRadius / sphereRadius / 2)):\n\t\t\tdfi = asin(0.5 / r) * 2\n\t\t\tfor a in range(0, int(6.28 / dfi)):\n\t\t\t\tx = cylinderOrigin[0] + 2 * r * sphereRadius * cos(dfi * a)\n\t\t\t\ty = cylinderOrigin[1] + 2 * r * sphereRadius * sin(dfi * a)\n\t\t\t\tz = cylinderOrigin[2] + h * 2 * sphereRadius\n\t\t\t\ts = sphere([x, y * cos(cylinderSlope) + z * sin(cylinderSlope), z * cos(cylinderSlope) - y * sin(cylinderSlope)], sphereRadius)\n\t\t\t\tO.bodies.append(s)\n\t\t\t\tspheresCount += 1\n\treturn spheresCount\n\n\n## Spheres\nspheresCount = 0\nspheresCount += fill_cylinder_with_spheres(sphereRadius, 0.5, 0.10, [0, 0, 0], radians(0))\nprint(\"Number of spheres: %d\" % spheresCount)\n\n## Engines\nO.engines = [\n        ## Resets forces and momenta the act on bodies\n        ForceResetter(),\n\n        ## Using bounding boxes find possible body collisions.\n        InsertionSortCollider([\n                Bo1_Sphere_Aabb(),\n                Bo1_Facet_Aabb(),\n        ]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        ## Apply gravity\n        ## NOTE: Non zero Cundall damping affected a dynamic simulation!\n        NewtonIntegrator(damping=0.3, gravity=[0, -9.81, 0]),\n\n        ## Apply kinematics to walls\n        ## angularVelocity = 0.73 rad/sec = 7 rpm\n        RotationEngine(ids=walls, rotationAxis=[0, 0, 1], rotateAroundZero=True, angularVelocity=0.73)\n]\n\nfor b in O.bodies:\n\tif isinstance(b.shape, Sphere):\n\t\tb.state.blockedDOFs = 'z'  # blocked movement along Z\n\nO.dt = 0.02 * PWaveTimeStep()\n\nO.saveTmp('init')\n\nfrom yade import qt\n\nrenderer = qt.Renderer()\nrenderer.wire = True\n#qt.Controller()\nqt.View()\nO.run()\n"
+  },
+  {
+   "name": "ringSimpleViscoelastic.py",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+    "Law2_ScGeom_ViscElPhys_Basic",
+    "NewtonIntegrator",
+    "Omega",
+    "Renderer",
+    "RotationEngine",
+    "Sphere",
+    "View",
+    "ViscElMat",
+    "sphere",
+    "stl"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\nfrom yade import ymport\n\n## Omega\no = Omega()\n\n## PhysicalParameters\nDensity = 2400\nfrictionAngle = radians(35)\nsphereRadius = 0.05\ntc = 0.001\nen = 0.3\nes = 0.3\n\n## Import wall's geometry\nfacetMat = O.materials.append(ViscElMat(frictionAngle=frictionAngle, tc=tc, en=en, et=es))\nsphereMat = O.materials.append(ViscElMat(density=Density, frictionAngle=frictionAngle, tc=tc, en=en, et=es))\n\nwalls = O.bodies.append(ymport.stl('ring.stl', material=facetMat))\n\n\ndef fill_cylinder_with_spheres(sphereRadius, cylinderRadius, cylinderHeight, cylinderOrigin, cylinderSlope):\n\tspheresCount = 0\n\tfor h in range(0, int(cylinderHeight / sphereRadius / 2)):\n\t\tfor r in range(1, int(cylinderRadius / sphereRadius / 2)):\n\t\t\tdfi = asin(0.5 / r) * 2\n\t\t\tfor a in range(0, int(6.28 / dfi)):\n\t\t\t\tx = cylinderOrigin[0] + 2 * r * sphereRadius * cos(dfi * a)\n\t\t\t\ty = cylinderOrigin[1] + 2 * r * sphereRadius * sin(dfi * a)\n\t\t\t\tz = cylinderOrigin[2] + h * 2 * sphereRadius\n\t\t\t\ts = sphere(\n\t\t\t\t        [x, y * cos(cylinderSlope) + z * sin(cylinderSlope), z * cos(cylinderSlope) - y * sin(cylinderSlope)],\n\t\t\t\t        sphereRadius,\n\t\t\t\t        material=sphereMat\n\t\t\t\t)\n\t\t\t\to.bodies.append(s)\n\t\t\t\tspheresCount += 1\n\treturn spheresCount\n\n\n# Spheres\nspheresCount = 0\nspheresCount += fill_cylinder_with_spheres(sphereRadius, 0.5, 0.10, [0, 0, 0], radians(0))\nprint(\"Number of spheres: %d\" % spheresCount)\n\n## Engines\no.engines = [\n        ## Resets forces and momenta the act on bodies\n        ForceResetter(),\n\n        ## Using bounding boxes find possible body collisions.\n        InsertionSortCollider([\n                Bo1_Sphere_Aabb(),\n                Bo1_Facet_Aabb(),\n        ]),\n        # Interactions\n        InteractionLoop(\n                ## Create geometry information about each potential collision.\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                ## Create physical information about the interaction.\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                ## Constitutive law\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        ## Apply gravity\n        ## Cundall damping must been disabled!\n        NewtonIntegrator(damping=0, gravity=[0, -9.81, 0]),\n        ## Apply kinematics to walls\n        ## angularVelocity = 0.73 rad/sec = 7 rpm\n        RotationEngine(ids=walls, rotationAxis=[0, 0, 1], rotateAroundZero=True, angularVelocity=0.73)\n]\n\nfor b in O.bodies:\n\tif isinstance(b.shape, Sphere):\n\t\tb.state.blockedDOFs = 'zXY'\n\nO.dt = 0.02 * tc\n\nO.saveTmp('init')\n\nfrom yade import qt\n\nrenderer = qt.Renderer()\nrenderer.wire = True\n#qt.Controller()\nqt.View()\nO.run()\n"
+  }
+ ]
+}

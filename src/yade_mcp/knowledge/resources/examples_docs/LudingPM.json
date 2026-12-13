@@ -1,0 +1,50 @@
+{
+ "name": "LudingPM",
+ "text": "Simple scripts to test LudingPM.\nSee [Luding2008]_ ,[Singh2013]_ for more details.",
+ "entries": [
+  {
+   "name": "LudingPM_1.py",
+   "uses": [
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_LudingMat_LudingMat_LudingPhys",
+    "Law2_ScGeom_LudingPhys_Basic",
+    "LudingMat",
+    "NewtonIntegrator",
+    "Omega",
+    "PyRunner",
+    "View",
+    "addData",
+    "plot",
+    "saveGnuplot",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nfrom yade import utils, plot\n\no = Omega()\n\nfr = 0.5\nrho = 2000\n\no.dt = 0.00002\n\nr1 = 2.0e-1\nr2 = 2.0e-1\n#=======================================\nk1 = 105.0\nkp = 5.0 * k1\nkc = k1\n\nDeltaPMax = 0.031\nChi1 = 0.34\nChi2 = 0.69\nChi3 = 1.1\nChi4 = 1.39\n#=======================================\n\nparticleMass = 4.0 / 3.0 * math.pi * r1 * r1 * r1 * rho\nVi1 = math.sqrt(k1 / particleMass) * DeltaPMax * Chi1\nVi2 = math.sqrt(k1 / particleMass) * DeltaPMax * Chi2\nVi3 = math.sqrt(k1 / particleMass) * DeltaPMax * Chi3\nVi4 = math.sqrt(k1 / particleMass) * DeltaPMax * Chi4\n\nPhiF1 = DeltaPMax * (kp - k1) * (r1 + r2) / (kp * 2 * r1 * r2)\nPhiF2 = DeltaPMax * (kp - k1) * (r1 + r2) / (kp * 2 * r1 * r2)\nPhiF3 = DeltaPMax * (kp - k1) * (r1 + r2) / (kp * 2 * r1 * r2)\nPhiF4 = DeltaPMax * (kp - k1) * (r1 + r2) / (kp * 2 * r1 * r2)\n\n#=======================================\n\nmat1 = O.materials.append(LudingMat(frictionAngle=fr, density=rho, k1=k1, kp=kp, kc=kc, PhiF=PhiF1, G0=0.0))\nmat2 = O.materials.append(LudingMat(frictionAngle=fr, density=rho, k1=k1, kp=kp, kc=kc, PhiF=PhiF2, G0=0.0))\nmat3 = O.materials.append(LudingMat(frictionAngle=fr, density=rho, k1=k1, kp=kp, kc=kc, PhiF=PhiF3, G0=0.0))\nmat4 = O.materials.append(LudingMat(frictionAngle=fr, density=rho, k1=k1, kp=kp, kc=kc, PhiF=PhiF4, G0=0.0))\n\nid11 = O.bodies.append(sphere(center=[0, 0, 0], radius=r1, material=mat1, fixed=True))\nid12 = O.bodies.append(sphere(center=[0, 0, (r1 + r2)], radius=r2, material=mat1, fixed=False))\n\nid21 = O.bodies.append(sphere(center=[0, 3.0 * r1, 0], radius=r1, material=mat2, fixed=True))\nid22 = O.bodies.append(sphere(center=[0, 3.0 * r1, (r1 + r2)], radius=r2, material=mat2, fixed=False))\n\nid31 = O.bodies.append(sphere(center=[0, 6.0 * r1, 0], radius=r1, material=mat3, fixed=True))\nid32 = O.bodies.append(sphere(center=[0, 6.0 * r1, (r1 + r2)], radius=r2, material=mat3, fixed=False))\n\nid41 = O.bodies.append(sphere(center=[0, 9.0 * r1, 0], radius=r1, material=mat4, fixed=True))\nid42 = O.bodies.append(sphere(center=[0, 9.0 * r1, (r1 + r2)], radius=r2, material=mat4, fixed=False))\n\no.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom()],\n                [Ip2_LudingMat_LudingMat_LudingPhys()],\n                [Law2_ScGeom_LudingPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0, gravity=[0, 0, 0]),\n        PyRunner(command='addPlotData()', iterPeriod=1000),\n]\n\nO.bodies[id12].state.vel = [0, 0, -Vi1]\nO.bodies[id22].state.vel = [0, 0, -Vi2]\nO.bodies[id32].state.vel = [0, 0, -Vi3]\nO.bodies[id42].state.vel = [0, 0, -Vi4]\n\n\ndef addPlotData():\n\tf1 = [0, 0, 0]\n\tf2 = [0, 0, 0]\n\tf3 = [0, 0, 0]\n\tf4 = [0, 0, 0]\n\n\ttry:\n\t\tf1 = O.forces.f(id12)\n\t\tf2 = O.forces.f(id22)\n\t\tf3 = O.forces.f(id32)\n\t\tf4 = O.forces.f(id42)\n\texcept:\n\t\tf1 = [0, 0, 0]\n\t\tf2 = [0, 0, 0]\n\t\tf3 = [0, 0, 0]\n\t\tf4 = [0, 0, 0]\n\n\ts1 = (O.bodies[id12].state.pos[2] - O.bodies[id11].state.pos[2]) - (r1 + r2)\n\ts2 = (O.bodies[id22].state.pos[2] - O.bodies[id21].state.pos[2]) - (r1 + r2)\n\ts3 = (O.bodies[id32].state.pos[2] - O.bodies[id31].state.pos[2]) - (r1 + r2)\n\ts4 = (O.bodies[id42].state.pos[2] - O.bodies[id41].state.pos[2]) - (r1 + r2)\n\n\tplot.addData(fc1=f1[2], sc1=-s1, fc2=f2[2], sc2=-s2, fc3=f3[2], sc3=-s3, fc4=f4[2], sc4=-s4)\n\n\nplot.plots = {'sc1': ('fc1'), 'sc2': ('fc2'), 'sc3': ('fc3'), 'sc4': ('fc4')}\nplot.plot()\n\nfrom yade import qt\n\nqt.View()\n\nO.run(320000)\nO.wait()\nplot.saveGnuplot('sim-data_LudigPM')\n"
+  },
+  {
+   "name": "LudingPM_2.py",
+   "uses": [
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_LudingMat_LudingMat_LudingPhys",
+    "Law2_ScGeom_LudingPhys_Basic",
+    "LudingMat",
+    "NewtonIntegrator",
+    "Omega",
+    "PyRunner",
+    "View",
+    "addData",
+    "plot",
+    "saveGnuplot",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nfrom yade import utils, plot\n\no = Omega()\n\nfr = 0.5\nrho = 2000\n\no.dt = 0.00002\n\nr1 = 2.0e-1\nr2 = 2.0e-1\n#=======================================\nk1 = 105.0\nkp = 5.0 * k1\nkc = k1\n\nDeltaPMax = 0.031\nChi1 = 0.34\n#=======================================\n\nparticleMass = 4.0 / 3.0 * math.pi * r1 * r1 * r1 * rho\nVi1 = math.sqrt(k1 / particleMass) * DeltaPMax * Chi1\n\nPhiF1 = DeltaPMax * (kp - k1) * (r1 + r2) / (kp * 2 * r1 * r2)\n\n#=======================================\n\nmat1 = O.materials.append(LudingMat(frictionAngle=fr, density=rho, k1=k1, kp=kp, kc=kc, PhiF=PhiF1, G0=0.0))\n\nid11 = O.bodies.append(sphere(center=[0, 0, 0], radius=r1, material=mat1, fixed=True))\nid12 = O.bodies.append(sphere(center=[0, 0, (r1 + r2)], radius=r2, material=mat1, fixed=False))\n\no.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom()],\n                [Ip2_LudingMat_LudingMat_LudingPhys()],\n                [Law2_ScGeom_LudingPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0, gravity=[0, 0, 0]),\n        PyRunner(command='changeVelDir()', iterPeriod=6000, label='Cvel'),\n        PyRunner(command='addPlotData()', iterPeriod=300),\n]\n\nO.bodies[id12].state.vel = [0, 0, -Vi1]\n\n\ndef changeVelDir():\n\tO.bodies[id12].state.vel *= -1\n\tCvel.iterPeriod = int(Cvel.iterPeriod * 1.5)\n\n\ndef addPlotData():\n\tf1 = [0, 0, 0]\n\n\ttry:\n\t\tf1 = O.forces.f(id12)\n\texcept:\n\t\tf1 = [0, 0, 0]\n\n\ts1 = (O.bodies[id12].state.pos[2] - O.bodies[id11].state.pos[2]) - (r1 + r2)\n\n\tplot.addData(fc1=f1[2], sc1=-s1)\n\n\nplot.plots = {'sc1': ('fc1')}\nplot.plot()\n\nfrom yade import qt\n\nqt.View()\n\nO.run(150000)\nO.wait()\nplot.saveGnuplot('sim-data_LudigPM')\n"
+  }
+ ]
+}

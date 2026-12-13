@@ -1,0 +1,63 @@
+{
+ "name": "bulldozer",
+ "text": "bulldozer.py and bulldozerVTK.py show how simple it is possible to simulate relatively difficult things.\n\nbulldozer.py is using Law2_ScGeom_FrictPhys_CundallStrack constitutive law for interaction between elements.\nIt stores screenshots from simulation in /tmp/bulldozer-????.png files and creates video then.\n\nbulldozerVTK.py is using Law2_ScGeom_ViscElPhys_Basic - visco-elastic model for interaction between elements.\nAlso it saves snapshots in VTK-format in /tmp/bulldozer-*.vtu files. If you open those with paraview\n(or other VTK-based) program, you can create video from them, make screenshots etc.",
+ "entries": [
+  {
+   "name": "bulldozer.py",
+   "header": "Simpificated buldozer simulation",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Controller",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "Renderer",
+    "TranslationEngine",
+    "Vector3",
+    "View",
+    "facetBox",
+    "gtsSurface2Facets",
+    "inEllipsoid",
+    "regularHexa",
+    "sweptPolylines2gtsSurface"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n### Simpificated buldozer simulation\nfrom numpy import linspace\nfrom numpy import arange\nimport gts\nimport itertools\nfrom yade import geom, pack\n\n###Initial Data\nnumKnifeParts = 10\nradiusKnife = 1\nlengthKnife = 2\nbuldozerHeight = 1.2\nradiusSph = 0.05\nnumBoxes = Vector3(15, 5, 2)\ngapBetweenBoxes = 0.05\nsizeBox = (lengthKnife - (numBoxes[1] - 1) * gapBetweenBoxes) / numBoxes[1]\n\n### Creating the Buldozer Knife\n### from facets, using GTS\nKnife = []\nfor i in linspace(pi, pi * 3 / 2, num=numKnifeParts, endpoint=True):\n\tKnife.append(Vector3(radiusKnife * cos(i), 0, radiusKnife * sin(i)))\n\nKnifeP = [Knife, [p + Vector3(0, lengthKnife, 0) for p in Knife]]\nKnifePoly = pack.sweptPolylines2gtsSurface(KnifeP, threshold=1e-4)\nKnifeIDs = []\nKnifeIDs = O.bodies.append(pack.gtsSurface2Facets(KnifePoly, color=(1, 0, 0), wire=False))\n\nKnifeIDs += O.bodies.append(\n        geom.facetBox(\n                (-lengthKnife / 2 - radiusKnife, lengthKnife / 2, -radiusKnife + buldozerHeight / 2), (lengthKnife / 2, lengthKnife / 2, buldozerHeight / 2.),\n                wallMask=47,\n                color=(0, 1, 0),\n                wire=False\n        )\n)\n\nKnifeIDs += O.bodies.append(\n        geom.facetBox(\n                (-lengthKnife / 2 - radiusKnife - lengthKnife / 4., lengthKnife / 2, -radiusKnife + buldozerHeight * 3. / 2. - buldozerHeight / 4.),\n                (lengthKnife / 4., lengthKnife / 3., buldozerHeight / 4.),\n                wallMask=47,\n                color=(0, 0, 1),\n                wire=False\n        )\n)\n\nO.bodies.append(geom.facetBox((0, lengthKnife / 2, radiusKnife), (lengthKnife * 4, lengthKnife * 4, lengthKnife), wallMask=16, color=(1, 1, 1), wire=False))\n\n### Creating the material for buldozer\ncolorsph1 = Vector3(120, 234, 150)\ncolorsph2 = Vector3(1, 1, 0)\n\ncolorsph1.normalize()\ncolorsph2.normalize()\ncolorSph = colorsph1\nfor xyz in itertools.product(arange(0, numBoxes[0]), arange(0, numBoxes[1]), arange(0, numBoxes[2])):\n\tids_spheres = O.bodies.appendClumped(\n\t        pack.regularHexa(\n\t                pack.inEllipsoid(\n\t                        (\n\t                                xyz[0] * (sizeBox + gapBetweenBoxes), xyz[1] * (sizeBox + gapBetweenBoxes) + sizeBox * 0.5, xyz[2] *\n\t                                (sizeBox + gapBetweenBoxes) - radiusKnife + sizeBox * 0.6\n\t                        ), (sizeBox / 2, sizeBox / 2, sizeBox / 2)\n\t                ),\n\t                radius=radiusSph,\n\t                gap=0,\n\t                color=colorSph\n\t        )\n\t)\n\tif (colorSph == colorsph1):\n\t\tcolorSph = colorsph2\n\telse:\n\t\tcolorSph = colorsph1\n\nfrom yade import qt\n\nO.dt = 2 * PWaveTimeStep()  # We do not need now a high accuracy\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([\n                Bo1_Sphere_Aabb(),\n                Bo1_Facet_Aabb(),\n        ]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        TranslationEngine(translationAxis=[1, 0, 0], velocity=5, ids=KnifeIDs),  # Buldozer motion\n        NewtonIntegrator(damping=.3, gravity=(0, 0, -9.8)),\n        #qt.SnapshotEngine(iterPeriod=100,fileBase='/tmp/bulldozer-',label='snapshooter'),\n]\n\nO.saveTmp()\nqt.Controller()\nqt.View()\nr = qt.Renderer()\nr.lightPos = Vector3(0, 0, 50)\nO.stopAtIter = 2000\nO.run()\n#encodeVideoFromFrames(snapshooter.savedSnapshots,out='/tmp/bulldozer.ogg',fps=2)\n"
+  },
+  {
+   "name": "bulldozerVTK.py",
+   "header": "Simpificated buldozer simulation with VTK recorder\nvtk-files are saved in /tmp directory with names buldozer-*.vtk",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Controller",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+    "Law2_ScGeom_ViscElPhys_Basic",
+    "NewtonIntegrator",
+    "Renderer",
+    "TranslationEngine",
+    "VTKRecorder",
+    "Vector3",
+    "View",
+    "ViscElMat",
+    "facetBox",
+    "gtsSurface2Facets",
+    "inEllipsoid",
+    "regularHexa",
+    "sweptPolylines2gtsSurface"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n### Simpificated buldozer simulation with VTK recorder\n### vtk-files are saved in /tmp directory with names buldozer-*.vtk\nfrom numpy import linspace\nfrom numpy import arange\nimport gts\nimport itertools\nfrom yade import geom, pack\n\n###Initial Data\nnumKnifeParts = 10\nradiusKnife = 1\nlengthKnife = 2\nbuldozerHeight = 1.2\nradiusSph = 0.05\nnumBoxes = Vector3(8, 5, 2)\ngapBetweenBoxes = 0.05\nsizeBox = (lengthKnife - (numBoxes[1] - 1) * gapBetweenBoxes) / numBoxes[1]\n\n## PhysicalParameters\nDensity = 2400\nfrictionAngle = radians(35)\ntc = 0.001\nen = 0.3\nes = 0.3\n\n## Materials\nfacetMat = O.materials.append(ViscElMat(frictionAngle=frictionAngle, tc=tc, en=en, et=es))\nsphereMat = O.materials.append(ViscElMat(density=Density, frictionAngle=frictionAngle, tc=tc, en=en, et=es))\n\n### Creating the Buldozer Knife\n### from facets, using GTS\nKnife = []\nfor i in linspace(pi, pi * 3 / 2, num=numKnifeParts, endpoint=True):\n\tKnife.append(Vector3(radiusKnife * cos(i), 0, radiusKnife * sin(i)))\n\nKnifeP = [Knife, [p + Vector3(0, lengthKnife, 0) for p in Knife]]\nKnifePoly = pack.sweptPolylines2gtsSurface(KnifeP, threshold=1e-4)\nKnifeIDs = O.bodies.append(pack.gtsSurface2Facets(KnifePoly, color=(1, 0, 0), wire=False, material=facetMat))\n\nKnifeIDs += O.bodies.append(\n        geom.facetBox(\n                (-lengthKnife / 2 - radiusKnife, lengthKnife / 2, -radiusKnife + buldozerHeight / 2), (lengthKnife / 2, lengthKnife / 2, buldozerHeight / 2.),\n                wallMask=47,\n                color=(0, 1, 0),\n                wire=False\n        )\n)\n\nKnifeIDs += O.bodies.append(\n        geom.facetBox(\n                (-lengthKnife / 2 - radiusKnife - lengthKnife / 4., lengthKnife / 2, -radiusKnife + buldozerHeight * 3. / 2. - buldozerHeight / 4.),\n                (lengthKnife / 4., lengthKnife / 3., buldozerHeight / 4.),\n                wallMask=47,\n                color=(0, 0, 1),\n                wire=False\n        )\n)\n\nO.bodies.append(\n        geom.facetBox((0, 0, radiusKnife), (lengthKnife * 3, lengthKnife * 3, lengthKnife), wallMask=16, color=(1, 1, 1), wire=False, material=facetMat)\n)\n\n### Creating the material for buldozer\ncolorsph1 = Vector3(120, 234, 150)\ncolorsph2 = Vector3(0, 0, 1)\n\ncolorsph1.normalize()\ncolorsph2.normalize()\ncolorSph = colorsph1\nfor xyz in itertools.product(arange(0, numBoxes[0]), arange(0, numBoxes[1]), arange(0, numBoxes[2])):\n\tids_spheres = O.bodies.appendClumped(\n\t        pack.regularHexa(\n\t                pack.inEllipsoid(\n\t                        (\n\t                                xyz[0] * (sizeBox + gapBetweenBoxes), xyz[1] * (sizeBox + gapBetweenBoxes) + sizeBox * 0.5, xyz[2] *\n\t                                (sizeBox + gapBetweenBoxes) - radiusKnife + sizeBox * 0.6\n\t                        ), (sizeBox / 2, sizeBox / 2, sizeBox / 2)\n\t                ),\n\t                radius=radiusSph,\n\t                gap=0,\n\t                color=colorSph,\n\t                material=sphereMat\n\t        )\n\t)\n\tif (colorSph == colorsph1):\n\t\tcolorSph = colorsph2\n\telse:\n\t\tcolorSph = colorsph1\n\nO.dt = .2 * tc\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([\n                Bo1_Sphere_Aabb(),\n                Bo1_Facet_Aabb(),\n        ]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        TranslationEngine(translationAxis=[1, 0, 0], velocity=2, ids=KnifeIDs),  # Buldozer motion\n        NewtonIntegrator(damping=0, gravity=[0, 0, -9.8]),\n        VTKRecorder(iterPeriod=1000, fileName='/tmp/bulldozer-', recorders=['spheres', 'facets'])\n]\n\nO.saveTmp()\nfrom yade import qt\n\nqt.Controller()\nqt.View()\nr = qt.Renderer()\nr.lightPos = Vector3(0, 0, 50)\nO.run(20000)\n#qt.makeSimulationVideo('/tmp/buldozer.ogg',iterPeriod=1000,fps=30)\n"
+  }
+ ]
+}

@@ -1,0 +1,79 @@
+{
+ "name": "baraban",
+ "files": [
+  "baraban.stl"
+ ],
+ "entries": [
+  {
+   "name": "baraban.py",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+    "Law2_ScGeom_ViscElPhys_Basic",
+    "NewtonIntegrator",
+    "RotationEngine",
+    "View",
+    "ViscElMat",
+    "sphere",
+    "stl"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nimport time\n\n## PhysicalParameters\nDensity = 2400\nfrictionAngle = radians(35)\ntc = 0.001\nen = 0.3\nes = 0.3\n\n## Import wall's geometry\nfacetMat = O.materials.append(ViscElMat(frictionAngle=frictionAngle, tc=tc, en=en, et=es))\nsphereMat = O.materials.append(ViscElMat(density=Density, frictionAngle=frictionAngle, tc=tc, en=en, et=es))\nfrom yade import ymport\n\nfctIds = O.bodies.append(ymport.stl('baraban.stl', color=(1, 0, 0), material=facetMat))\n## Spheres\nsphereRadius = 0.2\nnbSpheres = (10, 10, 10)\n#nbSpheres = (50,50,50)\nfor i in range(nbSpheres[0]):\n\tfor j in range(nbSpheres[1]):\n\t\tfor k in range(nbSpheres[2]):\n\t\t\tx = (i * 2 - nbSpheres[0]) * sphereRadius * 1.1\n\t\t\ty = (j * 2 - nbSpheres[1]) * sphereRadius * 1.1\n\t\t\tz = (k * 2 - nbSpheres[2]) * sphereRadius * 1.1\n\t\t\ts = sphere([x, y, z], sphereRadius, material=sphereMat)\n\t\t\tO.bodies.append(s)\n\n## Timestep\nO.dt = .2 * tc\n\n## Engines\nO.engines = [\n        ## Resets forces and momenta the act on bodies\n        ForceResetter(),\n        ## Using bounding boxes find possible body collisions.\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n        ## Interactions\n        InteractionLoop(\n                ## Create geometry information about each potential collision.\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                ## Create physical information about the interaction.\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                ## Constitutive law\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        ## Apply gravity\n        ## Cundall damping must been disabled!\n        NewtonIntegrator(damping=0, gravity=[0, -9.81, 0]),\n        ## Saving results\n        #VTKRecorder(virtPeriod=0.04,fileName='/tmp/stlimp-',recorders=['spheres','facets']),\n        ## Apply kinematics to walls\n        RotationEngine(ids=fctIds, rotationAxis=[0, 0, 1], rotateAroundZero=True, angularVelocity=0.5)\n]\n\nfrom yade import qt\n\nqt.View()\n#O.saveTmp()\n#O.run()\n"
+  },
+  {
+   "name": "BicyclePedalEngine.py",
+   "header": "Engine applying the linear motion of bicycle pedal e.g. moving points around the axis without rotation",
+   "uses": [
+    "BicyclePedalEngine",
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Engine",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+    "Law2_ScGeom_ViscElPhys_Basic",
+    "NewtonIntegrator",
+    "View",
+    "ViscElMat",
+    "sphere",
+    "stl"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\"\"\"\nEngine applying the linear motion of bicycle pedal e.g. moving points around the axis without rotation\n\"\"\"\n\nimport time\n\n## PhysicalParameters\nDensity = 2400\nfrictionAngle = radians(35)\ntc = 0.001\nen = 0.3\nes = 0.3\n\n## Import wall's geometry\nfacetMat = O.materials.append(ViscElMat(frictionAngle=frictionAngle, tc=tc, en=en, et=es))  # **params sets kn, cn, ks, cs\nsphereMat = O.materials.append(ViscElMat(density=Density, frictionAngle=frictionAngle, tc=tc, en=en, et=es))\nfrom yade import ymport\n\nfctIds = O.bodies.append(ymport.stl('baraban.stl', color=(1, 0, 0), material=facetMat))\n## Spheres\nsphereRadius = 0.2\nnbSpheres = (10, 10, 10)\n#nbSpheres = (50,50,50)\nfor i in range(nbSpheres[0]):\n\tfor j in range(nbSpheres[1]):\n\t\tfor k in range(nbSpheres[2]):\n\t\t\tx = (i * 2 - nbSpheres[0]) * sphereRadius * 1.1\n\t\t\ty = (j * 2 - nbSpheres[1]) * sphereRadius * 1.1\n\t\t\tz = (k * 2 - nbSpheres[2]) * sphereRadius * 1.1\n\t\t\ts = sphere([x, y, z], sphereRadius, material=sphereMat)\n\t\t\tO.bodies.append(s)\n\n## Timestep\nO.dt = .2 * tc\n\n## Engines\nO.engines = [\n        ## Resets forces and momenta the act on bodies\n        ForceResetter(),\n        ## Using bounding boxes find possible body collisions.\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()]),\n        ## Interactions\n        InteractionLoop(\n                ## Create geometry information about each potential collision.\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                ## Create physical information about the interaction.\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                ## Constitutive law\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        ## Apply gravity\n        ## Cundall damping must been disabled!\n        NewtonIntegrator(damping=0, gravity=[0, -9.81, 0]),\n        ## Saving results\n        #VTKRecorder(virtPeriod=0.04,fileName='/tmp/stlimp-',recorders=['spheres','facets']),\n        ## Apply kinematics to walls\n        BicyclePedalEngine(ids=fctIds, rotationAxis=[0, 0, 1], radius=1.2, angularVelocity=4.0)\n]\n\nfrom yade import qt\n\nqt.View()\n#O.saveTmp()\n#O.run()\n"
+  },
+  {
+   "name": "rotating-cylinder.py",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Controller",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "RotationEngine",
+    "SpherePack",
+    "Vector3",
+    "View",
+    "cylinder",
+    "gtsSurface2Facets",
+    "reset",
+    "sphere",
+    "sweptPolylines2gtsSurface"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\ncylHt, cylRd = 1, .2\nnSpheres = 2e4\n\n\ndef unitSquare():\n\t\"\"\"Return square composed of 2 facets in the xy plane, centered at zero with unit extents.\"\"\"\n\timport gts\n\tvv = [gts.Vertex(1, 1, 0), gts.Vertex(-1, 1, 0), gts.Vertex(-1, -1, 0), gts.Vertex(1, -1, 0)]\n\tee = [gts.Edge(vv[0], vv[1]), gts.Edge(vv[1], vv[2]), gts.Edge(vv[2], vv[3]), gts.Edge(vv[3], vv[0]), gts.Edge(vv[0], vv[2])]\n\tsurf = gts.Surface()\n\tsurf.add(gts.Face(ee[0], ee[1], ee[4]))\n\tsurf.add(gts.Face(ee[2], ee[3], ee[4]))\n\treturn surf\n\n\ndef unitCylinder(nDiv=24):\n\t\"\"\"Returns GTS surface approximating cylinder (without caps), with\n\tof height 2 and radius 2, centered at origin, axis coincident with\n\tthe z-axis.\n\n\t:param int nDiv: polyhedron approximating circle.\n\t\"\"\"\n\timport numpy\n\tfrom yade import pack\n\tthetas = numpy.linspace(0, 2 * pi, nDiv, endpoint=True)\n\tptsBase = [Vector3(cos(th), sin(th), -1) for th in thetas]\n\tptsTop = [p + Vector3(0, 0, 2) for p in ptsBase]\n\treturn pack.sweptPolylines2gtsSurface([ptsBase, ptsTop])\n\n\nfrom yade import pack, timing\n\ncyl = unitCylinder()\nsq = unitSquare()\nsq.translate(0, 0, -1)\ncyl.copy(sq)\ncyl.scale(cylRd, cylRd, .5 * cylHt)\ncyl.rotate(1, 0, 0, -pi / 4)  # 45° anti-colckwise in the yz plane\n# calling gtsSurface2Facets with just \"cyl\" (without constructing the faces tuple) ignores 2 faces that were copy'd before; bug in pygts?\ncylIds = O.bodies.append(pack.gtsSurface2Facets(cyl))\nsp = pack.SpherePack()\nwd = cylRd * sqrt(2)\nrMean = (.2 * wd * wd * cylHt / (nSpheres * (4 / 3.) * pi))**(1 / 3.)\nprint('Generating cloud…')\nsp.makeCloud((-wd / 2, -wd / 2, -.5 * cylHt), (wd / 2, wd / 2, .5 * cylHt), rMean, 0, int(nSpheres), False)\nsp.rotate((1, 0, 0), -pi / 4)\nO.bodies.append([sphere(s[0], s[1]) for s in sp])\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([\n                Bo1_Sphere_Aabb(),\n                Bo1_Facet_Aabb(),\n        ]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        RotationEngine(rotateAroundZero=True, zeroPoint=(0, 0, 0), rotationAxis=(0, 1, 1), angularVelocity=30 * (2 * pi / 60), ids=cylIds, label='rotor'),\n        NewtonIntegrator(damping=.3, gravity=(0, 0, -1e3)),  # gravity artificially high, to make it faster going ;-)\n]\nO.dt = PWaveTimeStep()\nO.stopAtIter = int(2 * pi / (rotor.angularVelocity * O.dt))\nO.timingEnabled = True\ntiming.reset()\n\nfrom yade import qt\n\nqt.Controller()\nqt.View()\n"
+  }
+ ]
+}

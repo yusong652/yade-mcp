@@ -1,0 +1,21 @@
+{
+ "name": "2D-Tori.py",
+ "header": "This script is designed to show the \"circleView\" features, which allow to display circles instead of spheres for 2D simulations.\n/!\\ this is just a DISPLAY FEATURE, computed particles still are SPHERICAL.",
+ "uses": [
+  "Bo1_Sphere_Aabb",
+  "ForceResetter",
+  "FrictMat",
+  "Gl1_Sphere",
+  "Ig2_Sphere_Sphere_ScGeom",
+  "InsertionSortCollider",
+  "InteractionLoop",
+  "Ip2_FrictMat_FrictMat_FrictPhys",
+  "Law2_ScGeom_FrictPhys_CundallStrack",
+  "Matrix3",
+  "NewtonIntegrator",
+  "Renderer",
+  "SpherePack",
+  "View"
+ ],
+ "code": "# -*- encoding=utf-8 -*-\n#Author : Kneib François, francois.kneib@gmail.com\n#This script is designed to show the \"circleView\" features, which allow to display circles instead of spheres for 2D simulations.\n#/!\\ this is just a DISPLAY FEATURE, computed particles still are SPHERICAL.\n\nfrom yade import qt\n\nX = 1\nY = 1\nZ = 1\nO.periodic = True\nO.cell.hSize = Matrix3(X, 0, 0, 0, Y, 0, 0, 0, Z)\n\nO.materials.append(FrictMat(density=1000, young=1e5, poisson=0.5, frictionAngle=radians(20), label='sphereMat'))\n\n#Generate the 2D packing. Y is the \"flat\" axis.\nsp = pack.SpherePack()\nsp.makeCloud((0., Y / 2., 0.), (X, Y / 2., Z), rMean=X / 50., rRelFuzz=0.1)\nsp.toSimulation(material='sphereMat')\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb()]),\n        InteractionLoop([Ig2_Sphere_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()]),\n        NewtonIntegrator(damping=0.1, gravity=(0., 0., -10)),\n]\nO.dt = 2e-06\n\n#Block the \"flat\" axis (Y), and only allow rotations around it.\nfor i in O.bodies:\n\ti.state.blockedDOFs = \"yXZ\"\n\ti.shape.color = (0., 0., 1.)\n\n#Fix some spheres to make the simulation \"interesting\".\nfor i in range(0, int(len(O.bodies) / 10)):\n\tO.bodies[i].state.blockedDOFs = \"xyzXYZ\"\n\tO.bodies[i].shape.color = (1., 0., 0.)\n\n#Enable 3D view.\nqt.View()\n#Activate the circle (torus) view\nGl1_Sphere.circleView = 1\n#Thickness of the circles :\nGl1_Sphere.circleRelThickness = 0.3\n#Tell the viewer which axis is \"flat\", so that it can rotate the tori around the two others to make them face to the \"flat\" axis.\nGl1_Sphere.circleAllowedRotationAxis = 'y'\n#Make the background white\nR = yade.qt.Renderer()\nR.bgColor = (1., 1., 1.)\nR.intrPhys = True\n"
+}

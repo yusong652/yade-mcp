@@ -1,0 +1,53 @@
+{
+ "name": "viscoelastic-supports",
+ "entries": [
+  {
+   "name": "discrete-foundation.py",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Box_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PyRunner",
+    "VESupportEngine",
+    "View",
+    "addData",
+    "box",
+    "plot",
+    "scalarOnColorScale",
+    "sphere"
+   ],
+   "code": "import numpy as np\nfrom yade import plot, qt\n\n# PARAMS\nbox_x = 0.05\nbox_y = 0.05\nbox_z = 0.05\nbox_A = box_x * box_y\nbox_grid_size = 40\n\nk1 = 10e5 * box_A\nk2 = 10e5 * box_A\nc1 = 100e4 * box_A\nc2 = 100e2 * box_A\n\ng = 10  # gravity constant\n# spheres\nr = 0.75\nH = 1.0\n# BODIES\n# Boxes\nbox_ids = []\nfor i in range(box_grid_size):\n\tfor j in range(box_grid_size):\n\t\tb_id = O.bodies.append(box(center=(i * box_x, j * box_y, 0), extents=(box_x / 2, box_y / 2, box_z / 2), dynamic=True, color=(0, 0, 1)))\n\t\tbox_ids += [b_id]\n\t\tO.bodies[b_id].state.blockedDOFs = 'xyXYZ'\n\n\t\t# add 'geostatic stress' to remove effect of gravity on the foundation (otherwise we would have to let the foundation settle first0\n\t\tmass = O.bodies[b_id].state.mass\n\t\tO.forces.setPermF(b_id, (0, 0, mass * g))\n\n# sphere\nsph_id = O.bodies.append(sphere(center=((1.01 + box_grid_size * box_x) / 2, box_grid_size * box_y / 2, box_z / 2 + H), radius=r))\n\n# ENGINES\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        VESupportEngine(bIds=box_ids, k1=k1, k2=k2, c1=c1, c2=c2),\n        NewtonIntegrator(damping=0.0, gravity=(0, 0, -g), label='newton'),\n        PyRunner(command=\"colorize_by_disp(ids= box_ids)\", iterPeriod=25),\n        PyRunner(command=\"plot.addData(t =O.time, disp =O.bodies[sph_id].state.pos[2])\", iterPeriod=100)\n]\n\n# SIMULATION CONTROL\n\nO.dt = 1.e-4\n#O.dt = 0.8*PWaveTimeStep()\n\n\ndef colorize_by_disp(ids, min_scalar=0, max_scalar=0.15):\n\tfor b_id in ids:\n\t\tdispl = O.bodies[b_id].state.displ().norm()\n\t\tcolor = scalarOnColorScale(displ, min_scalar, max_scalar)\n\t\tO.bodies[b_id].shape.color = color\n\n\nplot.plots = {'t': 'disp'}\n\nplot.plot()\n\n#view\nv = qt.View()\nv.upVector = (0, -0.25, 1)\nv.showEntireScene()\n\nO.run(50000)\n"
+  },
+  {
+   "name": "single-element.py",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Box_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PyRunner",
+    "VESupportEngine",
+    "View",
+    "addData",
+    "box",
+    "plot",
+    "saveDataTxt",
+    "sphere"
+   ],
+   "code": "from yade import plot, qt\n\n# PARAMS\nbox_x = 0.1\nbox_y = 0.1\nbox_z = 0.0001\n\nbox_A = box_x * box_y\n\nk1 = 10e5 * box_A\nk2 = 10e5 * box_A\nc1 = -1 * box_A\nc2 = 100e3 * box_A\n\ng = 10\n# spheres\nr = 0.1\nH = 1  # packing height\n\n# BODIES\n# Box\nb_id = O.bodies.append(box(center=(0, 0, -box_z / 2), extents=(box_x / 2, box_y / 2, box_z / 2), dynamic=True, color=(0, 0, 1)))\nO.bodies[b_id].state.blockedDOFs = 'xyXYZ'\n\n# Sphere\ns = O.bodies.append(sphere(center=(0, 0, H), radius=r))\n\n# Material\nO.materials[0].young = 1e5\n\n# ENGINES\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        VESupportEngine(bIds=[b_id], k1=k1, k2=k2, c1=c1, c2=c2),\n        NewtonIntegrator(damping=0.0, gravity=(0, 0, -g), label='newton'),\n        PyRunner(command='addPlotData(stop_time = 7)', firstIterRun=1, iterPeriod=100),\n]\n\n# SIMULATION CONTROL\n\nO.dt = 1.e-6\n\n\ndef addPlotData(stop_time):\n\tf1 = O.forces.f(s)[2]\n\th1 = O.bodies[s].state.pos[2] - r\n\th2 = O.bodies[b_id].state.pos[2] + box_z / 2\n\n\tplot.addData(t=O.time, f1=f1, h1=h1, h2=h2)\n\n\tif O.time > stop_time:\n\t\tO.pause()\n\t\tplot.saveDataTxt('data_example_03.txt')\n\n\nplot.plots = {'t': ('f1', None, 'h1', 'h2')}\nplot.plot()\n#view\nv = qt.View()\nv.upVector = (0, 0, 1)\nv.showEntireScene()\n\n#O.run()\n"
+  }
+ ]
+}

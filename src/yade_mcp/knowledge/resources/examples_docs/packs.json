@@ -1,0 +1,61 @@
+{
+ "name": "packs",
+ "files": [
+  "cone.mesh",
+  "foo.spheres",
+  "LSMGenGeo.geo",
+  "packs.geo"
+ ],
+ "entries": [
+  {
+   "name": "packs.py",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "Bo1_Wall_Aabb",
+    "BoxFactory",
+    "Controller",
+    "ForceResetter",
+    "FrictMat",
+    "HarmonicMotionEngine",
+    "HarmonicRotationEngine",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "Ig2_Wall_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "Quaternion",
+    "RotationEngine",
+    "SpheresFactory",
+    "Vector3",
+    "View",
+    "facet",
+    "facetBox",
+    "facetBunker",
+    "facetCylinder",
+    "facetHelix",
+    "facetParallelepiped",
+    "gengeoFile",
+    "gmsh",
+    "inAlignedBox",
+    "inCylinder",
+    "inEllipsoid",
+    "inHyperboloid",
+    "inSphere",
+    "notInNotch",
+    "regularHexa",
+    "regularOrtho",
+    "sphere",
+    "spheresModify",
+    "spheresPackDimensions",
+    "text",
+    "wall"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\nfrom yade import pack, ymport, export, geom, bodiesHandling\n\"\"\" This script demonstrates how to use 2 components of creating packings:\n\n1. packing generators pack.regularHexa, pack.regularOrtho etc. generate vertices and filter them\nusing predicates. (Note that this will be enhanced to irregular packings in the future)\n\n2. predicates are functors returning True/False for points that are given by the packing generator.\nTheir names are mostly self-explanatory, see their docstrings for meaning of their arguments.\n\nPredicates can be combined using set arithmetics to get their Intersection (p1 & p2), union (p1 | p2),\ndifference (p1 - p2) and symmetric difference (XOR, p1 ^ p2). This is demontrated on the head (which\nhas sphere taken off at the back and also a notch) and the body (with cylidrical hole inside).\n\n\"\"\"\n\nrad, gap = .15, .02\n\n#Add material\nO.materials.append(FrictMat(young=10e9, poisson=.25, frictionAngle=0.5, density=1e3))\n\n#Parameters, which will be passed into spheres and facets creators\nkw = {'material': 0}\nkwBoxes = {'color': [1, 0, 0], 'wire': False, 'dynamic': False, 'material': 0}\nkwMeshes = {'color': [1, 1, 0], 'wire': True, 'dynamic': False, 'material': 0}\n\nO.bodies.append(\n        pack.regularHexa(\n                (pack.inSphere((0, 0, 4), 2) - pack.inSphere((0, -2, 5), 2)) &\n                pack.notInNotch(centerPoint=(0, 0, 4), edge=(0, 1, 0), normal=(-1, 1, -1), aperture=.2),\n                radius=rad,\n                gap=gap,\n                color=(0, 1, 0),\n                material=0\n        )  # head\n        + [\n                sphere((.8, 1.9, 5), radius=.2, color=(.6, .6, .6), material=0),\n                sphere((-.8, 1.9, 5), radius=.2, color=(.6, .6, .6), material=0),\n                sphere((0, 2.4, 4), radius=.4, color=(1, 0, 0), material=0)\n        ]  # eyes and nose\n        + pack.regularHexa(pack.inCylinder((-1, 2.2, 3.3), (1, 2.2, 3.3), 2 * rad), radius=rad, gap=gap / 3, color=(0.929, 0.412, 0.412), material=0)  #mouth\n)\ngroundId = O.bodies.append(facet([(12, 0, -6), (\n        0,\n        12,\n        -6,\n), (-12, -12, -6)], dynamic=False))  # ground\n\nfor part in [\n        pack.regularHexa(\n                pack.inAlignedBox((-2, -2, -2), (2, 2, 2)) - pack.inCylinder((0, -2, 0), (0, 2, 0), 1), radius=1.5 * rad, gap=2 * gap, color=(1, 0, 1), **kw\n        ),  # body,\n        pack.regularOrtho(pack.inEllipsoid((-1, 0, -4), (1, 1, 2)), radius=rad, gap=0, color=(0, 1, 1), **kw),  # left leg\n        pack.regularHexa(pack.inCylinder((+1, 1, -2.5), (0, 3, -5), 1), radius=rad, gap=gap, color=(0, 1, 1), **kw),  # right leg\n        pack.regularHexa(pack.inHyperboloid((+2, 0, 1), (+6, 0, 0), 1, .5), radius=rad, gap=gap, color=(0, 0, 1), **kw),  # right hand\n        pack.regularOrtho(pack.inCylinder((-2, 0, 2), (-5, 0, 4), 1), radius=rad, gap=gap, color=(0, 0, 1), **kw)  # left hand\n]:\n\tO.bodies.appendClumped(part)\n\n# Example of geom.facetBox usage\noriBody = Quaternion(Vector3(0, 0, 1), (pi / 3))\nO.bodies.append(geom.facetBox((12, 0, -6 + 0.9), (1, 0.7, 0.9), oriBody, **kwBoxes))\n\noriBody = Quaternion(Vector3(0, 0, 1), (pi / 2))\nO.bodies.append(geom.facetBox((0, 12, -6 + 0.9), (1, 0.7, 0.9), oriBody, **kwBoxes))\n\noriBody = Quaternion(Vector3(0, 0, 1), (pi))\nO.bodies.append(geom.facetBox((-12, -12, -6 + 0.9), (1, 0.7, 0.9), oriBody, **kwBoxes))\n\n# Example of geom.facetParallelepiped usage\noriBody = Quaternion(Vector3(0, 0, 1), (pi / 3))\nO.bodies.append(geom.facetParallelepiped(center=Vector3(12, 0, -6 + 2.7), extents=Vector3(1, 0.7, 0.9), height=0.5, orientation=oriBody, **kwBoxes))\n\noriBody = Quaternion(Vector3(0, 0, 1), (pi / 2))\nO.bodies.append(geom.facetParallelepiped(center=Vector3(0, 12, -6 + 2.7), extents=Vector3(1, 0.7, 0.9), height=0.5, orientation=oriBody, **kwBoxes))\n\noriBody = Quaternion(Vector3(0, 0, 1), (pi))\nO.bodies.append(geom.facetParallelepiped(center=Vector3(-12, -12, -6 + 2.7), extents=Vector3(1, 0.7, 0.9), height=0.5, orientation=oriBody, **kwBoxes))\n\n# Example of geom.facetCylinder, facetHelix and RotationEngine usage example\noriBody = Quaternion(Vector3(1, 0, 0), (pi / 2.0))\nrotateIDs = O.bodies.append(\n        geom.facetHelix(\n                (-7.0, -6.0, -5.0), radiusOuter=2.0, radiusInner=0.1, pitch=2.0, orientation=oriBody, segmentsNumber=50, angleRange=[pi * 8.0, 0], **kwBoxes\n        )\n)\nO.bodies.append(geom.facetCylinder((-7.0, -12.0, -5.0), radius=2.0, height=7.0, orientation=oriBody, segmentsNumber=10, wallMask=4, **kwMeshes))\nO.bodies.append(geom.facetCylinder((-7.0, -7.0, -5.0), radius=2.0, height=4.0, segmentsNumber=10, wallMask=4, angleRange=[-pi * 0.2, pi * 1.2], **kwMeshes))\n\noriBody = Quaternion(Vector3(0, 0, 1), (pi / 2))\nO.bodies.append(ymport.gmsh('cone.mesh', orientation=oriBody, **kwMeshes))  #generates facets from the mesh file\n\nSpheresID = []\noriBody = Quaternion(Vector3(0, 0, 1), (pi / 2))\nSpheresID += O.bodies.append(ymport.gengeoFile('LSMGenGeo.geo', shift=Vector3(-7.0, -7.0, 0.0), scale=1.0, orientation=oriBody, color=(1, 0, 1), **kw))\n\n#Demonstration of spheresPackDimensions function. The \"Edge\" particles are colored with blue color\ngeometryParameters = bodiesHandling.spheresPackDimensions(SpheresID)\nfor v in [geometryParameters['minId'], geometryParameters['maxId']]:\n\tfor i in v:\n\t\tO.bodies[int(i)].shape.color = Vector3(0, 0, 1)\n\n#Example of bodiesHandling.spheresModify()\nhat = O.bodies.append(pack.regularOrtho(pack.inCylinder((0, 0, 6), (0, 0, 7), 20 * rad), radius=0.2, gap=0, color=(1, 0, 0)))  # hat\noriBody = Quaternion(Vector3(0, 1, 0), (pi / 8))\nhat_upper = O.bodies.append(\n        bodiesHandling.spheresModify(hat, shift=(0.0, 0.0, 1.4), scale=0.7, orientation=oriBody, copy=True)\n)  #Duplicate the \"heart\", shifting, scaling and rotating it\n\n#change the color of upper part of the hat\nfor hatTmp in hat_upper:\n\tO.bodies[hatTmp].shape.color = (0.9, 0.5, 0.59)\n\n#facetBunker Demonstration\n#Demonstration of HarmonicMotionEngine\nvibrationPlate = O.bodies.append(\n        geom.facetBunker(\n                (-7.0, -7.0, -3.0),\n                dBunker=geometryParameters['extends'][0] * 1.1,\n                dOutput=3.0,\n                hBunker=11.0,\n                hOutput=1.5,\n                hPipe=0.8,\n                wallMask=5,\n                segmentsNumber=20,\n                **kwMeshes\n        )\n)\n\n# spheresToFile saves coordinates and radii of all spheres of the simulation into the text file, works but disabled. Please, uncomment it, if you need\n#print \"Saved into the OutFile \" + str (export.text(\"OutFile\")) + \" spheres\";\n\n# spheresFromFile function imports coordinates and radii of all spheres of the simulation into the text file\nO.bodies.append(ymport.text('foo.spheres', shift=Vector3(6.0, 6.0, -2.9), scale=0.7, color=(1, 1, 1), **kw))\n\n#Demonstration of HarmonicRotationEngine\nO.bodies.append(pack.regularHexa(pack.inSphere((-15, 5, -5), 1.5), radius=rad * 2.0, gap=rad / 3.0, color=(0.5, 0.5, 0.1), material=0))\nO.bodies.append(geom.facetBox((-15, 5, -5), (2, 2, 2), wallMask=15, **kwMeshes))\nvibrationRotationPlate = O.bodies.append(geom.facetBox((-15, 5, -5), (2, 2, 2), wallMask=16, **kwBoxes))\n\nO.bodies.append(wall((0, 0, -10), axis=2))\n\nO.engines = [\n        #SubdomainBalancer(colorize=True,initRun=True,iterPeriod=100),\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb(), Bo1_Wall_Aabb()], label='collider'),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom(), Ig2_Wall_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        NewtonIntegrator(damping=.1, exactAsphericalRot=True, gravity=(1e-2, 1e-2, -1000)),\n        RotationEngine(ids=rotateIDs, angularVelocity=100.0, rotationAxis=[0, -1, 0], rotateAroundZero=1, zeroPoint=[-7.0, -6.0, -5.0]),\n        HarmonicMotionEngine(A=[0, 0, 0.5], f=[0, 0, 20.0], fi=[0.0, 0.0, pi], ids=vibrationPlate),\n        HarmonicRotationEngine(\n                A=0.2, f=20.0, fi=pi, rotationAxis=[1.0, 0.0, 0.0], rotateAroundZero=True, zeroPoint=[-15.0, 3.0, -7.0], ids=vibrationRotationPlate\n        ),\n        BoxFactory(\n                maxParticles=300,\n                extents=(1.0, 1.0, 1.0),\n                center=(0.0, 12.0, 0.0),\n                vMin=200.0,\n                vMax=250.0,\n                PSDsizes=(0.1, 0.2, 0.3, 0.5, 0.7),\n                PSDcum=(0.1, 0.5, 0.8, 1.0),\n                PSDcalculateMass=True,\n                exactDiam=False,\n                vAngle=pi / 3.0,\n                massFlowRate=50000.0,\n                normal=(0.0, 0.0, 1.0),\n                label='factory',\n                mask=7,\n                silent=True,\n                stopIfFailed=False\n        )\n]\n'''\nBoxfactory is an example of usage SpheresFactory. Produces PSD-dispersion:\n\nSize:       Mass, %      Cumulative   Cum. mass\n                         mass,% \n0.5-0.7     20%          100%         1.0\n0.3-0.5     30%          80%          0.8\n0.2-0.3     40%          50%          0.5\n0.1-0.2     10%          10%          0.1\n'''\n\n# we don't care about physical accuracy here, (over)critical step is fine as long as the simulation doesn't explode\nO.dt = PWaveTimeStep()\nO.run(1, True)\ntry:\n\tfrom yade import qt\n\tqt.Controller()\n\tqt.View()\nexcept ImportError:\n\tpass\nO.saveTmp()\nO.timingEnabled = True\n#O.run(10000,True)\n#from yade import timing\n#timing.stats()\n#quit()\n"
+  }
+ ]
+}

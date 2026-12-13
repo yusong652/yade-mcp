@@ -1,0 +1,75 @@
+{
+ "name": "gts-horse",
+ "files": [
+  "horse.coarse.gts"
+ ],
+ "entries": [
+  {
+   "name": "gts-horse.py",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "PWaveTimeStep",
+    "PyRunner",
+    "View",
+    "addData",
+    "gtsSurface2Facets",
+    "inGtsSurface",
+    "plot",
+    "regularHexa",
+    "stats"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n# © 2009 Václav Šmilauer <eudoxos@arcig.cz>\n\nfrom yade import pack\nimport gts, os.path, locale\n\nlocale.setlocale(\n        locale.LC_ALL, 'en_US.UTF-8'\n)  #gts is locale-dependend.  If, for example, german locale is used, gts.read()-function does not import floats normally\n'''\nif you get \"Error: unsupported locale setting\"\n-> type as root: \"dpkg-reconfigure locales\"\n-> choose \"en_US.UTF-8\" (press space to choose)\n'''\n\n# coarsen the original horse if we have it\n# do nothing if we have the coarsened horse already\nif not os.path.exists('horse.coarse.gts'):\n\tif os.path.exists('horse.gts'):\n\t\tsurf = gts.read(open('horse.gts'))\n\t\tsurf.coarsen(1000)\n\t\tsurf.write(open('horse.coarse.gts', 'w'))\n\telse:\n\t\tprint(\n\t\t        \"\"\"horse.gts not found, you need to download input data:\n\n\t\twget http://gts.sourceforge.net/samples/horse.gts.gz\n\t\tgunzip horse.gts.gz\n\t\t\"\"\"\n\t\t)\n\t\tquit()\n\nsurf = gts.read(open('horse.coarse.gts'))\n\nif surf.is_closed():\n\tpred = pack.inGtsSurface(surf)\n\taabb = pred.aabb()\n\tdim0 = aabb[1][0] - aabb[0][0]\n\tradius = dim0 / 40.  # get some characteristic dimension, use it for radius\n\tO.bodies.append(pack.regularHexa(pred, radius=radius, gap=radius / 4.))\n\tsurf.translate(0, 0, -(aabb[1][2] - aabb[0][2]))  # move surface down so that facets are underneath the falling spheres\nO.bodies.append(pack.gtsSurface2Facets(surf, wire=True))\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()], label='collider'),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        NewtonIntegrator(damping=.1, gravity=[0, 0, -5000]),\n        PyRunner(iterPeriod=1000, command='timing.stats(); O.pause();'),\n        PyRunner(iterPeriod=10, command='addPlotData()')\n]\nO.dt = .7 * PWaveTimeStep()\nO.saveTmp()\nO.timingEnabled = True\nO.trackEnergy = True\nfrom yade import plot\n\nplot.plots = {\n        'i': (\n                'total',\n                O.energy.keys,\n        )\n}\n\n\ndef addPlotData():\n\tplot.addData(i=O.iter, total=O.energy.total(), **O.energy)\n\n\nplot.plot(subPlots=False)\n\nfrom yade import timing\nfrom yade import qt\n\nqt.View()\n"
+  },
+  {
+   "name": "gts-operators.py",
+   "header": "This file shows 2 ways to fill union of triangulated surfaces:\nYou can either use union of 2 inGtsSurface predicates or\ncreate union of surfaces using GTS calls first and use a single\nisGtsSurface as predicate with the united surface.\n\nThe disadvantage of the predicate union | is that each sphere must fit whole in one\nsurface or another: with padding, several points on the sphere are tested. Therefore,\nareas near both surfaces' boundary will not be filled at all.\n\nNote that GTS only moves references to surfaces around, therefore e.g. translating\nsurface that is part of the union will move also the part of the united surface.\nTherefore, we use the copy() method for deep copy here.",
+   "uses": [
+    "View",
+    "gtsSurface2Facets",
+    "inGtsSurface",
+    "regularHexa"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\"\"\" This file shows 2 ways to fill union of triangulated surfaces:\nYou can either use union of 2 inGtsSurface predicates or\ncreate union of surfaces using GTS calls first and use a single\nisGtsSurface as predicate with the united surface.\n\nThe disadvantage of the predicate union | is that each sphere must fit whole in one\nsurface or another: with padding, several points on the sphere are tested. Therefore,\nareas near both surfaces' boundary will not be filled at all.\n\nNote that GTS only moves references to surfaces around, therefore e.g. translating\nsurface that is part of the union will move also the part of the united surface.\nTherefore, we use the copy() method for deep copy here.\n\"\"\"\n\nfrom yade import pack, qt\nimport gts, locale\n\nlocale.setlocale(\n        locale.LC_ALL, 'en_US.UTF-8'\n)  #gts is locale-dependend.  If, for example, german locale is used, gts.read()-function does not import floats normally\n'''\nif you get \"Error: unsupported locale setting\"\n-> type as root: \"dpkg-reconfigure locales\"\n-> choose \"en_US.UTF-8\" (press space to choose)\n'''\n\ns1 = gts.read(open('horse.coarse.gts'))\ns2 = gts.Surface()\ns2.copy(s1)\ns2.translate(0.04, 0, 0)\nO.bodies.append(pack.gtsSurface2Facets(s1, color=(0, 1, 0)) + pack.gtsSurface2Facets(s2, color=(1, 0, 0)))\n\ns12 = gts.Surface()\ns12.copy(s1.union(s2))\ns12.translate(0, 0, .1)\nradius = 0.002\nO.bodies.append(pack.gtsSurface2Facets(s12, color=(0, 0, 1)))\n\nqt.View()\nfrom time import time\n\nt0 = time()\nO.bodies.append(pack.regularHexa(pack.inGtsSurface(s1) | pack.inGtsSurface(s2), radius, gap=0, color=(0, 1, 0)))\nt1 = time()\nprint('Using predicate union: %gs' % (t1 - t0))\nO.bodies.append(pack.regularHexa(pack.inGtsSurface(s12), radius, gap=0., color=(1, 0, 0)))\nt2 = time()\nprint('Using surface union: %gs' % (t2 - t1))\n"
+  },
+  {
+   "name": "gts-random-pack-obb.py",
+   "header": "CAUTION:\nRunning this script can take very long!",
+   "uses": [
+    "Quaternion",
+    "SpherePack",
+    "Vector3",
+    "View",
+    "gtsSurface2Facets",
+    "inGtsSurface",
+    "randomDensePack",
+    "revolutionSurfaceMeridians",
+    "sweptPolylines2gtsSurface"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\"\"\" CAUTION:\nRunning this script can take very long!\n\"\"\"\n\nfrom numpy import arange\nfrom yade import pack\nimport pylab\n\n# define the section shape as polygon in 2d; repeat first point at the end to close the polygon\nsq2 = sqrt(2)\npoly = ((3 + .1, 0), (3 + 0, .1), (3 + sq2, .1 + sq2), (3 + .1 + sq2, sq2), (3 + .1, 0))\n#pylab.plot(*zip(*poly)); pylab.xlim(xmin=0); pylab.grid(); pylab.title('Meridian of the revolution surface\\n(close to continue)'); pylab.gca().set_aspect(aspect='equal',adjustable='box'); pylab.show()\nthetas = arange(0, pi / 8, pi / 24)\npts = pack.revolutionSurfaceMeridians([poly for theta in thetas], thetas, origin=Vector3(-4, 0, -1), orientation=Quaternion((0, 1, 0), 0.0))\nsurf = pack.sweptPolylines2gtsSurface(pts, capStart=True, capEnd=True, threshold=1e-4)\nO.bodies.append(pack.gtsSurface2Facets(surf, color=(1, 0, 1)))\n# fill this solid with triaxial packing; it will compute minimum-volume oriented bounding box\n# to minimize the number of throw-away spheres.\n# It does away with about 3k spheres for radius 3e-2\nsp1 = SpherePack()\nsp1 = pack.randomDensePack(pack.inGtsSurface(surf), radius=3e-2, rRelFuzz=1e-1, memoizeDb='/tmp/gts-triax.sqlite', returnSpherePack=True)\nsp1.toSimulation()\n# translate the surface away and pack it again with sphere, but without the oriented bounding box (useOBB=False)\n# Here, we need 20k spheres (with more or less the same result)\nsurf.translate(0, 0, 1)\nO.bodies.append(pack.gtsSurface2Facets(surf, color=(1, 0, 0)))\nsp2 = SpherePack()\nsp2 = pack.randomDensePack(pack.inGtsSurface(surf), radius=3e-2, rRelFuzz=1e-1, memoizeDb='/tmp/gts-triax-packings.sqlite', useOBB=False, returnSpherePack=True)\nsp2.toSimulation()\n\nfrom yade import qt\n\nqt.View()\n"
+  },
+  {
+   "name": "gts-random-pack.py",
+   "header": "CAUTION:\nRunning this script can take very long!",
+   "uses": [
+    "Quaternion",
+    "SpherePack",
+    "Vector3",
+    "gtsSurface2Facets",
+    "inGtsSurface",
+    "randomDensePack",
+    "revolutionSurfaceMeridians",
+    "sweptPolylines2gtsSurface"
+   ],
+   "code": "\"\"\" CAUTION:\nRunning this script can take very long!\n\"\"\"\n\nfrom numpy import arange\nfrom yade import pack\nimport pylab\n# define the section shape as polygon in 2d; repeat first point at the end to close the polygon\npoly = ((1e-2, 5e-2), (5e-2, 2e-2), (7e-2, -2e-2), (1e-2, -5e-2), (1e-2, 5e-2))\n# show us the meridian shape\n#pylab.plot(*zip(*poly)); pylab.xlim(xmin=0); pylab.grid(); pylab.title('Meridian of the revolution surface\\n(close to continue)'); pylab.gca().set_aspect(aspect='equal',adjustable='box'); pylab.show()\n# angles at which we want this polygon to appear\nthetas = arange(0, pi / 2, pi / 24)\n# create 3d points from the 2d ones, turning the 2d meridian around the +y axis\n# for each angle, put the poly a little bit higher (+2e-3*theta);\n# this is just to demonstrate that you can do whatever here as long as the resulting\n# meridian has the same number of points\n#\n# There is origin (translation) and orientation arguments, allowing to transform all the 3d points once computed.\n#\n# without these transformation, it would look a little simpler:\n# \tpts=pack.revolutionSurfaceMeridians([[(pt[0],pt[1]+2e-3*theta) for pt in poly] for theta in thetas],thetas\n#\npts = pack.revolutionSurfaceMeridians(\n        [[(pt[0], pt[1] + 1e-2 * theta) for pt in poly] for theta in thetas], thetas, origin=Vector3(0, -.05, .1), orientation=Quaternion((1, 1, 0), pi / 4)\n)\n# connect meridians to make surfaces\n# caps will close it at the beginning and the end\n# threshold will merge points closer than 1e-4; this is important: we want it to be closed for filling\nsurf = pack.sweptPolylines2gtsSurface(pts, capStart=True, capEnd=True, threshold=1e-4)\n# add the surface as facets to the simulation, to make it visible\nO.bodies.append(pack.gtsSurface2Facets(surf, color=(1, 0, 1)))\n# now fill the inGtsSurface predicate constructed form the same surface with sphere packing generated by TriaxialTest\n# with given radius and standard deviation (see documentation of pack.randomDensePack)\n#\n# The memoizeDb will save resulting packing into given file and next time, if you run with the same\n# parameters (or parameters that can be scaled to the same one),\n# it will load the packing instead of running the triaxial compaction again.\n# Try running for the second time to see the speed difference!\nmemoizeDb = '/tmp/gts-triax-packings.sqlite'\nsp = SpherePack()\nsp = pack.randomDensePack(pack.inGtsSurface(surf), radius=5e-3, rRelFuzz=1e-4, memoizeDb=memoizeDb, returnSpherePack=True)\nsp.toSimulation()\n# We could also fill the horse with triaxial packing, but have nice approximation, the triaxial would run terribly long,\n# since horse discard most volume of its bounding box\n# Here, we would use a very crude one, however\nif 1:\n\timport gts\n\thorse = gts.read(open('horse.coarse.gts'))  #; horse.scale(.25,.25,.25)\n\tO.bodies.append(pack.gtsSurface2Facets(horse))\n\tsp = pack.randomDensePack(pack.inGtsSurface(horse), radius=5e-3, memoizeDb=memoizeDb, returnSpherePack=True)\n\tsp.toSimulation()\n\thorse.translate(.07, 0, 0)\n\tO.bodies.append(pack.gtsSurface2Facets(horse))\n\t# specifying spheresInCell makes the packing periodic, with the given number of spheres, proportions being equal to that of the predicate\n\tsp = pack.randomDensePack(pack.inGtsSurface(horse), radius=1e-3, spheresInCell=2000, memoizeDb=memoizeDb, returnSpherePack=True)\n\tsp.toSimulation()\n"
+  }
+ ]
+}

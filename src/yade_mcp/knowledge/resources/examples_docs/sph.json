@@ -1,0 +1,134 @@
+{
+ "name": "sph",
+ "text": "This directory contains some scripts, which are\nusing SPH method. This is highly experimental for\nthe moment and may require a YADE_SPH enabled\nYADE version.\n\n<2014-04-09 Wed>",
+ "files": [
+  "box.geo",
+  "box.mesh",
+  "cpt/a"
+ ],
+ "entries": [
+  {
+   "name": "dam_break.py",
+   "uses": [
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+    "Law2_ScGeom_ViscElPhys_Basic",
+    "NewtonIntegrator",
+    "Omega",
+    "PyRunner",
+    "Vector3",
+    "View",
+    "ViscElMat",
+    "addData",
+    "inAlignedBox",
+    "kineticEnergy",
+    "plot",
+    "regularHexa"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\nfrom yade import utils, plot, qt\n\no = Omega()\n\n# Physical parameters\nfr = 0.5\nrho = 1000.0\n\nk = 1000.0\nmu = 10.0\ntc = 0.01\nen = 0.7\net = 0.7\nvel = 0.0\n\n#Rad = 0.006\n#h = 0.011\n\nRad = 0.015\nh = 0.03\n\n#Rad = 0.02\n#h = 0.04\n\no.dt = 0.0005\n\nX = 4.0\nZ = 3.0\nyCoeff = 4.0\n\nSpheresX = 1.0\nSpheresZ = 2.0\n\n# Add material\nmat1 = O.materials.append(ViscElMat(frictionAngle=fr, density=rho, SPHmode=True, h=h, mu=mu, tc=tc, en=en, et=et, KernFunctionPressure=1, KernFunctionVisco=1))\nidBox = pack.regularHexa(\n        pack.inAlignedBox((0.0, -Rad * yCoeff, 0.0), (X, Rad * yCoeff, Z)), radius=Rad, gap=0.0, color=(0, 1, 1), material=mat1, mask=1, fixed=True\n)\n\nidBoxAdd = []\nidSpheresAdd = []\n\nfor i in range(len(idBox)):\n\tif (\n\t        ((idBox[i].state.pos[0]) < yCoeff * Rad) or ((idBox[i].state.pos[0]) > (X - yCoeff * Rad - 2.0 * Rad)) or\n\t        ((idBox[i].state.pos[2]) < (yCoeff * Rad)) or ((idBox[i].state.pos[2]) > (Z - 2.0 * Rad))\n\t):\n\t\tidBoxAdd.append(idBox[i])\n\telif (\n\t        ((idBox[i].state.pos[0]) < SpheresX) and ((idBox[i].state.pos[2]) < SpheresZ) and ((idBox[i].state.pos[1]) > -Rad) and\n\t        ((idBox[i].state.pos[1]) < 2.0 * Rad)\n\t):\n\t\tidBox[i].shape.color = Vector3(1, 0, 0)\n\t\tidBox[i].state.fixed = False\n\t\tidBox[i].state.blockedDOFs = 'y'\n\t\tidSpheresAdd.append(idBox[i])\n\nO.bodies.append(idBoxAdd)\nidSpheres = O.bodies.append(idSpheresAdd)\n\n# Add engines\no.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(label='is2aabb')], ompThreads=1),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(label='ss2sc')],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0.01, gravity=[0, 0, -9.81]),\n        SPHEngine(mask=1, k=k, rho0=rho, h=h, KernFunctionDensity=1),\n        PyRunner(command='addPlotData()', iterPeriod=10, initRun=True, dead=False),\n]\n\nenlargeF = h / Rad * 1.1\nprint(\"enlargeF = %g\" % enlargeF)\nis2aabb.aabbEnlargeFactor = enlargeF\nss2sc.interactionDetectionFactor = enlargeF\n\n\n# Function to add data to plot\ndef addPlotData():\n\tplot.addData(t=O.time, eKin=utils.kineticEnergy())\n\n\nplot.plots = {'t': ('eKin')}\nplot.plot()\n\nqt.View()\n"
+  },
+  {
+   "name": "sph_box.py",
+   "header": "This script demonstrates SPH-engine in Yade\n!!! Very experimental at the moment!!!",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+    "Law2_ScGeom_ViscElPhys_Basic",
+    "NewtonIntegrator",
+    "Omega",
+    "Vector3",
+    "View",
+    "ViscElMat",
+    "facetBox",
+    "inAlignedBox",
+    "regularHexa"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\n# This script demonstrates SPH-engine in Yade\n# !!! Very experimental at the moment!!!\n\nfrom yade import utils, plot, qt\n\no = Omega()\n\n# Physical parameters\nfr = 0.5\nrho = 1000.0\n\nk = 2000.0\ntc = 0.001\nen = 0.5\net = 0.5\nRad = 7.0e-3\nh = 2 * 7.0e-3\no.dt = 0.00025\n\n# Add material\nmat1 = O.materials.append(ViscElMat(frictionAngle=fr, density=rho, SPHmode=True, h=h, tc=tc, en=en, et=et, KernFunctionPressure=1, KernFunctionVisco=1))\nmat2 = O.materials.append(ViscElMat(frictionAngle=fr, density=rho, SPHmode=False, tc=tc, en=en, et=et))\n\n# Add spheres\nd = 0.17\nidSpheres = O.bodies.append(\n        pack.regularHexa(\n                pack.inAlignedBox(\n                        (-d * 0.5, -d * 0.5, -d),  # lower angle\n                        (d * 0.5, d * 0.5, d)\n                ),  # upper angle\n                radius=Rad,\n                gap=0.01 * Rad,\n                mask=3,\n                material=mat1,\n                color=(0, 1, 1)\n        )\n)\n\nid1 = O.bodies.append(geom.facetBox((Vector3(0.0, 0, 0.0)), (Vector3(0.2, 0.2, 0.2)), material=mat2, mask=5, color=(1, 0, 0), wire=True))\n\n# Add engines\no.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(label='is2aabb'), Bo1_Facet_Aabb(label='is3aabb')]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(label='ss2sc'), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0.0, gravity=[0, 0, -9.81]),\n        SPHEngine(mask=3, k=k, rho0=rho, h=h, KernFunctionDensity=1),\n]\n\nenlargeF = h / Rad * 1.1\nprint(\"enlargeF = %g\" % enlargeF)\nis2aabb.aabbEnlargeFactor = enlargeF\nss2sc.interactionDetectionFactor = enlargeF\n\nO.step()\nqt.View()\n"
+  },
+  {
+   "name": "testKernelFunc.py",
+   "header": "This example allows to test different kernel functions",
+   "uses": [
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+    "Law2_ScGeom_ViscElPhys_Basic",
+    "NewtonIntegrator",
+    "Omega",
+    "PyRunner",
+    "Vector3",
+    "View",
+    "ViscElMat",
+    "addData",
+    "plot",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\n# This example allows to test different kernel functions\nfrom yade import utils, plot, qt\n\no = Omega()\n\n# Physical parameters\nfr = 0.5\nrho = 1000.0\n\nk = 1.0\nmu = 100.0\ntc = 0.0001\nen = 0.7\net = 0.7\nvel = 0.05\nRad = 15.0e-3\no.dt = 0.0001\n\nshift = 1.0\n# Add material\nmat1 = O.materials.append(ViscElMat(frictionAngle=fr, density=rho, SPHmode=True, mu=mu, tc=tc, en=en, et=et, KernFunctionPressure=1, KernFunctionVisco=1))\nmat2 = O.materials.append(ViscElMat(frictionAngle=fr, density=rho, SPHmode=True, mu=mu, tc=tc, en=en, et=et, KernFunctionPressure=1, KernFunctionVisco=2))\nmat3 = O.materials.append(ViscElMat(frictionAngle=fr, density=rho, SPHmode=True, mu=mu, tc=tc, en=en, et=et, KernFunctionPressure=1, KernFunctionVisco=3))\nmat4 = O.materials.append(ViscElMat(frictionAngle=fr, density=rho, SPHmode=True, mu=mu, tc=tc, en=en, et=et, KernFunctionPressure=1, KernFunctionVisco=4))\nmat5 = O.materials.append(ViscElMat(frictionAngle=fr, density=rho, SPHmode=True, mu=mu, tc=tc, en=en, et=et, KernFunctionPressure=1, KernFunctionVisco=5))\n\n# Add spheres\n#inert = True\ninert = True\nid11 = O.bodies.append(sphere(center=[0, 0, 0], radius=Rad, material=mat1, mask=1, fixed=True))\nid12 = O.bodies.append(sphere(center=[0, 0, (Rad * 2.0 * shift)], radius=Rad, material=mat1, mask=1, fixed=inert))\n\nid21 = O.bodies.append(sphere(center=[3.0 * Rad, 0, 0], radius=Rad, material=mat2, mask=1, fixed=True))\nid22 = O.bodies.append(sphere(center=[3.0 * Rad, 0, (Rad * 2.0 * shift)], radius=Rad, material=mat2, mask=1, fixed=inert))\n\nid31 = O.bodies.append(sphere(center=[6.0 * Rad, 0, 0], radius=Rad, material=mat3, mask=1, fixed=True))\nid32 = O.bodies.append(sphere(center=[6.0 * Rad, 0, (Rad * 2.0 * shift)], radius=Rad, material=mat3, mask=1, fixed=inert))\n\nid41 = O.bodies.append(sphere(center=[9.0 * Rad, 0, 0], radius=Rad, material=mat4, mask=1, fixed=True))\nid42 = O.bodies.append(sphere(center=[9.0 * Rad, 0, (Rad * 2.0 * shift)], radius=Rad, material=mat4, mask=1, fixed=inert))\n\nid51 = O.bodies.append(sphere(center=[12.0 * Rad, 0, 0], radius=Rad, material=mat5, mask=1, fixed=True))\nid52 = O.bodies.append(sphere(center=[12.0 * Rad, 0, (Rad * 2.0 * shift)], radius=Rad, material=mat5, mask=1, fixed=inert))\n\nvel = 0.1\nO.bodies[id12].state.vel = Vector3(0, 0, -vel)\nO.bodies[id22].state.vel = Vector3(0, 0, -vel)\nO.bodies[id32].state.vel = Vector3(0, 0, -vel)\nO.bodies[id42].state.vel = Vector3(0, 0, -vel)\nO.bodies[id52].state.vel = Vector3(0, 0, -vel)\n\n# Add engines\no.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(label='is2aabb')]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(label='ss2sc')],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0, gravity=[0, 0, -9.81]),\n        SPHEngine(mask=1, k=k, rho0=rho, KernFunctionDensity=1),\n        PyRunner(command='addPlotData()', iterPeriod=1, dead=False),\n]\n\nprint(\"Time\\tX\\tRho\\tP\\tFpr \")\n\n\n# Function to add data to plot\ndef addPlotData():\n\t#print \"%.2f\\t%.5f\\t%.5f\\t%.5f\\t%.5f\" % (O.time+O.dt, O.bodies[id2].state.pos[2], O.bodies[id2].rho, O.bodies[id2].press, O.forces.f(id2)[2])\n\ts1 = (O.bodies[id12].state.pos[2] - O.bodies[id11].state.pos[2]) - (Rad * 2.0)\n\ts2 = (O.bodies[id22].state.pos[2] - O.bodies[id21].state.pos[2]) - (Rad * 2.0)\n\ts3 = (O.bodies[id32].state.pos[2] - O.bodies[id31].state.pos[2]) - (Rad * 2.0)\n\ts4 = (O.bodies[id42].state.pos[2] - O.bodies[id41].state.pos[2]) - (Rad * 2.0)\n\ts5 = (O.bodies[id52].state.pos[2] - O.bodies[id51].state.pos[2]) - (Rad * 2.0)\n\n\tf1 = O.forces.f(id12)[2]\n\tf2 = O.forces.f(id22)[2]\n\tf3 = O.forces.f(id32)[2]\n\tf4 = O.forces.f(id42)[2]\n\tf5 = O.forces.f(id52)[2]\n\n\tplot.addData(sc=O.iter, s1=s1, s2=s2, s3=s3, s4=s4, s5=s5, fc=O.iter, f1=f1, f2=f2, f3=f3, f4=f4, f5=f5)\n\n\nplot.plots = {'sc': ('s1', 's2', 's3', 's4', 's5'), 'fc': ('f1', 'f2', 'f3', 'f4', 'f5')}\nplot.plot()\n\nO.run(1, True)\n\nqt.View()\nO.run(1500)\n"
+  },
+  {
+   "name": "toystar.py",
+   "header": "This script demonstrates SPH-engine in Yade\n!!! Very experimental at the moment!!!",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "CentralConstantAccelerationEngine",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+    "Law2_ScGeom_ViscElPhys_Basic",
+    "NewtonIntegrator",
+    "Omega",
+    "VTKRecorder",
+    "View",
+    "ViscElMat",
+    "inSphere",
+    "regularHexa",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\n# This script demonstrates SPH-engine in Yade\n# !!! Very experimental at the moment!!!\n\nfrom yade import utils, plot, qt\n\no = Omega()\n\n# Physical parameters\nfr = 0.5\nrho = 1000.0\n\nk = 1.0\ntc = 0.0001\nen = 0.7\net = 0.7\nRad = 10.0e-3\nh = 2 * Rad\no.dt = 0.00001\n\n# Add material\nmat1 = O.materials.append(ViscElMat(frictionAngle=fr, density=rho, SPHmode=True, h=h, tc=tc, en=en, et=et, KernFunctionPressure=1, KernFunctionVisco=1))\n\n# Add spheres\nd = 0.8\nidSpheres = O.bodies.append(pack.regularHexa(pack.inSphere((0, 0, 0), d), radius=Rad, gap=10.5 * Rad, material=mat1, mask=1, color=(0, 1, 1)))\n\nidCentralBody = O.bodies.append(sphere(center=[0, 0, 0], radius=0.1 * Rad, mask=2, color=[1, 0, 0], fixed=True))\n\n# Add engines\no.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(label='is2aabb'), Bo1_Facet_Aabb(label='is3aabb')]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(label='ss2sc'), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        CentralConstantAccelerationEngine(accel=50.0, label='gr', centralBody=idCentralBody),\n        NewtonIntegrator(damping=0.1),\n        SPHEngine(mask=1, k=k, rho0=rho, h=h, KernFunctionDensity=1),\n        VTKRecorder(\n                iterPeriod=1000, mask=1, fileName='./cpt/spheres-', recorders=['spheres', 'velocity', 'colors', 'intr', 'ids', 'mask', 'materialId', 'stress']\n        ),\n]\n\nenlargeF = h / Rad * 1.1\nprint(\"enlargeF = %g\" % enlargeF)\nis2aabb.aabbEnlargeFactor = enlargeF\nss2sc.interactionDetectionFactor = enlargeF\n\nO.step()\nqt.View()\n"
+  },
+  {
+   "name": "watercolumn.py",
+   "uses": [
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "Ig2_Facet_Sphere_ScGeom",
+    "Ig2_Sphere_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+    "Law2_ScGeom_ViscElPhys_Basic",
+    "NewtonIntegrator",
+    "Omega",
+    "PyRunner",
+    "VTKRecorder",
+    "View",
+    "ViscElMat",
+    "addData",
+    "gmsh",
+    "inAlignedBox",
+    "kineticEnergy",
+    "plot",
+    "regularHexa"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\nfrom yade import utils, plot, qt, ymport\n\no = Omega()\n\n# Physical parameters\nfr = 0.0\nrho = 1000.0\n\nk = 5000.0\ntc = 0.001\nen = 0.7\net = 0.7\nvel = 0.05\nRad = 12.0e-3\nh = 2 * Rad\no.dt = 0.0002\n\nscaleF = 0.001\n\n# Add material\nmat1 = O.materials.append(ViscElMat(frictionAngle=fr, density=rho, SPHmode=True, h=h, tc=tc, en=en, et=et, KernFunctionPressure=1, KernFunctionVisco=1))\nmat2 = O.materials.append(ViscElMat(frictionAngle=fr, density=rho, SPHmode=False, h=h, tc=tc, en=en, et=et))\n\nid1 = O.bodies.append(ymport.gmsh(\"box.mesh\", scale=scaleF, material=mat2, color=(1, 0, 0), mask=5, wire=True))\n\nd = 15.0 * scaleF\n\nprint(d)\nidSpheres = O.bodies.append(\n        pack.regularHexa(\n                pack.inAlignedBox((0, -2000.0 * scaleF, 0.0), (1000 * scaleF, 200 * scaleF, 50.0 * scaleF)),\n                radius=d,\n                gap=0.001 * d,\n                material=mat1,\n                mask=3,\n                color=(0, 1, 1)\n        )\n)\n\nprint(len(idSpheres))\n\n# Add engines\no.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(label='is2aabb'), Bo1_Facet_Aabb(label='is3aabb')]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(label='ss2sc'), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n        ),\n        NewtonIntegrator(damping=0.05, gravity=[0, -9.81, 0]),\n        SPHEngine(mask=3, k=k, rho0=rho, h=h, KernFunctionDensity=1),\n        VTKRecorder(iterPeriod=100, fileName='./cpt/spheres-', recorders=['spheres', 'velocity', 'colors', 'intr', 'ids', 'mask', 'materialId', 'stress']),\n        VTKRecorder(iterPeriod=100, fileName='./cpt/facet-', recorders=['facets'], label='VTK_box2'),\n        PyRunner(command='addPlotData()', iterPeriod=50, dead=False),\n]\n\n\ndef addPlotData():\n\tplot.addData(t=O.time, Ekin=utils.kineticEnergy())\n\n\nplot.plots = {'t': ('Ekin')}\nplot.plot()\n\nenlargeF = h / Rad * 1.1\nprint(\"enlargeF = %g\" % enlargeF)\nis2aabb.aabbEnlargeFactor = enlargeF\nss2sc.interactionDetectionFactor = enlargeF\n\nO.run(1, True)\n\nqt.View()\n#O.run(10000, True)\n#plot.saveGnuplot('sim-data_0.05')\n"
+  }
+ ]
+}

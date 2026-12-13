@@ -1,0 +1,60 @@
+{
+ "name": "not-working",
+ "entries": [
+  {
+   "name": "facet-topo.py",
+   "header": "THIS SCRIPT IS NOT WORKING!\nERROR MESSAGE:\n\nRunning script facet-topo.py\nTraceback (most recent call last):\n  File \"/home/me/YADE/YADE3041/bin/yade-bzr3041\", line 182, in runScript\n    execfile(script,globals())\n  File \"facet-topo.py\", line 14, in <module>\n    O.step();\nRuntimeError: FACET_TOPO was not enabled in Facet.hpp at compile-time. Do not use FacetTopologyAnalyzer or recompile.",
+   "uses": [
+    "Facet",
+    "FacetTopologyAnalyzer",
+    "Sphere",
+    "facet"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\"\"\" THIS SCRIPT IS NOT WORKING!\nERROR MESSAGE:\n\nRunning script facet-topo.py\nTraceback (most recent call last):\n  File \"/home/me/YADE/YADE3041/bin/yade-bzr3041\", line 182, in runScript\n    execfile(script,globals())\n  File \"facet-topo.py\", line 14, in <module>\n    O.step();\nRuntimeError: FACET_TOPO was not enabled in Facet.hpp at compile-time. Do not use FacetTopologyAnalyzer or recompile.\n\"\"\"\n\n# Note: FacetTopologyAnalyzer is normally run as an initializer;\n# it is only for testing sake that it is in O.engines here.\nO.engines = [\n        FacetTopologyAnalyzer(projectionAxis=(1, 1, 1), label='topo'),\n]\n\n# most simple case: no touch at all\nif 1:\n\tO.bodies.append([\n\t        facet([(0, 0, 0), (1, 0, 0), (0, 1, 0)]),\n\t        facet([(0, 0, 1), (1, 0, 1), (0, 1, 1)]),\n\t])\n\tO.step()\n\tassert (topo['commonEdgesFound'] == 0)\nif 1:\n\tO.bodies.clear()\n\tO.bodies.append([\n\t        facet([(0, 0, 0), (1, 0, 0), (0, 1, 0)]),\n\t        facet([(1, 1, 0), (1, 0, 0), (0, 1, 0)]),\n\t])\n\tO.step()\n\tassert (O.bodies[0].shape['edgeAdjIds'][1] == 0 and O.bodies[1].shape['edgeAdjIds'][1] == 1)\n\tassert (topo['commonEdgesFound'] == 1)\nif 1:\n\tO.bodies.clear()\n\tO.bodies.append([\n\t        facet([(0, 0, 0), (1, 0, 0), (0, 1, 0)]),\n\t        facet([(1, 1, 1), (1, 0, 0), (0, 1, 0)]),\n\t])\n\tO.step()\n\tassert (O.bodies[0].shape['edgeAdjIds'][1] == 0 and O.bodies[1].shape['edgeAdjIds'][1] == 1)\n\tassert (topo['commonEdgesFound'] == 1)\n\tassert (abs(O.bodies[0].shape['edgeAdjHalfAngle'][1] - (-.5 * atan(2 / sqrt(2)))) < 1e-6)\n\nif 1:\n\tO.bodies.clear()\n\tr = .5  # radius of the sphere\n\tnPoly = 12\n\n\t# try 128, it is still quite fast\n\n\n\tdef sphPt(i, j):\n\t\tif i == 0:\n\t\t\treturn (0, 0, -r)\n\t\tif i == nPoly / 2:\n\t\t\treturn (0, 0, r)\n\t\tassert (i > 0 and i < nPoly / 2)\n\t\tassert (j >= 0 and j <= nPoly)\n\t\ttheta = i * 2 * pi / nPoly\n\t\trr = r * sin(theta)\n\t\tphi = j * 2 * pi / nPoly\n\t\treturn rr * cos(phi), rr * sin(phi), -r * cos(theta)\n\n\tfor i in range(0, nPoly / 2):\n\t\tfor j in range(0, nPoly):\n\t\t\tif i != 0:\n\t\t\t\tO.bodies.append(facet([sphPt(i, j), sphPt(i, j + 1), sphPt(i + 1, j)]))\n\t\t\tif i != nPoly / 2 - 1:\n\t\t\t\tO.bodies.append(facet([sphPt(i + 1, j), sphPt(i, j + 1), sphPt(i + 1, j + 1)]))\n\tprint('Sphere created, has', len(O.bodies), 'facets')\n\tO.step()\n\tassert (topo['commonVerticesFound'] == nPoly * (nPoly / 2 - 1) + 2)\n\tassert (topo['commonEdgesFound'] == nPoly * ((nPoly / 2 - 1) + (nPoly / 2 - 2) * 2 + 2))\n\tprint(topo['commonVerticesFound'], 'vertices; ', topo['commonEdgesFound'], 'edges')\n#quit()\n"
+  },
+  {
+   "name": "insertion-sort-collider.py",
+   "header": "NOTE\nNeeds yade compiled with CGAL feature",
+   "uses": [
+    "Bo1_Box_Aabb",
+    "Bo1_Facet_Aabb",
+    "Bo1_Sphere_Aabb",
+    "ForceResetter",
+    "FrictMat",
+    "Ig2_Facet_Sphere_ScGeom",
+    "InsertionSortCollider",
+    "InteractionLoop",
+    "Ip2_FrictMat_FrictMat_FrictPhys",
+    "Law2_ScGeom_FrictPhys_CundallStrack",
+    "NewtonIntegrator",
+    "Vector3",
+    "facet",
+    "replaceCollider",
+    "reset",
+    "sphere",
+    "stats"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\"\"\" NOTE\nNeeds yade compiled with CGAL feature\n\"\"\"\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb(), Bo1_Facet_Aabb()]),\n        InteractionLoop(\n                [Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_FrictPhys()],\n                [Law2_ScGeom_FrictPhys_CundallStrack()],\n        ),\n        NewtonIntegrator(damping=0.01, gravity=[0, 0, -10]),\n]\nmat = O.materials.append(FrictMat(young=1e3, poisson=.2, density=1000, frictionAngle=radians(20)))\nO.bodies.append(\n        [\n                facet([[-1, -1, 0], [1, -1, 0], [0, 1, 0]], fixed=True, color=[1, 0, 0], material=mat),\n                facet([[1, -1, 0], [\n                        0,\n                        1,\n                        0,\n                ], [1, .5, .5]], fixed=True, material=mat)\n        ]\n)\nimport random\nif 1:\n\tfor i in range(0, 100):\n\t\tO.bodies.append(sphere([random.gauss(0, 1), random.gauss(0, 1), random.uniform(1, 2)], random.uniform(.02, .05), material=mat))\n\t\tO.bodies[len(O.bodies) - 1].state.vel = Vector3(random.gauss(0, .1), random.gauss(0, .1), random.gauss(0, .1))\nelse:\n\tO.bodies.append(sphere([0, 0, .6], .5), material=mat)\nO.dt = 1e-4\nO.saveTmp('init')\n\n# compare 2 colliders:\nif 1:\n\tO.timingEnabled = True\n\tfrom yade import timing\n\tfor collider in InsertionSortCollider(), PersistentTriangulationCollider(haveDistantTransient=True):\n\t\tfor i in range(2):\n\t\t\tO.loadTmp('init')\n\t\t\treplaceCollider(collider)\n\t\t\tO.run(100, True)\n\t\t\ttiming.reset()\n\t\t\tO.run(50000, True)\n\t\t\ttiming.stats()\nelse:\n\t#O.run(100,True)\n\tO.step()\n\tprint(len(O.interactions))\n\t#O.bodies[2].phys['se3']=[-.6,0,.6,1,0,0,0]\n\t#O.step()\n"
+  },
+  {
+   "name": "Se3Interpolator.py",
+   "header": "THIS SCRIPT IS NOT WORKING!\nERROR MESSAGE:\n\nRunning script Se3Interpolator.py                                                                                                    \nTraceback (most recent call last):                                                                                                   \n  File \"/home/me/YADE/YADE3041/bin/yade-bzr3041\", line 182, in runScript                                                             \n    execfile(script,globals())                                                                                                       \n  File \"Se3Interpolator.py\", line 8, in <module>                                                                                     \n    Se3Interpolator(ids=[0],goal=(Vector3(10,10,0),Quaternion(0,0,1,pi)),startIter=10,goalIter=1010,goalHook='print \"Finished moving the thing!\"; O.pause()'),                                                                                                            \nNameError: name 'Se3Interpolator' is not defined",
+   "uses": [
+    "Quaternion",
+    "Vector3",
+    "sphere"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\"\"\" THIS SCRIPT IS NOT WORKING!\nERROR MESSAGE:\n\nRunning script Se3Interpolator.py                                                                                                    \nTraceback (most recent call last):                                                                                                   \n  File \"/home/me/YADE/YADE3041/bin/yade-bzr3041\", line 182, in runScript                                                             \n    execfile(script,globals())                                                                                                       \n  File \"Se3Interpolator.py\", line 8, in <module>                                                                                     \n    Se3Interpolator(ids=[0],goal=(Vector3(10,10,0),Quaternion(0,0,1,pi)),startIter=10,goalIter=1010,goalHook='print \"Finished moving the thing!\"; O.pause()'),                                                                                                            \nNameError: name 'Se3Interpolator' is not defined  \n\"\"\"\n\nO.bodies.append([\n        sphere([0, 0, 0], radius=.5),\n])\n\nO.engines = [\n        Se3Interpolator(\n                ids=[0],\n                goal=(Vector3(10, 10, 0), Quaternion(0, 0, 1, pi)),\n                startIter=10,\n                goalIter=1010,\n                goalHook='print \"Finished moving the thing!\"; O.pause()'\n        ),\n]\nO.dt = 1e-6\nprint('Initial se3:', O.bodies[0].phys['se3'])\n#O.saveTmp('init'); O.run(); O.wait();\n#print 'Final   se3:',O.bodies[0].phys['se3']\n#quit()\n"
+  },
+  {
+   "name": "triax-identical-results.py",
+   "header": "THIS SCRIPT IS NOT WORKING!\nERROR MESSAGE:\n\nRunning script triax-identical-results.py                                                                                            \nUsing new initial configuration in triax-identical-results-in.spheres                                                                \nTraceback (most recent call last):                                                                                                   \n  File \"/home/me/YADE/YADE3041/bin/yade-bzr3041\", line 182, in runScript                                                             \n    execfile(script,globals())                                                                                                       \n  File \"triax-identical-results.py\", line 20, in <module>                                                                            \n    spheresToFile(inSph)                                                                                                       \nAttributeError: 'module' object has no attribute 'spheresToFile'",
+   "uses": [
+    "ElasticContactLaw",
+    "PWaveTimeStep",
+    "TriaxialTest"
+   ],
+   "code": "# -*- encoding=utf-8 -*-\n\n# Test if different algorithm version give same results for TriaxialTest.\n#\n# The first run creates initial sphere packing, and saves resulting positions\n# after 2000 steps. Subsequent runs only save resulting positions.\n#\n# Compare output files with diff to see if the are 100% identical\n#\n\"\"\" THIS SCRIPT IS NOT WORKING!\nERROR MESSAGE:\n\nRunning script triax-identical-results.py                                                                                            \nUsing new initial configuration in triax-identical-results-in.spheres                                                                \nTraceback (most recent call last):                                                                                                   \n  File \"/home/me/YADE/YADE3041/bin/yade-bzr3041\", line 182, in runScript                                                             \n    execfile(script,globals())                                                                                                       \n  File \"triax-identical-results.py\", line 20, in <module>                                                                            \n    spheresToFile(inSph)                                                                                                       \nAttributeError: 'module' object has no attribute 'spheresToFile' \n\"\"\"\n\nfrom os.path import exists\n\nsph = 'triax-identical-results'\ni = 0\noutSph = ''\nwhile True:\n\toutSph = '%s-out%02d.spheres' % (sph, i)\n\tif not exists(outSph):\n\t\tbreak\n\ti += 1\ninSph = '%s-in.spheres' % sph\nif exists(inSph):\n\tprint(\"Using existing initial configuration\", inSph)\nelse:\n\tTriaxialTest(noFiles=True).load()\n\tprint(\"Using new initial configuration in\", inSph)\n\tspheresToFile(inSph)\nTriaxialTest(importFilename=inSph, noFiles=True).load()\nO.usesTimeStepper = False\nO.dt = PWaveTimeStep()\n#\n# uncomment this line to enable shear computation in ScGeom and then compare results with this line commented\n#\n[e for e in O.engines if e.name == 'ElasticContactLaw'][0]['useShear'] = True\nif 1:\n\t#for i in range(0,100):\n\t#\t#\tO.save('/tmp/a.%03d.xml'%O.iter)\n\t#\tO.step()\n\tO.run(2000, True)\n\tspheresToFile(outSph)\n\tprint(\"Results saved to\", outSph)\n\t#quit()\n"
+  }
+ ]
+}

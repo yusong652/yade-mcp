@@ -1,0 +1,194 @@
+{
+ "name": "openfoam",
+ "entries": [
+  {
+   "name": "example_icoFoamYade",
+   "files": [
+    "0_org/p",
+    "0_org/U",
+    "0_org/uSource",
+    "Allclean",
+    "constant/g",
+    "constant/transportProperties",
+    "constant/turbulenceProperties",
+    "run.sh",
+    "system/blockMeshDict",
+    "system/controlDict",
+    "system/decomposeParDict",
+    "system/fvSchemes",
+    "system/fvSolution"
+   ],
+   "entries": [
+    {
+     "name": "scriptMPI.py",
+     "uses": [
+      "Bo1_Box_Aabb",
+      "Bo1_Sphere_Aabb",
+      "FoamCoupling",
+      "ForceResetter",
+      "FrictMat",
+      "GlobalStiffnessTimeStepper",
+      "Ig2_Box_Sphere_ScGeom",
+      "Ig2_Sphere_Sphere_ScGeom",
+      "InsertionSortCollider",
+      "InteractionLoop",
+      "Ip2_FrictMat_FrictMat_FrictPhys",
+      "Law2_ScGeom_FrictPhys_CundallStrack",
+      "NewtonIntegrator",
+      "Sphere",
+      "SpherePack",
+      "Vector3",
+      "box",
+      "sphere"
+     ],
+     "code": "import os\n# from yadeimport import *\nfrom yade import mpy as mp\n\nparallelYade = True  #mpirun --allow-run-as-root -n 2 python3 scriptMPI.py , if False  python3 scriptMPI.py\nnumProcOF = 2\n\nO.periodic = True\nO.cell.setBox(0.1000005, 0.100005, 0.100005)\nnumspheres = 1000\nyoung = 5e6\ndensity = 1000\nNSTEPS = 5000\n\nO.materials.append(FrictMat(young=young, poisson=0.5, frictionAngle=radians(15), density=density, label='spheremat'))\nO.materials.append(FrictMat(young=young * 100, poisson=0.5, frictionAngle=0, density=0, label='wallmat'))\n\nminval = 1e-08\nmaxval = 0.10005\n\nv0 = Vector3(minval, minval, minval)\nv1 = Vector3(maxval, minval, minval)\nv2 = Vector3(maxval, maxval, minval)\nv3 = Vector3(minval, maxval, minval)\n\nv4 = Vector3(minval, minval, maxval)\nv5 = Vector3(maxval, minval, maxval)\nv6 = Vector3(maxval, maxval, maxval)\nv7 = Vector3(minval, maxval, maxval)\n\nmn, mx = Vector3(5e-08, 5e-08, 5e-08), Vector3(0.095, 0.095, 0.095)\nsp = pack.SpherePack()\nsp.makeCloud(mn, mx, rMean=0.00075, rRelFuzz=0.10, num=numspheres)\nO.bodies.append([sphere(center, rad, material='spheremat') for center, rad in sp])\n\n# box\n#xminus = 0.25*(v4+v0+v3+v7)\n#O.bodies.append(box(center=xminus,extents=(minval, maxval, maxval), fixed=True))\n\n#xplus = 0.25*(v5+v6+v2+v1)\n#O.bodies.append(box(center=xplus,extents=(minval, maxval, maxval), fixed=True))\n\nyminus = 0.25 * (v4 + v0 + v1 + v5)\nO.bodies.append(box(center=yminus, extents=(maxval, minval, maxval), fixed=True))\n\nyplus = 0.25 * (v6 + v3 + v2 + v7)\nO.bodies.append(box(center=yplus, extents=(maxval, minval, maxval), fixed=True))\n\n#zminus = 0.25*(v0+v1+v2+v3)\n#O.bodies.append(box(center=zminus,extents=(maxval, maxval, minval), fixed=True))\n\n#zplus = 0.25*(v4+v7+v6+v5)\n#O.bodies.append(box(center=zplus,extents=(maxval, maxval, minval), fixed=True))\n# setup the openfoam coupling, more stuff is done in mpy.py\nfluidCoupling = FoamCoupling()\nfluidCoupling.couplingModeParallel = parallelYade\nfluidCoupling.isGaussianInterp = False\n#use pimpleFoamYade for gaussianInterp (only in serial mode)\nsphereIDs = [b.id for b in O.bodies if type(b.shape) == Sphere]\n'''The yade specific (icoFoamYade, pimpleFoamYade) OpenFOAM solver can be found in $FOAM_USER_APPBIN, (\n# full path here, the scond argument, 2 is the number of FoamProcs. '''\n# fluidCoupling.SetOpenFoamSolver(os.environ.get('FOAM_USER_APPBIN')+'/icoFoamYade', 2)\n# it also work without path after sourcing OFoam's bashrc\nfluidCoupling.SetOpenFoamSolver(\"icoFoamYade\", numProcOF)\n\n# Integrator\n# add small damping in case of stability issues.. ~ 0.1 max, also note : If gravity is needed, set it in constant/g dir.\n\n\ndef printStep():\n\tprint(\"step = \", O.iter)\n\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()], label='collider', allowBiggerThanPeriod=True),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()],\n                label='InteractionLoop'\n        ),\n        GlobalStiffnessTimeStepper(timestepSafetyCoefficient=0.7, timeStepUpdateInterval=200, parallelMode=True, label=\"ts\"),\n        fluidCoupling,  #to be called after timestepper\n        NewtonIntegrator(damping=0.0, label='newton', gravity=(0, 0.0, 0)),\n        # VTKRecorder(fileName='spheres/3d-vtk-', recorders=['all'], parallelMode=True, iterPeriod=1000)\n]\ncollider.verletDist = 0.00075\nmp.YADE_TIMING = False\nmp.FLUID_COUPLING = True\nmp.VERBOSE_OUTPUT = False\nmp.USE_CPP_INTERS = False\nmp.ERASE_REMOTE_MASTER = True\nmp.REALLOC_FREQUENCY = 12\nmp.fluidBodies = sphereIDs\nmp.DOMAIN_DECOMPOSITION = True\nmp.mpirun(NSTEPS)\nmp.mprint(\"RUN FINISH\")\nfluidCoupling.killMPI()\n\nexit()\n"
+    }
+   ]
+  },
+  {
+   "name": "example_interFoamYade",
+   "files": [
+    "0.orig/alpha.water",
+    "0.orig/p_rgh",
+    "0.orig/U",
+    "Allclean",
+    "Allrun",
+    "constant/g",
+    "constant/transportProperties",
+    "constant/turbulenceProperties",
+    "system/blockMeshDict",
+    "system/controlDict",
+    "system/decomposeParDict",
+    "system/fvSchemes",
+    "system/fvSolution",
+    "system/setAlphaFieldDict",
+    "system/setFieldsDict"
+   ],
+   "entries": [
+    {
+     "name": "scriptMPI.py",
+     "header": "Script to simulate a particle in a box containing two fluids",
+     "uses": [
+      "Bo1_Facet_Aabb",
+      "Bo1_Sphere_Aabb",
+      "FoamCoupling",
+      "ForceResetter",
+      "FrictMat",
+      "Ig2_Facet_Sphere_ScGeom",
+      "Ig2_Sphere_Sphere_ScGeom",
+      "InsertionSortCollider",
+      "InteractionLoop",
+      "Ip2_FrictMat_FrictMat_MindlinPhys",
+      "Law2_ScGeom_MindlinPhys_Mindlin",
+      "NewtonIntegrator",
+      "PyRunner",
+      "Sphere",
+      "VTKRecorder",
+      "sphere"
+     ],
+     "code": "# Script to simulate a particle in a box containing two fluids\n# 2024 (c) by Vasileios Angelidakis <v.angelidakis@qub.ac.uk>\n# Based on the script CollapseExample.py of Eduard Puig Montella\n\nimport os, shutil\nfrom yadeimport import *\nfrom yade import mpy as mp\nfrom yade import ymport, geom\n\nparallelYade = False  #mpirun --allow-run-as-root -n 2 python3 scriptMPI.py , if False  python3 scriptMPI.py\nnumProcOF = 2\n\nNSTEPS = 2000000\nsaveVTK = 1\nradius = 0.005\n# --------------------------------------------------------------------------------------------------\n# Create materials\n#O.materials.append(ViscElMat(en=0.9, et=0.9, young=2.11e7, poisson=0.3, density=7980, frictionAngle=atan(0.52), label='spheres'))\n#O.materials.append(ViscElMat(en=0.9, et=0.9, young=2.11e7, poisson=0.3, density=0   , frictionAngle=atan(0.52), label='walls'    ))\nO.materials.append(FrictMat(young=2.1e7, poisson=0.30, density=200, frictionAngle=atan(0.52), label='spheres'))\nO.materials.append(FrictMat(young=1.0e7, poisson=0.23, density=7980, frictionAngle=atan(0.43), label='walls'))\n\n# --------------------------------------------------------------------------------------------------\n# Generate spherical particles\n\nO.bodies.append(sphere((0.5, 0.5, 0.2), radius, material='spheres'))\nO.bodies[0].state.vel = [0, 0, 0]\n\n# sphereIDs = [b.id for b in O.bodies if type(b.shape) == Sphere] # FIXME: Amend this to count clumps\nprint(\"Number of particles:\", len(O.bodies))\n\n# --------------------------------------------------------------------------------------------------\n# Set up OpenFOAM coupling parameters\nfluidCoupling = FoamCoupling()\nfluidCoupling.couplingModeParallel = parallelYade\nfluidCoupling.isGaussianInterp = True\n#use pimpleFoamYade for gaussianInterp (only in serial mode)\nsphereIDs = [b.id for b in O.bodies if type(b.shape) == Sphere]\n#wallsLockId = O.bodies.append(box(center= (L_tank, H/2.,W/2.),extents=(0,H/2.,W/2.),fixed=True,wire=False,color = (1.,0.,0.),material='walls'))\n'''The yade specific (icoFoamYade, pimpleFoamYade) OpenFOAM solver can be found in $FOAM_USER_APPBIN, (\n# full path here, the scond argument, 2 is the number of FoamProcs. '''\n# fluidCoupling.SetOpenFoamSolver(os.environ.get('FOAM_USER_APPBIN')+'/icoFoamYade', 2)\n# it also work without path after sourcing OFoam's bashrc\nfluidCoupling.SetOpenFoamSolver(\"interFoamYadev2312\", numProcOF)\n\n# --------------------------------------------------------------------------------------------------\n# Define engines\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Facet_Aabb()], label='collider'),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Facet_Sphere_ScGeom()],\n                [Ip2_FrictMat_FrictMat_MindlinPhys(en=0.9, es=0.9)],  #Ip2_ViscElMat_ViscElMat_ViscElPhys\n                [Law2_ScGeom_MindlinPhys_Mindlin()],  #Law2_ScGeom_ViscElPhys_Basic\n                label=\"InteractionLoop\"\n        ),\n        #\tGlobalStiffnessTimeStepper(timestepSafetyCoefficient=0.7, timeStepUpdateInterval=100, parallelMode=parallelYade, label=\"ts\"),\n        fluidCoupling,  #to be called after timestepper\n        NewtonIntegrator(gravity=(0, 0, -9.81), damping=0.0, label='newton'),  #(-0,-9.81,0)\n        PyRunner(command='printPosition()', iterPeriod=saveVTK),\n        VTKRecorder(fileName='results/spheres/3d-vtk-', recorders=['spheres'], parallelMode=parallelYade, iterPeriod=saveVTK)\n]\n\n# Example usage\n#O.dt=0.20*RayleighWaveTimeStep(); print(O.dt*10e6) # FIXME: Check this\n# O.dt=2.13e-6; # FIXME: Check how this compares with 0.2 of the Rayleigh critical timestep\nO.dt = 1e-6\n\n\ndef printPosition():\n\tprint(O.bodies[0].state.pos)\n\n\n#collider.verletDist = 0.0075\nmp.YADE_TIMING = False\nmp.FLUID_COUPLING = True\nmp.VERBOSE_OUTPUT = False\nmp.USE_CPP_INTERS = True\nmp.ERASE_REMOTE_MASTER = True\nmp.REALLOC_FREQUENCY = 0\nmp.fluidBodies = sphereIDs\n#mp.commSplit = True\nmp.DOMAIN_DECOMPOSITION = True\n\n########### sedimentation ###########\n# #\n#while 1:\n#\tmp.mpirun(2000)\n#\tunb = unbalancedForce()\n#\tif unb < 0.01 :\n#\t\tnewton.damping=0.1\n#\t\tfor b in O.bodies:\n#\t\t\tif b.id ==wallsLockId:\n#\t\t\t\tmp.bodyErase(b.id)\n#\t\t\t\tprint (\"wallsLockId removed!\")\n#\t\tbreak\n\n#dataFProfile.dead=0\n\nmp.mpirun(NSTEPS)\nmp.mprint(\"RUN FINISH\")\n# fluidCoupling.killMPI()\nexit()\n\n## --------------------------------------------------------------------------------------------------\n## Visualise the scene\n#from yade import qt\n#v=qt.View()\n#v.ortho=True\n\n#v.eyePosition=Vector3(0,-2*H,H/2)\n#v.upVector=Vector3(0,0,1)\n#v.viewDir=Vector3(0,1,0)\n\n#rndr=qt.Renderer()\n\n#O.saveTmp()\n## --------------------------------------------------------------------------------------------------\n## Run the script serially\n#O.run(10000)\n"
+    }
+   ]
+  },
+  {
+   "name": "example_pimpleFoamYade",
+   "files": [
+    "0_org/p",
+    "0_org/U.fluid",
+    "0_org/uSource",
+    "0_org/uSourceDrag",
+    "Allclean",
+    "constant/g",
+    "constant/transportProperties",
+    "constant/turbulenceProperties.fluid",
+    "run.sh",
+    "system/blockMeshDict",
+    "system/controlDict",
+    "system/decomposeParDict",
+    "system/fvSchemes",
+    "system/fvSolution",
+    "system/mapFieldsDict"
+   ],
+   "entries": [
+    {
+     "name": "scriptMPI.py",
+     "uses": [
+      "Bo1_Box_Aabb",
+      "Bo1_Sphere_Aabb",
+      "FoamCoupling",
+      "ForceResetter",
+      "FrictMat",
+      "GlobalStiffnessTimeStepper",
+      "Ig2_Box_Sphere_ScGeom",
+      "Ig2_Sphere_Sphere_ScGeom",
+      "InsertionSortCollider",
+      "InteractionLoop",
+      "Ip2_FrictMat_FrictMat_FrictPhys",
+      "Law2_ScGeom_FrictPhys_CundallStrack",
+      "NewtonIntegrator",
+      "Sphere",
+      "SpherePack",
+      "Vector3",
+      "box",
+      "sphere"
+     ],
+     "code": "import os\n# from yadeimport import *\nfrom yade import mpy as mp\n\nparallelYade = True  #mpirun --allow-run-as-root -n 2 python3 scriptMPI.py , if False  python3 scriptMPI.py\nnumProcOF = 2\n\nO.periodic = True\nO.cell.setBox(1.005, 1.005, 1.005)\n\nnumspheres = 2000\nyoung = 5e6\ndensity = 1000\nNSTEPS = 408\n\nO.materials.append(FrictMat(young=young, poisson=0.5, frictionAngle=radians(15), density=density, label='spheremat'))\nO.materials.append(FrictMat(young=young * 100, poisson=0.5, frictionAngle=0, density=0, label='wallmat'))\n\nminval = 1e-08\nmaxval = 1.0005\n\nv0 = Vector3(minval, minval, minval)\nv1 = Vector3(maxval, minval, minval)\nv2 = Vector3(maxval, maxval, minval)\nv3 = Vector3(minval, maxval, minval)\n\nv4 = Vector3(minval, minval, maxval)\nv5 = Vector3(maxval, minval, maxval)\nv6 = Vector3(maxval, maxval, maxval)\nv7 = Vector3(minval, maxval, maxval)\n\nmn, mx = Vector3(2e-08, 2e-08, 2e-08), Vector3(1.0 - 2e-08, 1.0 - 2e-08, 1.0 - 2e-08)\nsp = pack.SpherePack()\nsp.makeCloud(mn, mx, rMean=0.0075, rRelFuzz=0.0, num=numspheres)\nO.bodies.append([sphere(center, rad, material='spheremat') for center, rad in sp])\n\n# box\n#xminus = 0.25*(v4+v0+v3+v7)\n#O.bodies.append(box(center=xminus,extents=(minval, maxval, maxval), fixed=True))\n\n#xplus = 0.25*(v5+v6+v2+v1)\n#O.bodies.append(box(center=xplus,extents=(minval, maxval, maxval), fixed=True))\n\nyminus = 0.25 * (v4 + v0 + v1 + v5)\nO.bodies.append(box(center=yminus, extents=(maxval, minval, maxval), fixed=True))\n\nyplus = 0.25 * (v6 + v3 + v2 + v7)\nO.bodies.append(box(center=yplus, extents=(maxval, minval, maxval), fixed=True))\n\n#zminus = 0.25*(v0+v1+v2+v3)\n#O.bodies.append(box(center=zminus,extents=(maxval, maxval, minval), fixed=True))\n#\n#zplus = 0.25*(v4+v7+v6+v5)\n#O.bodies.append(box(center=zplus,extents=(maxval, maxval, minval), fixed=True))\n#\n\nfluidCoupling = FoamCoupling()\nfluidCoupling.couplingModeParallel = True\nfluidCoupling.isGaussianInterp = True\n#use pimpleFoamYade for gaussianInterp (only in serial mode)\nsphereIDs = [b.id for b in O.bodies if type(b.shape) == Sphere]\n\n# Integrator\n# add small damping in case of stability issues.. ~ 0.1 max, also note : If gravity is needed, set it in constant/g dir.\n'''The yade specific (icoFoamYade, pimpleFoamYade) OpenFOAM solver can be found in $FOAM_USER_APPBIN, (\n# full path here, the scond argument, 2 is the number of FoamProcs. '''\n# fluidCoupling.SetOpenFoamSolver(os.environ.get('FOAM_USER_APPBIN')+'/icoFoamYade', 2)\n# it also work without path after sourcing OFoam's bashrc\nfluidCoupling.SetOpenFoamSolver(\"pimpleFoamYade\", numProcOF)\n\n\ndef printStep():\n\tprint(\"step = \", O.iter)\n\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()], label='collider', allowBiggerThanPeriod=True),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom()], [Ip2_FrictMat_FrictMat_FrictPhys()], [Law2_ScGeom_FrictPhys_CundallStrack()],\n                label='InteractionLoop'\n        ),\n        GlobalStiffnessTimeStepper(timestepSafetyCoefficient=0.7, timeStepUpdateInterval=100, parallelMode=True, label=\"ts\"),\n        fluidCoupling,  #to be called after timestepper\n        NewtonIntegrator(damping=0.0, label='newton', gravity=(0, 0.0, 0)),\n        # VTKRecorder(fileName='spheres/3d-vtk-', recorders=['all'], parallelMode=True, iterPeriod=1000)\n]\ncollider.verletDist = 0.0075\nmp.YADE_TIMING = False\nmp.FLUID_COUPLING = True\nmp.VERBOSE_OUTPUT = False\nmp.USE_CPP_INTERS = True\nmp.ERASE_REMOTE_MASTER = True\nmp.REALLOC_FREQUENCY = 0\nmp.fluidBodies = sphereIDs\n#mp.commSplit = True\nmp.DOMAIN_DECOMPOSITION = True\nmp.mpirun(NSTEPS)\nmp.mprint(\"RUN FINISH\")\nfluidCoupling.killMPI()\nexit()\n"
+    }
+   ]
+  },
+  {
+   "name": "terminalVelocity",
+   "files": [
+    "0_org/p",
+    "0_org/U",
+    "0_org/U.fluid",
+    "0_org/uSource",
+    "0_org/uSourceDrag",
+    "Allclean",
+    "constant/g",
+    "constant/transportProperties",
+    "constant/turbulenceProperties.fluid",
+    "run.sh",
+    "system/blockMeshDict",
+    "system/controlDict",
+    "system/decomposeParDict",
+    "system/fvSchemes",
+    "system/fvSolution",
+    "system/mapFieldsDict"
+   ],
+   "entries": [
+    {
+     "name": "scriptMPI.py",
+     "uses": [
+      "Bo1_Box_Aabb",
+      "Bo1_Sphere_Aabb",
+      "FoamCoupling",
+      "ForceResetter",
+      "GlobalStiffnessTimeStepper",
+      "Ig2_Box_Sphere_ScGeom",
+      "Ig2_Sphere_Sphere_ScGeom",
+      "Ig2_Wall_Sphere_ScGeom",
+      "InsertionSortCollider",
+      "InteractionLoop",
+      "Ip2_ViscElMat_ViscElMat_ViscElPhys",
+      "Law2_ScGeom_ViscElPhys_Basic",
+      "NewtonIntegrator",
+      "PyRunner",
+      "Sphere",
+      "VTKRecorder",
+      "ViscElMat",
+      "sphere"
+     ],
+     "code": "import os\n# from yadeimport import *\nfrom yade import mpy as mp\n\n### example to test the hydrodynamic forces and correct OF-YADE coupling  ###\n\ncompFricCoef = 0.0  # initial contact friction during the confining phase\nfinalFricCoef = 0.47  # contact friction during the deviatoric loading\nwallFricCoef = 0.19  # contact friction during the deviatoric loading\ndensitySpheres = 1500\ng = 9.81\n\nparallelYade = False  #mpirun --allow-run-as-root -n 2 python3 scriptMPI.py , if False  python3 scriptMPI.py\nnumProcOF = 2\n\nyoung = 6.3e7\npoissonR = 0.5\nL_tank = 0.04\nL = 0.01\nH = 0.02\nRadius = 0.0005\nporosity = 0.6\nrestitCoef = 0.91\n\ndensity = 1000\nNSTEPS = 10000000\nsaveVTK = 1000\nO.materials.append(ViscElMat(en=restitCoef, et=1., young=young, poisson=poissonR, density=densitySpheres, frictionAngle=compFricCoef, label='spheremat'))\nO.materials.append(ViscElMat(en=restitCoef, et=1., young=young, poisson=poissonR, density=0, frictionAngle=wallFricCoef, label='walls'))\n\nO.bodies.append(sphere((L / 2., H * 3 / 4., L / 2.), Radius, material='spheremat'))\n\nprint(\"Numer of particles:\", len(O.bodies))\n\nfluidCoupling = FoamCoupling()\nfluidCoupling.couplingModeParallel = parallelYade\nfluidCoupling.isGaussianInterp = True\n#use pimpleFoamYade for gaussianInterp (only in serial mode)\nsphereIDs = [b.id for b in O.bodies if type(b.shape) == Sphere]\n'''The yade specific (icoFoamYade, pimpleFoamYade) OpenFOAM solver can be found in $FOAM_USER_APPBIN, (\n# full path here, the scond argument, 2 is the number of FoamProcs. '''\n# fluidCoupling.SetOpenFoamSolver(os.environ.get('FOAM_USER_APPBIN')+'/icoFoamYade', 2)\n# it also work without path after sourcing OFoam's bashrc\nfluidCoupling.SetOpenFoamSolver(\"pimpleFoamYade\", numProcOF)\n\nwith open('data.txt', 'a') as f:\n\tf.write(\"Time\" + \" \" + \"velocity\" + \" \" + \"position\" + \"\\n\")\n\tf.close\n\n\ndef saveData():\n\tfor b in O.bodies:\n\t\tif type(b.shape) == Sphere:\n\t\t\twith open('data.txt', 'a') as f:\n\t\t\t\tf.write(str(O.time) + \" \" + str(b.state.vel[1]) + \" \" + str(b.state.pos[1]) + \"\\n\")\n\t\t\t\tf.close\n\treturn\n\n\nnewton = NewtonIntegrator(gravity=(-0, -g, 0), damping=0.4)\n\nO.engines = [\n        ForceResetter(),\n        InsertionSortCollider([Bo1_Sphere_Aabb(), Bo1_Box_Aabb()], label='collider', allowBiggerThanPeriod=True),\n        #InsertionSortCollider([Bo1_Sphere_Aabb(),Bo1_Box_Aabb(),Bo1_Wall_Aabb()]),\n        InteractionLoop(\n                [Ig2_Sphere_Sphere_ScGeom(), Ig2_Box_Sphere_ScGeom(), Ig2_Wall_Sphere_ScGeom()],\n                #[Ig2_Sphere_Sphere_ScGeom6D(interactionDetectionFactor=enlFactor),Ig2_Box_Sphere_ScGeom6D(interactionDetectionFactor=enlFactor), Ig2_Wall_Sphere_ScGeom()],\n                [Ip2_ViscElMat_ViscElMat_ViscElPhys()],\n                [Law2_ScGeom_ViscElPhys_Basic()],\n                label=\"InteractionLoop\"\n        ),\n        GlobalStiffnessTimeStepper(timestepSafetyCoefficient=0.7, timeStepUpdateInterval=100, parallelMode=parallelYade, label=\"ts\"),\n        fluidCoupling,  #to be called after timestepper\n        newton,\n        VTKRecorder(fileName='spheres/3d-vtk-', recorders=['spheres', 'boxes'], parallelMode=parallelYade, iterPeriod=saveVTK),\n        PyRunner(iterPeriod=10, command='saveData()', dead=0, label=\"data\")\n]\n\ncollider.verletDist = 0.0075\nmp.YADE_TIMING = False\nmp.FLUID_COUPLING = True\nmp.VERBOSE_OUTPUT = False\nmp.USE_CPP_INTERS = True\nmp.ERASE_REMOTE_MASTER = True\nmp.REALLOC_FREQUENCY = 0\nmp.fluidBodies = sphereIDs\n#mp.commSplit = True\nmp.DOMAIN_DECOMPOSITION = True\n\nO.dt = 1e-5\nO.dynDt = False\n\n# dataFProfile.dead=0\n\nmp.mpirun(NSTEPS)\nmp.mprint(\"RUN FINISH\")\nfluidCoupling.killMPI()\n\nexit()\n"
+    },
+    {
+     "name": "terminalVel.py",
+     "uses": [
+      "plot"
+     ],
+     "code": "import matplotlib.pyplot as plt\n\n\ndef read_data(filename):\n\ttimes = []\n\tvelocities = []\n\tpositions = []\n\n\twith open(filename, 'r') as file:\n\t\t# Skip header line if there is one\n\t\theader = file.readline()\n\n\t\tfor line in file:\n\t\t\t# Split the line into values\n\t\t\tvalues = line.strip().split()\n\t\t\tif len(values) == 3:\n\t\t\t\ttime, velocity, position = map(float, values)\n\t\t\t\ttimes.append(time)\n\t\t\t\tvelocities.append(velocity)\n\t\t\t\tpositions.append(position)\n\n\treturn times, velocities, positions\n\n\n################ Analytical solution ############\ndensityF = 1000\nnu = 0.0001\nmu = 1000 * nu\ndensityParticle = 1500\nRadius = 0.0005\ng = -9.81\n\nTermVel_analytical = (2 * Radius * Radius * (densityParticle - densityF) * g) / (9 * mu)\nReyonolds = abs(densityF * 2 * Radius * TermVel_analytical) / mu\nprint(\"Reynolds number: \", Reyonolds)\nprint(\"Terminal velocity: \", TermVel_analytical)\n\n################ Plots ############\n\nfilename = 'data.txt'\ntimes, velocities, positions = read_data(filename)\n\ntimeAnalytical = [times[0], times[-1]]\nvelAnalytical = [TermVel_analytical, TermVel_analytical]\n\nfig, axs = plt.subplots(2, 1, figsize=(10, 8))\n\n# Plot Time vs Velocity\naxs[0].plot(times, velocities, marker='None', linestyle='--', color='b')\naxs[0].plot(timeAnalytical, velAnalytical, marker='None', linestyle='-', color='k')\naxs[0].set_xlabel('Time')\naxs[0].set_ylabel('Velocity')\n\n# Plot Time vs Position\naxs[1].plot(times, positions, marker='None', linestyle='--', color='b')\naxs[1].set_ylabel('Position')\n\n# Adjust layout\nplt.tight_layout()\n\n# Show plots\nplt.savefig(\"terminalVel.png\")\nplt.show()\n"
+    }
+   ]
+  }
+ ]
+}
