@@ -173,6 +173,23 @@ class DocSearch:
             asked = words[-1].lower() if words else None  # "pack.randomDensePack" asks for randomDensePack
             scored.sort(key=lambda x: asked in x[0].metadata["uses"], reverse=True)
 
+        elif _WORD.fullmatch(identifier := query.strip()):
+            # A bare Python identifier is a lookup, not a keyword query.
+            # Keep BM25 scores for display and for ordering the remaining hits.
+            folded = identifier.lower()
+            exact = {
+                doc.doc_id: doc
+                for doc in documents
+                if origin[doc.doc_id] == "python_api" and doc.name.lower() == folded
+            }
+            if exact:
+                scored_ids = {doc.doc_id for doc, _, _ in scored}
+                scored.extend((doc, 0.0, {}) for doc_id, doc in exact.items() if doc_id not in scored_ids)
+                scored.sort(
+                    key=lambda hit: (2 if hit[0].name == identifier else 1) if hit[0].doc_id in exact else 0,
+                    reverse=True,
+                )
+
         results: list[dict[str, Any]] = []
         for doc, score, _info in scored[:top_k]:
             category_dir = str(doc.metadata.get("path", "")).split("/", 1)[0]
