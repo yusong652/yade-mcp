@@ -231,6 +231,17 @@ def _search(query, top_k):
 
 
 class TestPythonApiSearch:
+    def test_exact_functor_names_win_over_components_and_siblings(self):
+        for source in ("python_api", None):
+            for name in ("Law2_ScGeom_FrictPhys_CundallStrack", "Ig2_Sphere_Sphere_ScGeom"):
+                [top] = DocSearch.search(name, top_k=1, source=source)
+                assert top["name"] == name
+                assert top["source"] == "python_api"
+
+    def test_exact_lookup_prefers_case_match_between_class_and_function(self):
+        assert _search("Sphere", top_k=1)[0]["name"] == "Sphere"
+        assert _search("sphere", top_k=1)[0]["name"] == "sphere"
+
     def test_results_include_valid_browse_path_for_leaf_class(self):
         results = _search("newton integrator", top_k=5)
         match = next(r for r in results if r["name"] == "NewtonIntegrator")
