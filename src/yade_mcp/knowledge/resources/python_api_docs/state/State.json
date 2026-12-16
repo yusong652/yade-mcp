@@ -54,8 +54,8 @@
     },
     {
       "name": "blockedDOFs",
-      "type": "int",
-      "default": "0",
+      "type": "str",
+      "default": "''",
       "description": "Degress of freedom where linear/angular velocity will be always constant (equal to zero, or to an user-defined value), regardless of applied force/torque. String that may contain 'xyzXYZ' (translations and rotations)."
     },
     {
