@@ -190,6 +190,16 @@ def test_scene_tags_default_does_not_record_who_ran_the_scrape(scraper):
     assert "isoTime" not in attr["default"]
 
 
+def test_attribute_is_documented_as_python_reads_it(scraper):
+    getter = property(lambda self: "", doc="Blocked DOFs. String that may contain 'xyzXYZ'.")
+    State = type("State", (), {"blockedDOFs": getter})
+    serialised = {"blockedDOFs": 0}  # an int bitmask in cls().dict()
+    attr = scraper.classes._extract_attr_from_descriptor(
+        "blockedDOFs", State, State.__dict__["blockedDOFs"], State, serialised, State()
+    )
+    assert (attr["type"], attr["default"]) == ("str", "''")
+
+
 # --- whole docstrings: class and module descriptions, functions ------------
 
 

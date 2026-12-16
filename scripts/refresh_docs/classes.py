@@ -308,6 +308,27 @@ def _normalise_default(default, py_type):
     return default
 
 
+_MISSING = object()
+
+
+def _fresh_value(name, inst, dict_defaults):
+    """The value of attribute `name` on a fresh instance, as Python code reads it.
+
+    cls().dict() holds the serialised value instead, which differs when the
+    attribute has its own getter: State.blockedDOFs is an int bitmask there
+    and a string such as 'xyZ' to Python. The dict is used only when the
+    attribute cannot be read.
+    """
+    if inst is not None:
+        try:
+            return getattr(inst, name)
+        except Exception:
+            pass
+    if dict_defaults is not None and name in dict_defaults:
+        return dict_defaults[name]
+    return _MISSING
+
+
 def _extract_attr_from_descriptor(name, klass, descr, cls, dict_defaults, inst):
     """Build one attribute entry from a property descriptor.
 
@@ -340,29 +361,19 @@ def _extract_attr_from_descriptor(name, klass, descr, cls, dict_defaults, inst):
                     "Matrix3", "Matrix6", "Quaternion"}
     trust_instance = py_type not in _eigen_types
 
+    fresh = _MISSING
+    if (trust_instance and not explicit_default) or not py_type:
+        fresh = _fresh_value(name, inst, dict_defaults)
+
     if explicit_default:
         default = _clean_default(explicit_default)
-    elif trust_instance and in_dict:
-        default = _repr_default(dict_defaults[name])
-    elif trust_instance and inst is not None:
-        try:
-            default = _repr_default(getattr(inst, name))
-        except Exception:
-            default = ""
+    elif trust_instance and fresh is not _MISSING:
+        default = _repr_default(fresh)
     else:
         default = ""
 
-    if not py_type:
-        if in_dict:
-            try:
-                py_type = type(dict_defaults[name]).__name__
-            except Exception:
-                pass
-        elif inst is not None:
-            try:
-                py_type = type(getattr(inst, name)).__name__
-            except Exception:
-                pass
+    if not py_type and fresh is not _MISSING:
+        py_type = type(fresh).__name__
     # Final fallback: attr-name hint dict for meta/computed props that
     # don't carry :yattrtype: markers.
     if not py_type or py_type == "auto":
@@ -545,7 +556,7 @@ def extract_in_fork(cls, timeout_sec=10):
     """Extract with segfault-resilient retry.
 
     First attempt runs with ``allow_instantiation=True`` so we can pick
-    up live type/default values from ``cls().dict()``. If the child
+    up live type/default values from a fresh ``cls()``. If the child
     dies (usually a segfault during ``cls()``), we retry with
     ``allow_instantiation=False`` — pure property-descriptor walk, no
     instance. Returns (desc, attrs, methods); attrs is None only when
