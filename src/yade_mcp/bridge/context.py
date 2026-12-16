@@ -14,6 +14,10 @@ from yade_mcp.settings import is_debug_mode
 
 logger = logging.getLogger("yade-mcp.context")
 
+# Limit for the output of one console entry. ``_context`` is attached after the
+# response size limit in ``contracts.py``, so that limit does not cover it.
+MAX_CONSOLE_OUTPUT_CHARS = 2000
+
 
 async def fetch_bridge_context() -> dict[str, Any] | None:
     """Fetch runtime context from the bridge; None if unavailable or nothing new."""
@@ -86,7 +90,15 @@ def _format_entry(entry: dict[str, Any]) -> dict[str, Any]:
     formatted: dict[str, Any] = {"input": entry.get("input", "")}
     output = entry.get("output", "")
     if output:
-        formatted["output"] = output
+        formatted["output"] = _clip(output)
     if not entry.get("success", True):
         formatted["error"] = True
     return formatted
+
+
+def _clip(text: str, max_chars: int = MAX_CONSOLE_OUTPUT_CHARS) -> str:
+    """Cut ``text`` to its head and tail when it is longer than ``max_chars``."""
+    if len(text) <= max_chars:
+        return text
+    half = max_chars // 2
+    return f"{text[:half]}\n... [{len(text) - 2 * half} chars omitted] ...\n{text[-half:]}"
