@@ -2,6 +2,8 @@
 
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import pytest
+
 from yade_mcp.bridge import context as ctx_module
 from yade_mcp.bridge.client import YADEBridgeClient
 
@@ -120,11 +122,14 @@ class TestConsoleEntry:
 
         assert ctx_module._format_entry(entry) == {"input": "1 + 1", "output": "2\n"}
 
-    def test_long_output_keeps_its_head_and_tail(self):
-        limit = ctx_module.MAX_CONSOLE_OUTPUT_CHARS
+    @pytest.mark.parametrize(
+        ("field", "limit"),
+        [("input", ctx_module.MAX_CONSOLE_INPUT_CHARS), ("output", ctx_module.MAX_CONSOLE_OUTPUT_CHARS)],
+    )
+    def test_long_text_keeps_its_head_and_tail(self, field, limit):
         fits = "x" * limit
         long = "a" * limit + "b" * limit
 
-        assert ctx_module._format_entry({"input": "", "output": fits})["output"] == fits
-        clipped = ctx_module._format_entry({"input": "", "output": long})["output"]
+        assert ctx_module._format_entry({field: fits})[field] == fits
+        clipped = ctx_module._format_entry({field: long})[field]
         assert clipped == "a" * (limit // 2) + f"\n... [{limit} chars omitted] ...\n" + "b" * (limit // 2)
