@@ -12,7 +12,7 @@
     },
     {
       "name": "cloudBestFitOBB",
-      "signature": "pack.cloudBestFitOBB( (tuple)arg1)",
+      "signature": "pack.cloudBestFitOBB( (tuple)arg1) -> tuple",
       "description": "Return (Vector3 center, Vector3 halfSize, Quaternion orientation) of best-fit oriented bounding-box for given tuple of points (uses brute-force velome minimization, do not use for very large clouds)."
     },
     {

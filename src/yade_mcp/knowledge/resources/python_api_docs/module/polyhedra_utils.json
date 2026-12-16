@@ -7,57 +7,57 @@
   "functions": [
     {
       "name": "MaxCoord",
-      "signature": "polyhedra_utils.MaxCoord( (Shape)arg1, (State)arg2)",
+      "signature": "polyhedra_utils.MaxCoord( (Shape)arg1, (State)arg2) -> Vector3",
       "description": "returns max coordinates"
     },
     {
       "name": "MinCoord",
-      "signature": "polyhedra_utils.MinCoord( (Shape)arg1, (State)arg2)",
+      "signature": "polyhedra_utils.MinCoord( (Shape)arg1, (State)arg2) -> Vector3",
       "description": "returns min coordinates"
     },
     {
       "name": "PrintPolyhedra",
-      "signature": "polyhedra_utils.PrintPolyhedra( (Shape)arg1)",
+      "signature": "polyhedra_utils.PrintPolyhedra( (Shape)arg1) -> None",
       "description": "Print list of vertices sorted according to polyhedrons facets."
     },
     {
       "name": "PrintPolyhedraActualPos",
-      "signature": "polyhedra_utils.PrintPolyhedraActualPos( (Shape)arg1, (State)arg2)",
+      "signature": "polyhedra_utils.PrintPolyhedraActualPos( (Shape)arg1, (State)arg2) -> None",
       "description": "Print list of vertices sorted according to polyhedrons facets."
     },
     {
       "name": "SieveCurve",
-      "signature": "polyhedra_utils.SieveCurve()",
+      "signature": "polyhedra_utils.SieveCurve() -> None",
       "description": "save sieve curve coordinates into file"
     },
     {
       "name": "SieveSize",
-      "signature": "polyhedra_utils.SieveSize( (Shape)arg1)",
+      "signature": "polyhedra_utils.SieveSize( (Shape)arg1) -> float",
       "description": "returns approximate sieve size of polyhedron"
     },
     {
       "name": "SizeOfPolyhedra",
-      "signature": "polyhedra_utils.SizeOfPolyhedra( (Shape)arg1)",
+      "signature": "polyhedra_utils.SizeOfPolyhedra( (Shape)arg1) -> Vector3",
       "description": "returns max, middle an min size in perpendicular directions"
     },
     {
       "name": "SizeRatio",
-      "signature": "polyhedra_utils.SizeRatio()",
+      "signature": "polyhedra_utils.SizeRatio() -> None",
       "description": "save sizes of polyhedra into file"
     },
     {
       "name": "Split",
-      "signature": "polyhedra_utils.Split( (Body)arg1, (Vector3)arg2, (Vector3)arg3)",
+      "signature": "polyhedra_utils.Split( (Body)arg1, (Vector3)arg2, (Vector3)arg3) -> None",
       "description": "split polyhedron perpendicularly to given direction through given point"
     },
     {
       "name": "convexHull",
-      "signature": "polyhedra_utils.convexHull( (object)arg1)",
+      "signature": "polyhedra_utils.convexHull( (object)arg1) -> bool",
       "description": "TODO"
     },
     {
       "name": "do_Polyhedras_Intersect",
-      "signature": "polyhedra_utils.do_Polyhedras_Intersect( (Shape)arg1, (Shape)arg2, (State)arg3, (State)arg4)",
+      "signature": "polyhedra_utils.do_Polyhedras_Intersect( (Shape)arg1, (Shape)arg2, (State)arg3, (State)arg4) -> bool",
       "description": "check polyhedras intersection"
     },
     {
@@ -72,12 +72,12 @@
     },
     {
       "name": "fillBoxByBalls_cpp",
-      "signature": "polyhedra_utils.fillBoxByBalls_cpp( (Vector3)arg1, (Vector3)arg2, (Vector3)arg3, (Vector3)arg4, (Vector3)arg5, (int)arg6, (Material)arg7, (int)arg8)",
+      "signature": "polyhedra_utils.fillBoxByBalls_cpp( (Vector3)arg1, (Vector3)arg2, (Vector3)arg3, (Vector3)arg4, (Vector3)arg5, (int)arg6, (Material)arg7, (int)arg8) -> object",
       "description": "Generate non-overlaping 'spherical' polyhedrons in box"
     },
     {
       "name": "fillBox_cpp",
-      "signature": "polyhedra_utils.fillBox_cpp( (Vector3)arg1, (Vector3)arg2, (Vector3)arg3, (Vector3)arg4, (Vector3)arg5, (int)arg6, (Material)arg7)",
+      "signature": "polyhedra_utils.fillBox_cpp( (Vector3)arg1, (Vector3)arg2, (Vector3)arg3, (Vector3)arg4, (Vector3)arg5, (int)arg6, (Material)arg7) -> object",
       "description": "Generate non-overlaping polyhedrons in box"
     },
     {

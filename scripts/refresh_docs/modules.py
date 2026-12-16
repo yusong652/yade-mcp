@@ -86,7 +86,8 @@ _MODULE_MEMBERS = {
 }
 
 _LIVE_REPR = re.compile(r"<[A-Za-z_]+ instance at 0x[0-9a-f]+>")
-_SIG_RETURN = re.compile(r"\s*->.*$")
+# boost.python ends a signature line with " :"; what it returns ("-> tuple") stays.
+_SIG_COLON = re.compile(r"\s*:\s*$")
 _INIT_OVERLOAD = re.compile(r"^__init__\((.*)\)\s*->\s*\w+\s*:?\s*$", re.M)
 
 
@@ -126,7 +127,7 @@ def extract_module_functions(modname):
             # boost.python: first docstring line carries the signature
             first = doc.split("\n", 1)[0].strip()
             if first.startswith(name):
-                sig = modname + "." + _SIG_RETURN.sub("", first).strip()
+                sig = modname + "." + _SIG_COLON.sub("", first).strip()
                 rest = doc.split("\n", 1)
                 doc = rest[1].strip() if len(rest) > 1 else ""
             else:
