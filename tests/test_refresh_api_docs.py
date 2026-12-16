@@ -353,6 +353,31 @@ def test_module_documents_only_what_it_defines(scraper, monkeypatch):
     ]
 
 
+def test_boost_function_keeps_what_it_returns(scraper, monkeypatch):
+    """The signature of a boost.python function is the first line of its
+    docstring; "-> tuple" used to be cut from it, and nothing else said it."""
+
+    class BoostFunction:
+        __signature__ = "none"  # inspect.signature fails, as it does for a boost.python function
+
+        def __call__(self):
+            pass
+
+    fabric = BoostFunction()
+    fabric.__doc__ = "fabricTensor([  (float)cutoff=0.0]) -> tuple :\n    Compute the fabric tensor."
+    module = types.ModuleType("yade.utils")
+    module.fabricTensor = fabric
+    monkeypatch.setitem(sys.modules, "yade.utils", module)
+
+    assert scraper.modules.extract_module_functions("utils") == [
+        {
+            "name": "fabricTensor",
+            "signature": "utils.fabricTensor([  (float)cutoff=0.0]) -> tuple",
+            "description": "Compute the fabric tensor.",
+        }
+    ]
+
+
 def test_constructors_are_read_from_boost_overloads(scraper):
     class Predicate:
         def __init__(self):

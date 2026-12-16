@@ -47,7 +47,7 @@
     },
     {
       "name": "readPolyMesh",
-      "signature": "ymport.readPolyMesh( (str)arg1, (bool)arg2, (bool)arg3)",
+      "signature": "ymport.readPolyMesh( (str)arg1, (bool)arg2, (bool)arg3) -> list",
       "description": "\"\"\"C++ backend of yade.ymport.polyMesh.\n\n:param str path: directory path. Typical value is: \"constant/polyMesh\".\n:param bool patchAsWall: load \"patch\"-es as walls.\n:param bool emptyAsWall: load \"empty\"-es as walls.\n:param **kw: (unused keyword arguments) is passed to yade.utils.facet\n:returns: list of facets."
     },
     {

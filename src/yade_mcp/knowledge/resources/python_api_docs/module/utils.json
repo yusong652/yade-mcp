@@ -10,12 +10,12 @@
     },
     {
       "name": "PWaveTimeStep",
-      "signature": "utils.PWaveTimeStep()",
+      "signature": "utils.PWaveTimeStep() -> float",
       "description": "Get timestep accoring to the velocity of P-Wave propagation; computed for spheres and/or polyhedra based on their sizes, rigidities and masses."
     },
     {
       "name": "RayleighWaveTimeStep",
-      "signature": "utils.RayleighWaveTimeStep()",
+      "signature": "utils.RayleighWaveTimeStep() -> float",
       "description": "Determination of time step according to Rayleigh wave speed of force propagation."
     },
     {
@@ -25,27 +25,27 @@
     },
     {
       "name": "TetrahedronCentralInertiaTensor",
-      "signature": "utils.TetrahedronCentralInertiaTensor( (object)arg1)",
+      "signature": "utils.TetrahedronCentralInertiaTensor( (object)arg1) -> Matrix3",
       "description": "TODO"
     },
     {
       "name": "TetrahedronInertiaTensor",
-      "signature": "utils.TetrahedronInertiaTensor( (object)arg1)",
+      "signature": "utils.TetrahedronInertiaTensor( (object)arg1) -> Matrix3",
       "description": "TODO"
     },
     {
       "name": "TetrahedronSignedVolume",
-      "signature": "utils.TetrahedronSignedVolume( (object)arg1)",
+      "signature": "utils.TetrahedronSignedVolume( (object)arg1) -> float",
       "description": "TODO"
     },
     {
       "name": "TetrahedronVolume",
-      "signature": "utils.TetrahedronVolume( (object)arg1)",
+      "signature": "utils.TetrahedronVolume( (object)arg1) -> float",
       "description": "TODO"
     },
     {
       "name": "TetrahedronWithLocalAxesPrincipal",
-      "signature": "utils.TetrahedronWithLocalAxesPrincipal( (Body)arg1)",
+      "signature": "utils.TetrahedronWithLocalAxesPrincipal( (Body)arg1) -> Quaternion",
       "description": "TODO"
     },
     {
@@ -55,7 +55,7 @@
     },
     {
       "name": "aabbExtrema",
-      "signature": "utils.aabbExtrema([  (float)cutoff=0.0 [, (bool)centers=False]])",
+      "signature": "utils.aabbExtrema([  (float)cutoff=0.0 [, (bool)centers=False]]) -> tuple",
       "description": "Return coordinates of box enclosing all spherical bodies\n\n:param bool centers: do not take sphere radii in account, only their centroids\n:param float∈〈0…1〉 cutoff: relative dimension by which the box will be cut away at its boundaries.\n\n:return: [lower corner, upper corner] as [Vector3,Vector3]"
     },
     {
@@ -70,12 +70,12 @@
     },
     {
       "name": "angularMomentum",
-      "signature": "utils.angularMomentum([  (Vector3)origin=Vector3(0,0,0)])",
+      "signature": "utils.angularMomentum([  (Vector3)origin=Vector3(0,0,0)]) -> Vector3",
       "description": "Returns total angular momentum of the simulation, about input point *origin*"
     },
     {
       "name": "approxSectionArea",
-      "signature": "utils.approxSectionArea( (float)arg1, (int)arg2)",
+      "signature": "utils.approxSectionArea( (float)arg1, (int)arg2) -> float",
       "description": "Compute area of convex hull when when taking (swept) spheres crossing the plane at coord, perpendicular to axis."
     },
     {
@@ -85,12 +85,12 @@
     },
     {
       "name": "bodyNumInteractionsHistogram",
-      "signature": "utils.bodyNumInteractionsHistogram( (tuple)aabb)",
+      "signature": "utils.bodyNumInteractionsHistogram( (tuple)aabb) -> tuple",
       "description": ""
     },
     {
       "name": "bodyStressTensors",
-      "signature": "utils.bodyStressTensors()",
+      "signature": "utils.bodyStressTensors() -> list",
       "description": "Compute and return a table with per-particle stress tensors. Each tensor represents the average stress in one particle, obtained from the contour integral of applied load as detailed below. This definition is considering each sphere as a continuum. It can be considered exact in the context of spheres at static equilibrium, interacting at contact points with negligible volume changes of the solid phase (this last assumption is not restricting possible deformations and volume changes at the packing scale).\n\nProof:\n\nFirst, we remark the identity: $\\sigma_{ij}=\\delta_{ik}\\sigma_{kj}=x_{i,k}\\sigma_{kj}=(x_{i}\\sigma_{kj})_{,k}-x_{i}\\sigma_{kj,k}$.\n\nAt equilibrium, the divergence of stress is null: $\\sigma_{kj,k}=\\vec{0}$. Consequently, after divergence theorem: $\\frac{1}{V}\\int_V \\sigma_{ij}dV = \\frac{1}{V}\\int_V (x_{i}\\sigma_{kj})_{,k}dV = \\frac{1}{V}\\int_{\\partial V}x_i\\sigma_{kj}n_kdS = \\frac{1}{V}\\sum_bx_i^bf_j^b$.\n\nThe last equality is implicitely based on the representation of external loads as Dirac distributions whose zeros are the so-called *contact points*: 0-sized surfaces on which the *contact forces* are applied, located at $x_i$ in the deformed configuration.\n\nA weighted average of per-body stresses will give the average stress inside the solid phase. There is a simple relation between the stress inside the solid phase and the stress in an equivalent continuum in the absence of fluid pressure. For porosity $n$, the relation reads: $\\sigma_{ij}^{equ.}=(1-n)\\sigma_{ij}^{solid}$.\n\nThis last relation may not be very useful if porosity is not homogeneous. If it happens, one can define the equivalent bulk stress a the particles scale by assigning a volume to each particle. This volume can be obtained from TesselationWrapper (see e.g. (Catalano2014a))"
     },
     {
@@ -100,22 +100,22 @@
     },
     {
       "name": "calm",
-      "signature": "utils.calm([  (int)mask=-1])",
+      "signature": "utils.calm([  (int)mask=-1]) -> None",
       "description": "Set translational and rotational velocities of bodies to zero. Applied to all dynamic bodies by default. To calm only some of them, use mask parameter, it will calm only dynamic bodies with groupMask compatible to given value"
     },
     {
       "name": "cart2spher",
-      "signature": "utils.cart2spher( (Vector3)vec)",
+      "signature": "utils.cart2spher( (Vector3)vec) -> Vector3",
       "description": "Converts cartesian coordinates to spherical ones.\n\n:param Vector3 vec: the $(x,y,z)$ cartesian coordinates\n:return: a $(r,\\theta,\\phi)$ Vector3 of spherical coordinates, with $\\theta = (\\vec{e_z},\\vec{e_r}) \\in [0;\\pi]$ and $\\phi \\in [0;2 \\pi]$ measured in $(x,y)$ plane from $x$-axis"
     },
     {
       "name": "coordsAndDisplacements",
-      "signature": "utils.coordsAndDisplacements( (int)axis [, (tuple)Aabb=()])",
+      "signature": "utils.coordsAndDisplacements( (int)axis [, (tuple)Aabb=()]) -> tuple",
       "description": "Return tuple of 2 same-length lists for coordinates and displacements (coordinate minus reference coordinate) along given axis (1st arg); if the Aabb=((x_min,y_min,z_min),(x_max,y_max,z_max)) box is given, only bodies within this box will be considered."
     },
     {
       "name": "createInteraction",
-      "signature": "utils.createInteraction( (int)id1, (int)id2 [, (bool)virtualI=False])",
+      "signature": "utils.createInteraction( (int)id1, (int)id2 [, (bool)virtualI=False]) -> Interaction",
       "description": "Create interaction between given bodies by hand.\n\nIf *virtualI=False*, current engines are searched for IGeomDispatcher and IPhysDispatcher (might be both hidden in InteractionLoop). Geometry is created using force parameter of the geometry dispatcher, wherefore the interaction will exist even if bodies do not spatially overlap and the functor would return false under normal circumstances.\n\nIf *virtualI=True* the interaction is left in a virtual state.\n\nWarning: This function will very likely behave incorrectly for periodic simulations (though it could be extended it to handle it farily easily)."
     },
     {
@@ -125,27 +125,27 @@
     },
     {
       "name": "distApproxRose",
-      "signature": "utils.distApproxRose( (Vector3)pt)",
+      "signature": "utils.distApproxRose( (Vector3)pt) -> float",
       "description": "An approximate distance value to a rose-like flaky surface defined in spherical coordinates as $r = 3+1.5 \\\\sin(5 \\\\theta) \\\\sin(4\\\\phi)$ (see cart2spher function for spherical <-> cartesian convention).\n\n:param Vector3 pt: the pt of interest given in $(x,y,z)$ cartesian coordinates.\n:return: a 0-approximation distance value."
     },
     {
       "name": "distApproxSE",
-      "signature": "utils.distApproxSE( (Vector3)pt, (Vector3)radii, (Vector2)epsilons)",
+      "signature": "utils.distApproxSE( (Vector3)pt, (Vector3)radii, (Vector2)epsilons) -> float",
       "description": "An approximate distance value to a superellipsoid surface defined (in local axes) as $f(x,y,z) = ( |x/r_x|^{2/\\epsilon_e} + |y/r_y|^{2/\\epsilon_e} )^{\\epsilon_e/\\epsilon_n} + |z/r_z|^{2/\\epsilon_n} = 1$.\n\n:param Vector3 pt: the $(x,y,z)$ of interest\n:param Vector3 radii: the $(r_x,r_y,r_z)$\n:param Vector2 epsilons: the $(\\epsilon_e,\\epsilon_n)$ exponents\n:return: a 0-approximation distance value."
     },
     {
       "name": "distIniClump",
-      "signature": "utils.distIniClump( (Clump)clump, (RegularGrid)grid)",
+      "signature": "utils.distIniClump( (Clump)clump, (RegularGrid)grid) -> object",
       "description": "An appropriate discrete field to serve as a Fast Marching Method input in FastMarchingMethod.phiIni in order to compute distance to a clump.\n\n:param Clump clump: considered clump instance\n:param RegularGrid grid: the RegularGrid instance to consider\n:return: an appropriate 3D discrete field for FastMarchingMethod.phiIni."
     },
     {
       "name": "distIniSE",
-      "signature": "utils.distIniSE( (Vector3)radii, (Vector2)epsilons, (RegularGrid)grid)",
+      "signature": "utils.distIniSE( (Vector3)radii, (Vector2)epsilons, (RegularGrid)grid) -> object",
       "description": "An appropriate discrete field to serve as a Fast Marching Method input in FastMarchingMethod.phiIni in order to compute distance to a superellipsoid.\n\n:param Vector3 radii: the $(r_x,r_y,r_z)$\n:param Vector2 epsilons: the $(\\epsilon_e,\\epsilon_n)$ exponents\n:param RegularGrid grid: the RegularGrid instance to consider\n:return: an appropriate 3D discrete field for FastMarchingMethod.phiIni."
     },
     {
       "name": "fabricTensor",
-      "signature": "utils.fabricTensor([  (float)cutoff=0.0 [, (bool)splitTensor=False [, (float)thresholdForce=nan [, (object)extrema=[]]]]])",
+      "signature": "utils.fabricTensor([  (float)cutoff=0.0 [, (bool)splitTensor=False [, (float)thresholdForce=nan [, (object)extrema=[]]]]]) -> tuple",
       "description": "Computes the fabric tensor $F_{ij}=\\frac{1}{n_c}\\sum_c n_i n_j$ (Satake1982) over all interactions $c$ with $n_c$ the total number of interactions and $n_i$ and $n_j$ the $i$ and $j$ components of the contact normal, respectively.\n\n:param Real cutoff: intended to disregard boundary effects: to define in [0;1] to focus on the interactions located in the centered inner (1-cutoff)^3*$V$ part of the spherical packing $V$.\n\n:param bool splitTensor: split the fabric tensor into two parts related to the strong (greatest compressive normal forces) and weak contact forces respectively.\n\n:param Real thresholdForce: if the fabric tensor is split into two parts, a threshold value can be specified otherwise the mean contact force is considered by default. Use negative signed values for compressive states. To note that this value could be set to zero if one wanted to make distinction between compressive and tensile forces.\n\n:param list extrema: defines through a two-Vector3-list (min,max) an axis aligned box that restricts the interactions to consider. A value has to be given for the function to be effective with non-spherical particles."
     },
     {
@@ -155,17 +155,17 @@
     },
     {
       "name": "flipCell",
-      "signature": "utils.flipCell()",
+      "signature": "utils.flipCell() -> Matrix3",
       "description": "utils.flipCell is deprecated, use O.cell.flipCell or O.cell.flipFlippable"
     },
     {
       "name": "forcesOnCoordPlane",
-      "signature": "utils.forcesOnCoordPlane( (float)arg1, (int)arg2)",
+      "signature": "utils.forcesOnCoordPlane( (float)arg1, (int)arg2) -> Vector3",
       "description": ""
     },
     {
       "name": "forcesOnPlane",
-      "signature": "utils.forcesOnPlane( (Vector3)planePt, (Vector3)normal)",
+      "signature": "utils.forcesOnPlane( (Vector3)planePt, (Vector3)normal) -> Vector3",
       "description": "Find all interactions deriving from NormShearPhys that cross given plane and sum forces (both normal and shear) on them.\n\n:param Vector3 planePt: a point on the plane\n:param Vector3 normal: plane normal (will be normalized)."
     },
     {
@@ -175,122 +175,122 @@
     },
     {
       "name": "getBodyIdsContacts",
-      "signature": "utils.getBodyIdsContacts([  (int)bodyID=0])",
+      "signature": "utils.getBodyIdsContacts([  (int)bodyID=0]) -> list",
       "description": "Get a list of body-ids, which contacts the given body."
     },
     {
       "name": "getCapillaryStress",
-      "signature": "utils.getCapillaryStress([  (float)volume=0 [, (bool)mindlin=False]])",
+      "signature": "utils.getCapillaryStress([  (float)volume=0 [, (bool)mindlin=False]]) -> Matrix3",
       "description": "Compute and return Love-Weber capillary stress tensor:\n\n$\\sigma^{cap}_{ij}=\\frac{1}{V}\\sum_b l_i^b f^{cap,b}_j$, where the sum is over all interactions, with $l$ the branch vector (joining centers of the bodies) and $f^{cap}$ is the capillary force. $V$ can be passed to the function. If it is not, it will be equal to one in non-periodic cases, or equal to the volume of the cell in periodic cases. Only the CapillaryPhys interaction type is supported presently. Using this function with physics MindlinCapillaryPhys needs to pass True as second argument."
     },
     {
       "name": "getDepthProfiles",
-      "signature": "utils.getDepthProfiles( (float)volume, (int)nCell, (float)dz, (float)zRef [, (bool)activateCond=False [, (float)radiusPy=0 [, (int)direction=2]]])",
+      "signature": "utils.getDepthProfiles( (float)volume, (int)nCell, (float)dz, (float)zRef [, (bool)activateCond=False [, (float)radiusPy=0 [, (int)direction=2]]]) -> tuple",
       "description": "Compute and return the particle velocity and solid volume fraction (porosity) depth profile along the direction specified (default is z; 0=>x,1=>y,2=>z). For each defined cell z, the k component of the average particle velocity reads:\n\n$<v_k>^z= \\sum_p V^p v_k^p/\\sum_p V^p$,\n\nwhere the sum is made over the particles contained in the cell, $v_k^p$ is the k component of the velocity associated to particle p, and $V^p$ is the part of the volume of the particle p contained inside the cell. This definition allows to smooth the averaging, and is equivalent to taking into account the center of the particles only when there is a lot of particles in each cell. As for the solid volume fraction, it is evaluated in the same way: for each defined cell z, it reads:\n\n$<\\phi>^z= \\frac{1}{V_{cell}}\\sum_p V^p$, where $V_{cell}$ is the volume of the cell considered, and $V^p$ is the volume of particle p contained in cell z. This function gives depth profiles of average velocity and solid volume fraction, returning the average quantities in each cell of height dz, from the reference horizontal plane at elevation zRef (input parameter) until the plane of elevation zRef+nCell*dz (input parameters). If the argument activateCond is set to true, do the average only on particles of radius equal to radiusPy (input parameter)"
     },
     {
       "name": "getDepthProfiles_center",
-      "signature": "utils.getDepthProfiles_center( (float)volume, (int)nCell, (float)dz, (float)zRef [, (bool)activateCond=False [, (float)radiusPy=0]])",
+      "signature": "utils.getDepthProfiles_center( (float)volume, (int)nCell, (float)dz, (float)zRef [, (bool)activateCond=False [, (float)radiusPy=0]]) -> tuple",
       "description": "Same as getDepthProfiles but taking into account particles as points located at the particle center."
     },
     {
       "name": "getDynamicStress",
-      "signature": "utils.getDynamicStress()",
+      "signature": "utils.getDynamicStress() -> list",
       "description": "Compute the dynamic stress tensor for each body: $\\sigma^p_D= - \\frac{1}{V^p} m^p u'^p \\otimes u'^p$"
     },
     {
       "name": "getSlicedProfiles",
-      "signature": "utils.getSlicedProfiles( (float)vCell, (int)nCell, (float)dP, (object)sliceCenters, (object)sliceWidths, (float)refP, (float)refS [, (int)dirP=2 [, (int)dirS=1 [, (bool)activateCond=False [, (float)radiusPy=0 [, (float)nSimpson=50]]]]])",
+      "signature": "utils.getSlicedProfiles( (float)vCell, (int)nCell, (float)dP, (object)sliceCenters, (object)sliceWidths, (float)refP, (float)refS [, (int)dirP=2 [, (int)dirS=1 [, (bool)activateCond=False [, (float)radiusPy=0 [, (float)nSimpson=50]]]]]) -> tuple",
       "description": "Compute and return the particle solid volume fraction (porosity) and velocity profiles along a specific direction dirP and for a given subdomain. In the direction dirP, the subdomain is divided into nCell of size dP. For each cell, the averaged solid volume fraction reads:\n\n$<\\phi>= \\frac{1}{V_{cell}}\\sum_p V^p$\n\nand the averaged particle velocity reads:\n\n$<v_k>= \\sum_p V^p v_k^p/\\sum_p V^p$,\n\nwhere the sum is made over the particles p contained in the cell, $v_k^p$ is the k component of the velocity associated to particle p, $V^p$ is the part of the volume of the particle p contained inside the cell, and $V_{cell}$ is the volume of the cell (all subdomain slices combined). The volume of the sliced particle $V^p$ is computed analytically when the particle is not sliced by the subdomain boundaries. Otherwise, $V^p$ is computed using a Simpson integration of the sliced area of the sliced sphere.\nThis function allows to define a discontinuous subdomain made of different slices in direction dirS. This can be useful to exclude specific zones from the averaging procedure or to target similar zones like symmetric boundaries.\n\nArguments are: vCell : volume of a cell, all slices combined. (e.g. dP*length*(slicewidth1+slicewidth2)) nCell : number of cells in the profile direction dP : discretisation interval in the Profile direction, sliceCenters : array containing the position of the center of each slice from refS in the S direction, sliceWidths : array containing the width of each slice, refP : reference position in the Profile direction, refS : reference position in the slice direction, dirP : direction of the profile (0:x, 1:y, 2:z), (default:2), dirS : direction of the slices (0:x, 1:y, 2:z), must be different from dirP, (default:1), activateCond : if true, will only consider particle of radius equal radiusPy, (default:false), nSimpson : number of intervals per particle radius for the Simpson integration, (default:50),"
     },
     {
       "name": "getSpheresMass",
-      "signature": "utils.getSpheresMass([  (int)mask=-1])",
+      "signature": "utils.getSpheresMass([  (int)mask=-1]) -> float",
       "description": "Compute the total mass of spheres in the simulation, mask parameter is considered"
     },
     {
       "name": "getSpheresVolume",
-      "signature": "utils.getSpheresVolume([  (int)mask=-1])",
+      "signature": "utils.getSpheresVolume([  (int)mask=-1]) -> float",
       "description": "Compute the total volume of spheres in the simulation, mask parameter is considered"
     },
     {
       "name": "getSpheresVolume2D",
-      "signature": "utils.getSpheresVolume2D([  (int)mask=-1])",
+      "signature": "utils.getSpheresVolume2D([  (int)mask=-1]) -> float",
       "description": "Compute the total volume of discs in the simulation, mask parameter is considered"
     },
     {
       "name": "getStress",
-      "signature": "utils.getStress([  (float)volume=0])",
+      "signature": "utils.getStress([  (float)volume=0]) -> Matrix3",
       "description": "Compute and return Love-Weber stress tensor:\n\n$\\sigma_{ij}=\\frac{1}{V}\\sum_b f_i^b l_j^b$, where the sum is over all interactions, with $f$ the contact force and $l$ the branch vector (joining centers of the bodies). Stress is negativ for repulsive contact forces, i.e. compression. $V$ can be passed to the function. If it is not, it will be equal to the volume of the cell in periodic cases, or to the one deduced from utils.aabbDim() in non-periodic cases."
     },
     {
       "name": "getStressAndTangent",
-      "signature": "utils.getStressAndTangent([  (float)volume=0 [, (bool)symmetry=True]])",
+      "signature": "utils.getStressAndTangent([  (float)volume=0 [, (bool)symmetry=True]]) -> tuple",
       "description": "Compute overall stress of periodic cell using the same equation as function getStress. In addition, the tangent operator is calculated using the equation published in [Kruyt and Rothenburg1998]_:\n\n$S_{ijkl}=\\frac{1}{V}\\sum_{c}(k_n n_i l_j n_k l_l + k_t t_i l_j t_k l_l)$\n\nAlthough the above formula gives the elements of the fourth-order stiffness tensor, this tangent operator will be returned in Voigt notation, giving a 6 by 6 tensor, where elements of $S_{ijkl}$ mapping to the same Voigt element will be averaged.\n\n:param float volume: same as in function getStress\n:param bool symmetry: make the tensors symmetric.\n\n:return: macroscopic stress tensor and tangent operator as py::tuple"
     },
     {
       "name": "getStressProfile",
-      "signature": "utils.getStressProfile( (float)volume, (int)nCell, (float)dz, (float)zRef, (object)vPartAverageX, (object)vPartAverageY, (object)vPartAverageZ)",
+      "signature": "utils.getStressProfile( (float)volume, (int)nCell, (float)dz, (float)zRef, (object)vPartAverageX, (object)vPartAverageY, (object)vPartAverageZ) -> tuple",
       "description": "Compute and return the stress tensor depth profile, including the contribution from Love-Weber stress tensor and the dynamic stress tensor taking into account the effect of particles inertia. For each defined cell z, the stress tensor reads:\n\n$\\sigma_{ij}^z= \\frac{1}{V}\\sum_c f_i^c l_j^{c,z} - \\frac{1}{V}\\sum_p m^p u'^p_i u'^p_j$,\n\nwhere the first sum is made over the contacts which are contained or cross the cell z, f^c is the contact force from particle 1 to particle 2, and l^{c,z} is the part of the branch vector from particle 2 to particle 1, contained in the cell. The second sum is made over the particles, and u'^p is the velocity fluctuations of the particle p with respect to the spatial averaged particle velocity at this point (given as input parameters). The expression of the stress tensor is the same as the one given in getStress plus the inertial contribution. Apart from that, the main difference with getStress stands in the fact that it gives a depth profile of stress tensor, i.e. from the reference horizontal plane at elevation zRef (input parameter) until the plane of elevation zRef+nCell*dz (input parameters), it is computing the stress tensor for each cell of height dz. For the love-Weber stress contribution, the branch vector taken into account in the calculations is only the part of the branch vector contained in the cell considered. To validate the formulation, it has been checked that activating only the Love-Weber stress tensor, and suming all the contributions at the different altitude, we recover the same stress tensor as when using getStress. For my own use, I have troubles with strong overlap between fixed object, so that I made a condition to exclude the contribution to the stress tensor of the fixed objects, this can be desactivated easily if needed (and should be desactivated for the comparison with getStress)."
     },
     {
       "name": "getStressProfile_contact",
-      "signature": "utils.getStressProfile_contact( (float)volume, (int)nCell, (float)dz, (float)zRef)",
+      "signature": "utils.getStressProfile_contact( (float)volume, (int)nCell, (float)dz, (float)zRef) -> tuple",
       "description": "same as getStressProfile, only contact contribution."
     },
     {
       "name": "getTotalDynamicStress",
-      "signature": "utils.getTotalDynamicStress([  (float)volume=0])",
+      "signature": "utils.getTotalDynamicStress([  (float)volume=0]) -> Matrix3",
       "description": "Compute the total dynamic stress tensor : $\\sigma_D= - \\frac{1}{V}\\sum_p m^p u'^p \\otimes u'^p$. The volume have to be provided for non-periodic simulations. It is computed from cell volume for periodic simulations."
     },
     {
       "name": "getViscoelasticFromSpheresInteraction",
-      "signature": "utils.getViscoelasticFromSpheresInteraction( (float)tc, (float)en, (float)es)",
+      "signature": "utils.getViscoelasticFromSpheresInteraction( (float)tc, (float)en, (float)es) -> dict",
       "description": "Attention! The function is deprecated! Compute viscoelastic interaction parameters from analytical solution of a pair spheres collision problem:\n\nk_n=\\frac{m}{t_c^2}\\left(\\pi^2+(\\ln e_n)^2\\right) \\\\ c_n=-\\frac{2m}{t_c}\\ln e_n \\\\  k_t=\\frac{2}{7}\\frac{m}{t_c^2}\\left(\\pi^2+(\\ln e_t)^2\\right) \\\\ c_t=-\\frac{2}{7}\\frac{m}{t_c}\\ln e_t\n\nwhere $k_n$, $c_n$ are normal elastic and viscous coefficients and $k_t$, $c_t$ shear elastic and viscous coefficients. For details see (Pournin2001).\n\n:param float m: sphere mass $m$\n:param float tc: collision time $t_c$\n:param float en: normal restitution coefficient $e_n$\n:param float es: tangential restitution coefficient $e_s$\n:return: dictionary with keys kn (the value of $k_n$), cn ($c_n$), kt ($k_t$), ct ($c_t$)."
     },
     {
       "name": "growParticle",
-      "signature": "utils.growParticle( (int)bodyID, (float)multiplier [, (bool)updateMass=True])",
+      "signature": "utils.growParticle( (int)bodyID, (float)multiplier [, (bool)updateMass=True]) -> None",
       "description": "Change the size of a single sphere (to be implemented: single clump). If updateMass=True, then the mass is updated."
     },
     {
       "name": "growParticles",
-      "signature": "utils.growParticles( (float)multiplier [, (bool)updateMass=True [, (bool)dynamicOnly=True]])",
+      "signature": "utils.growParticles( (float)multiplier [, (bool)updateMass=True [, (bool)dynamicOnly=True]]) -> None",
       "description": "Change the size of spheres and clumps of spheres by the multiplier. If updateMass=True, then the mass and inertia are updated. dynamicOnly=True will select dynamic bodies."
     },
     {
       "name": "highlightNone",
-      "signature": "utils.highlightNone()",
+      "signature": "utils.highlightNone() -> None",
       "description": "Reset highlight on all bodies."
     },
     {
       "name": "initMPI",
-      "signature": "utils.initMPI()",
+      "signature": "utils.initMPI() -> None",
       "description": "Initialize MPI communicator, for Foam Coupling"
     },
     {
       "name": "inscribedCircleCenter",
-      "signature": "utils.inscribedCircleCenter( (Vector3)v1, (Vector3)v2, (Vector3)v3)",
+      "signature": "utils.inscribedCircleCenter( (Vector3)v1, (Vector3)v2, (Vector3)v3) -> Vector3",
       "description": "Return center of inscribed circle for triangle given by its vertices *v1*, *v2*, *v3*."
     },
     {
       "name": "insideClump",
-      "signature": "utils.insideClump( (Vector3)pt, (Clump)clump)",
+      "signature": "utils.insideClump( (Vector3)pt, (Clump)clump) -> bool",
       "description": "Tells whether some point is inside or outside a clump\n\n:param Vector3 pt: the point of interest expressed in local coordinates\n:param Clump clump: the clump instance to consider\n:return bool: True when strictly inside, False otherwise"
     },
     {
       "name": "interactionAnglesHistogram",
-      "signature": "utils.interactionAnglesHistogram( (int)axis [, (int)mask=0 [, (int)bins=20 [, (tuple)aabb=() [, (bool)sphSph=0 [, (float)minProjLen=1e-06]]]]])",
+      "signature": "utils.interactionAnglesHistogram( (int)axis [, (int)mask=0 [, (int)bins=20 [, (tuple)aabb=() [, (bool)sphSph=0 [, (float)minProjLen=1e-06]]]]]) -> tuple",
       "description": ""
     },
     {
       "name": "intrsOfEachBody",
-      "signature": "utils.intrsOfEachBody()",
+      "signature": "utils.intrsOfEachBody() -> list",
       "description": "returns list of lists of interactions of each body"
     },
     {
       "name": "kineticEnergy",
-      "signature": "utils.kineticEnergy([  (bool)findMaxId=False])",
+      "signature": "utils.kineticEnergy([  (bool)findMaxId=False]) -> object",
       "description": "Compute overall kinetic energy of the simulation as\n\n\\sum\\frac{1}{2}\\left(m_i\\vec{v}_i^2+\\vec{\\omega}(\\mat{I}\\vec{\\omega}^T)\\right).\n\nFor aspherical bodies, necessary frame transformations are applied to the inertia tensor $\\mat{I}$ as stored in state.inertia."
     },
     {
@@ -318,7 +318,7 @@
     },
     {
       "name": "lsSimpleShape",
-      "signature": "utils.lsSimpleShape( (int)shape, (AlignedBox3)aabb [, (float)step=0.1 [, (float)smearCoeff=1.5 [, (Vector2)epsilons=Vector2(0,0) [, (Clump)clump=...]]]])",
+      "signature": "utils.lsSimpleShape( (int)shape, (AlignedBox3)aabb [, (float)step=0.1 [, (float)smearCoeff=1.5 [, (Vector2)epsilons=Vector2(0,0) [, (Clump)clump=...]]]]) -> LevelSet",
       "description": "Creates a LevelSet shape among pre-defined ones. Not intended to be used directly, see levelSetBody() instead.\n\n:param int shape: a shape index among supported choices\n:param AlignedBox3 aabb: the axis-aligned surrounding box of the body\n:param Real step: the LevelSet grid step size\n:param Real smearCoeff: passed to LevelSet.smearCoeff\n:param Vector2 epsilons: the epsilon exponents in case *shape* = 3 (superellipsoid)\n:param Clump clump: the Clump instance to mimick in case *shape* = 4\n:return: a LevelSet instance."
     },
     {
@@ -328,32 +328,32 @@
     },
     {
       "name": "maxOverlapRatio",
-      "signature": "utils.maxOverlapRatio()",
+      "signature": "utils.maxOverlapRatio() -> float",
       "description": "Return maximum overlap ration in interactions (with ScGeom) of two spheres. The ratio is computed as $\\frac{u_N}{2(r_1 r_2)/r_1+r_2}$, where $u_N$ is the current overlap distance and $r_1$, $r_2$ are radii of the two spheres in contact."
     },
     {
       "name": "momentum",
-      "signature": "utils.momentum()",
+      "signature": "utils.momentum() -> Vector3",
       "description": "Returns total linear momentum of the simulation"
     },
     {
       "name": "nGP",
-      "signature": "utils.nGP( (float)min, (float)max, (float)step)",
+      "signature": "utils.nGP( (float)min, (float)max, (float)step) -> int",
       "description": "Defines how many gridpoints are necessary to go from *min* to (at least) *max*, by *step* increments, eg when constructing a RegularGrid\n\n:param Real min: lowest grid extremity as (min,min,min) in case you just give a number, or as (min[0],min[1],min[2]) in case you give a tuple/list/Vector3\n\n:param Real max: highest gridpoint as (max,max,max) in case you give a number, or as (max[0],max[1],max[2]) in case you give a tuple/list/Vector3. The actual highest point of the grid may be beyond max by something like *step*.\n:param Real step: the distance between two consecutive grid points (the same along each axis).\n\n:return: either an integer, or a Vector3 of, depending on usage\n\nnGP( (Vector3)min, (Vector3)max, (float)step) -> Vector3i : Type-overloaded version of the above, to allow for both types of max/min attributes."
     },
     {
       "name": "negPosExtremeIds",
-      "signature": "utils.negPosExtremeIds( (int)axis, (float)distFactor)",
+      "signature": "utils.negPosExtremeIds( (int)axis, (float)distFactor) -> tuple",
       "description": "Return list of ids for spheres (only) that are on extremal ends of the specimen along given axis; distFactor multiplies their radius so that sphere that do not touch the boundary coordinate can also be returned."
     },
     {
       "name": "normalShearStressTensors",
-      "signature": "utils.normalShearStressTensors([  (bool)compressionPositive=False [, (bool)splitNormalTensor=False [, (float)thresholdForce=nan]]])",
+      "signature": "utils.normalShearStressTensors([  (bool)compressionPositive=False [, (bool)splitNormalTensor=False [, (float)thresholdForce=nan]]]) -> tuple",
       "description": "Compute overall stress tensor of the periodic cell decomposed in 2 parts, one contributed by normal forces, the other by shear forces. The formulation can be found in (Thornton2000), eq. (3):\n\n\\tens{\\sigma}_{ij}=\\frac{2}{V}\\sum R N \\vec{n}_i \\vec{n}_j+\\frac{2}{V}\\sum R T \\vec{n}_i\\vec{t}_j\n\nwhere $V$ is the cell volume, $R$ is \"contact radius\" (in our implementation, current distance between particle centroids), $\\vec{n}$ is the normal vector, $\\vec{t}$ is a vector perpendicular to $\\vec{n}$, $N$ and $T$ are norms of normal and shear forces.\n\n:param bool splitNormalTensor: if true the function returns normal stress tensor split into two parts according to the two subnetworks of strong an weak forces.\n\n:param Real thresholdForce: threshold value according to which the normal stress tensor can be split (e.g. a zero value would make distinction between tensile and compressive forces)."
     },
     {
       "name": "numIntrsOfEachBody",
-      "signature": "utils.numIntrsOfEachBody()",
+      "signature": "utils.numIntrsOfEachBody() -> list",
       "description": "returns list of number of interactions of each body"
     },
     {
@@ -363,7 +363,7 @@
     },
     {
       "name": "phiIniCppPy",
-      "signature": "utils.phiIniCppPy( (RegularGrid)grid)",
+      "signature": "utils.phiIniCppPy( (RegularGrid)grid) -> object",
       "description": "A possibly handy function to construct a FastMarchingMethod.phiIni after applying on *grid* an inside-outside Python function. The latter necessarily names ioFn and takes three floating numbers (cartesian coordinates) as arguments. Code source of the present function is both C++ and Python, and execution should be faster and heavier in memory than the pure Python version utils.phiIniPy, both being under the second and few MB for grids with ~ $10^4$ gridpoints.\n\n:param RegularGrid grid: the RegularGrid instance to operate on with a preexisting ioFn Python function\n:return: an appropriate 3D discrete field for FastMarchingMethod.phiIni"
     },
     {
@@ -383,7 +383,7 @@
     },
     {
       "name": "pointInsidePolygon",
-      "signature": "utils.pointInsidePolygon( (tuple)arg1, (object)arg2)",
+      "signature": "utils.pointInsidePolygon( (tuple)arg1, (object)arg2) -> bool",
       "description": ""
     },
     {
@@ -393,7 +393,7 @@
     },
     {
       "name": "porosity",
-      "signature": "utils.porosity([  (float)volume=-1])",
+      "signature": "utils.porosity([  (float)volume=-1]) -> float",
       "description": "Compute packing porosity $\\frac{V-V_s}{V}$ where $V$ is overall volume and $V_s$ is volume of spheres.\n\n:param float volume: overall volume $V$. For periodic simulations, current volume of the Cell is used. For aperiodic simulations, the value deduced from utils.aabbDim() is used. For compatibility reasons, positive values passed by the user are also accepted in this case."
     },
     {
@@ -403,7 +403,7 @@
     },
     {
       "name": "ptInAABB",
-      "signature": "utils.ptInAABB( (Vector3)arg1, (Vector3)arg2, (Vector3)arg3)",
+      "signature": "utils.ptInAABB( (Vector3)arg1, (Vector3)arg2, (Vector3)arg3) -> bool",
       "description": "Return True/False whether the point p is within box given by its min and max corners"
     },
     {
@@ -443,57 +443,57 @@
     },
     {
       "name": "scalarOnColorScale",
-      "signature": "utils.scalarOnColorScale( (float)x [, (float)xmin=0 [, (float)xmax=1]])",
+      "signature": "utils.scalarOnColorScale( (float)x [, (float)xmin=0 [, (float)xmax=1]]) -> Vector3",
       "description": "Map scalar variable to color scale.\n\n:param float x: scalar value which the function applies to.\n:param float xmin: minimum value for the color scale, with a return value of (0,0,1) for *x* $\\leq$ *xmin*, i.e. blue color in RGB.\n:param float xmax: maximum value, with a return value of (1,0,0) for *x* $\\geq$ *xmax*, i.e. red color in RGB.\n:return: a Vector3 depending on the relative position of *x* on a [*xmin*;*xmax*] scale."
     },
     {
       "name": "setBodyAngularVelocity",
-      "signature": "utils.setBodyAngularVelocity( (int)id, (Vector3)angVel)",
+      "signature": "utils.setBodyAngularVelocity( (int)id, (Vector3)angVel) -> None",
       "description": "Set a body angular velocity from its id and a new Vector3r.\n\n:param int id: the body id.\n:param Vector3 angVel: the desired updated angular velocity."
     },
     {
       "name": "setBodyColor",
-      "signature": "utils.setBodyColor( (int)id, (Vector3)color)",
+      "signature": "utils.setBodyColor( (int)id, (Vector3)color) -> None",
       "description": "Set a body color from its id and a new Vector3r.\n\n:param int id: the body id.\n:param Vector3 color: the desired updated color."
     },
     {
       "name": "setBodyOrientation",
-      "signature": "utils.setBodyOrientation( (int)id, (Quaternion)ori)",
+      "signature": "utils.setBodyOrientation( (int)id, (Quaternion)ori) -> None",
       "description": "Set a body orientation from its id and a new Quaternionr.\n\n:param int id: the body id.\n:param Quaternion ori: the desired updated orientation."
     },
     {
       "name": "setBodyPosition",
-      "signature": "utils.setBodyPosition( (int)id, (Vector3)pos [, (str)axis='xyz'])",
+      "signature": "utils.setBodyPosition( (int)id, (Vector3)pos [, (str)axis='xyz']) -> None",
       "description": "Set a body position from its id and a new vector3r.\n\n:param int id: the body id.\n:param Vector3 pos: the desired updated position.\n:param str axis: the axis along which the position has to be updated (ex: if axis==\"xy\" and pos==Vector3r(r0,r1,r2), r2 will be ignored and the position along z will not be updated)."
     },
     {
       "name": "setBodyVelocity",
-      "signature": "utils.setBodyVelocity( (int)id, (Vector3)vel [, (str)axis='xyz'])",
+      "signature": "utils.setBodyVelocity( (int)id, (Vector3)vel [, (str)axis='xyz']) -> None",
       "description": "Set a body velocity from its id and a new vector3r.\n\n:param int id: the body id.\n:param Vector3 vel: the desired updated velocity.\n:param str axis: the axis along which the velocity has to be updated (ex: if axis==\"xy\" and vel==Vector3r(r0,r1,r2), r2 will be ignored and the velocity along z will not be updated)."
     },
     {
       "name": "setContactFriction",
-      "signature": "utils.setContactFriction( (float)angleRad)",
+      "signature": "utils.setContactFriction( (float)angleRad) -> None",
       "description": "Modify the friction angle (in radians) inside the material classes and existing contacts. The friction for non-dynamic bodies is not modified."
     },
     {
       "name": "setNewVerticesOfFacet",
-      "signature": "utils.setNewVerticesOfFacet( (Body)b, (Vector3)v1, (Vector3)v2, (Vector3)v3)",
+      "signature": "utils.setNewVerticesOfFacet( (Body)b, (Vector3)v1, (Vector3)v2, (Vector3)v3) -> None",
       "description": "Sets new vertices (in global coordinates) to given facet."
     },
     {
       "name": "setRefSe3",
-      "signature": "utils.setRefSe3()",
+      "signature": "utils.setRefSe3() -> None",
       "description": "Set reference positions and orientations of all bodies equal to their current positions and orientations."
     },
     {
       "name": "shiftBodies",
-      "signature": "utils.shiftBodies( (list)ids, (Vector3)shift)",
+      "signature": "utils.shiftBodies( (list)ids, (Vector3)shift) -> float",
       "description": "Shifts bodies listed in ids without updating their velocities."
     },
     {
       "name": "spher2cart",
-      "signature": "utils.spher2cart( (Vector3)vec)",
+      "signature": "utils.spher2cart( (Vector3)vec) -> Vector3",
       "description": "Converts spherical coordinates to cartesian ones.\n\n:param Vector3 vec: the $(r,\\theta,\\phi)$ spherical coordinates, see cart2spher function for conventions\n:return: a $(x,y,z)$ Vector3 of cartesian coordinates"
     },
     {
@@ -503,22 +503,22 @@
     },
     {
       "name": "spiralProject",
-      "signature": "utils.spiralProject( (Vector3)pt, (float)dH_dTheta [, (int)axis=2 [, (float)periodStart=nan [, (float)theta0=0]]])",
+      "signature": "utils.spiralProject( (Vector3)pt, (float)dH_dTheta [, (int)axis=2 [, (float)periodStart=nan [, (float)theta0=0]]]) -> tuple",
       "description": ""
     },
     {
       "name": "sumFacetNormalForces",
-      "signature": "utils.sumFacetNormalForces( (object)ids [, (int)axis=-1])",
+      "signature": "utils.sumFacetNormalForces( (object)ids [, (int)axis=-1]) -> float",
       "description": "Sum force magnitudes on given bodies (must have shape of the Facet type), considering only part of forces perpendicular to each facet's face; if *axis* has positive value, then the specified axis (0=x, 1=y, 2=z) will be used instead of facet's normals."
     },
     {
       "name": "sumForces",
-      "signature": "utils.sumForces( (list)ids, (Vector3)direction)",
+      "signature": "utils.sumForces( (list)ids, (Vector3)direction) -> float",
       "description": "Return summary force on bodies with given *ids*, projected on the *direction* vector."
     },
     {
       "name": "sumTorques",
-      "signature": "utils.sumTorques( (list)ids, (Vector3)axis, (Vector3)axisPt)",
+      "signature": "utils.sumTorques( (list)ids, (Vector3)axis, (Vector3)axisPt) -> float",
       "description": "Sum forces and torques on bodies given in *ids* with respect to axis specified by a point *axisPt* and its direction *axis*."
     },
     {
@@ -533,7 +533,7 @@
     },
     {
       "name": "totalForceInVolume",
-      "signature": "utils.totalForceInVolume()",
+      "signature": "utils.totalForceInVolume() -> tuple",
       "description": "Return summed forces on all interactions and average isotropic stiffness, as tuple (Vector3,float)"
     },
     {
@@ -548,7 +548,7 @@
     },
     {
       "name": "unbalancedForce",
-      "signature": "utils.unbalancedForce([  (bool)useMaxForce=False])",
+      "signature": "utils.unbalancedForce([  (bool)useMaxForce=False]) -> float",
       "description": "Compute the ratio of mean (or maximum, if *useMaxForce*) summary force on bodies and mean force magnitude on interactions. For perfectly static equilibrium, summary force on all bodies is zero (since forces from interactions cancel out and induce no acceleration of particles); this ratio will tend to zero as simulation stabilizes, though zero is never reached because of finite precision computation. Sufficiently small value can be e.g. 1e-2 or smaller, depending on how much equilibrium it should be."
     },
     {
@@ -563,12 +563,12 @@
     },
     {
       "name": "voidratio2D",
-      "signature": "utils.voidratio2D([  (float)zlen=1])",
+      "signature": "utils.voidratio2D([  (float)zlen=1]) -> float",
       "description": "Compute 2D packing void ratio $\\frac{V-V_s}{V_s}$ where $V$ is overall volume and $V_s$ is volume of disks.\n\n:param float zlen: length in the third direction."
     },
     {
       "name": "voxelPorosity",
-      "signature": "utils.voxelPorosity([  (int)resolution=200 [, (Vector3)start=Vector3(0,0,0) [, (Vector3)end=Vector3(0,0,0)]]])",
+      "signature": "utils.voxelPorosity([  (int)resolution=200 [, (Vector3)start=Vector3(0,0,0) [, (Vector3)end=Vector3(0,0,0)]]]) -> float",
       "description": "Compute packing porosity $\\frac{V-V_v}{V}$ where $V$ is a specified volume (from start to end) and $V_v$ is volume of voxels that fall inside any sphere. The calculation method is to divide whole volume into a dense grid of voxels (at given resolution), and count the voxels that fall inside any of the spheres. This method allows one to calculate porosity in any given sub-volume of a whole sample. It is properly excluding part of a sphere that does not fall inside a specified volume.\n\n:param int resolution: voxel grid resolution, values bigger than resolution=1600 require a 64 bit operating system, because more than 4GB of RAM is used, a resolution=800 will use 500MB of RAM.\n:param Vector3 start: start corner of the volume.\n:param Vector3 end: end corner of the volume."
     },
     {
@@ -588,17 +588,17 @@
     },
     {
       "name": "wireAll",
-      "signature": "utils.wireAll()",
+      "signature": "utils.wireAll() -> None",
       "description": "Set Shape.wire on all bodies to True, rendering them with wireframe only."
     },
     {
       "name": "wireNoSpheres",
-      "signature": "utils.wireNoSpheres()",
+      "signature": "utils.wireNoSpheres() -> None",
       "description": "Set Shape.wire to True on non-spherical bodies (Facets, Walls)."
     },
     {
       "name": "wireNone",
-      "signature": "utils.wireNone()",
+      "signature": "utils.wireNone() -> None",
       "description": "Set Shape.wire on all bodies to False, rendering them as solids."
     },
     {
