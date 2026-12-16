@@ -18,7 +18,7 @@ _WORD = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
 def _python_api_documents() -> list[SearchDocument]:
-    """The python_api tree as search documents: one per class or module, and one per module function."""
+    """The python_api tree as search documents: one per class or module, and one per module function or variable."""
     documents: list[SearchDocument] = []
 
     for json_path in DOCS_ROOT.rglob("*.json"):
@@ -50,10 +50,10 @@ def _python_api_documents() -> list[SearchDocument]:
             attr_desc = attr.get("description", "")
             if attr_desc:
                 keywords.append(attr_desc)
-        for func in doc.get("functions", []):
-            func_name = func.get("name", "")
-            if func_name:
-                keywords.append(func_name)
+        for member in doc.get("functions", []) + doc.get("variables", []):  # of a module
+            member_name = member.get("name", "")
+            if member_name:
+                keywords.append(member_name)
         for method in doc.get("methods", []):
             method_name = method.get("name", "")
             if method_name:
@@ -71,12 +71,31 @@ def _python_api_documents() -> list[SearchDocument]:
             )
         )
 
-        # Module docs (yade.utils, yade.pack, ...): index each function as its
-        # own document so a mega-doc doesn't drown under BM25 length
-        # normalization, and function names stay exact-match searchable.
+        # Module docs (yade.utils, yade.pack, ...): index each function and
+        # each variable as its own document so a mega-doc doesn't drown under
+        # BM25 length normalization, and their names stay exact-match searchable.
         functions = doc.get("functions") or []
-        if functions:
+        variables = doc.get("variables") or []
+        if functions or variables:
             parent_browse = APILoader.build_browse_path(rel_path.split("/", 1)[0], name)
+            for variable in variables:
+                var_name = variable.get("name", "")
+                if not var_name:
+                    continue
+                documents.append(
+                    SearchDocument(
+                        name=var_name,
+                        description=variable.get("description", ""),
+                        keywords=[var_name, name, *variable.get("search_keywords", [])],
+                        category=name,
+                        metadata={
+                            "id": f"{rel_path}#{var_name}",
+                            "path": rel_path,
+                            "parent": name,
+                            "browse_path": f"{parent_browse}.{var_name}" if parent_browse else None,
+                        },
+                    )
+                )
             for func in functions:
                 func_name = func.get("name", "")
                 if not func_name:

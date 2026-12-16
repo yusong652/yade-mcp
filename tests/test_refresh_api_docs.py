@@ -130,6 +130,39 @@ def test_hand_authored_search_keywords_survive_a_refresh(scraper, tmp_path, monk
     assert refreshed["kind"] == "module" and refreshed["module"] == "yade.utils"
 
 
+def test_module_variables_are_read_from_the_source(scraper, tmp_path, monkeypatch):
+    """yade.plot documents its variables with a string after the assignment,
+    which Python drops: the runtime alone found none of them."""
+    source = tmp_path / "fakeplot.py"
+    source.write_text(
+        "import threading\n"
+        "plots = {}  # a comment is not the documentation\n"
+        '"Dictionary x-name -> (yspec,...)."\n'
+        "live = True if threading else False\n"
+        '"Enable/disable live plot updating."\n'
+        "undocumented = 1\n"
+        "_private = 2\n"
+        '"Not for users."\n'
+        "def addData():\n"
+        '    "A function, not a variable."\n',
+        encoding="utf-8",
+    )
+    module = types.ModuleType("yade.fakeplot")
+    module.__file__ = str(source)
+    exec(compile(source.read_text(encoding="utf-8"), str(source), "exec"), module.__dict__)
+    monkeypatch.setitem(sys.modules, "yade.fakeplot", module)
+
+    assert scraper.modules.extract_module_variables("fakeplot") == [
+        {"name": "plots", "type": "dict", "default": "{}", "description": "Dictionary x-name -> (yspec,...)."},
+        {
+            "name": "live",
+            "type": "bool",
+            "default": "True if threading else False",
+            "description": "Enable/disable live plot updating.",
+        },
+    ]
+
+
 def test_default_holding_a_memory_address_is_dropped(scraper):
     class Engine:
         def __repr__(self):

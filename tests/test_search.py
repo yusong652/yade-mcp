@@ -269,6 +269,15 @@ class TestPythonApiSearch:
             assert top["signature"].startswith(f"{module}.{query}(")
             assert APILoader.resolve_path(top["browse_path"])["level"] == "function"
 
+    def test_module_variable_is_found_with_a_path_to_itself(self):
+        # yade.plot's variables (plots, labels, ...) were not in the docs at all.
+        for query, name in [("plot.plots", "plots"), ("plot scientific notation axes ticks", "scientific")]:
+            top = _search(query, top_k=3)[0]
+            assert top["name"] == name
+            assert top["browse_path"] == f"module.plot.{name}"
+            assert "signature" not in top
+            assert APILoader.resolve_path(top["browse_path"])["level"] == "variable"
+
     def test_member_name_finds_the_class_that_has_it(self):
         # The functions of every module are short documents that share word
         # fragments with member names ("add" in plot.addData): a class that has

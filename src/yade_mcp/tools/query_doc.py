@@ -31,8 +31,9 @@ def register(mcp: FastMCP) -> None:
         last ones may share little with the query. Without source it searches every tree together.
         - python_api: the C++ classes (engines, functors, materials, shapes, ...) with their
           attributes and methods, and the functions and classes of the Python modules (utils,
-          pack, geom, gridpfacet, plot, export, ymport, ...). A hit carries one sentence of
-          description; a function hit also its signature.
+          pack, geom, gridpfacet, plot, export, ymport, ...) and the variables of yade.plot
+          (plots, data, labels, ...). A hit carries one sentence of description; a function hit
+          also its signature.
         - manual: the sections of the user manual, the DEM formulation and the topic guides,
           by title and text. A hit is the section's path.
         - examples: the scripts of YADE's examples/ directory, by file name and directory, by what

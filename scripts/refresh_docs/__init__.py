@@ -21,8 +21,11 @@ Three sources, each with its own entry script in scripts/:
       index.json's tree, from its MRO.
     - The Python modules (yade.utils, yade.pack, ...) get module/<name>.json
       with the module's functions, plus one JSON per class the module defines
-      itself (SpherePack, the math types, ...). yade.qt only imports in a
-      desktop session; add it from one with ``main(modules=["qt"], classes=False)``.
+      itself (SpherePack, the math types, ...). The variables a module's
+      source documents with a string after the assignment (yade.plot's plots,
+      data, labels, ...) are read from that source, since Python drops the
+      string. yade.qt only imports in a desktop session; add it from one
+      with ``main(modules=["qt"], classes=False)``.
 
     Run it headless, pointing YADE_MCP_DOCS_ROOT at the docs tree (the dev
     container mounts it at /docs_output, the default)::

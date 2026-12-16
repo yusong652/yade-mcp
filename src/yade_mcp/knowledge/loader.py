@@ -2,7 +2,8 @@
 
 Classes hang under their category by inheritance. Python modules (yade.utils,
 yade.pack, ...) hang under ``module``: each is a tree node whose doc lists its
-functions, with the classes the module defines as leaves beside them.
+functions and the variables its source documents (yade.plot's plots, ...),
+with the classes the module defines as leaves beside them.
 """
 
 import json
@@ -28,7 +29,15 @@ _SENTENCE_END = re.compile(r"[.!?](?=\s)")
 _BASE_OF_EVERYTHING = "Serializable"
 
 # Keys of a stored doc that browse does not return: the path says them, or they are entries of the node.
-_NOT_IN_A_DOC = ("name", "category", "parent", "kind", "functions", "classes", "search_keywords")
+_NOT_IN_A_DOC = ("name", "category", "parent", "kind", "functions", "variables", "classes", "search_keywords")
+
+# The members of a module doc that are leaves of its node, in listing order.
+_MODULE_LEAVES = ("functions", "variables")
+
+
+def _module_leaves(doc: dict[str, Any] | None) -> list[dict[str, Any]]:
+    """A module doc's functions, then its variables; nothing for a class doc."""
+    return [member for key in _MODULE_LEAVES for member in (doc or {}).get(key) or []]
 
 
 def first_sentence(text: str) -> str:
@@ -111,11 +120,11 @@ class APILoader:
 
     @staticmethod
     def _count_leaves(category: str, node: dict[str, Any]) -> int:
-        """Leaves below a node: the classes with no subclass, and the functions of the modules."""
+        """Leaves below a node: the classes with no subclass, and the functions and variables of the modules."""
         children = node.get("children") or {}
         total = sum(1 for name in node.get("direct_classes", []) if name not in children)
         for name, child in children.items():
-            total += len((APILoader.load_class(category, name) or {}).get("functions") or [])
+            total += len(_module_leaves(APILoader.load_class(category, name)))
             total += APILoader._count_leaves(category, child)
         return total
 
@@ -124,7 +133,7 @@ class APILoader:
         """What a tree node holds: ``self_class``, the class the node is (None at a category), and ``entries``.
 
         Entries come in listing order: sub-trees (with ``count``, the leaves below), leaf
-        classes, then a module's functions (with ``signature``).
+        classes, then a module's functions (with ``signature``) and variables (with ``type``).
         """
         node = APILoader.get_tree_node(category, tree_path)
         if node is None:
@@ -134,21 +143,25 @@ class APILoader:
         entries: list[dict[str, Any]] = []
 
         for child_name, child_node in children.items():
-            entry = APILoader._listing_entry(child_name, APILoader.load_class(category, child_name))
-            functions = (APILoader.load_class(category, child_name) or {}).get("functions") or []
-            entry["count"] = len(functions) + APILoader._count_leaves(category, child_node)
+            child_doc = APILoader.load_class(category, child_name)
+            entry = APILoader._listing_entry(child_name, child_doc)
+            entry["count"] = len(_module_leaves(child_doc)) + APILoader._count_leaves(category, child_node)
             entries.append(entry)
 
         for class_name in node.get("direct_classes", []):
             if class_name not in children:
                 entries.append(APILoader._listing_entry(class_name, APILoader.load_class(category, class_name)))
 
-        # A module node also offers its functions, each browsable on its own.
+        # A module node also offers its functions and variables, each browsable on its own.
         if tree_path:
             module_doc = APILoader.load_class(category, tree_path[-1]) or {}
             for func in module_doc.get("functions") or []:
                 entry = APILoader._listing_entry(func.get("name", ""), func)
                 entry["signature"] = func.get("signature", "")
+                entries.append(entry)
+            for variable in module_doc.get("variables") or []:
+                entry = APILoader._listing_entry(variable.get("name", ""), variable)
+                entry["type"] = variable.get("type", "")
                 entries.append(entry)
 
         return {"self_class": tree_path[-1] if tree_path else None, "entries": entries}
@@ -179,10 +192,19 @@ class APILoader:
     @staticmethod
     def load_function(category: str, module_name: str, function_name: str) -> dict[str, Any] | None:
         """Load one function's documentation from its module doc, or None."""
+        return APILoader._load_module_member(category, module_name, "functions", function_name)
+
+    @staticmethod
+    def load_variable(category: str, module_name: str, variable_name: str) -> dict[str, Any] | None:
+        """Load one module variable's documentation from its module doc, or None."""
+        return APILoader._load_module_member(category, module_name, "variables", variable_name)
+
+    @staticmethod
+    def _load_module_member(category: str, module_name: str, key: str, name: str) -> dict[str, Any] | None:
         doc = APILoader.load_class(category, module_name) or {}
-        for func in doc.get("functions") or []:
-            if func.get("name") == function_name:
-                result: dict[str, Any] = {**func, "module": doc.get("module", module_name)}
+        for member in doc.get(key) or []:
+            if member.get("name") == name:
+                result: dict[str, Any] = {**member, "module": doc.get("module", module_name)}
                 return result
         return None
 
@@ -265,7 +287,7 @@ class APILoader:
 
     @staticmethod
     def resolve_path(path: str) -> dict[str, Any]:
-        """Parse a dotted path into a target with level root | tree_node | class | function | error."""
+        """Parse a dotted path into a target with level root | tree_node | class | function | variable | error."""
         if not path:
             return {"level": "root"}
 
@@ -312,22 +334,25 @@ class APILoader:
                     "class_name": segment,
                 }
 
-            # A module node's functions are leaves too.
+            # A module node's functions and variables are leaves too.
             module_doc = (APILoader.load_class(category, walked[-1]) or {}) if walked else {}
             function_names = [f.get("name", "") for f in module_doc.get("functions") or []]
-            if segment in function_names:
+            variable_names = [v.get("name", "") for v in module_doc.get("variables") or []]
+            for kind, names in (("function", function_names), ("variable", variable_names)):
+                if segment not in names:
+                    continue
                 if i != len(rest) - 1:
                     return {
                         "level": "error",
-                        "error": f"'{segment}' is a function; cannot descend further",
+                        "error": f"'{segment}' is a {kind}; cannot descend further",
                         "category": category,
                         "tree_path": walked,
                     }
                 return {
-                    "level": "function",
+                    "level": kind,
                     "category": category,
                     "tree_path": walked,
-                    "function_name": segment,
+                    f"{kind}_name": segment,
                 }
 
             # Not found at this node — produce a helpful error.
@@ -341,6 +366,8 @@ class APILoader:
             }
             if function_names:
                 error["available_functions"] = function_names
+            if variable_names:
+                error["available_variables"] = variable_names
             return error
 
         # Consumed all segments and landed on a tree node.
