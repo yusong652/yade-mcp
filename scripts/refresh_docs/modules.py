@@ -3,6 +3,7 @@
 Runs inside YADE.
 """
 
+import ast
 import importlib
 import inspect
 import os
@@ -142,6 +143,45 @@ def extract_module_functions(modname):
     return entries
 
 
+def extract_module_variables(modname):
+    """Return the ``variables`` list of yade.<modname>: the names its source
+    documents with a string right after the assignment, as yade.plot does
+    for plots, data, labels, ... Python drops such a string, so it is read
+    from the module's source file. The default is the expression the source
+    assigns (plot.live's depends on the display); the type is the live
+    value's. A name the running module does not have is left out."""
+    mod = importlib.import_module("yade." + modname)
+    path = getattr(mod, "__file__", None) or ""
+    if not path.endswith(".py"):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        source = fh.read()
+    body = ast.parse(source).body
+    entries = []
+    for node, after in zip(body, body[1:]):
+        if not (
+            isinstance(after, ast.Expr) and isinstance(after.value, ast.Constant) and isinstance(after.value.value, str)
+        ):
+            continue
+        if isinstance(node, ast.Assign) and len(node.targets) == 1:
+            target = node.targets[0]
+        elif isinstance(node, ast.AnnAssign) and node.value is not None:
+            target = node.target
+        else:
+            continue
+        if not isinstance(target, ast.Name) or target.id.startswith("_") or not hasattr(mod, target.id):
+            continue
+        entries.append(
+            {
+                "name": target.id,
+                "type": type(getattr(mod, target.id)).__name__,
+                "default": ast.get_source_segment(source, node.value),
+                "description": _clean_text(after.value.value),
+            }
+        )
+    return entries
+
+
 def module_classes(modname):
     """Classes yade.<modname> defines itself (not the wrapper classes and
     math types every module imports)."""
@@ -174,7 +214,8 @@ def _constructors(name, cls):
 
 
 def refresh_module(modname, doc_root=None):
-    """Write module/<modname>.json and one JSON per class the module defines.
+    """Write module/<modname>.json, with the module's functions and the
+    variables its source documents, and one JSON per class the module defines.
 
     Search keywords added by hand survive through the same merge as the
     class refresh. Returns (function count, class names).
@@ -190,6 +231,11 @@ def refresh_module(modname, doc_root=None):
     )
     doc["description"] = runtime_desc
     doc["functions"] = _merge_list(modname, functions, doc.get("functions", []))
+    variables = [] if modname == MATH_MODULE else extract_module_variables(modname)
+    if variables:
+        doc["variables"] = _merge_list(modname, variables, doc.get("variables", []))
+    else:
+        doc.pop("variables", None)
 
     class_names = []
     for name, cls in module_classes(modname):

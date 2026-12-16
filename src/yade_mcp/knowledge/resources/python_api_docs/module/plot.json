@@ -108,5 +108,103 @@
   ],
   "classes": [
     "LineRef"
+  ],
+  "variables": [
+    {
+      "name": "data",
+      "type": "dict",
+      "default": "{}",
+      "description": "Global dictionary containing all data values, common for all plots, in the form {'name':[value,...],...}. Data should be added using plot.addData function. All [value,...] columns have the same length, they are padded with NaN if unspecified."
+    },
+    {
+      "name": "imgData",
+      "type": "dict",
+      "default": "{}",
+      "description": "Dictionary containing lists of strings, which have the meaning of images corresponding to respective yade.plot.data rows. See yade.plot.plots on how to plot images."
+    },
+    {
+      "name": "plots",
+      "type": "dict",
+      "default": "{}",
+      "description": "dictionary x-name -> (yspec,...), where yspec is either y-name or (y-name,'line-specification'). If (yspec,...) is None, then the plot has meaning of image, which will be taken from respective field of yade.plot.imgData."
+    },
+    {
+      "name": "labels",
+      "type": "dict",
+      "default": "{}",
+      "description": "Dictionary converting names in data to human-readable names (TeX names, for instance); if a variable is not specified, it is left untranslated."
+    },
+    {
+      "name": "xylabels",
+      "type": "dict",
+      "default": "{}",
+      "description": "Dictionary of 2-tuples specifying (xlabel,ylabel) for respective plots; if either of them is None, the default auto-generated title is used."
+    },
+    {
+      "name": "legendLoc",
+      "type": "tuple",
+      "default": "('upper left', 'upper right')",
+      "description": "Location of the y1 and y2 legends on the plot, if y2 is active."
+    },
+    {
+      "name": "plotSyncLock",
+      "type": "lock",
+      "default": "_thread.allocate_lock()",
+      "description": "A lock (mutex) used for synchronizing live drawing (happens every liveInterval seconds) and adding more plot data. Also see https://gitlab.com/yade-dev/trunk/-/issues/110"
+    },
+    {
+      "name": "liveForceAlwaysUpdate",
+      "type": "bool",
+      "default": "False",
+      "description": "See yade.plot.setLiveForceAlwaysUpdate."
+    },
+    {
+      "name": "live",
+      "type": "bool",
+      "default": "True if yade.runtime.hasDisplay else False",
+      "description": "Enable/disable live plot updating."
+    },
+    {
+      "name": "liveInterval",
+      "type": "int",
+      "default": "1",
+      "description": "Interval for the live plot updating, in seconds."
+    },
+    {
+      "name": "autozoom",
+      "type": "bool",
+      "default": "True",
+      "description": "Enable/disable automatic plot rezooming after data update. Sometimes rezooming must be skipped unless a call to yade.plot.setLiveForceAlwaysUpdate forces it to work."
+    },
+    {
+      "name": "scientific",
+      "type": "bool",
+      "default": "True if hasattr(pylab, 'ticklabel_format') else False",
+      "description": "Use scientific notation for axes ticks."
+    },
+    {
+      "name": "axesWd",
+      "type": "int",
+      "default": "0",
+      "description": "Linewidth (in points) to make *x* and *y* axes better visible; not activated if non-positive."
+    },
+    {
+      "name": "current",
+      "type": "int",
+      "default": "-1",
+      "description": "Point that is being tracked with a scatter point. -1 is for the last point, set to *nan* to disable."
+    },
+    {
+      "name": "afterCurrentAlpha",
+      "type": "float",
+      "default": ".2",
+      "description": "Color alpha value for part of lines after yade.plot.current, between 0 (invisible) to 1 (full color)"
+    },
+    {
+      "name": "scatterMarkerKw",
+      "type": "dict",
+      "default": "dict(marker=[(0., 0.), (-30., 10.), (-25, 0), (-30., -10.)])",
+      "description": "Parameters for the current position marker"
+    }
   ]
 }

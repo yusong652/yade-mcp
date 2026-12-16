@@ -12,8 +12,8 @@ from yade_mcp.knowledge.manual import ManualLoader
 from yade_mcp.utils import DocSource
 
 SOURCE_DESCRIPTION = (
-    "Documentation tree: 'python_api' (YADE's classes by inheritance, and the functions and classes of its "
-    "Python modules), 'manual' (the user manual, the DEM formulation and the topic guides, by section), "
+    "Documentation tree: 'python_api' (YADE's classes by inheritance, and the functions, classes and variables "
+    "of its Python modules), 'manual' (the user manual, the DEM formulation and the topic guides, by section), "
     "'examples' (the scripts of YADE's examples/ directory, by directory)."
 )
 
@@ -23,7 +23,8 @@ PATH_DESCRIPTION = (
     "class-name shortcuts ('engine' lists what derives from Engine, 'engine.GlobalEngine' is GlobalEngine's "
     "own doc and what derives from it, 'engine.GlobalEngine.NewtonIntegrator' one class, "
     "'functor.LawFunctor.Law2_ScGeom_FrictPhys_CundallStrack' a contact law, 'module.pack' the functions "
-    "and classes of yade.pack, 'module.pack.randomDensePack' one function)\n"
+    "and classes of yade.pack, 'module.pack.randomDensePack' one function, 'module.plot.plots' one module "
+    "variable)\n"
     "- manual: '/'-separated, a file's name then section titles, matched without regard to case or "
     "punctuation ('user' is the user manual, 'user/Scene construction/Base engines/Functors choice' one "
     "section, 'formulation/Motion integration/Numerical damping' another)\n"
@@ -46,7 +47,8 @@ def register(mcp: FastMCP) -> None:
         source picks the tree:
         - python_api: every C++ class under its category (engine, functor, material, shape,
           igeom, iphys, state, ...), placed by inheritance, and the Python modules yade.utils,
-          yade.pack, ... under 'module'. What a class or a function is and takes.
+          yade.pack, ... under 'module'. What a class or a function is and takes, and what a
+          module variable (yade.plot's plots, data, labels, ...) holds.
         - manual: YADE's own manual as written, by section: how to build and run a simulation
           and which functors go together (user), what the method computes (formulation), how
           the parts fit (introduction), and guides to couplings, MPI, high precision, ...
@@ -59,7 +61,8 @@ def register(mcp: FastMCP) -> None:
         A response holds the node's own content (doc for python_api, text for manual, code for
         an example script) and what is below it (entries); to descend, append the tree's
         separator and an entry's name to the path. An entry with a count has that many leaves
-        below it; an entry with a signature is a function. An entry's description is the first
+        below it; an entry with a signature is a function, one with a type a module variable.
+        An entry's description is the first
         sentence of its documentation; for an example script, of what the script says of itself
         in its docstring or opening comment, and a script that says nothing has none.
 
@@ -87,7 +90,13 @@ def _browse_python_api(path: str) -> dict[str, Any]:
             details["path"] = ".".join([resolved["category"], *resolved["tree_path"]])
         available = [
             name
-            for key in ("available", "available_children", "available_classes", "available_functions")
+            for key in (
+                "available",
+                "available_children",
+                "available_classes",
+                "available_functions",
+                "available_variables",
+            )
             for name in resolved.get(key, [])
         ]
         if available:
@@ -102,6 +111,10 @@ def _browse_python_api(path: str) -> dict[str, Any]:
     if level == "function":
         func = APILoader.load_function(category, above[-1], resolved["function_name"]) or {}
         return build_ok({"path": path, "doc": _without(func, "name", "search_keywords")})
+
+    if level == "variable":
+        variable = APILoader.load_variable(category, above[-1], resolved["variable_name"]) or {}
+        return build_ok({"path": path, "doc": _without(variable, "name", "search_keywords")})
 
     if level == "class":
         doc = APILoader.load_class(category, resolved["class_name"])

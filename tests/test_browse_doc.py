@@ -98,6 +98,38 @@ async def test_module_count_includes_its_functions():
     assert by_name["pack"]["count"] == len((await _browse("module.pack"))["data"]["entries"])
 
 
+async def test_module_node_lists_its_variables_after_its_functions():
+    data = (await _browse("module.plot"))["data"]
+
+    assert set(data["doc"]) == {"module", "description"}  # the variables are entries, not part of the doc
+    by_name = {e["name"]: e for e in data["entries"]}
+    assert by_name["plots"]["type"] == "dict"
+    assert "signature" not in by_name["plots"]
+    assert "type" not in by_name["addData"]
+    kinds = ["type" in e for e in data["entries"] if "signature" in e or "type" in e]
+    assert kinds == sorted(kinds)  # functions first, then variables
+    modules = {e["name"]: e for e in (await _browse("module"))["data"]["entries"]}
+    assert modules["plot"]["count"] == len(data["entries"])  # the variables count as leaves
+
+
+async def test_variable_path_returns_its_full_documentation():
+    data = (await _browse("module.plot.plots"))["data"]
+
+    assert set(data) == {"path", "doc"}
+    assert set(data["doc"]) == {"type", "default", "description", "module"}
+    assert data["doc"]["module"] == "yade.plot"
+    assert data["doc"]["description"].startswith("dictionary x-name -> (yspec,...)")
+    # The default is what the source assigns, whatever the session: live depends on the display.
+    assert (await _browse("module.plot.live"))["data"]["doc"]["default"] == "True if yade.runtime.hasDisplay else False"
+
+
+async def test_nothing_is_below_a_variable():
+    result = await _browse("module.plot.plots.keys")
+
+    assert result["ok"] is False
+    assert "is a variable" in result["error"]["message"]
+
+
 # -- docs ----------------------------------------------------------------------
 
 
