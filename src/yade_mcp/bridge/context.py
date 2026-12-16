@@ -1,4 +1,8 @@
-"""Runtime context collection from the bridge and injection into tool responses."""
+"""Runtime context collection from the bridge and injection into tool responses.
+
+The payload carries only the data; what the ``session`` and ``user_console``
+fields mean is said once, in the server instructions (``server.py``).
+"""
 
 import functools
 import logging
@@ -29,10 +33,7 @@ async def fetch_bridge_context() -> dict[str, Any] | None:
         data = response.get("data") or {}
         entries = data.get("entries", [])
         if entries:
-            context["user_console"] = {
-                "description": "Recent commands the USER typed in the YADE interactive console. Not from this LLM session.",
-                "entries": [_format_entry(e) for e in entries],
-            }
+            context["user_console"] = {"entries": [_format_entry(e) for e in entries]}
     except Exception as exc:
         logger.warning("Console context unavailable: %s", exc)
 

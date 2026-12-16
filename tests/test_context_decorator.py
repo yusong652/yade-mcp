@@ -20,7 +20,6 @@ from yade_mcp.contracts import build_error, build_ok
 def fake_context():
     return {
         "user_console": {
-            "description": "test",
             "entries": [{"input": "O.iter"}],
         }
     }
