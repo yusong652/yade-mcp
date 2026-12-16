@@ -119,3 +119,12 @@ class TestConsoleEntry:
         entry = {"id": 1, "input": "1 + 1", "output": "2\n", "result": 2, "success": True}
 
         assert ctx_module._format_entry(entry) == {"input": "1 + 1", "output": "2\n"}
+
+    def test_long_output_keeps_its_head_and_tail(self):
+        limit = ctx_module.MAX_CONSOLE_OUTPUT_CHARS
+        fits = "x" * limit
+        long = "a" * limit + "b" * limit
+
+        assert ctx_module._format_entry({"input": "", "output": fits})["output"] == fits
+        clipped = ctx_module._format_entry({"input": "", "output": long})["output"]
+        assert clipped == "a" * (limit // 2) + f"\n... [{limit} chars omitted] ...\n" + "b" * (limit // 2)
