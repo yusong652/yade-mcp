@@ -111,4 +111,4 @@ class TestSessionInContext:
             context = await ctx_module.fetch_bridge_context()
 
         assert "session" not in context
-        assert context["user_console"]["entries"] == [{"input": "O.iter"}]
+        assert context["user_console"] == {"entries": [{"input": "O.iter"}]}
