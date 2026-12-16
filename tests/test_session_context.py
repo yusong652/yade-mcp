@@ -112,3 +112,10 @@ class TestSessionInContext:
 
         assert "session" not in context
         assert context["user_console"] == {"entries": [{"input": "O.iter"}]}
+
+
+class TestConsoleEntry:
+    def test_result_is_not_repeated_after_the_output(self):
+        entry = {"id": 1, "input": "1 + 1", "output": "2\n", "result": 2, "success": True}
+
+        assert ctx_module._format_entry(entry) == {"input": "1 + 1", "output": "2\n"}

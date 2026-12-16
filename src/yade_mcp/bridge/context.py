@@ -78,14 +78,15 @@ def _format_session(health: dict[str, Any]) -> dict[str, Any]:
 
 
 def _format_entry(entry: dict[str, Any]) -> dict[str, Any]:
-    """Format a console entry for LLM consumption."""
+    """Format a console entry for LLM consumption.
+
+    The bridge also sends ``result``, the value of an expression; it is left out
+    because IPython prints that value, so ``output`` already has it.
+    """
     formatted: dict[str, Any] = {"input": entry.get("input", "")}
     output = entry.get("output", "")
     if output:
         formatted["output"] = output
-    result = entry.get("result")
-    if result is not None:
-        formatted["result"] = result
     if not entry.get("success", True):
         formatted["error"] = True
     return formatted
