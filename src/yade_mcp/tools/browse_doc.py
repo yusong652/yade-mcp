@@ -62,9 +62,9 @@ def register(mcp: FastMCP) -> None:
         an example script) and what is below it (entries); to descend, append the tree's
         separator and an entry's name to the path. An entry with a count has that many leaves
         below it; an entry with a signature is a function, one with a type a module variable.
-        An entry's description is the first
-        sentence of its documentation; for an example script, of what the script says of itself
-        in its docstring or opening comment, and a script that says nothing has none.
+        An entry's description is the first sentence of its documentation; for an example
+        script, of what the script says of itself in its docstring or opening comment, and a
+        script that says nothing has none.
 
         In a class doc, 'inherited' names the members that come from the category's root class
         (Engine, Material, Shape, ...); they are documented at that class, e.g. 'engine.Engine'.
