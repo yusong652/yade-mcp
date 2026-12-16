@@ -14,8 +14,10 @@ from yade_mcp.settings import is_debug_mode
 
 logger = logging.getLogger("yade-mcp.context")
 
-# Limit for the output of one console entry. ``_context`` is attached after the
-# response size limit in ``contracts.py``, so that limit does not cover it.
+# Limits for one console entry. ``_context`` is attached after the response size
+# limit in ``contracts.py``, so that limit does not cover it. The input limit is
+# higher: most YADE example scripts fit, and code is hard to follow once cut.
+MAX_CONSOLE_INPUT_CHARS = 8000
 MAX_CONSOLE_OUTPUT_CHARS = 2000
 
 
@@ -87,16 +89,16 @@ def _format_entry(entry: dict[str, Any]) -> dict[str, Any]:
     The bridge also sends ``result``, the value of an expression; it is left out
     because IPython prints that value, so ``output`` already has it.
     """
-    formatted: dict[str, Any] = {"input": entry.get("input", "")}
+    formatted: dict[str, Any] = {"input": _clip(entry.get("input", ""), MAX_CONSOLE_INPUT_CHARS)}
     output = entry.get("output", "")
     if output:
-        formatted["output"] = _clip(output)
+        formatted["output"] = _clip(output, MAX_CONSOLE_OUTPUT_CHARS)
     if not entry.get("success", True):
         formatted["error"] = True
     return formatted
 
 
-def _clip(text: str, max_chars: int = MAX_CONSOLE_OUTPUT_CHARS) -> str:
+def _clip(text: str, max_chars: int) -> str:
     """Cut ``text`` to its head and tail when it is longer than ``max_chars``."""
     if len(text) <= max_chars:
         return text
