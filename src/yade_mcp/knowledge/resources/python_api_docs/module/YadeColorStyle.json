@@ -9,13 +9,11 @@
     {
       "name": "setBackgroundColor",
       "args": [],
-      "returns": "auto",
       "description": ""
     },
     {
       "name": "randomColor",
       "args": [],
-      "returns": "auto",
       "description": "Generate a random RGB color between rgbMin and rgbMax."
     },
     {
@@ -23,11 +21,9 @@
       "args": [
         {
           "name": "ids",
-          "type": "auto",
           "default": "None"
         }
       ],
-      "returns": "auto",
       "description": ""
     },
     {
@@ -35,11 +31,9 @@
       "args": [
         {
           "name": "ids",
-          "type": "auto",
           "default": "None"
         }
       ],
-      "returns": "auto",
       "description": ""
     }
   ],

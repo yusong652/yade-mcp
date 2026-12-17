@@ -9,7 +9,6 @@
     {
       "name": "paramDict",
       "args": [],
-      "returns": "auto",
       "description": "Return dictionary containing data from file given to constructor. Keys are line numbers (which might be non-contiguous and refer to real line numbers that one can see in text editors), values are dictionaries mapping parameter names to their values given in the file. The special value '=' has already been interpreted, ! (bangs) (if any) were already removed from column titles, description column has already been added (if absent)."
     }
   ],

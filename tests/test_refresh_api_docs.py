@@ -218,6 +218,14 @@ def test_type_checked_in_the_source_brings_no_default(scraper):
     assert (attr["type"], attr["default"]) == ("Vector3", "")
 
 
+def test_attribute_whose_type_cannot_be_found_has_none_written(scraper):
+    Body = type("Body", (), {"isFluidDomainBox": property(doc="Whether this body is a fluid domain box.")})
+    attr = scraper.classes._extract_attr_from_descriptor(
+        "isFluidDomainBox", Body, Body.__dict__["isFluidDomainBox"], Body, None, None
+    )
+    assert "type" not in attr
+
+
 @pytest.mark.parametrize(
     ("declared", "python"),
     [
@@ -455,14 +463,12 @@ def test_static_and_python_methods_are_described(scraper):
     assert methods == [
         {
             "name": "scale",
-            "args": [{"name": "factor", "type": "auto"}, {"name": "about", "type": "auto", "default": "None"}],
-            "returns": "auto",
+            "args": [{"name": "factor"}, {"name": "about", "default": "None"}],
             "description": "Scale the box.",
         },
         {
             "name": "unit",
-            "args": [{"name": "size", "type": "auto", "default": "1.0"}],
-            "returns": "auto",
+            "args": [{"name": "size", "default": "1.0"}],
             "description": "A unit box.",
             "static": True,
         },

@@ -10,30 +10,24 @@
       "name": "planar",
       "args": [
         {
-          "name": "b",
-          "type": "auto"
+          "name": "b"
         },
         {
-          "name": "vec",
-          "type": "auto"
+          "name": "vec"
         }
       ],
-      "returns": "auto",
       "description": "Given position and vector value, project the vector value to the flat plane and return its 2 in-plane components."
     },
     {
       "name": "normal",
       "args": [
         {
-          "name": "b",
-          "type": "auto"
+          "name": "b"
         },
         {
-          "name": "vec",
-          "type": "auto"
+          "name": "vec"
         }
       ],
-      "returns": "auto",
       "description": "Given position and vector value, return lenght of the vector normal to the flat plane."
     }
   ],

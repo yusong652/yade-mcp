@@ -9,19 +9,16 @@
     {
       "name": "aabb",
       "args": [],
-      "returns": "auto",
       "description": "aabb( (Predicate)arg1) -> tuple : lower and upper corner of predicate's axis aligned bounding box\n\naabb( (Predicate)arg1) -> None"
     },
     {
       "name": "center",
       "args": [],
-      "returns": "auto",
       "description": "center( (Predicate)arg1) -> Vector3 : center of the predicate"
     },
     {
       "name": "dim",
       "args": [],
-      "returns": "auto",
       "description": "dim( (Predicate)arg1) -> Vector3 : axis aligned dimensions of the predicate"
     },
     {
