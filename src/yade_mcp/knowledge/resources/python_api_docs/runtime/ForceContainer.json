@@ -6,7 +6,7 @@
   "attributes": [
     {
       "name": "syncCount",
-      "type": "auto",
+      "type": "int",
       "default": "",
       "description": "Number of synchronizations of ForceContainer (cummulative); if significantly higher than number of steps, there might be unnecessary syncs hurting performance."
     }

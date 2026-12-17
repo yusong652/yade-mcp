@@ -7,13 +7,13 @@
   "attributes": [
     {
       "name": "A",
-      "type": "auto",
+      "type": "Predicate",
       "default": "",
       "description": ""
     },
     {
       "name": "B",
-      "type": "auto",
+      "type": "Predicate",
       "default": "",
       "description": ""
     }

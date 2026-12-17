@@ -87,6 +87,42 @@ _ATTR_TYPE_HINTS = {
     "elementframe": "Matrix3",
 }
 
+# Types of attributes that carry no :yattrtype: and whose value on a fresh
+# instance is None or cannot be read (the class cannot be built, or needs a GUI
+# view). Each was checked in the YADE source (0b05704) and, except FoamCoupling
+# and Subdomain, read from a live object in a state where the value is set.
+_ATTR_TYPE_BY_CLASS = {
+    ("Body", "mat"): "Material",
+    ("Omega", "cell"): "Cell",
+    ("Omega", "filename"): "str",
+    ("BodyContainer", "useRedirection"): "bool",
+    ("BodyContainer", "enableRedirection"): "bool",
+    ("ForceContainer", "syncCount"): "int",
+    ("InteractionContainer", "serializeSorted"): "bool",
+    ("FoamCoupling", "foamDeltaT"): "float",
+    ("FoamCoupling", "dataExchangeInterval"): "int",
+    ("FoamCoupling", "isGaussianInterp"): "bool",
+    ("GLViewer", "upVector"): "Vector3",
+    ("GLViewer", "lookAt"): "Vector3",
+    ("GLViewer", "viewDir"): "Vector3",
+    ("GLViewer", "eyePosition"): "Vector3",
+    ("GLViewer", "grid"): "tuple",
+    ("GLViewer", "fps"): "bool",
+    ("GLViewer", "axes"): "bool",
+    ("GLViewer", "scale"): "bool",
+    ("GLViewer", "sceneRadius"): "float",
+    ("GLViewer", "ortho"): "bool",
+    ("GLViewer", "screenSize"): "Vector2i",
+    ("GLViewer", "timeDisp"): "str",
+    ("GLViewer", "selection"): "int",
+    ("PredicateBoolean", "A"): "Predicate",
+    ("PredicateBoolean", "B"): "Predicate",
+    ("inGtsSurface", "surf"): "gts.Surface",
+    ("Subdomain", "intersections"): "list",
+    ("Subdomain", "mirrorIntersections"): "list",
+    ("Subdomain", "subdomains"): "list[int]",
+}
+
 # Sensible empty defaults by type when :ydefault: is explicitly empty.
 # Eigen types are the tricky ones — Vector3r() / Matrix3r() do NOT
 # zero-initialise (Eigen leaves them as uninitialised memory for
@@ -380,7 +416,8 @@ def _extract_attr_from_descriptor(name, klass, descr, cls, dict_defaults, inst):
     else:
         default = ""
 
-    if not py_type and fresh is not _MISSING:
+    # A None value names no type (NoneType); the hints below may.
+    if not py_type and fresh is not _MISSING and fresh is not None:
         py_type = type(fresh).__name__
     # Final fallback: attr-name hint dict for meta/computed props that
     # don't carry :yattrtype: markers.
@@ -390,6 +427,10 @@ def _extract_attr_from_descriptor(name, klass, descr, cls, dict_defaults, inst):
     if (klass.__name__, name) in _SCRAPE_DEPENDENT_ATTRS:
         default = ""
     default = _normalise_default(default, py_type)
+    # Set after the default: when there was no value, the type must not
+    # bring in one.
+    if py_type == "auto":
+        py_type = _ATTR_TYPE_BY_CLASS.get((klass.__name__, name), py_type)
 
     attr = {
         "name": name,

@@ -42,19 +42,19 @@
     },
     {
       "name": "foamDeltaT",
-      "type": "auto",
+      "type": "float",
       "default": "",
       "description": "timestep in openfoam solver from exchangeDeltaT"
     },
     {
       "name": "dataExchangeInterval",
-      "type": "auto",
+      "type": "int",
       "default": "",
       "description": "Number of iterations/substepping : for stability and to be in sync with fluid solver calculated in exchangeDeltaT"
     },
     {
       "name": "isGaussianInterp",
-      "type": "auto",
+      "type": "bool",
       "default": "",
       "description": "switch for Gaussian interpolation of field varibles in openfoam. Uses sumHydroForce to obtain hydrodynamic force"
     },
