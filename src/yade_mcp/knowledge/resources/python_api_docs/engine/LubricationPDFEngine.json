@@ -6,14 +6,14 @@
   "attributes": [
     {
       "name": "numDiscretizeAngleTheta",
-      "type": "uint",
+      "type": "int",
       "default": "20",
       "description": "Number of sector for theta-angle",
       "inherited_from": "PDFEngine"
     },
     {
       "name": "numDiscretizeAnglePhi",
-      "type": "uint",
+      "type": "int",
       "default": "20",
       "description": "Number of sector for phi-angle",
       "inherited_from": "PDFEngine"

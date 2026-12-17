@@ -38,7 +38,7 @@
     },
     {
       "name": "id3",
-      "type": "Body::id_t",
+      "type": "int",
       "default": "0",
       "description": "id of next chained cylinder (auto-updated)",
       "read_only": true

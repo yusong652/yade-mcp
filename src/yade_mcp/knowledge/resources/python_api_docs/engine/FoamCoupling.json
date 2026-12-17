@@ -36,7 +36,7 @@
     },
     {
       "name": "fluidDomains",
-      "type": "list[Body::id_t]",
+      "type": "list[int]",
       "default": "std::vector<Body::id_t>()",
       "description": "list of fluid domain bounding fictitious fluid bodies that has the fluid mesh bounds"
     },

@@ -6,7 +6,7 @@
   "attributes": [
     {
       "name": "centralBody",
-      "type": "Body::id_t",
+      "type": "int",
       "default": "Body::ID_NONE",
       "description": "The body towards which all other bodies are attracted."
     },

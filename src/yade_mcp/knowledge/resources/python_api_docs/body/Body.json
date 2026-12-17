@@ -6,14 +6,14 @@
   "attributes": [
     {
       "name": "id",
-      "type": "Body::id_t",
+      "type": "int",
       "default": "Body::ID_NONE",
       "description": "Unique id of this body.",
       "read_only": true
     },
     {
       "name": "groupMask",
-      "type": "mask_t",
+      "type": "int",
       "default": "1",
       "description": "Bitmask for interaction detection purposes: it is required that two bodies have at least one bit in common in their groupMask for their interaction to be possible from the Collider point of view."
     },
@@ -56,7 +56,7 @@
     },
     {
       "name": "clumpId",
-      "type": "Body::id_t",
+      "type": "int",
       "default": "Body::ID_NONE",
       "description": "Id of clump this body makes part of; invalid number if not part of clump; see Body.isStandalone, Body.isClump, Body.isClumpMember properties.\n\nNot meant to be modified directly from Python, use O.bodies.appendClumped instead.",
       "read_only": true

@@ -6,14 +6,14 @@
   "attributes": [
     {
       "name": "VLiqBridg",
-      "type": "OpenMPAccumulator<Real>",
+      "type": "float",
       "default": "0.0",
       "description": "The total volume of liquid bridges",
       "no_save": true
     },
     {
       "name": "NLiqBridg",
-      "type": "OpenMPAccumulator<int>",
+      "type": "int",
       "default": "0",
       "description": "The total number of liquid bridges",
       "no_save": true

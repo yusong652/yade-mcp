@@ -24,7 +24,7 @@
     },
     {
       "name": "ids",
-      "type": "list[Body::id_t]",
+      "type": "list[int]",
       "default": "vector<Body::id_t>()",
       "description": "Ids of owned particles."
     },

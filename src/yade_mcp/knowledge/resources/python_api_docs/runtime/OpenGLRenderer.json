@@ -132,7 +132,7 @@
     },
     {
       "name": "selId",
-      "type": "Body::id_t",
+      "type": "int",
       "default": "Body::ID_NONE",
       "description": "Id of particle that was selected by the user."
     },

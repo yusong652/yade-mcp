@@ -79,7 +79,7 @@
     },
     {
       "name": "selectedBody",
-      "type": "Body::id_t",
+      "type": "int",
       "default": "-1",
       "description": "Id of body that is selected by the user"
     },
