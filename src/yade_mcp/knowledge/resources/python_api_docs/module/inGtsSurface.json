@@ -7,7 +7,7 @@
   "attributes": [
     {
       "name": "surf",
-      "type": "auto",
+      "type": "gts.Surface",
       "default": "",
       "description": "The associated gts.Surface object."
     }

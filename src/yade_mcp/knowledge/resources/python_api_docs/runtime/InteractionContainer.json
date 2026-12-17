@@ -6,7 +6,7 @@
   "attributes": [
     {
       "name": "serializeSorted",
-      "type": "auto",
+      "type": "bool",
       "default": "",
       "description": ""
     }

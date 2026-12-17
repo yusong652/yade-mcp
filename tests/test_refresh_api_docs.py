@@ -201,6 +201,24 @@ def test_attribute_is_documented_as_python_reads_it(scraper):
 
 
 @pytest.mark.parametrize(
+    ("owner", "name", "python"),
+    [("Engine", "timingDeltas", "TimingDeltas"), ("Body", "mat", "Material")],
+)
+def test_none_on_a_fresh_instance_does_not_name_the_type(scraper, owner, name, python):
+    cls = type(owner, (), {name: property(lambda self: None, doc="Set later.")})
+    attr = scraper.classes._extract_attr_from_descriptor(name, cls, cls.__dict__[name], cls, None, cls())
+    assert (attr["type"], attr["default"]) == (python, "None")
+
+
+def test_type_checked_in_the_source_brings_no_default(scraper):
+    GLViewer = type("GLViewer", (), {"upVector": property(doc="Vector that will be shown oriented up on the screen.")})
+    attr = scraper.classes._extract_attr_from_descriptor(
+        "upVector", GLViewer, GLViewer.__dict__["upVector"], GLViewer, None, None
+    )
+    assert (attr["type"], attr["default"]) == ("Vector3", "")
+
+
+@pytest.mark.parametrize(
     ("declared", "python"),
     [
         ("OpenMPAccumulator<Real>", "float"),

@@ -7,14 +7,14 @@
   "attributes": [
     {
       "name": "A",
-      "type": "auto",
+      "type": "Predicate",
       "default": "",
       "description": "",
       "inherited_from": "PredicateBoolean"
     },
     {
       "name": "B",
-      "type": "auto",
+      "type": "Predicate",
       "default": "",
       "description": "",
       "inherited_from": "PredicateBoolean"

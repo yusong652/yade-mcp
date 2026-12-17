@@ -30,13 +30,13 @@
     },
     {
       "name": "intersections",
-      "type": "auto",
+      "type": "list",
       "default": "",
       "description": "lists of bodies from this subdomain intersecting other subdomains. WARNING: only assignement and concatenation allowed"
     },
     {
       "name": "mirrorIntersections",
-      "type": "auto",
+      "type": "list",
       "default": "",
       "description": "lists of bodies from other subdomains intersecting this one. WARNING: only assignement and concatenation allowed"
     },
@@ -48,7 +48,7 @@
     },
     {
       "name": "subdomains",
-      "type": "auto",
+      "type": "list[int]",
       "default": "",
       "description": "subdomain ids of other bodies, WARNING: only assignement and concatenation allowed"
     },

@@ -78,7 +78,7 @@
     },
     {
       "name": "filename",
-      "type": "NoneType",
+      "type": "str",
       "default": "None",
       "description": "Filename under which the current simulation was saved (None if never saved)."
     },
@@ -162,7 +162,7 @@
     },
     {
       "name": "cell",
-      "type": "NoneType",
+      "type": "Cell",
       "default": "None",
       "description": "Periodic Cell of the current scene (None if the scene is aperiodic)."
     },

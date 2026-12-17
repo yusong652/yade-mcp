@@ -77,7 +77,7 @@
     },
     {
       "name": "mat",
-      "type": "NoneType",
+      "type": "Material",
       "default": "None",
       "description": "Shorthand for Body.material",
       "no_save": true
