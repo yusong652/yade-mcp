@@ -90,7 +90,7 @@
     },
     {
       "name": "type",
-      "type": "short int",
+      "type": "int",
       "default": "-1",
       "description": ""
     }

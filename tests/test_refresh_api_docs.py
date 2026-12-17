@@ -200,6 +200,25 @@ def test_attribute_is_documented_as_python_reads_it(scraper):
     assert (attr["type"], attr["default"]) == ("str", "''")
 
 
+@pytest.mark.parametrize(
+    ("declared", "python"),
+    [
+        ("OpenMPAccumulator<Real>", "float"),
+        ("OpenMPAccumulator<int>", "int"),
+        ("uint", "int"),
+        ("short int", "int"),
+        ("mask_t", "int"),
+        ("Body::id_t", "int"),
+        ("vector<Body::id_t>", "list[int]"),
+    ],
+)
+def test_attribute_declared_with_a_cpp_type_is_documented_with_the_python_one(scraper, declared, python):
+    doc = f"Some value. :ydefault:`0` :yattrtype:`{declared}` :yattrflags:`0` "
+    Law = type("Law", (), {"value": property(doc=doc)})
+    attr = scraper.classes._extract_attr_from_descriptor("value", Law, Law.__dict__["value"], Law, {"value": 0}, None)
+    assert attr["type"] == python
+
+
 # --- whole docstrings: class and module descriptions, functions ------------
 
 

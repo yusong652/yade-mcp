@@ -30,7 +30,7 @@
     },
     {
       "name": "groupMask",
-      "type": "mask_t",
+      "type": "int",
       "default": "0",
       "description": "Bitmask for filtering spheres, ignored if 0."
     },

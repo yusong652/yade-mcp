@@ -6,7 +6,7 @@
   "attributes": [
     {
       "name": "factoryFacets",
-      "type": "list[Body::id_t]",
+      "type": "list[int]",
       "default": "[]",
       "description": "The geometry of the section where spheres will be placed; they will be placed on facets or in volume between them depending on *volumeSection* flag."
     },

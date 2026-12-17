@@ -24,10 +24,15 @@ _TYPE_MAP = {
     "unsigned int": "int",
     "unsigned": "int",
     "unsigned long": "int",
+    "uint": "int",
     "size_t": "int",
     "long": "int",
     "long long": "int",
     "short": "int",
+    "short int": "int",
+    # YADE typedefs of int.
+    "Body::id_t": "int",
+    "mask_t": "int",
     "bool": "bool",
     "Vector3r": "Vector3",
     "Vector2r": "Vector2",
@@ -129,6 +134,9 @@ def _py_type(cpp):
             return f"list[{_py_type(inner) or inner}]"
     if cpp.startswith("shared_ptr<") and cpp.endswith(">"):
         return _py_type(cpp[len("shared_ptr<") : -1].strip()) or cpp[len("shared_ptr<") : -1].strip()
+    # Python reads an OpenMPAccumulator<T> as its sum, a plain T.
+    if cpp.startswith("OpenMPAccumulator<") and cpp.endswith(">"):
+        return _py_type(cpp[len("OpenMPAccumulator<") : -1].strip())
     return cpp
 
 

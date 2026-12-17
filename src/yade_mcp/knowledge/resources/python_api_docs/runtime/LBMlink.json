@@ -18,7 +18,7 @@
     },
     {
       "name": "i",
-      "type": "short int",
+      "type": "int",
       "default": "-1",
       "description": "direction index of the link"
     },
@@ -36,7 +36,7 @@
     },
     {
       "name": "idx_sigma_i",
-      "type": "short int",
+      "type": "int",
       "default": "-1",
       "description": "sigma_i direction index (Fluid->Solid)"
     },

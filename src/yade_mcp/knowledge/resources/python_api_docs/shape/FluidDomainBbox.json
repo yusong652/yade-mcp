@@ -12,7 +12,7 @@
     },
     {
       "name": "bIds",
-      "type": "list[Body::id_t]",
+      "type": "list[int]",
       "default": "std::vector<Body::id_t>()",
       "description": "ids of bodies intersecting with this subdomain,"
     },

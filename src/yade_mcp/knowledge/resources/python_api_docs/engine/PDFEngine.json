@@ -6,13 +6,13 @@
   "attributes": [
     {
       "name": "numDiscretizeAngleTheta",
-      "type": "uint",
+      "type": "int",
       "default": "20",
       "description": "Number of sector for theta-angle"
     },
     {
       "name": "numDiscretizeAnglePhi",
-      "type": "uint",
+      "type": "int",
       "default": "20",
       "description": "Number of sector for phi-angle"
     },

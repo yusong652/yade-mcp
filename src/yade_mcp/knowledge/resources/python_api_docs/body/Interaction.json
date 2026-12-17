@@ -6,14 +6,14 @@
   "attributes": [
     {
       "name": "id1",
-      "type": "Body::id_t",
+      "type": "int",
       "default": "0",
       "description": "Id of the first body in this interaction.",
       "read_only": true
     },
     {
       "name": "id2",
-      "type": "Body::id_t",
+      "type": "int",
       "default": "0",
       "description": "Id of the second body in this interaction.",
       "read_only": true

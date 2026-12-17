@@ -19,37 +19,37 @@
     },
     {
       "name": "id_topbox",
-      "type": "Body::id_t",
+      "type": "int",
       "default": "3",
       "description": "the id of the upper wall"
     },
     {
       "name": "id_boxbas",
-      "type": "Body::id_t",
+      "type": "int",
       "default": "1",
       "description": "the id of the lower wall"
     },
     {
       "name": "id_boxleft",
-      "type": "Body::id_t",
+      "type": "int",
       "default": "0",
       "description": "the id of the left wall"
     },
     {
       "name": "id_boxright",
-      "type": "Body::id_t",
+      "type": "int",
       "default": "2",
       "description": "the id of the right wall"
     },
     {
       "name": "id_boxfront",
-      "type": "Body::id_t",
+      "type": "int",
       "default": "5",
       "description": "the id of the wall in front of the sample"
     },
     {
       "name": "id_boxback",
-      "type": "Body::id_t",
+      "type": "int",
       "default": "4",
       "description": "the id of the wall at the back of the sample"
     },

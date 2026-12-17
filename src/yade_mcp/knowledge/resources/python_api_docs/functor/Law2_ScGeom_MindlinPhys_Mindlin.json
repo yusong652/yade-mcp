@@ -36,28 +36,28 @@
     },
     {
       "name": "frictionDissipation",
-      "type": "OpenMPAccumulator<Real>",
+      "type": "float",
       "default": "0.0",
       "description": "Energy dissipation due to sliding",
       "no_save": true
     },
     {
       "name": "shearEnergy",
-      "type": "OpenMPAccumulator<Real>",
+      "type": "float",
       "default": "0.0",
       "description": "Shear elastic potential energy",
       "no_save": true
     },
     {
       "name": "normDampDissip",
-      "type": "OpenMPAccumulator<Real>",
+      "type": "float",
       "default": "0.0",
       "description": "Energy dissipated by normal damping",
       "no_save": true
     },
     {
       "name": "shearDampDissip",
-      "type": "OpenMPAccumulator<Real>",
+      "type": "float",
       "default": "0.0",
       "description": "Energy dissipated by tangential damping",
       "no_save": true

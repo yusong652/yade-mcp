@@ -6,7 +6,7 @@
   "attributes": [
     {
       "name": "nRefineOctree",
-      "type": "uint",
+      "type": "int",
       "default": "5",
       "description": "The number of refinements performed by the Octree algorithm used to compute the overlap volume between two particles. Default is 5. Note: (nr of layers, effective nr of integration elements): (1,1), (2,8), (3,64), (4,512), (5,4096), (n,8^(n-1))."
     },

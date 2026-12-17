@@ -318,7 +318,7 @@
     },
     {
       "name": "totalCracks",
-      "type": "short int",
+      "type": "int",
       "default": "0",
       "description": "total discretely connected cracks."
     },

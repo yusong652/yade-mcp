@@ -30,7 +30,7 @@
     },
     {
       "name": "bIds",
-      "type": "list[Body::id_t]",
+      "type": "list[int]",
       "default": "[]",
       "description": "IDs of bodies that should be attached to supports."
     },
