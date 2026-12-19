@@ -8,7 +8,7 @@
       "name": "wire",
       "type": "bool",
       "default": "False",
-      "description": ""
+      "description": "Only show wireframe (controlled by glutSlices and glutStacks."
     },
     {
       "name": "label",

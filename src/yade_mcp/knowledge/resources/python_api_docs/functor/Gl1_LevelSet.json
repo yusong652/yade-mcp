@@ -8,25 +8,25 @@
       "name": "recompute",
       "type": "bool",
       "default": "False",
-      "description": ""
+      "description": "Whether to recompute the triangulation every time it is rendered."
     },
     {
       "name": "wire",
       "type": "bool",
       "default": "False",
-      "description": ""
+      "description": "Only show wireframe."
     },
     {
       "name": "surfNodes",
       "type": "bool",
       "default": "False",
-      "description": ""
+      "description": "Render surface nodes."
     },
     {
       "name": "surface",
       "type": "bool",
       "default": "True",
-      "description": ""
+      "description": "Render particle surface as a zero contour of the distance field using the Marching Cubes algorithm."
     },
     {
       "name": "label",

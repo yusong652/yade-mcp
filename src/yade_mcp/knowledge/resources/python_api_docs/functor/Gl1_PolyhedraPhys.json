@@ -8,37 +8,37 @@
       "name": "maxFn",
       "type": "float",
       "default": "0.0",
-      "description": ""
+      "description": "Value of NormPhys.normalForce corresponding to maxDiameter. This value will be increased (but *not decreased* ) automatically."
     },
     {
       "name": "refRadius",
       "type": "float",
       "default": "inf",
-      "description": ""
+      "description": "Reference (minimum) particle radius"
     },
     {
       "name": "signFilter",
       "type": "int",
       "default": "0",
-      "description": ""
+      "description": "If non-zero, only display contacts with negative (-1) or positive (+1) normal forces; if zero, all contacts will be displayed."
     },
     {
       "name": "maxRadius",
       "type": "float",
       "default": "-1.0",
-      "description": ""
+      "description": "Cylinder radius corresponding to the maximum normal force."
     },
     {
       "name": "slices",
       "type": "int",
       "default": "6",
-      "description": ""
+      "description": "Number of sphere slices; (see glutCylinder reference (http://www.opengl.org/sdk/docs/man/xhtml/gluCylinder.xml))"
     },
     {
       "name": "stacks",
       "type": "int",
       "default": "1",
-      "description": ""
+      "description": "Number of sphere stacks; (see glutCylinder reference (http://www.opengl.org/sdk/docs/man/xhtml/gluCylinder.xml))"
     },
     {
       "name": "label",

@@ -8,55 +8,55 @@
       "name": "maxFn",
       "type": "float",
       "default": "0.0",
-      "description": ""
+      "description": "Value of NormPhys.normalForce corresponding to maxRadius. This value will be increased (but *not decreased* ) automatically."
     },
     {
       "name": "signFilter",
       "type": "int",
       "default": "0",
-      "description": ""
+      "description": "If non-zero, only display contacts with negative (-1) or positive (+1) normal forces; if zero, all contacts will be displayed."
     },
     {
       "name": "refRadius",
       "type": "float",
       "default": "inf",
-      "description": ""
+      "description": "Reference (minimum) particle radius; used only if maxRadius is negative. This value will be decreased (but *not increased* ) automatically. (auto-updated)"
     },
     {
       "name": "maxRadius",
       "type": "float",
       "default": "-1.0",
-      "description": ""
+      "description": "Cylinder radius corresponding to the maximum normal force. If negative, auto-updated refRadius will be used instead."
     },
     {
       "name": "slices",
       "type": "int",
       "default": "6",
-      "description": ""
+      "description": "Number of sphere slices; (see glutCylinder reference (http://www.opengl.org/sdk/docs/man/xhtml/gluCylinder.xml))"
     },
     {
       "name": "stacks",
       "type": "int",
       "default": "1",
-      "description": ""
+      "description": "Number of sphere stacks; (see glutCylinder reference (http://www.opengl.org/sdk/docs/man/xhtml/gluCylinder.xml))"
     },
     {
       "name": "maxWeakFn",
       "type": "float",
       "default": "nan",
-      "description": ""
+      "description": "Value that divides contacts by their normal force into the 'weak fabric' and 'strong fabric'. This value is set as side-effect by utils.fabricTensor."
     },
     {
       "name": "weakFilter",
       "type": "int",
       "default": "0",
-      "description": ""
+      "description": "If non-zero, only display contacts belonging to the 'weak' (-1) or 'strong' (+1) fabric."
     },
     {
       "name": "weakScale",
       "type": "float",
       "default": "1.0",
-      "description": ""
+      "description": "If maxWeakFn is set, scale radius of the weak fabric by this amount (usually smaller than 1). If zero, 1 pixel line is displayed. Colors are not affected by this value."
     },
     {
       "name": "label",

@@ -8,37 +8,37 @@
       "name": "quality",
       "type": "float",
       "default": "1.0",
-      "description": ""
+      "description": "Change discretization level of spheres. quality>1 for better image quality, at the price of more cpu/gpu usage, 0<quality<1 for faster rendering. If mono-color spheres are displayed (Gl1_Node.stripes = False), quality mutiplies Gl1_Node.glutSlices and Gl1_Node.glutStacks. If striped spheres are displayed (Gl1_Node.stripes = True), only integer increments are meaningfull : quality=1 and quality=1.9 will give the same result, quality=2 will give finer result."
     },
     {
       "name": "wire",
       "type": "bool",
       "default": "False",
-      "description": ""
+      "description": "Only show wireframe (controlled by glutSlices and glutStacks."
     },
     {
       "name": "stripes",
       "type": "bool",
       "default": "False",
-      "description": ""
+      "description": "In non-wire rendering, show stripes clearly showing particle rotation."
     },
     {
       "name": "localSpecView",
       "type": "bool",
       "default": "True",
-      "description": ""
+      "description": "Compute specular light in local eye coordinate system."
     },
     {
       "name": "glutSlices",
       "type": "int",
       "default": "12",
-      "description": ""
+      "description": "Base number of sphere slices, multiplied by Gl1_Node.quality before use); not used with stripes (see glut{Solid,Wire}Sphere reference (http://www.opengl.org/documentation/specs/glut/spec3/node81.html))"
     },
     {
       "name": "glutStacks",
       "type": "int",
       "default": "6",
-      "description": ""
+      "description": "Base number of sphere stacks, multiplied by Gl1_Node.quality before use; not used with stripes (see glut{Solid,Wire}Sphere reference (http://www.opengl.org/documentation/specs/glut/spec3/node81.html))"
     },
     {
       "name": "label",

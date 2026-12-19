@@ -8,31 +8,31 @@
       "name": "axesLabels",
       "type": "bool",
       "default": "False",
-      "description": ""
+      "description": "Whether to display labels for local axes (x,y,z)"
     },
     {
       "name": "axesScale",
       "type": "float",
       "default": "1.0",
-      "description": ""
+      "description": "Scale local axes, their reference length being half of the minimum radius."
     },
     {
       "name": "axesWd",
       "type": "float",
       "default": "1.0",
-      "description": ""
+      "description": "Width of axes lines, in pixels; not drawn if non-positive"
     },
     {
       "name": "uPhiWd",
       "type": "float",
       "default": "2.0",
-      "description": ""
+      "description": "Width of lines for drawing displacements (and rotations for L6Geom); not drawn if non-positive."
     },
     {
       "name": "uScale",
       "type": "float",
       "default": "1.0",
-      "description": ""
+      "description": "Scale local displacements (u - u0); 1 means the true scale, 0 disables drawing local displacements; negative values are permissible."
     },
     {
       "name": "label",
