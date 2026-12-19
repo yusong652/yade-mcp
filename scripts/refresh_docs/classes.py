@@ -322,16 +322,20 @@ def _parse_method_doc(raw):
 
 def _parse_python_method(name, fn, bound=True):
     """Describe a method written in Python (boost.python ones carry their
-    signature in the docstring and are handled by _parse_method_doc)."""
+    signature in the docstring and are handled by _parse_method_doc).
+
+    Python declares no types, so the arguments carry none and there is no
+    ``returns``: the source would only let one guess them.
+    """
     if not inspect.isfunction(fn):
         return None
     args = []
     for param in list(inspect.signature(fn).parameters.values())[1 if bound else 0 :]:
-        entry = {"name": param.name, "type": "auto"}
+        entry = {"name": param.name}
         if param.default is not inspect.Parameter.empty:
             entry["default"] = _MEMORY_ADDRESS.sub("at 0x...", repr(param.default))
         args.append(entry)
-    return {"name": name, "args": args, "returns": "auto", "description": _clean_text(inspect.getdoc(fn) or "")}
+    return {"name": name, "args": args, "description": _clean_text(inspect.getdoc(fn) or "")}
 
 
 def _normalise_default(default, py_type):
@@ -421,23 +425,23 @@ def _extract_attr_from_descriptor(name, klass, descr, cls, dict_defaults, inst):
         py_type = type(fresh).__name__
     # Final fallback: attr-name hint dict for meta/computed props that
     # don't carry :yattrtype: markers.
-    if not py_type or py_type == "auto":
-        py_type = _ATTR_TYPE_HINTS.get(name, "auto")
+    if not py_type:
+        py_type = _ATTR_TYPE_HINTS.get(name)
 
     if (klass.__name__, name) in _SCRAPE_DEPENDENT_ATTRS:
         default = ""
     default = _normalise_default(default, py_type)
     # Set after the default: when there was no value, the type must not
     # bring in one.
-    if py_type == "auto":
-        py_type = _ATTR_TYPE_BY_CLASS.get((klass.__name__, name), py_type)
+    if not py_type:
+        py_type = _ATTR_TYPE_BY_CLASS.get((klass.__name__, name))
 
-    attr = {
-        "name": name,
-        "type": py_type,
-        "default": default,
-        "description": _clean_text(raw),
-    }
+    # A type that could not be found is left out, not guessed.
+    attr = {"name": name}
+    if py_type:
+        attr["type"] = py_type
+    attr["default"] = default
+    attr["description"] = _clean_text(raw)
     if is_readonly:
         attr["read_only"] = True
     if is_nosave:
@@ -513,7 +517,7 @@ def extract_class(cls, allow_instantiation=True):
         if parsed is None:
             # callable with no parseable doc — emit a stub so we at
             # least record existence
-            parsed = {"name": name, "args": [], "returns": "auto", "description": ""}
+            parsed = {"name": name, "args": [], "description": ""}
         parsed["name"] = name
         if static:
             parsed["static"] = True

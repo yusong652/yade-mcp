@@ -9,7 +9,6 @@
     {
       "name": "snapshot",
       "args": [],
-      "returns": "auto",
       "description": ""
     }
   ],
