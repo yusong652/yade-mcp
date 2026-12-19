@@ -295,6 +295,33 @@ def test_class_description_drops_static_attribute_blocks(scraper):
     assert scraper.rst._clean_class_desc(doc) == "Renders Facet object"
 
 
+def test_static_attribute_is_described_by_its_class_docstring(scraper):
+    class Renderer:
+        """Renders :yref:`Sphere` object
+
+        .. ystaticattr:: Renderer.quality(=1.0)
+
+            Change discretization level of spheres, see :yref:`Renderer::stripes`.
+
+        .. ystaticattr:: Renderer.wire(=false)
+
+            Only show wireframe.
+        """
+
+        quality = property(lambda self: 1.0, lambda self, value: None)  # no docstring, as boost's StaticProperty
+        wire = property(lambda self: False, lambda self, value: None)
+        undocumented = property(lambda self: 0)
+
+    class_desc, attrs, _ = scraper.classes.extract_class(Renderer)
+
+    assert class_desc == "Renders Sphere object"
+    assert {a["name"]: a["description"] for a in attrs} == {
+        "quality": "Change discretization level of spheres, see Renderer.stripes.",
+        "wire": "Only show wireframe.",
+        "undocumented": "",
+    }
+
+
 def test_admonition_keeps_its_text(scraper):
     doc = (
         "Abstract engine.\n\n"

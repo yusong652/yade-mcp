@@ -8,7 +8,7 @@
       "name": "wire",
       "type": "bool",
       "default": "True",
-      "description": ""
+      "description": "TODO"
     },
     {
       "name": "label",

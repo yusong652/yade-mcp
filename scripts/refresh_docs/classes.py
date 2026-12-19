@@ -9,7 +9,7 @@ import os
 import pickle
 import re
 
-from .rst import _clean_class_desc, _clean_text
+from .rst import _clean_class_desc, _clean_text, _static_attr_docs
 
 _FLAG = re.compile(r":yattrflags:`(\d+)`")
 _TYPE = re.compile(r":yattrtype:`([^`]*)`")
@@ -503,12 +503,17 @@ def extract_class(cls, allow_instantiation=True):
                 method_descriptors[name] = (klass, descr)
                 method_order.append(name)
 
+    static_docs = {}
     attrs = []
     for name in prop_order:
         klass, descr = prop_descriptors[name]
-        attrs.append(
-            _extract_attr_from_descriptor(name, klass, descr, cls, dict_defaults, inst)
-        )
+        attr = _extract_attr_from_descriptor(name, klass, descr, cls, dict_defaults, inst)
+        # A static attribute has no docstring: the docstring of its class describes it.
+        if not attr["description"]:
+            if klass not in static_docs:
+                static_docs[klass] = _static_attr_docs(klass.__dict__.get("__doc__"))
+            attr["description"] = _clean_text(static_docs[klass].get(name, ""))
+        attrs.append(attr)
 
     methods = []
     for name in method_order:

@@ -8,7 +8,7 @@
       "name": "div",
       "type": "int",
       "default": "20",
-      "description": ""
+      "description": "Number of divisions of the wall inside visible scene part."
     },
     {
       "name": "label",

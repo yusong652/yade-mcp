@@ -8,28 +8,28 @@
       "name": "wire",
       "type": "bool",
       "default": "False",
-      "description": "",
+      "description": "Only show wireframe (controlled by glutSlices and glutStacks.",
       "inherited_from": "Gl1_Cylinder"
     },
     {
       "name": "glutNormalize",
       "type": "bool",
       "default": "True",
-      "description": "",
+      "description": "Fix normals for non-wire rendering",
       "inherited_from": "Gl1_Cylinder"
     },
     {
       "name": "glutSlices",
       "type": "int",
       "default": "8",
-      "description": "",
+      "description": "Number of sphere slices.",
       "inherited_from": "Gl1_Cylinder"
     },
     {
       "name": "glutStacks",
       "type": "int",
       "default": "4",
-      "description": "",
+      "description": "Number of sphere stacks.",
       "inherited_from": "Gl1_Cylinder"
     },
     {

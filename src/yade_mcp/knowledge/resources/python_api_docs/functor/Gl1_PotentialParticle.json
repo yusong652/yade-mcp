@@ -8,43 +8,43 @@
       "name": "sizeX",
       "type": "int",
       "default": "20",
-      "description": ""
+      "description": "Number of divisions in the X direction for triangulation"
     },
     {
       "name": "sizeY",
       "type": "int",
       "default": "20",
-      "description": ""
+      "description": "Number of divisions in the Y direction for triangulation"
     },
     {
       "name": "sizeZ",
       "type": "int",
       "default": "20",
-      "description": ""
+      "description": "Number of divisions in the Z direction for triangulation"
     },
     {
       "name": "store",
       "type": "bool",
       "default": "True",
-      "description": ""
+      "description": "Whether to store computed triangulation or not"
     },
     {
       "name": "initialized",
       "type": "bool",
       "default": "False",
-      "description": ""
+      "description": "Whether the triangulation is initialized"
     },
     {
       "name": "aabbEnlargeFactor",
       "type": "float",
       "default": "1.3",
-      "description": ""
+      "description": "Enlargement factor of the Marching Cubes drawing grid, used for displaying purposes. Try different value if the particles are not displayed properly"
     },
     {
       "name": "wire",
       "type": "bool",
       "default": "False",
-      "description": ""
+      "description": "Only show wireframe"
     },
     {
       "name": "label",

@@ -50,13 +50,30 @@ def _clean_desc(doc):
 
 
 _STATIC_ATTR_BLOCK = re.compile(r"\n\s*\.\. ystaticattr::")
+_STATIC_ATTR_HEAD = re.compile(r"[ \t]*(?:\w+\.)?(\w+)[^\n]*\n")  # " Gl1_Sphere.quality(=1.0)"
+
+
+def _static_attr_docs(doc):
+    """What a class docstring says of each static attribute, by attribute name.
+
+    YADE documents a static attribute in a ``.. ystaticattr:: Class.name(=default)``
+    block of the class docstring; the attribute has no docstring of its own.
+    """
+    if not isinstance(doc, str):
+        return {}
+    docs = {}
+    for block in _STATIC_ATTR_BLOCK.split("\n" + doc)[1:]:
+        head = _STATIC_ATTR_HEAD.match(block)
+        if head:
+            docs[head.group(1)] = block[head.end() :]
+    return docs
 
 
 def _clean_class_desc(doc):
     """Clean a whole class or module docstring, keeping its paragraphs.
 
-    ``.. ystaticattr::`` blocks are dropped: static attributes are listed
-    under ``attributes`` already.
+    ``.. ystaticattr::`` blocks are dropped here: each goes to its attribute
+    under ``attributes`` (see _static_attr_docs).
     """
     if not doc:
         return ""

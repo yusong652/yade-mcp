@@ -8,49 +8,49 @@
       "name": "contactLine",
       "type": "bool",
       "default": "True",
-      "description": ""
+      "description": "Show contact line"
     },
     {
       "name": "dmgLabel",
       "type": "bool",
       "default": "True",
-      "description": ""
+      "description": "Numerically show contact damage parameter"
     },
     {
       "name": "dmgPlane",
       "type": "bool",
       "default": "False",
-      "description": ""
+      "description": "[what is this?]"
     },
     {
       "name": "epsT",
       "type": "bool",
       "default": "False",
-      "description": ""
+      "description": "Show shear strain"
     },
     {
       "name": "epsTAxes",
       "type": "bool",
       "default": "False",
-      "description": ""
+      "description": "Show axes of shear plane"
     },
     {
       "name": "normal",
       "type": "bool",
       "default": "False",
-      "description": ""
+      "description": "Show contact normal"
     },
     {
       "name": "colorStrainRatio",
       "type": "float",
       "default": "-1.0",
-      "description": ""
+      "description": "If positive, set the interaction (wire) color based on $\\eps_N$ normalized by $\\eps_0$ x colorStrainRatio ($\\eps_0$ = CpmPhys.epsCrackOnset ). Otherwise, color based on the residual strength."
     },
     {
       "name": "epsNLabel",
       "type": "bool",
       "default": "False",
-      "description": ""
+      "description": "Numerically show normal strain"
     },
     {
       "name": "label",
