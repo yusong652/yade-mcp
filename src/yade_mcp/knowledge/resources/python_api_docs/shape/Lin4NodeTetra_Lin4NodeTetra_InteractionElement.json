@@ -23,6 +23,7 @@
       "type": "Matrix3",
       "default": "Matrix3.Zero",
       "description": "",
+      "read_only": true,
       "inherited_from": "DeformableElement"
     },
     {
@@ -58,6 +59,7 @@
       "type": "int",
       "default": "",
       "description": "Return class index of this instance.",
+      "read_only": true,
       "inherited_from": "Shape"
     }
   ],

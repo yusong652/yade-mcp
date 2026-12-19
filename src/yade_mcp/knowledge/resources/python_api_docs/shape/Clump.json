@@ -9,6 +9,7 @@
       "type": "dict",
       "default": "{}",
       "description": "Return clump members as {'id1':(relPos,relOri),...}",
+      "read_only": true,
       "no_save": true
     },
     {
@@ -16,6 +17,7 @@
       "type": "list",
       "default": "[]",
       "description": "Ids of constituent particles (only informative; direct modifications will have no effect).",
+      "read_only": true,
       "no_save": true
     },
     {
@@ -44,6 +46,7 @@
       "type": "int",
       "default": "4",
       "description": "Return class index of this instance.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "Shape"
     }

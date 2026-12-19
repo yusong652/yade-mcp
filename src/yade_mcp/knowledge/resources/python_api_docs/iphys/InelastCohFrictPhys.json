@@ -246,7 +246,6 @@
       "type": "float",
       "default": "0.0",
       "description": "frictional energy dissipation in the contact (this value is updated by contact laws applicable to FrictPhys - currently only Law2_ScGeom_FrictPhys_CundallStrack) (auto-updated)",
-      "read_only": true,
       "inherited_from": "FrictPhys"
     },
     {
@@ -275,6 +274,7 @@
       "type": "int",
       "default": "12",
       "description": "Return class index of this instance.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "IPhys"
     }

@@ -68,14 +68,14 @@
       "name": "densityScaling",
       "type": "float",
       "default": "-1",
-      "description": "Multiplicative coefficient to reflect an artificial change in mass density (as per GlobalStiffnessTimeStepper.targetDt) which NewtonIntegrator (depending on the corresponding option NewtonIntegrator.densityScaling) will reflect into linear and angular velocities (but not angular momentum that still corresponds to the unbiaised inertia tensor) as a multiplicative coefficient (auto-updated).",
-      "read_only": true
+      "description": "Multiplicative coefficient to reflect an artificial change in mass density (as per GlobalStiffnessTimeStepper.targetDt) which NewtonIntegrator (depending on the corresponding option NewtonIntegrator.densityScaling) will reflect into linear and angular velocities (but not angular momentum that still corresponds to the unbiaised inertia tensor) as a multiplicative coefficient (auto-updated)."
     },
     {
       "name": "dispIndex",
       "type": "int",
       "default": "-1",
       "description": "Return class index of this instance.",
+      "read_only": true,
       "no_save": true
     },
     {

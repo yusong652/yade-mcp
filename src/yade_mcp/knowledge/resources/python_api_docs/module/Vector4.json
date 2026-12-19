@@ -9,19 +9,22 @@
       "name": "Ones",
       "type": "Vector4",
       "default": "Vector4(1,1,1, 1)",
-      "description": ""
+      "description": "",
+      "read_only": true
     },
     {
       "name": "Zero",
       "type": "Vector4",
       "default": "Vector4(0,0,0, 0)",
-      "description": ""
+      "description": "",
+      "read_only": true
     },
     {
       "name": "Identity",
       "type": "Vector4",
       "default": "Vector4(1,0,0, 0)",
-      "description": ""
+      "description": "",
+      "read_only": true
     }
   ],
   "methods": [

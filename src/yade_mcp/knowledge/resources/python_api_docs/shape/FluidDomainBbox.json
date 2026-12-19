@@ -60,6 +60,7 @@
       "type": "int",
       "default": "8",
       "description": "Return class index of this instance.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "Shape"
     }

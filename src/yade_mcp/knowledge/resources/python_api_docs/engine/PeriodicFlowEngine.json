@@ -8,8 +8,7 @@
       "name": "duplicateThreshold",
       "type": "float",
       "default": "0.06",
-      "description": "distance from cell borders that will triger periodic duplication in the triangulation (auto-updated)",
-      "read_only": true
+      "description": "distance from cell borders that will triger periodic duplication in the triangulation (auto-updated)"
     },
     {
       "name": "gradP",
@@ -692,6 +691,7 @@
       "type": "TimingDeltas",
       "default": "None",
       "description": "Detailed information about timing inside the Engine itself. Empty unless enabled in the source code and O.timingEnabled == True.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "Engine"
     }

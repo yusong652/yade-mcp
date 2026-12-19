@@ -21,7 +21,8 @@
       "name": "appliedPsdScaling",
       "type": "float",
       "default": "1.0",
-      "description": "A factor between 0 and 1, uniformly applied on all sizes of of the PSD."
+      "description": "A factor between 0 and 1, uniformly applied on all sizes of of the PSD.",
+      "read_only": true
     }
   ],
   "methods": [

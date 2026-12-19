@@ -9,7 +9,7 @@ import os
 import pickle
 import re
 
-from .rst import _YUPDATE, _clean_class_desc, _clean_text
+from .rst import _clean_class_desc, _clean_text
 
 _FLAG = re.compile(r":yattrflags:`(\d+)`")
 _TYPE = re.compile(r":yattrtype:`([^`]*)`")
@@ -391,7 +391,9 @@ def _extract_attr_from_descriptor(name, klass, descr, cls, dict_defaults, inst):
     default_m = _DEFAULT.search(raw)
 
     flags = int(flag_m.group(1)) if flag_m else 0
-    is_readonly = bool(flags & 2) or bool(_YUPDATE.search(raw))
+    # Whether Python can assign it is what the property says, not its docstring:
+    # an attribute marked |yupdate| (YADE updates it) may still take a value.
+    is_readonly = descr.fset is None
     in_dict = dict_defaults is not None and name in dict_defaults
     is_nosave = bool(flags & 1) or (dict_defaults is not None and not in_dict)
 

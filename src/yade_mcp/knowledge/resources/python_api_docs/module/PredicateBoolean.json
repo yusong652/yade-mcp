@@ -9,13 +9,15 @@
       "name": "A",
       "type": "Predicate",
       "default": "",
-      "description": ""
+      "description": "",
+      "read_only": true
     },
     {
       "name": "B",
       "type": "Predicate",
       "default": "",
-      "description": ""
+      "description": "",
+      "read_only": true
     }
   ],
   "methods": [

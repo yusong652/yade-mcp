@@ -56,8 +56,7 @@
       "name": "fastestBodyMaxDist",
       "type": "float",
       "default": "0",
-      "description": "Normalized maximum displacement of the fastest body since last run; if >= 1, we could get out of bboxes and will trigger full run. (auto-updated)",
-      "read_only": true
+      "description": "Normalized maximum displacement of the fastest body since last run; if >= 1, we could get out of bboxes and will trigger full run. (auto-updated)"
     },
     {
       "name": "numReinit",
@@ -82,8 +81,7 @@
       "name": "keepListsShort",
       "type": "bool",
       "default": "false",
-      "description": "if true remove bounds of non-existent or unbounded bodies from the lists (auto-updated); turned true automatically in MPI mode and if bodies are erased with BodyContainer.enableRedirection=True.",
-      "read_only": true
+      "description": "if true remove bounds of non-existent or unbounded bodies from the lists (auto-updated); turned true automatically in MPI mode and if bodies are erased with BodyContainer.enableRedirection=True."
     },
     {
       "name": "smartInsertErase",
@@ -95,8 +93,7 @@
       "name": "newton",
       "type": "NewtonIntegrator",
       "default": "shared_ptr<NewtonIntegrator>()",
-      "description": "reference to active Newton integrator. (auto-updated)",
-      "read_only": true
+      "description": "reference to active Newton integrator. (auto-updated)"
     },
     {
       "name": "strideActive",
@@ -171,6 +168,7 @@
       "type": "TimingDeltas",
       "default": "None",
       "description": "Detailed information about timing inside the Engine itself. Empty unless enabled in the source code and O.timingEnabled == True.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "Engine"
     }

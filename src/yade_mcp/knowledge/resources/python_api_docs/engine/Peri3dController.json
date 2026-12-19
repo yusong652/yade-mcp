@@ -8,15 +8,13 @@
       "name": "stress",
       "type": "Vector6",
       "default": "(0, 0, 0, 0, 0, 0)",
-      "description": "Current stress vector ($\\sigma_x$,$\\sigma_y$,$\\sigma_z$,$\\tau_{yz}$,$\\tau_{zx}$,$\\tau_{xy}$)(auto-updated).",
-      "read_only": true
+      "description": "Current stress vector ($\\sigma_x$,$\\sigma_y$,$\\sigma_z$,$\\tau_{yz}$,$\\tau_{zx}$,$\\tau_{xy}$)(auto-updated)."
     },
     {
       "name": "strain",
       "type": "Vector6",
       "default": "(0, 0, 0, 0, 0, 0)",
-      "description": "Current strain (deformation) vector ($\\varepsilon_x$,$\\varepsilon_y$,$\\varepsilon_z$,$\\gamma_{yz}$,$\\gamma_{zx}$,$\\gamma_{xy}$) (auto-updated).",
-      "read_only": true
+      "description": "Current strain (deformation) vector ($\\varepsilon_x$,$\\varepsilon_y$,$\\varepsilon_z$,$\\gamma_{yz}$,$\\gamma_{zx}$,$\\gamma_{xy}$) (auto-updated)."
     },
     {
       "name": "strainRate",
@@ -230,6 +228,7 @@
       "type": "TimingDeltas",
       "default": "None",
       "description": "Detailed information about timing inside the Engine itself. Empty unless enabled in the source code and O.timingEnabled == True.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "Engine"
     }

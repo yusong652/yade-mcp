@@ -41,7 +41,6 @@
       "type": "Vector3",
       "default": "(0, 0, 0)",
       "description": "Unit vector oriented along the interaction, from particle #1, towards particle #2. (auto-updated)",
-      "read_only": true,
       "inherited_from": "GenericSpheresContact"
     },
     {
@@ -70,6 +69,7 @@
       "type": "int",
       "default": "10",
       "description": "Return class index of this instance.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "IGeom"
     }

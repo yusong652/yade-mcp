@@ -9,19 +9,22 @@
       "name": "Ones",
       "type": "Matrix3",
       "default": "Matrix3(1,1,1, 1,1,1, 1,1,1)",
-      "description": ""
+      "description": "",
+      "read_only": true
     },
     {
       "name": "Zero",
       "type": "Matrix3",
       "default": "Matrix3(0,0,0, 0,0,0, 0,0,0)",
-      "description": ""
+      "description": "",
+      "read_only": true
     },
     {
       "name": "Identity",
       "type": "Matrix3",
       "default": "Matrix3(1,0,0, 0,1,0, 0,0,1)",
-      "description": ""
+      "description": "",
+      "read_only": true
     }
   ],
   "methods": [

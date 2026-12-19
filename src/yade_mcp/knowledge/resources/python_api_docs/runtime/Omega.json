@@ -8,13 +8,15 @@
       "name": "iter",
       "type": "int",
       "default": "0",
-      "description": "Get current step number"
+      "description": "Get current step number",
+      "read_only": true
     },
     {
       "name": "subStep",
       "type": "int",
       "default": "-1",
-      "description": "Get the current subStep number (only meaningful if O.subStepping==True); -1 when outside the loop, otherwise either 0 (O.subStepping==False) or number of engine to be run (O.subStepping==True)"
+      "description": "Get the current subStep number (only meaningful if O.subStepping==True); -1 when outside the loop, otherwise either 0 (O.subStepping==False) or number of engine to be run (O.subStepping==True)",
+      "read_only": true
     },
     {
       "name": "subStepping",
@@ -38,19 +40,22 @@
       "name": "time",
       "type": "float",
       "default": "0.0",
-      "description": "Return virtual (model world) time of the simulation."
+      "description": "Return virtual (model world) time of the simulation.",
+      "read_only": true
     },
     {
       "name": "realtime",
       "type": "float",
       "default": "",
-      "description": "Return clock (human world) time the simulation has been running, in seconds."
+      "description": "Return clock (human world) time the simulation has been running, in seconds.",
+      "read_only": true
     },
     {
       "name": "speed",
       "type": "float",
       "default": "0.0",
-      "description": "Return current calculation speed [iter/sec]."
+      "description": "Return current calculation speed [iter/sec].",
+      "read_only": true
     },
     {
       "name": "dt",
@@ -68,25 +73,29 @@
       "name": "dynDtAvailable",
       "type": "bool",
       "default": "True",
-      "description": "Whether a TimeStepper is amongst O.engines, activated or not."
+      "description": "Whether a TimeStepper is amongst O.engines, activated or not.",
+      "read_only": true
     },
     {
       "name": "running",
       "type": "bool",
       "default": "False",
-      "description": "Whether background thread is currently running a simulation."
+      "description": "Whether background thread is currently running a simulation.",
+      "read_only": true
     },
     {
       "name": "filename",
       "type": "str",
       "default": "None",
-      "description": "Filename under which the current simulation was saved (None if never saved)."
+      "description": "Filename under which the current simulation was saved (None if never saved).",
+      "read_only": true
     },
     {
       "name": "thisScene",
       "type": "int",
       "default": "0",
-      "description": "Return current scene's id."
+      "description": "Return current scene's id.",
+      "read_only": true
     },
     {
       "name": "engines",
@@ -104,31 +113,36 @@
       "name": "bodies",
       "type": "BodyContainer",
       "default": "",
-      "description": "Bodies in the current simulation (container supporting index access by id and iteration)"
+      "description": "Bodies in the current simulation (container supporting index access by id and iteration)",
+      "read_only": true
     },
     {
       "name": "interactions",
       "type": "InteractionContainer",
       "default": "",
-      "description": "Access to interactions of simulation, by using\n\n#. id's of both Bodies of the interactions, e.g. O.interactions[23,65]\n#. iteration over the whole container:\n\nfor i in O.interactions: print i.id1,i.id2\n\nNote: Iteration silently skips interactions that are not real."
+      "description": "Access to interactions of simulation, by using\n\n#. id's of both Bodies of the interactions, e.g. O.interactions[23,65]\n#. iteration over the whole container:\n\nfor i in O.interactions: print i.id1,i.id2\n\nNote: Iteration silently skips interactions that are not real.",
+      "read_only": true
     },
     {
       "name": "materials",
       "type": "MaterialContainer",
       "default": "",
-      "description": "Shared materials; they can be accessed by id or by label"
+      "description": "Shared materials; they can be accessed by id or by label",
+      "read_only": true
     },
     {
       "name": "forces",
       "type": "ForceContainer",
       "default": "",
-      "description": "ForceContainer (forces, torques) in the current simulation."
+      "description": "ForceContainer (forces, torques) in the current simulation.",
+      "read_only": true
     },
     {
       "name": "energy",
       "type": "EnergyTracker",
       "default": "",
-      "description": "EnergyTracker of the current simulation. (meaningful only with O.trackEnergy)"
+      "description": "EnergyTracker of the current simulation. (meaningful only with O.trackEnergy)",
+      "read_only": true
     },
     {
       "name": "trackEnergy",
@@ -140,7 +154,8 @@
       "name": "tags",
       "type": "TagsWrapper",
       "default": "",
-      "description": "Tags (string=string dictionary) of the current simulation (container supporting string-index access/assignment)"
+      "description": "Tags (string=string dictionary) of the current simulation (container supporting string-index access/assignment)",
+      "read_only": true
     },
     {
       "name": "timingEnabled",
@@ -158,13 +173,15 @@
       "name": "numThreads",
       "type": "int",
       "default": "1",
-      "description": "Get maximum number of threads openMP can use."
+      "description": "Get maximum number of threads openMP can use.",
+      "read_only": true
     },
     {
       "name": "cell",
       "type": "Cell",
       "default": "None",
-      "description": "Periodic Cell of the current scene (None if the scene is aperiodic)."
+      "description": "Periodic Cell of the current scene (None if the scene is aperiodic).",
+      "read_only": true
     },
     {
       "name": "periodic",

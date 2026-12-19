@@ -110,22 +110,19 @@
       "name": "volume",
       "type": "float",
       "default": "-1",
-      "description": "Volume (auto-updated)",
-      "read_only": true
+      "description": "Volume (auto-updated)"
     },
     {
       "name": "inertia",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": "Principal inertia tensor (auto-updated)",
-      "read_only": true
+      "description": "Principal inertia tensor (auto-updated)"
     },
     {
       "name": "position",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": "Initial position of the particle, if initially defined eccentrically to the centroid (auto-updated)",
-      "read_only": true
+      "description": "Initial position of the particle, if initially defined eccentrically to the centroid (auto-updated)"
     },
     {
       "name": "orientation",
@@ -245,6 +242,7 @@
       "type": "int",
       "default": "17",
       "description": "Return class index of this instance.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "Shape"
     }

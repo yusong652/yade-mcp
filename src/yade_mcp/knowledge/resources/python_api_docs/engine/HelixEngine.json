@@ -14,8 +14,7 @@
       "name": "angleTurned",
       "type": "float",
       "default": "0",
-      "description": "How much have we turned so far. (auto-updated) [rad]",
-      "read_only": true
+      "description": "How much have we turned so far. (auto-updated) [rad]"
     },
     {
       "name": "angularVelocity",
@@ -94,6 +93,7 @@
       "type": "TimingDeltas",
       "default": "None",
       "description": "Detailed information about timing inside the Engine itself. Empty unless enabled in the source code and O.timingEnabled == True.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "Engine"
     }

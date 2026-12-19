@@ -116,8 +116,7 @@
       "name": "firstMomentCalc",
       "type": "bool",
       "default": "true",
-      "description": "Flag for moment calculation (auto-updated)",
-      "read_only": true
+      "description": "Flag for moment calculation (auto-updated)"
     },
     {
       "name": "elapsedIter",
@@ -129,8 +128,7 @@
       "name": "momentCalculated",
       "type": "bool",
       "default": "false",
-      "description": "Flag for moment calculation to avoid repeating twice the operations (auto-updated)",
-      "read_only": true
+      "description": "Flag for moment calculation to avoid repeating twice the operations (auto-updated)"
     },
     {
       "name": "computedCentroid",
@@ -264,6 +262,7 @@
       "type": "int",
       "default": "13",
       "description": "Return class index of this instance.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "IPhys"
     }

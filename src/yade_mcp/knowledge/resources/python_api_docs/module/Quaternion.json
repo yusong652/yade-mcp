@@ -9,7 +9,8 @@
       "name": "Identity",
       "type": "Quaternion",
       "default": "Quaternion((1,0,0),0)",
-      "description": ""
+      "description": "",
+      "read_only": true
     }
   ],
   "methods": [

@@ -8,8 +8,7 @@
       "name": "trsf",
       "type": "Matrix3",
       "default": "Matrix3(1,0,0, 0,1,0, 0,0,1)",
-      "description": "Current transformation matrix of the cell $\\mat{F}$ giving current Cell vector $d\\vec{x}$ from its reference state $d\\vec{X}$ as per $d\\vec{x} = \\mat{F} d\\vec{X}$. Obtained from time integration of velGrad$\\times\\mat{F}$ as detailed in the documentation during the prologue of a YADE iteration (before the O.engines loop). (auto-updated)",
-      "read_only": true
+      "description": "Current transformation matrix of the cell $\\mat{F}$ giving current Cell vector $d\\vec{x}$ from its reference state $d\\vec{X}$ as per $d\\vec{x} = \\mat{F} d\\vec{X}$. Obtained from time integration of velGrad$\\times\\mat{F}$ as detailed in the documentation during the prologue of a YADE iteration (before the O.engines loop). (auto-updated)"
     },
     {
       "name": "refHSize",
@@ -89,6 +88,7 @@
       "type": "float",
       "default": "1.0",
       "description": "Current volume of the cell.",
+      "read_only": true,
       "no_save": true
     },
     {
@@ -96,6 +96,7 @@
       "type": "Matrix3",
       "default": "Matrix3(1,0,0, 0,1,0, 0,0,1)",
       "description": "Current skew+rot transformation (no resize)",
+      "read_only": true,
       "no_save": true
     },
     {
@@ -103,6 +104,7 @@
       "type": "Matrix3",
       "default": "Matrix3(1,0,0, 0,1,0, 0,0,1)",
       "description": "Inverse of the current skew+rot transformation (no resize)",
+      "read_only": true,
       "no_save": true
     },
     {
@@ -110,6 +112,7 @@
       "type": "Matrix3",
       "default": "Matrix3(1,0,0, 0,1,0, 0,0,1)",
       "description": "Value of untransformed hSize with respect to current trsf (computed as trsf \u207b\u00b9 \u00d7 hSize).",
+      "read_only": true,
       "no_save": true
     }
   ],
