@@ -17,6 +17,7 @@ uv run ruff format src/                # format
 uv run mypy src/yade_mcp/              # type check
 uv run pytest tests/ -v --ignore=tests/test_tools_integration.py  # unit + protocol tests (no YADE needed)
 uv run pytest tests/ -v                # all tests (integration tests need YADE + bridge)
+uv run python scripts/search_eval/run.py  # how well yade_query_doc finds what scripts/search_eval/queries.py asks for
 ```
 
 ## Branch strategy
