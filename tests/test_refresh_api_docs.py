@@ -186,8 +186,26 @@ def test_scene_tags_default_does_not_record_who_ran_the_scrape(scraper):
 
     live = {"tags": ["author=someone~(someone@somehost)", "isoTime=20261211T213719"]}
     attr = scraper.classes._extract_attr_from_descriptor("tags", Scene, Scene.__dict__["tags"], Scene, live, None)
-    assert "someone" not in attr["default"]
-    assert "isoTime" not in attr["default"]
+    # Not [] either: an empty list is not what a fresh Scene holds.
+    assert "default" not in attr
+
+
+def test_uninitialised_eigen_attribute_has_no_default(scraper):
+    members = {
+        "translationAxis": property(doc="Direction. :ydefault:`` :yattrtype:`Vector3r` :yattrflags:`0` "),
+        "velocity": property(doc="Velocity. :ydefault:`Vector3r::Zero()` :yattrtype:`Vector3r` :yattrflags:`0` "),
+    }
+    engine = type("TranslationEngine", (), members)
+
+    def extract(name):
+        return scraper.classes._extract_attr_from_descriptor(name, engine, members[name], engine, None, None)
+
+    # C++ leaves Vector3r() uninitialised: nothing to document, and no zero made up.
+    axis = extract("translationAxis")
+    assert axis["type"] == "Vector3"
+    assert "default" not in axis
+    # A default that YADE declares stays.
+    assert extract("velocity")["default"] == "(0, 0, 0)"
 
 
 def test_attribute_is_documented_as_python_reads_it(scraper):
@@ -232,7 +250,8 @@ def test_type_checked_in_the_source_brings_no_default(scraper):
     attr = scraper.classes._extract_attr_from_descriptor(
         "upVector", GLViewer, GLViewer.__dict__["upVector"], GLViewer, None, None
     )
-    assert (attr["type"], attr["default"]) == ("Vector3", "")
+    assert attr["type"] == "Vector3"
+    assert "default" not in attr
 
 
 def test_attribute_whose_type_cannot_be_found_has_none_written(scraper):

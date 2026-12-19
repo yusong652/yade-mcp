@@ -98,7 +98,6 @@
     {
       "name": "tags",
       "type": "list[str]",
-      "default": "[]",
       "description": "Arbitrary key=value associations (tags like mp3 tags: author, date, version, description etc.)"
     }
   ],

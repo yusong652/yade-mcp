@@ -21,7 +21,6 @@
     {
       "name": "elementframe",
       "type": "Matrix3",
-      "default": "Matrix3.Zero",
       "description": "",
       "read_only": true,
       "inherited_from": "DeformableElement"
@@ -29,7 +28,6 @@
     {
       "name": "faces",
       "type": "Triangles",
-      "default": "",
       "description": "Faces of the element for drawing",
       "inherited_from": "DeformableElement"
     },
@@ -57,7 +55,6 @@
     {
       "name": "dispIndex",
       "type": "int",
-      "default": "",
       "description": "Return class index of this instance.",
       "read_only": true,
       "inherited_from": "Shape"

@@ -7,13 +7,11 @@
     {
       "name": "normal",
       "type": "Vector3",
-      "default": "(0, 0, 0)",
       "description": "Unit vector oriented along the interaction, from particle #1, towards particle #2. (auto-updated)"
     },
     {
       "name": "contactPoint",
       "type": "Vector3",
-      "default": "(0, 0, 0)",
       "description": "some reference point for the interaction (usually in the middle). (auto-computed)"
     },
     {

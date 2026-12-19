@@ -123,23 +123,13 @@ _ATTR_TYPE_BY_CLASS = {
     ("Subdomain", "subdomains"): "list[int]",
 }
 
-# Sensible empty defaults by type when :ydefault: is explicitly empty.
-# Eigen types are the tricky ones — Vector3r() / Matrix3r() do NOT
-# zero-initialise (Eigen leaves them as uninitialised memory for
-# performance), so reading them off a freshly-constructed instance
-# returns garbage. The YADE convention is that empty :ydefault: on an
-# Eigen type means "construct the zero element", so we substitute the
-# convention here.
+# What C++ default-constructs when :ydefault: is empty, for the types where
+# that is a defined value. The Eigen types are not among them: Vector3r() and
+# Matrix3r() leave their memory uninitialised, so such an attribute has no
+# default to document (TranslationEngine.translationAxis reads 3.1e+161 on
+# one fresh instance and something else on the next).
 _EMPTY_DEFAULT_BY_TYPE = {
     "str": '""',
-    "Vector3": "(0, 0, 0)",
-    "Vector2": "(0, 0)",
-    "Vector6": "(0, 0, 0, 0, 0, 0)",
-    "Vector3i": "(0, 0, 0)",
-    "Vector2i": "(0, 0)",
-    "Matrix3": "Matrix3.Zero",
-    "Matrix6": "Matrix6.Zero",
-    "Quaternion": "Quaternion.Identity",
     # Transient / diagnostic objects that are nullable by design.
     "TimingDeltas": "None",
     "NodeMap": "None",
@@ -197,10 +187,19 @@ _SCRAPE_DEPENDENT_ATTRS = {
     ("Omega", "realtime"),
     ("Omega", "engines"),
     ("MPIBodyContainer", "subdomainRank"),
-    # Not initialised by C++: zero on most runs, garbage on some.
-    ("CpmPhys", "sigmaN"),
+    # Not initialised by C++ (plain members declared without a value, checked
+    # in the source): zero on most runs, any number on some, and not always
+    # one that _looks_like_uninitialised catches (4.3e-96).
+    ("CpmPhys", "sigmaN"),  # ConcretePM.hpp
+    ("CpmPhys", "relResidualStrength"),
     ("MortarPhys", "sigmaN"),
     ("MortarPhys", "sigmaT"),
+    ("TriaxialStressController", "boxVolume"),  # TriaxialStressController.hpp
+    ("TriaxialStressController", "particlesVolume"),
+    ("TriaxialStressController", "spheresVolume"),
+    ("TriaxialStressController", "max_vel1"),
+    ("TriaxialStressController", "max_vel2"),
+    ("TriaxialStressController", "max_vel3"),
 }
 
 
@@ -404,8 +403,7 @@ def _extract_attr_from_descriptor(name, klass, descr, cls, dict_defaults, inst):
     # types we can fall through to live instance inspection — they zero-init.
     # For Eigen types (Vector3r / Matrix3r / Quaternionr) the default
     # constructor leaves memory uninitialised, so reading from a fresh
-    # instance returns random-looking garbage. We handle those in
-    # _normalise_default() via _EMPTY_DEFAULT_BY_TYPE instead.
+    # instance returns random-looking garbage: they get no default.
     explicit_default = default_m.group(1).strip() if default_m else ""
     _eigen_types = {"Vector3", "Vector2", "Vector6", "Vector3i", "Vector2i",
                     "Matrix3", "Matrix6", "Quaternion"}
@@ -432,17 +430,19 @@ def _extract_attr_from_descriptor(name, klass, descr, cls, dict_defaults, inst):
 
     if (klass.__name__, name) in _SCRAPE_DEPENDENT_ATTRS:
         default = ""
-    default = _normalise_default(default, py_type)
+    else:
+        default = _normalise_default(default, py_type)
     # Set after the default: when there was no value, the type must not
     # bring in one.
     if not py_type:
         py_type = _ATTR_TYPE_BY_CLASS.get((klass.__name__, name))
 
-    # A type that could not be found is left out, not guessed.
+    # A type or a default that could not be found is left out, not guessed.
     attr = {"name": name}
     if py_type:
         attr["type"] = py_type
-    attr["default"] = default
+    if default:
+        attr["default"] = default
     attr["description"] = _clean_text(raw)
     if is_readonly:
         attr["read_only"] = True

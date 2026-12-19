@@ -8,7 +8,6 @@
     {
       "name": "A",
       "type": "Predicate",
-      "default": "",
       "description": "",
       "read_only": true,
       "inherited_from": "PredicateBoolean"
@@ -16,7 +15,6 @@
     {
       "name": "B",
       "type": "Predicate",
-      "default": "",
       "description": "",
       "read_only": true,
       "inherited_from": "PredicateBoolean"

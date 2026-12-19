@@ -219,13 +219,11 @@
     {
       "name": "useRedirection",
       "type": "bool",
-      "default": "",
       "description": "true if the scene uses up-to-date lists for boundedBodies and realBodies; turned true automatically 1/ after removal of bodies if enableRedirection=True, and 2/ in MPI execution. (auto-updated)"
     },
     {
       "name": "enableRedirection",
       "type": "bool",
-      "default": "",
       "description": "let collider switch to optimized algorithm with body redirection when bodies are erased - true by default"
     }
   ]

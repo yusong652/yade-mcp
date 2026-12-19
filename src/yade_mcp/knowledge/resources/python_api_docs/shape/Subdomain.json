@@ -31,25 +31,21 @@
     {
       "name": "intersections",
       "type": "list",
-      "default": "",
       "description": "lists of bodies from this subdomain intersecting other subdomains. WARNING: only assignement and concatenation allowed"
     },
     {
       "name": "mirrorIntersections",
       "type": "list",
-      "default": "",
       "description": "lists of bodies from other subdomains intersecting this one. WARNING: only assignement and concatenation allowed"
     },
     {
       "name": "comm",
       "type": "int",
-      "default": "",
       "description": "Communicator to be used for MPI (converts mpi4py comm <-> c++ comm)"
     },
     {
       "name": "subdomains",
       "type": "list[int]",
-      "default": "",
       "description": "subdomain ids of other bodies, WARNING: only assignement and concatenation allowed"
     },
     {
@@ -76,7 +72,6 @@
     {
       "name": "dispIndex",
       "type": "int",
-      "default": "",
       "description": "Return class index of this instance.",
       "read_only": true,
       "inherited_from": "Shape"

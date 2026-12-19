@@ -49,7 +49,6 @@
     {
       "name": "trsf",
       "type": "Matrix3",
-      "default": "Matrix3.Zero",
       "description": "Transformation matrix for the local coordinate system. (auto-updated)",
       "read_only": true,
       "no_save": true

@@ -92,7 +92,6 @@
     {
       "name": "translationAxis",
       "type": "Vector3",
-      "default": "(0, 0, 0)",
       "description": "Direction of imposed translation [Vector3]",
       "inherited_from": "TranslationEngine"
     },
