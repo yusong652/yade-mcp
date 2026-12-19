@@ -46,7 +46,6 @@
     {
       "name": "realtime",
       "type": "float",
-      "default": "",
       "description": "Return clock (human world) time the simulation has been running, in seconds.",
       "read_only": true
     },
@@ -100,7 +99,6 @@
     {
       "name": "engines",
       "type": "list",
-      "default": "",
       "description": "List of engines in the simulation (corresponds to Scene::engines in C++ source code)."
     },
     {
@@ -112,35 +110,30 @@
     {
       "name": "bodies",
       "type": "BodyContainer",
-      "default": "",
       "description": "Bodies in the current simulation (container supporting index access by id and iteration)",
       "read_only": true
     },
     {
       "name": "interactions",
       "type": "InteractionContainer",
-      "default": "",
       "description": "Access to interactions of simulation, by using\n\n#. id's of both Bodies of the interactions, e.g. O.interactions[23,65]\n#. iteration over the whole container:\n\nfor i in O.interactions: print i.id1,i.id2\n\nNote: Iteration silently skips interactions that are not real.",
       "read_only": true
     },
     {
       "name": "materials",
       "type": "MaterialContainer",
-      "default": "",
       "description": "Shared materials; they can be accessed by id or by label",
       "read_only": true
     },
     {
       "name": "forces",
       "type": "ForceContainer",
-      "default": "",
       "description": "ForceContainer (forces, torques) in the current simulation.",
       "read_only": true
     },
     {
       "name": "energy",
       "type": "EnergyTracker",
-      "default": "",
       "description": "EnergyTracker of the current simulation. (meaningful only with O.trackEnergy)",
       "read_only": true
     },
@@ -153,7 +146,6 @@
     {
       "name": "tags",
       "type": "TagsWrapper",
-      "default": "",
       "description": "Tags (string=string dictionary) of the current simulation (container supporting string-index access/assignment)",
       "read_only": true
     },

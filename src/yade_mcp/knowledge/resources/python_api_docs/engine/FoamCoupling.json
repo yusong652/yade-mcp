@@ -43,27 +43,23 @@
     {
       "name": "foamDeltaT",
       "type": "float",
-      "default": "",
       "description": "timestep in openfoam solver from exchangeDeltaT",
       "read_only": true
     },
     {
       "name": "dataExchangeInterval",
       "type": "int",
-      "default": "",
       "description": "Number of iterations/substepping : for stability and to be in sync with fluid solver calculated in exchangeDeltaT",
       "read_only": true
     },
     {
       "name": "isGaussianInterp",
       "type": "bool",
-      "default": "",
       "description": "switch for Gaussian interpolation of field varibles in openfoam. Uses sumHydroForce to obtain hydrodynamic force"
     },
     {
       "name": "comm",
       "type": "int",
-      "default": "",
       "description": "Communicator to be used for MPI (converts mpi4py comm <-> c++ comm)"
     },
     {
@@ -90,14 +86,12 @@
     {
       "name": "execTime",
       "type": "int",
-      "default": "",
       "description": "Cumulative time in nanoseconds this Engine took to run (only used if O.timingEnabled == True).",
       "inherited_from": "Engine"
     },
     {
       "name": "execCount",
       "type": "int",
-      "default": "",
       "description": "Cumulative count this engine was run (only used if O.timingEnabled == True).",
       "inherited_from": "Engine"
     },

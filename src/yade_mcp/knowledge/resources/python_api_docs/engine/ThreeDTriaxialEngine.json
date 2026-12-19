@@ -383,7 +383,6 @@
     {
       "name": "boxVolume",
       "type": "float",
-      "default": "0.0",
       "description": "Total packing volume.",
       "read_only": true,
       "no_save": true,
@@ -392,7 +391,6 @@
     {
       "name": "particlesVolume",
       "type": "float",
-      "default": "",
       "description": "Total volume of particles (clumps and dynamic spheres). (auto-computed)",
       "read_only": true,
       "no_save": true,
@@ -401,7 +399,6 @@
     {
       "name": "spheresVolume",
       "type": "float",
-      "default": "",
       "description": "Shorthand for TriaxialStressController.particlesVolume",
       "read_only": true,
       "no_save": true,
@@ -410,7 +407,6 @@
     {
       "name": "max_vel1",
       "type": "float",
-      "default": "",
       "description": "Order of magnitude of maximum velocity during stress control for boundaries normal to axis 0, see TriaxialStressController.max_vel (auto-computed)",
       "read_only": true,
       "no_save": true,
@@ -419,7 +415,6 @@
     {
       "name": "max_vel2",
       "type": "float",
-      "default": "",
       "description": "Order of magnitude of maximum velocity during stress control for boundaries normal to axis 1, see TriaxialStressController.max_vel (auto-computed)",
       "read_only": true,
       "no_save": true,
@@ -428,7 +423,6 @@
     {
       "name": "max_vel3",
       "type": "float",
-      "default": "",
       "description": "Order of magnitude of maximum velocity during stress control for boundaries normal to axis 2, see TriaxialStressController.max_vel (auto-computed)",
       "read_only": true,
       "no_save": true,

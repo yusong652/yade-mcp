@@ -8,14 +8,12 @@
     {
       "name": "A",
       "type": "Predicate",
-      "default": "",
       "description": "",
       "read_only": true
     },
     {
       "name": "B",
       "type": "Predicate",
-      "default": "",
       "description": "",
       "read_only": true
     }
