@@ -31,21 +31,21 @@
       "name": "contactPoint",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": "some reference point for the interaction (usually in the middle). |ycomp|",
+      "description": "some reference point for the interaction (usually in the middle). (auto-computed)",
       "inherited_from": "GenericSpheresContact"
     },
     {
       "name": "refR1",
       "type": "float",
       "default": "0.0",
-      "description": "Reference radius of particle #1. |ycomp|",
+      "description": "Reference radius of particle #1. (auto-computed)",
       "inherited_from": "GenericSpheresContact"
     },
     {
       "name": "refR2",
       "type": "float",
       "default": "0.0",
-      "description": "Reference radius of particle #2. |ycomp|",
+      "description": "Reference radius of particle #2. (auto-computed)",
       "inherited_from": "GenericSpheresContact"
     },
     {

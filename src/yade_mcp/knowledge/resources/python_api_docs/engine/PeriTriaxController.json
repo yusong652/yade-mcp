@@ -68,7 +68,7 @@
       "name": "maxBodySpan",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": "maximum body dimension |ycomp|"
+      "description": "maximum body dimension (auto-computed)"
     },
     {
       "name": "stressTensor",

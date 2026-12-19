@@ -8,7 +8,7 @@
       "name": "n_spheres",
       "type": "int",
       "default": "0",
-      "description": "|ycomp|"
+      "description": "(auto-computed)"
     },
     {
       "name": "far",
