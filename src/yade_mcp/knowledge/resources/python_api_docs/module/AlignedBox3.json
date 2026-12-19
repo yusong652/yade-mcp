@@ -9,13 +9,15 @@
       "name": "min",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": ""
+      "description": "",
+      "read_only": true
     },
     {
       "name": "max",
       "type": "Vector3",
       "default": "(0, 0, 0)",
-      "description": ""
+      "description": "",
+      "read_only": true
     }
   ],
   "methods": [

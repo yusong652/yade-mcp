@@ -9,19 +9,22 @@
       "name": "Ones",
       "type": "Matrix6",
       "default": "Matrix6(\n\t(1,1,1,1,1,1),\n\t(1,1,1,1,1,1),\n\t(1,1,1,1,1,1),\n\t(1,1,1,1,1,1),\n\t(1,...",
-      "description": ""
+      "description": "",
+      "read_only": true
     },
     {
       "name": "Zero",
       "type": "Matrix6",
       "default": "Matrix6(\n\t(0,0,0,0,0,0),\n\t(0,0,0,0,0,0),\n\t(0,0,0,0,0,0),\n\t(0,0,0,0,0,0),\n\t(0,...",
-      "description": ""
+      "description": "",
+      "read_only": true
     },
     {
       "name": "Identity",
       "type": "Matrix6",
       "default": "Matrix6(\n\t(1,0,0,0,0,0),\n\t(0,1,0,0,0,0),\n\t(0,0,1,0,0,0),\n\t(0,0,0,1,0,0),\n\t(0,...",
-      "description": ""
+      "description": "",
+      "read_only": true
     }
   ],
   "methods": [

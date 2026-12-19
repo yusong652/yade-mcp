@@ -200,6 +200,23 @@ def test_attribute_is_documented_as_python_reads_it(scraper):
     assert (attr["type"], attr["default"]) == ("str", "''")
 
 
+def test_read_only_is_whether_the_property_has_a_setter(scraper):
+    marker = ":ydefault:`0` :yattrtype:`Real` :yattrflags:`0` "
+
+    class Cell:
+        # YADE updates it every step, and Python may still assign it.
+        trsf = property(lambda self: 0.0, lambda self, value: None, doc="Transformation. |yupdate| " + marker)
+        # No flag and no |yupdate|, and no setter either.
+        volume = property(lambda self: 0.0, doc="Current volume of the cell.")
+
+    def extract(name):
+        return scraper.classes._extract_attr_from_descriptor(name, Cell, Cell.__dict__[name], Cell, None, None)
+
+    assert "read_only" not in extract("trsf")
+    assert extract("trsf")["description"] == "Transformation. (auto-updated)"
+    assert extract("volume")["read_only"] is True
+
+
 @pytest.mark.parametrize(
     ("owner", "name", "python"),
     [("Engine", "timingDeltas", "TimingDeltas"), ("Body", "mat", "Material")],

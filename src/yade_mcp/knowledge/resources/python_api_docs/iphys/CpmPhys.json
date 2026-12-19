@@ -223,6 +223,7 @@
       "type": "int",
       "default": "0",
       "description": "",
+      "read_only": true,
       "no_save": true
     },
     {
@@ -230,6 +231,7 @@
       "type": "int",
       "default": "0",
       "description": "",
+      "read_only": true,
       "no_save": true
     },
     {
@@ -265,6 +267,7 @@
       "type": "int",
       "default": "10",
       "description": "Return class index of this instance.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "IPhys"
     }

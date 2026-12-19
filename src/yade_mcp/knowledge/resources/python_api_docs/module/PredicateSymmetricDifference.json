@@ -10,6 +10,7 @@
       "type": "Predicate",
       "default": "",
       "description": "",
+      "read_only": true,
       "inherited_from": "PredicateBoolean"
     },
     {
@@ -17,6 +18,7 @@
       "type": "Predicate",
       "default": "",
       "description": "",
+      "read_only": true,
       "inherited_from": "PredicateBoolean"
     }
   ],

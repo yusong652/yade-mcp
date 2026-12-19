@@ -20,8 +20,7 @@
       "name": "counter",
       "type": "int",
       "default": "0",
-      "description": "Number that will be appended to fileBase when the next snapshot is saved (incremented at every save). (auto-updated)",
-      "read_only": true
+      "description": "Number that will be appended to fileBase when the next snapshot is saved (incremented at every save). (auto-updated)"
     },
     {
       "name": "ignoreErrors",
@@ -100,7 +99,6 @@
       "type": "float",
       "default": "0",
       "description": "Tracks virtual time of last run (auto-updated).",
-      "read_only": true,
       "inherited_from": "PeriodicEngine"
     },
     {
@@ -108,7 +106,6 @@
       "type": "float",
       "default": "0",
       "description": "Tracks real time of last run (auto-updated).",
-      "read_only": true,
       "inherited_from": "PeriodicEngine"
     },
     {
@@ -116,7 +113,6 @@
       "type": "int",
       "default": "0",
       "description": "Tracks step number of last run (auto-updated).",
-      "read_only": true,
       "inherited_from": "PeriodicEngine"
     },
     {
@@ -124,7 +120,6 @@
       "type": "int",
       "default": "0",
       "description": "Track number of executions (cummulative) (auto-updated).",
-      "read_only": true,
       "inherited_from": "PeriodicEngine"
     },
     {
@@ -169,6 +164,7 @@
       "type": "TimingDeltas",
       "default": "None",
       "description": "Detailed information about timing inside the Engine itself. Empty unless enabled in the source code and O.timingEnabled == True.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "Engine"
     }

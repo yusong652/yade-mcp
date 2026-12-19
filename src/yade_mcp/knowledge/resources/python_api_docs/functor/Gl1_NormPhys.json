@@ -70,6 +70,7 @@
       "type": "TimingDeltas",
       "default": "None",
       "description": "Detailed information about timing inside the Dispatcher itself. Empty unless enabled in the source code and O.timingEnabled==True.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "Functor"
     },
@@ -78,6 +79,7 @@
       "type": "list",
       "default": "['NormPhys']",
       "description": "Ordered list of types (as strings) this functor accepts.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "Functor"
     }

@@ -220,8 +220,7 @@
       "name": "useRedirection",
       "type": "bool",
       "default": "",
-      "description": "true if the scene uses up-to-date lists for boundedBodies and realBodies; turned true automatically 1/ after removal of bodies if enableRedirection=True, and 2/ in MPI execution. (auto-updated)",
-      "read_only": true
+      "description": "true if the scene uses up-to-date lists for boundedBodies and realBodies; turned true automatically 1/ after removal of bodies if enableRedirection=True, and 2/ in MPI execution. (auto-updated)"
     },
     {
       "name": "enableRedirection",

@@ -26,22 +26,19 @@
       "name": "minSweepDistFactor",
       "type": "float",
       "default": "0.2",
-      "description": "Minimal distance by which enlarge all bounding boxes; superseeds computed value of sweepDist when lower that (minSweepDistFactor x sweepDist). Updated by the collider. (auto-updated).",
-      "read_only": true
+      "description": "Minimal distance by which enlarge all bounding boxes; superseeds computed value of sweepDist when lower that (minSweepDistFactor x sweepDist). Updated by the collider. (auto-updated)."
     },
     {
       "name": "updatingDispFactor",
       "type": "float",
       "default": "-1",
-      "description": "see InsertionSortCollider.updatingDispFactor (auto-updated)",
-      "read_only": true
+      "description": "see InsertionSortCollider.updatingDispFactor (auto-updated)"
     },
     {
       "name": "targetInterv",
       "type": "float",
       "default": "-1",
-      "description": "see InsertionSortCollider.targetInterv (auto-updated)",
-      "read_only": true
+      "description": "see InsertionSortCollider.targetInterv (auto-updated)"
     },
     {
       "name": "dead",
@@ -85,6 +82,7 @@
       "type": "TimingDeltas",
       "default": "None",
       "description": "Detailed information about timing inside the Engine itself. Empty unless enabled in the source code and O.timingEnabled == True.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "Engine"
     }

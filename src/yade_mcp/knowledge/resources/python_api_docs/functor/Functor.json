@@ -14,13 +14,15 @@
       "name": "timingDeltas",
       "type": "TimingDeltas",
       "default": "None",
-      "description": "Detailed information about timing inside the Dispatcher itself. Empty unless enabled in the source code and O.timingEnabled==True."
+      "description": "Detailed information about timing inside the Dispatcher itself. Empty unless enabled in the source code and O.timingEnabled==True.",
+      "read_only": true
     },
     {
       "name": "bases",
       "type": "list[str]",
       "default": "[]",
-      "description": "Ordered list of types (as strings) this functor accepts."
+      "description": "Ordered list of types (as strings) this functor accepts.",
+      "read_only": true
     }
   ],
   "methods": [

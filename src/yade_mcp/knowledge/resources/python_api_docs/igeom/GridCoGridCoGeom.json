@@ -8,15 +8,13 @@
       "name": "relPos1",
       "type": "float",
       "default": "0",
-      "description": "position of the contact on the first connection (0: node-, 1:node+) (auto-updated)",
-      "read_only": true
+      "description": "position of the contact on the first connection (0: node-, 1:node+) (auto-updated)"
     },
     {
       "name": "relPos2",
       "type": "float",
       "default": "0",
-      "description": "position of the contact on the first connection (0: node-, 1:node+) (auto-updated)",
-      "read_only": true
+      "description": "position of the contact on the first connection (0: node-, 1:node+) (auto-updated)"
     },
     {
       "name": "penetrationDepth",
@@ -41,7 +39,6 @@
       "type": "Vector3",
       "default": "(0, 0, 0)",
       "description": "Unit vector oriented along the interaction, from particle #1, towards particle #2. (auto-updated)",
-      "read_only": true,
       "inherited_from": "GenericSpheresContact"
     },
     {
@@ -70,6 +67,7 @@
       "type": "int",
       "default": "6",
       "description": "Return class index of this instance.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "IGeom"
     }

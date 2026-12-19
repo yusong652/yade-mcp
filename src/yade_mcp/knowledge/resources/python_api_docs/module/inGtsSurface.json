@@ -9,7 +9,8 @@
       "name": "surf",
       "type": "gts.Surface",
       "default": "",
-      "description": "The associated gts.Surface object."
+      "description": "The associated gts.Surface object.",
+      "read_only": true
     }
   ],
   "methods": [

@@ -20,8 +20,7 @@
       "name": "maxVelocitySq",
       "type": "float",
       "default": "0",
-      "description": "stores max. displacement, based on which we trigger collision detection. (auto-updated)",
-      "read_only": true
+      "description": "stores max. displacement, based on which we trigger collision detection. (auto-updated)"
     },
     {
       "name": "exactAsphericalRot",
@@ -51,8 +50,7 @@
       "name": "prevVelGrad",
       "type": "Matrix3",
       "default": "Matrix3.Zero",
-      "description": "Store previous velocity gradient (Cell.velGrad) to track average acceleration in periodic simulations. (auto-updated)",
-      "read_only": true
+      "description": "Store previous velocity gradient (Cell.velGrad) to track average acceleration in periodic simulations. (auto-updated)"
     },
     {
       "name": "warnNoForceReset",
@@ -127,6 +125,7 @@
       "type": "TimingDeltas",
       "default": "None",
       "description": "Detailed information about timing inside the Engine itself. Empty unless enabled in the source code and O.timingEnabled == True.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "Engine"
     }

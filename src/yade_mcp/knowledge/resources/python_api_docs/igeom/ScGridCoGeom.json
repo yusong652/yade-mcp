@@ -20,36 +20,31 @@
       "name": "id3",
       "type": "int",
       "default": "0",
-      "description": "id of the first GridNode. (auto-updated)",
-      "read_only": true
+      "description": "id of the first GridNode. (auto-updated)"
     },
     {
       "name": "id4",
       "type": "int",
       "default": "0",
-      "description": "id of the second GridNode. (auto-updated)",
-      "read_only": true
+      "description": "id of the second GridNode. (auto-updated)"
     },
     {
       "name": "id5",
       "type": "int",
       "default": "-1",
-      "description": "id of the third GridNode. (auto-updated)",
-      "read_only": true
+      "description": "id of the third GridNode. (auto-updated)"
     },
     {
       "name": "weight",
       "type": "Vector3",
       "default": "Vector3r(0,0,0)",
-      "description": "barycentric coordinates of the projection point (auto-updated)",
-      "read_only": true
+      "description": "barycentric coordinates of the projection point (auto-updated)"
     },
     {
       "name": "relPos",
       "type": "float",
       "default": "0",
-      "description": "position of the contact on the connection (0: node-, 1:node+) (auto-updated)",
-      "read_only": true
+      "description": "position of the contact on the connection (0: node-, 1:node+) (auto-updated)"
     },
     {
       "name": "initialOrientation1",
@@ -114,7 +109,6 @@
       "type": "Vector3",
       "default": "(0, 0, 0)",
       "description": "Unit vector oriented along the interaction, from particle #1, towards particle #2. (auto-updated)",
-      "read_only": true,
       "inherited_from": "GenericSpheresContact"
     },
     {
@@ -143,6 +137,7 @@
       "type": "int",
       "default": "13",
       "description": "Return class index of this instance.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "IGeom"
     }

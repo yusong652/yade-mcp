@@ -80,22 +80,19 @@
       "name": "totalMass",
       "type": "float",
       "default": "0",
-      "description": "Mass of spheres that was produced so far. (auto-updated)",
-      "read_only": true
+      "description": "Mass of spheres that was produced so far. (auto-updated)"
     },
     {
       "name": "totalVolume",
       "type": "float",
       "default": "0",
-      "description": "Volume of spheres that was produced so far. (auto-updated)",
-      "read_only": true
+      "description": "Volume of spheres that was produced so far. (auto-updated)"
     },
     {
       "name": "goalMass",
       "type": "float",
       "default": "0",
-      "description": "Total mass that should be attained at the end of the current step. (auto-updated)",
-      "read_only": true
+      "description": "Total mass that should be attained at the end of the current step. (auto-updated)"
     },
     {
       "name": "maxParticles",
@@ -113,8 +110,7 @@
       "name": "numParticles",
       "type": "int",
       "default": "0",
-      "description": "Cummulative number of particles produces so far (auto-updated)",
-      "read_only": true
+      "description": "Cummulative number of particles produces so far (auto-updated)"
     },
     {
       "name": "maxAttempt",
@@ -206,6 +202,7 @@
       "type": "TimingDeltas",
       "default": "None",
       "description": "Detailed information about timing inside the Engine itself. Empty unless enabled in the source code and O.timingEnabled == True.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "Engine"
     }

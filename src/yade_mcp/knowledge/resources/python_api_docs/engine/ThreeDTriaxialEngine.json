@@ -367,6 +367,7 @@
       "type": "Vector3",
       "default": "Vector3(0,0,0)",
       "description": "Current strain in a vector (exx,eyy,ezz). The values reflect true (logarithmic) strain.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "TriaxialStressController"
     },
@@ -384,6 +385,7 @@
       "type": "float",
       "default": "0.0",
       "description": "Total packing volume.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "TriaxialStressController"
     },
@@ -392,6 +394,7 @@
       "type": "float",
       "default": "",
       "description": "Total volume of particles (clumps and dynamic spheres). |ycomp|",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "TriaxialStressController"
     },
@@ -400,6 +403,7 @@
       "type": "float",
       "default": "",
       "description": "Shorthand for TriaxialStressController.particlesVolume",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "TriaxialStressController"
     },
@@ -408,6 +412,7 @@
       "type": "float",
       "default": "",
       "description": "Order of magnitude of maximum velocity during stress control for boundaries normal to axis 0, see TriaxialStressController.max_vel |ycomp|",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "TriaxialStressController"
     },
@@ -416,6 +421,7 @@
       "type": "float",
       "default": "",
       "description": "Order of magnitude of maximum velocity during stress control for boundaries normal to axis 1, see TriaxialStressController.max_vel |ycomp|",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "TriaxialStressController"
     },
@@ -424,6 +430,7 @@
       "type": "float",
       "default": "",
       "description": "Order of magnitude of maximum velocity during stress control for boundaries normal to axis 2, see TriaxialStressController.max_vel |ycomp|",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "TriaxialStressController"
     },
@@ -469,6 +476,7 @@
       "type": "TimingDeltas",
       "default": "None",
       "description": "Detailed information about timing inside the Engine itself. Empty unless enabled in the source code and O.timingEnabled == True.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "Engine"
     }

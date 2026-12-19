@@ -58,6 +58,7 @@
       "type": "int",
       "default": "18",
       "description": "Return class index of this instance.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "Material"
     }

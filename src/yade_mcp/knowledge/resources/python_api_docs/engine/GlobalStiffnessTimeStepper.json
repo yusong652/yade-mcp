@@ -20,8 +20,7 @@
       "name": "previousDt",
       "type": "float",
       "default": "Mathr::MAX_REAL",
-      "description": "last computed dt (auto-updated)",
-      "read_only": true
+      "description": "last computed dt (auto-updated)"
     },
     {
       "name": "timestepSafetyCoefficient",
@@ -33,8 +32,7 @@
       "name": "densityScaling",
       "type": "bool",
       "default": "false",
-      "description": "(auto-updated) don't modify this value if you don't plan to modify the scaling factor manually for some bodies. In most cases, it is enough to set NewtonIntegrator.densityScaling and let this one be adjusted automatically.",
-      "read_only": true
+      "description": "(auto-updated) don't modify this value if you don't plan to modify the scaling factor manually for some bodies. In most cases, it is enough to set NewtonIntegrator.densityScaling and let this one be adjusted automatically."
     },
     {
       "name": "parallelMode",
@@ -110,6 +108,7 @@
       "type": "TimingDeltas",
       "default": "None",
       "description": "Detailed information about timing inside the Engine itself. Empty unless enabled in the source code and O.timingEnabled == True.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "Engine"
     }

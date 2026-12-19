@@ -78,6 +78,7 @@
       "type": "int",
       "default": "",
       "description": "Return class index of this instance.",
+      "read_only": true,
       "inherited_from": "Shape"
     }
   ],

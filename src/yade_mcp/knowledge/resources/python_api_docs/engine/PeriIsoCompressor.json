@@ -57,6 +57,7 @@
       "type": "float",
       "default": "-1.0",
       "description": "Current value of unbalanced force",
+      "read_only": true,
       "no_save": true
     },
     {
@@ -64,6 +65,7 @@
       "type": "Vector3",
       "default": "Vector3(0,0,0)",
       "description": "Current stress value",
+      "read_only": true,
       "no_save": true
     },
     {
@@ -108,6 +110,7 @@
       "type": "TimingDeltas",
       "default": "None",
       "description": "Detailed information about timing inside the Engine itself. Empty unless enabled in the source code and O.timingEnabled == True.",
+      "read_only": true,
       "no_save": true,
       "inherited_from": "Engine"
     }

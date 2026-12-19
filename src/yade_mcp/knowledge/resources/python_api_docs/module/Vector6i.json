@@ -9,19 +9,22 @@
       "name": "Ones",
       "type": "Vector6i",
       "default": "Vector6i(1,1,1, 1,1,1)",
-      "description": ""
+      "description": "",
+      "read_only": true
     },
     {
       "name": "Zero",
       "type": "Vector6i",
       "default": "Vector6i(0,0,0, 0,0,0)",
-      "description": ""
+      "description": "",
+      "read_only": true
     },
     {
       "name": "Identity",
       "type": "Vector6i",
       "default": "Vector6i(1,0,0, 0,0,0)",
-      "description": ""
+      "description": "",
+      "read_only": true
     }
   ],
   "methods": [

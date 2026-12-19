@@ -9,31 +9,36 @@
       "name": "Ones",
       "type": "Vector2",
       "default": "Vector2(1,1)",
-      "description": ""
+      "description": "",
+      "read_only": true
     },
     {
       "name": "Zero",
       "type": "Vector2",
       "default": "Vector2(0,0)",
-      "description": ""
+      "description": "",
+      "read_only": true
     },
     {
       "name": "Identity",
       "type": "Vector2",
       "default": "Vector2(1,0)",
-      "description": ""
+      "description": "",
+      "read_only": true
     },
     {
       "name": "UnitX",
       "type": "Vector2",
       "default": "Vector2(1,0)",
-      "description": ""
+      "description": "",
+      "read_only": true
     },
     {
       "name": "UnitY",
       "type": "Vector2",
       "default": "Vector2(0,1)",
-      "description": ""
+      "description": "",
+      "read_only": true
     }
   ],
   "methods": [

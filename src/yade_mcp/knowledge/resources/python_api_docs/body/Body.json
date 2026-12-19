@@ -128,6 +128,7 @@
       "type": "bool",
       "default": "True",
       "description": "True if this body is neither clump, nor clump member; false otherwise.",
+      "read_only": true,
       "no_save": true
     },
     {
@@ -135,6 +136,7 @@
       "type": "bool",
       "default": "False",
       "description": "True if this body is clump member, false otherwise.",
+      "read_only": true,
       "no_save": true
     },
     {
@@ -142,6 +144,7 @@
       "type": "bool",
       "default": "False",
       "description": "True if this body is clump itself, false otherwise.",
+      "read_only": true,
       "no_save": true
     }
   ],
