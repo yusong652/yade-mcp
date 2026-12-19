@@ -20,7 +20,7 @@
       "name": "maxSpan",
       "type": "float",
       "default": "-1.",
-      "description": "Maximum body span in terms of bbox, to prevent periodic cell getting too small. |ycomp|"
+      "description": "Maximum body span in terms of bbox, to prevent periodic cell getting too small. (auto-computed)"
     },
     {
       "name": "maxUnbalanced",

@@ -10,6 +10,7 @@ import re
 # first colon (yref:`GridNode`) and with a space before the backtick.
 _YREF = re.compile(r":?\byref:\s?`([^<`]*)(?:<[^>`]*>)?([^`\s]*)`")
 _YUPDATE = re.compile(r"\|yupdate\|")
+_YCOMP = re.compile(r"\|ycomp\|")
 _STRIP_MARKERS = re.compile(r"\s*:y(?:default|attrtype|attrflags):`[^`]*`")
 # Broader rST cleanup (after the YADE-specific markers have been handled).
 _RST_REF = re.compile(r":ref:`([^<`]*)(?:<[^`]*>)?`")
@@ -30,6 +31,7 @@ def _clean_desc(doc):
     # :yref:`Body::state` → Body.state, :yref:`radius<Sphere.radius>` → radius
     s = _YREF.sub(lambda m: m.group(1).strip().replace("::", ".") + m.group(2), s)
     s = _YUPDATE.sub("(auto-updated)", s)
+    s = _YCOMP.sub("(auto-computed)", s)
     s = _YDEPRECATED.sub("Deprecated: ", s)
     # Generic rST: :ref:`label<target>` / :doc:`label<target>` → label
     s = _RST_REF.sub(lambda m: m.group(1) or "", s)

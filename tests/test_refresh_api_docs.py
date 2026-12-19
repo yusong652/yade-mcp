@@ -368,6 +368,12 @@ def test_cross_reference_keeps_the_class(scraper):
     )
 
 
+def test_substitutions_read_as_the_html_docs_render_them(scraper):
+    # doc/sphinx/conf.py: |yupdate| is "(auto-updated)", |ycomp| "(auto-computed)"
+    assert scraper.rst._clean_desc("size of the box |yupdate|") == "size of the box (auto-updated)"
+    assert scraper.rst._clean_desc("maximum body dimension |ycomp|") == "maximum body dimension (auto-computed)"
+
+
 def test_cross_reference_with_text_after_its_target_is_still_cleaned(scraper):
     # as YADE writes it in CapillarityEngine
     doc = "removal by the law (:yref:`Law2<Law2_ScGeom_FrictPhys_CundallStrack::neverErase>=True`)."
