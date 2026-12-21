@@ -12,6 +12,7 @@ build/
 .venv/
 venv/
 .env
+.mcpregistry_*
 *.so
 .mcp.json
 .gemini/
