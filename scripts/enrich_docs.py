@@ -3,15 +3,17 @@
 Each class is introspected in a separate subprocess to prevent segfaults
 from crashing the main process.
 
-Usage: /usr/bin/python3 scripts/enrich_docs.py
+Usage: /usr/bin/python3 scripts/enrich_docs.py <yade_py_path>
+
+``yade_py_path`` is the ``py`` directory of a YADE install, the one that holds the ``yade`` package.
 """
 
+import argparse
 import json
 import os
 import subprocess
 import sys
 
-YADE_PY_PATH = '/home/yusong/yade-src/install/lib/x86_64-linux-gnu/yade-2026-03-12.git-ed38a85/py'
 DOCS_BASE = os.path.join(os.path.dirname(__file__), '..', 'src', 'yade_mcp', 'knowledge', 'resources', 'python_api_docs')
 
 SKIP_ATTRS = {
@@ -51,10 +53,10 @@ except Exception as e:
 '''
 
 
-def introspect_class(cls_name):
+def introspect_class(cls_name, yade_py_path):
     """Introspect a single class in a subprocess. Returns attr dict or None."""
     code = INTROSPECT_SCRIPT.format(
-        yade_path=YADE_PY_PATH,
+        yade_path=yade_py_path,
         cls_name=cls_name,
         skip_attrs=repr(SKIP_ATTRS),
     )
@@ -78,7 +80,7 @@ def introspect_class(cls_name):
     return None
 
 
-def enrich_doc(doc_path, cls_name):
+def enrich_doc(doc_path, cls_name, yade_py_path):
     """Enrich a doc file with real type/default values."""
     with open(doc_path, 'r') as f:
         doc = json.load(f)
@@ -88,7 +90,7 @@ def enrich_doc(doc_path, cls_name):
     if not needs_enrichment:
         return False
 
-    real_attrs = introspect_class(cls_name)
+    real_attrs = introspect_class(cls_name, yade_py_path)
     if not real_attrs:
         return False
 
@@ -112,6 +114,10 @@ def enrich_doc(doc_path, cls_name):
 
 
 def main():
+    parser = argparse.ArgumentParser(description='Enrich the python_api docs with real type/default values.')
+    parser.add_argument('yade_py_path', help="the 'py' directory of a YADE install (holds the yade package)")
+    args = parser.parse_args()
+
     enriched = 0
     failed = 0
     skipped = 0
@@ -125,7 +131,7 @@ def main():
             cls_name = f[:-5]
             doc_path = os.path.join(root, f)
 
-            result = enrich_doc(doc_path, cls_name)
+            result = enrich_doc(doc_path, cls_name, args.yade_py_path)
             if result is True:
                 enriched += 1
                 print(f'  enriched: {cls_name}')
