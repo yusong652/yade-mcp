@@ -32,10 +32,6 @@ def register(mcp: FastMCP) -> None:
         - yade_interrupt_task: stop a running task or cancel a queued one
         - yade_list_tasks: browse task history (also shows queue order)
 
-        Before writing the script you must print the documentation of the
-        YADE classes and functions it uses, with yade_execute_code:
-        print(O.run.__doc__). Do not guess names or arguments.
-
         Use this for production simulation runs, long O.run() cycles,
         and any operation that may take minutes or longer.
         For quick queries and REPL-style testing, use yade_execute_code.
