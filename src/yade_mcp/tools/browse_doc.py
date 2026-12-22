@@ -3,6 +3,7 @@
 from typing import Annotated, Any
 
 from fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from yade_mcp.contracts import build_error, build_ok
@@ -37,7 +38,7 @@ PATH_DESCRIPTION = (
 def register(mcp: FastMCP) -> None:
     """Register yade_browse_doc with the MCP server."""
 
-    @mcp.tool()
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
     async def yade_browse_doc(
         source: Annotated[DocSource, Field(description=SOURCE_DESCRIPTION)],
         path: str | None = Field(None, description=PATH_DESCRIPTION),

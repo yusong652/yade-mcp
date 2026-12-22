@@ -3,6 +3,7 @@
 from typing import Any
 
 from fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from yade_mcp.contracts import build_ok
@@ -19,7 +20,7 @@ SOURCE_DESCRIPTION = (
 def register(mcp: FastMCP) -> None:
     """Register yade_query_doc with the MCP server."""
 
-    @mcp.tool()
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
     async def yade_query_doc(
         query: DocQuery,
         source: DocSource | None = Field(None, description=SOURCE_DESCRIPTION),

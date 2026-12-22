@@ -3,6 +3,7 @@
 from typing import Any
 
 from fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 
 from yade_mcp.bridge import get_bridge_client
 from yade_mcp.bridge.context import with_context
@@ -20,7 +21,7 @@ from yade_mcp.utils import SkipNewestTasks, TaskListLimit
 def register(mcp: FastMCP) -> None:
     """Register yade_list_tasks tool."""
 
-    @mcp.tool()
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
     @with_context
     async def yade_list_tasks(
         skip_newest: SkipNewestTasks = 0,
