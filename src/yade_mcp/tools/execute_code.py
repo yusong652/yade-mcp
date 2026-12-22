@@ -23,8 +23,7 @@ def register(mcp: FastMCP) -> None:
         """Execute Python code synchronously in the running YADE process.
 
         Returns stdout immediately. Code runs in the YADE Python
-        environment where yade modules are already imported;
-        side effects persist.
+        environment; side effects persist.
 
         This tool remains responsive EVEN WHILE a simulation task is
         running (submitted via yade_execute_task). Use it as a live
