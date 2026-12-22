@@ -307,6 +307,20 @@ class TestCheckTaskStatus:
 # =========================================================================
 
 
+class TestReadOnlyHint:
+    """Clients assume a tool may be destructive unless its annotations say otherwise."""
+
+    async def test_only_the_reading_tools_carry_the_hint(self):
+        tools = await mcp.list_tools()
+        read_only = {t.name for t in tools if t.annotations and t.annotations.readOnlyHint}
+        assert read_only == {
+            "yade_browse_doc",
+            "yade_query_doc",
+            "yade_list_tasks",
+            "yade_check_task_status",
+        }
+
+
 class TestBlockingParameterBounds:
     """Both blocking parameters stay under the shortest MCP client timeout (OpenCode 30 s)."""
 

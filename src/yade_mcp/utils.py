@@ -102,7 +102,7 @@ SearchLimit = Annotated[
 TaskId = Annotated[
     str,
     AfterValidator(validate_non_empty_string),
-    Field(..., description="Task ID returned by yade_execute_task"),
+    Field(..., description="Task ID returned by yade_execute_task or listed by yade_list_tasks"),
 ]
 
 ScriptPath = Annotated[
@@ -129,17 +129,25 @@ TaskListLimit = Annotated[
 
 SkipNewestLines = Annotated[
     int,
-    Field(default=0, ge=0, description="Skip N newest output lines before pagination"),
+    Field(default=0, ge=0, description="Skip N newest output lines, to page back to older output"),
 ]
 
 OutputLimit = Annotated[
     int,
-    Field(default=DEFAULT_OUTPUT_LINES, ge=1, le=MAX_OUTPUT_LINES, description="Output lines per page"),
+    Field(
+        default=DEFAULT_OUTPUT_LINES,
+        ge=1,
+        le=MAX_OUTPUT_LINES,
+        description="Max output lines to return, taken from the newest end",
+    ),
 ]
 
 FilterText = Annotated[
     str | None,
-    Field(default=None, description="Only keep output lines containing this text"),
+    Field(
+        default=None,
+        description="Only keep output lines containing this text (case-sensitive); applied before paging",
+    ),
 ]
 
 WaitSeconds = Annotated[
@@ -148,7 +156,9 @@ WaitSeconds = Annotated[
         default=1,
         ge=MIN_WAIT_SECONDS,
         le=MAX_WAIT_SECONDS,
-        description="Long-poll: return when the task changes state or after this many seconds. 0 = immediate.",
+        description=(
+            f"A short pause before reporting, at most {MAX_WAIT_SECONDS} s; ends sooner if the task ends. 0 = no pause."
+        ),
     ),
 ]
 

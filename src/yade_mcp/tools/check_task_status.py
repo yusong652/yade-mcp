@@ -3,6 +3,7 @@
 from typing import Any
 
 from fastmcp import FastMCP
+from mcp.types import ToolAnnotations
 
 from yade_mcp.bridge import get_bridge_client
 from yade_mcp.bridge.context import with_context
@@ -26,7 +27,7 @@ def _lifecycle_status(response: dict[str, Any]) -> str:
 def register(mcp: FastMCP) -> None:
     """Register yade_check_task_status tool."""
 
-    @mcp.tool()
+    @mcp.tool(annotations=ToolAnnotations(readOnlyHint=True))
     @with_context
     async def yade_check_task_status(
         task_id: TaskId,
@@ -35,7 +36,13 @@ def register(mcp: FastMCP) -> None:
         filter: FilterText = None,
         wait_seconds: WaitSeconds = 1,
     ) -> dict[str, Any]:
-        """Check status and output for a submitted YADE task."""
+        """Check a YADE task's status and read its output.
+
+        Read-only: the task runs on whether or not it is checked. Output is
+        what the script printed to Python stdout, and stays readable after the
+        task ends; a failed task also returns its error and traceback. To find
+        a task_id or see the queue, use yade_list_tasks.
+        """
         try:
             client = await get_bridge_client()
             terminal_states = {"completed", "failed", "interrupted", "canceled", "not_found"}

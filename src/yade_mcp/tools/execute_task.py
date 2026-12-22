@@ -28,7 +28,7 @@ def register(mcp: FastMCP) -> None:
         multi-stage pipeline can be submitted in one go — each stage
         starts when the previous one finishes. Use the companion tools
         to manage the task lifecycle:
-        - yade_check_task_status: poll output, progress, and final status
+        - yade_check_task_status: read output, progress, and final status
         - yade_interrupt_task: stop a running task or cancel a queued one
         - yade_list_tasks: browse task history (also shows queue order)
 
