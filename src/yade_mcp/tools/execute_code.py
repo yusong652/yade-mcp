@@ -26,6 +26,10 @@ def register(mcp: FastMCP) -> None:
         environment where yade modules are already imported;
         side effects persist.
 
+        Before writing YADE code you must print the documentation of the
+        classes and functions it uses, with this tool: print(O.run.__doc__),
+        print(sphere.__doc__). Do not guess names or arguments.
+
         This tool remains responsive EVEN WHILE a simulation task is
         running (submitted via yade_execute_task). Use it as a live
         REPL to inspect simulation state in real time — no need to
