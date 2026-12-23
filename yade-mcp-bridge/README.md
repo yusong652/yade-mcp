@@ -12,6 +12,9 @@ HTTP + SSE bridge that runs inside a YADE process and enables execution tools fo
 - **Live code during a run.** Send `execute_code` at any time to inspect
   state or tune parameters mid-cycle — no need to bake probes into the
   script up front. It shares the simulation's `__main__` namespace.
+- **One namespace with the console.** A name assigned in the YADE console
+  is visible to `execute_code` and to tasks, and the console sees what they
+  assign.
 - **Graceful interrupt.** Stop a long cycling task on request
   (`interrupt_task`) without killing the YADE process.
 - **Unified output capture.** Python `print` and YADE console output are
