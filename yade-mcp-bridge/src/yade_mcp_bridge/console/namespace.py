@@ -20,6 +20,16 @@ logger = logging.getLogger("MCP-Bridge")
 
 _MISSING = object()
 
+# execute_code and tasks hand their return value back in this name and remove
+# it from __main__ before every run, so it is not one name with the console's.
+_RETURN_NAME = "result"
+
+
+def _staysInConsole(name):
+    """True for a name that is not carried over: ``result``, and module
+    attributes such as ``__doc__`` that ``%run`` leaves in the console."""
+    return name == _RETURN_NAME or (name.startswith("__") and name.endswith("__"))
+
 
 class NamespaceSync:
     """Carries console assignments to ``target`` and its changes back.
@@ -75,6 +85,8 @@ class NamespaceSync:
                     continue  # the cell left it alone
                 if hidden.get(name, _MISSING) is value:
                     continue  # IPython's own: In, Out, _, _i, _5, ...
+                if _staysInConsole(name):
+                    continue
                 self._target[name] = self._carried[name] = value
             for name in before:
                 if name not in ns and name in self._carried:

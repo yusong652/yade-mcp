@@ -94,6 +94,34 @@ class TestConsoleToMain:
         assert console.main["_tmp"] == 5
 
 
+class TestNamesThatStayInTheConsole:
+    def test_result_of_the_user_survives_a_snippet(self, console):
+        # execute_code removes "result" from __main__ before every run.
+        console.run("result = 'of the user'")
+        console.main.pop("result", None)
+        console.snippet("print('an unrelated call')")
+        console.run("seen = result")
+
+        assert console.user_ns["seen"] == "of the user"
+
+    def test_result_of_a_snippet_does_not_replace_the_users(self, console):
+        console.run("result = 'of the user'")
+        console.snippet("result = 'of the snippet'")
+        console.run("seen = result")
+
+        assert console.user_ns["seen"] == "of the user"
+        assert console.main["result"] == "of the snippet"
+
+    def test_module_attributes_left_by_run_magic_are_not_carried(self, console):
+        # %run copies the namespace of its temporary module into the console.
+        console.main["__doc__"] = None
+        console.run("__doc__ = 'Module created for script run in IPython'\n__nonzero__ = lambda: True\nmyParam = 3")
+
+        assert console.main["__doc__"] is None
+        assert "__nonzero__" not in console.main
+        assert console.main["myParam"] == 3
+
+
 class TestMainToConsole:
     def test_console_reads_what_a_snippet_assigned_since(self, console):
         console.run("a = 1")
