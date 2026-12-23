@@ -7,7 +7,9 @@ Captures user IPython input/output and persists to a JSONL file
 the last entry.
 
 The bridge tracks a delivery cursor so the MCP client is stateless —
-it just calls consume() and gets whatever is new.
+it just calls consume() and gets whatever is new. The cursor is kept in
+memory and starts at the end of the history found on disk: the file may
+hold input typed in an earlier YADE process, which is not delivered.
 """
 
 import json
@@ -20,7 +22,6 @@ from ..paths import DATA_DIR
 logger = logging.getLogger("MCP-Bridge")
 
 HISTORY_FILENAME = os.path.join(DATA_DIR, "console_history.jsonl")
-CURSOR_FILENAME = os.path.join(DATA_DIR, "console_cursor.json")
 
 DEFAULT_MAX_ENTRIES = 500
 
@@ -28,15 +29,15 @@ DEFAULT_MAX_ENTRIES = 500
 class ConsoleHistory:
     """Append-only console history with JSONL persistence.
 
-    The delivery cursor (last_delivered_id) is persisted to disk so
-    that entries are not lost if the MCP client disconnects and
-    reconnects.
+    The delivery cursor (last_delivered_id) lives in this object, so
+    entries are not lost if the MCP client disconnects and reconnects
+    while the bridge runs. Entries loaded from the file count as
+    delivered: they were typed in an earlier process.
     """
 
     def __init__(self, maxEntries=DEFAULT_MAX_ENTRIES, path=None):
         self._maxEntries = maxEntries
         self._path = path or HISTORY_FILENAME
-        self._cursorPath = CURSOR_FILENAME
         self._entries = []
         self._nextId = 1
         self._lastDeliveredId = 0
@@ -46,7 +47,7 @@ class ConsoleHistory:
             os.makedirs(DATA_DIR)
 
         self._load()
-        self._loadCursor()
+        self._lastDeliveredId = self._nextId - 1
         logger.info(
             "ConsoleHistory initialized (%d entries, cursor=%d)",
             len(self._entries),
@@ -95,7 +96,6 @@ class ConsoleHistory:
 
         if entries:
             self._lastDeliveredId = entries[-1]["id"]
-            self._saveCursor()
 
         return {
             "entries": entries,
@@ -140,25 +140,6 @@ class ConsoleHistory:
 
         self._entries = entries
         self._nextId = maxId + 1
-
-    def _loadCursor(self):
-        """Load delivery cursor from disk."""
-        if not os.path.exists(self._cursorPath):
-            return
-        try:
-            with open(self._cursorPath, encoding="utf-8") as f:
-                data = json.load(f)
-                self._lastDeliveredId = data.get("last_delivered_id", 0)
-        except (OSError, json.JSONDecodeError, ValueError):
-            pass
-
-    def _saveCursor(self):
-        """Persist delivery cursor to disk."""
-        try:
-            with open(self._cursorPath, "w", encoding="utf-8") as f:
-                json.dump({"last_delivered_id": self._lastDeliveredId}, f)
-        except OSError as e:
-            logger.error("Failed to save console cursor: %s", e)
 
     def _prune(self):
         """Remove oldest entries if over limit and rewrite file."""
