@@ -179,6 +179,7 @@ def installPyrunner(logger):
                 raise CycleInterrupt("Interrupted by MCP bridge")
             return result
 
+        _hookedRun.__doc__ = _originalRun.__doc__
         _hookedRun._mcp_hooked = True
         O.run = _hookedRun
 
@@ -202,6 +203,7 @@ def installPyrunner(logger):
                 before()
             return original(*args, **kwargs)
 
+        _hooked.__doc__ = original.__doc__
         _hooked._mcp_hooked = True
         setattr(O, name, _hooked)
 

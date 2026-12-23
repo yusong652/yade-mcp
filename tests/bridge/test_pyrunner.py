@@ -56,21 +56,26 @@ class FakeOmega:
         self._engines = [getattr(e, "_target", e) for e in value]
 
     def run(self, *args, **kwargs):
+        """run doc"""
         self.runCalls += 1
 
     def pause(self):
         self.calls.append("pause")
 
     def reset(self):
+        """reset doc"""
         self.calls.append("reset")
 
     def resetAllScenes(self):
+        """resetAllScenes doc"""
         self.calls.append("resetAllScenes")
 
     def load(self, fileName, quiet=False):
+        """load doc"""
         self.calls.append("load")
 
     def wait(self):
+        """wait doc"""
         self.calls.append("wait")
 
 
@@ -156,6 +161,16 @@ class TestInstall:
     def test_binds_tick_into_main(self, fake_yade):
         installPyrunner(logging.getLogger("test"))
         assert callable(getattr(sys.modules["__main__"], pyrunner._TICK_NAME))
+
+
+class TestHooksKeepTheDocs:
+    @pytest.mark.parametrize("name", ["run", "reset", "resetAllScenes", "load", "wait"])
+    def test_doc_of_a_hooked_method_is_yades(self, fake_yade, name):
+        """An agent reads O.run.__doc__ to learn the arguments."""
+        installPyrunner(logging.getLogger("test"))
+        hooked = getattr(fake_yade, name)
+        assert hooked._mcp_hooked
+        assert hooked.__doc__ == f"{name} doc"
 
 
 class TestHooksWhileHolding:
