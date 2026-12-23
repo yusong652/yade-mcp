@@ -180,6 +180,8 @@ def installPyrunner(logger):
             return result
 
         _hookedRun.__doc__ = _originalRun.__doc__
+        _hookedRun.__name__ = "run"
+        _hookedRun.__qualname__ = "Omega.run"
         _hookedRun._mcp_hooked = True
         O.run = _hookedRun
 
@@ -204,6 +206,8 @@ def installPyrunner(logger):
             return original(*args, **kwargs)
 
         _hooked.__doc__ = original.__doc__
+        _hooked.__name__ = name
+        _hooked.__qualname__ = f"Omega.{name}"
         _hooked._mcp_hooked = True
         setattr(O, name, _hooked)
 

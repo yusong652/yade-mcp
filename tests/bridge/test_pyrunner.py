@@ -172,6 +172,14 @@ class TestHooksKeepTheDocs:
         assert hooked._mcp_hooked
         assert hooked.__doc__ == f"{name} doc"
 
+    @pytest.mark.parametrize("name", ["run", "reset", "resetAllScenes", "load", "wait"])
+    def test_name_of_a_hooked_method_is_yades(self, fake_yade, name):
+        """help(O.run) titles the page with the function's name."""
+        installPyrunner(logging.getLogger("test"))
+        hooked = getattr(fake_yade, name)
+        assert hooked.__name__ == name
+        assert hooked.__qualname__ == f"Omega.{name}"
+
 
 class TestHooksWhileHolding:
     """A snippet that holds the cycle must not wait for that cycle to stop:
