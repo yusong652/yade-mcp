@@ -157,3 +157,32 @@ class TestTaskExecutor:
         worker = taskExecutor._worker
         taskExecutor.start()
         assert taskExecutor._worker is worker
+
+
+class TestTaskRunner:
+    def test_resets_dunder_name_to_main_before_executing_script(self, tmp_path, monkeypatch):
+        from unittest.mock import MagicMock
+
+        from yade_mcp_bridge.execution.taskRunner import TaskRunner
+        from yade_mcp_bridge.utils import FileBuffer
+
+        import __main__
+
+        # Simulate a prior `from yade import *` clobbering __main__.__name__.
+        monkeypatch.setitem(__main__.__dict__, "__name__", "yade")
+        monkeypatch.delitem(__main__.__dict__, "main", raising=False)
+
+        code = 'def main():\n    print("main() ran")\n\nif __name__ == "__main__":\n    main()\n'
+        scriptPath = tmp_path / "guard.py"
+        scriptPath.write_text(code, encoding="utf-8")
+        buffer = FileBuffer(str(tmp_path / "task.log"))
+
+        taskManager = MagicMock()
+        taskManager.tasks = {}
+        runner = TaskRunner(taskManager=taskManager, taskExecutor=MagicMock())
+
+        result = runner._execute(str(scriptPath), code, buffer, taskId="t-name-guard")
+
+        assert result["status"] == "success"
+        assert "main() ran" in result["output"]
+        assert __main__.__dict__["__name__"] == "__main__"
