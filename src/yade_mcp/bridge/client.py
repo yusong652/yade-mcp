@@ -197,7 +197,7 @@ class YADEBridgeClient:
         }
         if filter_text is not None:
             payload["filter"] = filter_text
-            # Bridges up to 0.10.5 read the field under this name.
+            # Bridges up to 0.10.6 read the field under this name.
             payload["filter_text"] = filter_text
         return await self._request(
             payload,
@@ -209,7 +209,7 @@ class YADEBridgeClient:
             {
                 "type": "list_tasks",
                 "skip_newest": skip_newest,
-                # Bridges up to 0.10.5 read the field under this name.
+                # Bridges up to 0.10.6 read the field under this name.
                 "offset": skip_newest,
                 "limit": limit,
             },

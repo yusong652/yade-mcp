@@ -85,7 +85,7 @@ class TestRequests:
         await client.disconnect()
 
     async def test_sends_fields_under_both_names(self, bridge_server):
-        """A bridge up to 0.10.5 reads filter_text and offset, a later one filter and skip_newest."""
+        """A bridge up to 0.10.5 reads filter_text and offset, a later one filter and skip_newest (0.10.6 reads both)."""
         client = _make_client(bridge_server)
         await client.connect()
         sent = []
