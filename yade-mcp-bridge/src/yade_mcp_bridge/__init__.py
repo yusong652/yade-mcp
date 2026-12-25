@@ -17,6 +17,6 @@ Usage (batch/console mode):
 
 from .startup import start
 
-__version__ = "0.10.5"
+__version__ = "0.10.6"
 
 __all__ = ["start"]
