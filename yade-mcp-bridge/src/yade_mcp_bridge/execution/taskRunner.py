@@ -65,6 +65,7 @@ class TaskRunner:
             execGlobals = __main__.__dict__
 
             execGlobals["__file__"] = scriptPath
+            execGlobals["__name__"] = "__main__"
             execGlobals.pop("result", None)
 
             # Try eval first (single expression), fall back to exec
