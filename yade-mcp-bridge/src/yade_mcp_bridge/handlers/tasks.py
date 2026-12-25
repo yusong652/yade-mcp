@@ -14,8 +14,9 @@ INTERRUPT_GRACE_S = 2.0
 
 logger = logging.getLogger("MCP-Bridge")
 
-# Default page size (check_task_status output lines, list_tasks entries).
+# Default page sizes: output lines of check_task_status, entries of list_tasks.
 _DEFAULT_LIMIT = 64
+_DEFAULT_TASK_LIMIT = 32
 
 
 def handleExecuteTask(ctx, data):
@@ -43,7 +44,10 @@ def handleCheckTaskStatus(ctx, data):
 
     skipNewest = data.get("skip_newest", 0)
     limit = data.get("limit", _DEFAULT_LIMIT)
-    filterText = data.get("filter_text")
+    filterText = data.get("filter")
+    if filterText is None:
+        # The earlier name of the field; older yade-mcp servers send it.
+        filterText = data.get("filter_text")
 
     result = ctx.taskManager.getTaskStatus(
         taskId,
@@ -58,12 +62,15 @@ def handleCheckTaskStatus(ctx, data):
 def handleListTasks(ctx, data):
     """List all tracked tasks, newest first."""
     requestId = data.get("request_id", "unknown")
-    offset = data.get("offset", 0)
+    offset = data.get("skip_newest")
+    if offset is None:
+        # The earlier name of the field; older yade-mcp servers send it.
+        offset = data.get("offset", 0)
     # An explicit null means "use the default" too; clients page through
-    # via offset + pagination.total_count when they want the full history.
+    # via skip_newest + pagination.total_count when they want the full history.
     limit = data.get("limit")
     if limit is None:
-        limit = _DEFAULT_LIMIT
+        limit = _DEFAULT_TASK_LIMIT
 
     result = ctx.taskManager.listAllTasks(offset=offset, limit=limit)
 

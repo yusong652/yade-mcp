@@ -80,7 +80,7 @@ class TestHandleCheckTaskStatus:
                 "task_id": "t1",
                 "skip_newest": 10,
                 "limit": 32,
-                "filter_text": "error",
+                "filter": "error",
             },
         )
         ctx.taskManager.getTaskStatus.assert_called_once_with(
@@ -89,6 +89,12 @@ class TestHandleCheckTaskStatus:
             limit=32,
             filterText="error",
         )
+
+    def test_reads_filter_under_its_earlier_name(self):
+        ctx = _make_ctx()
+        ctx.taskManager.getTaskStatus.return_value = {"ok": True, "data": {"status": "running"}}
+        handleCheckTaskStatus(ctx, {"request_id": "r1", "task_id": "t1", "filter_text": "error"})
+        ctx.taskManager.getTaskStatus.assert_called_once_with("t1", skipNewest=0, limit=64, filterText="error")
 
 
 # =========================================================================
@@ -104,16 +110,22 @@ class TestHandleListTasks:
             "data": [],
         }
         resp = handleListTasks(ctx, {"request_id": "r1"})
-        ctx.taskManager.listAllTasks.assert_called_once_with(offset=0, limit=64)
+        ctx.taskManager.listAllTasks.assert_called_once_with(offset=0, limit=32)
         assert resp["ok"] is True
 
     def test_explicit_null_limit_uses_default(self):
         ctx = _make_ctx()
         ctx.taskManager.listAllTasks.return_value = {"ok": True, "data": []}
         handleListTasks(ctx, {"request_id": "r1", "limit": None})
-        ctx.taskManager.listAllTasks.assert_called_once_with(offset=0, limit=64)
+        ctx.taskManager.listAllTasks.assert_called_once_with(offset=0, limit=32)
 
     def test_passes_pagination(self):
+        ctx = _make_ctx()
+        ctx.taskManager.listAllTasks.return_value = {"ok": True, "data": []}
+        handleListTasks(ctx, {"request_id": "r1", "skip_newest": 5, "limit": 10})
+        ctx.taskManager.listAllTasks.assert_called_once_with(offset=5, limit=10)
+
+    def test_reads_skip_newest_under_its_earlier_name(self):
         ctx = _make_ctx()
         ctx.taskManager.listAllTasks.return_value = {"ok": True, "data": []}
         handleListTasks(ctx, {"request_id": "r1", "offset": 5, "limit": 10})
