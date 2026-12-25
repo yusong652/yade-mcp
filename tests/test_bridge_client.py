@@ -80,9 +80,27 @@ class TestRequests:
     async def test_list_tasks(self, bridge_server):
         client = _make_client(bridge_server)
         await client.connect()
-        result = await client.list_tasks(offset=0, limit=5)
+        result = await client.list_tasks(skip_newest=0, limit=5)
         assert "data" in result or "status" in result
         await client.disconnect()
+
+    async def test_sends_fields_under_both_names(self, bridge_server):
+        """A bridge up to 0.10.5 reads filter_text and offset, a later one filter and skip_newest."""
+        client = _make_client(bridge_server)
+        await client.connect()
+        sent = []
+
+        async def record(message, timeout_s):
+            sent.append(message)
+            return {"ok": True, "data": []}
+
+        client._send_request = record
+        await client.check_task_status("t1", filter_text="error")
+        await client.list_tasks(skip_newest=3, limit=5)
+        await client.disconnect()
+
+        assert sent[0]["filter"] == sent[0]["filter_text"] == "error"
+        assert sent[1]["skip_newest"] == sent[1]["offset"] == 3
 
     async def test_interrupt_nonexistent(self, bridge_server):
         client = _make_client(bridge_server)

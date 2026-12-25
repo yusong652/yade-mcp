@@ -196,17 +196,21 @@ class YADEBridgeClient:
             "limit": limit,
         }
         if filter_text is not None:
+            payload["filter"] = filter_text
+            # Bridges up to 0.10.5 read the field under this name.
             payload["filter_text"] = filter_text
         return await self._request(
             payload,
             operation_name="check_task_status",
         )
 
-    async def list_tasks(self, offset: int, limit: int | None) -> dict[str, Any]:
+    async def list_tasks(self, skip_newest: int, limit: int | None) -> dict[str, Any]:
         return await self._request(
             {
                 "type": "list_tasks",
-                "offset": offset,
+                "skip_newest": skip_newest,
+                # Bridges up to 0.10.5 read the field under this name.
+                "offset": skip_newest,
                 "limit": limit,
             },
             operation_name="list_tasks",

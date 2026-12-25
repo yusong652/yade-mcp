@@ -36,7 +36,7 @@ def register(mcp: FastMCP) -> None:
         try:
             client = await get_bridge_client()
             response = await client.list_tasks(
-                offset=skip_newest,
+                skip_newest=skip_newest,
                 limit=limit,
             )
         except Exception as exc:

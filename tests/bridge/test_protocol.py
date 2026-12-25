@@ -222,7 +222,7 @@ class TestCheckTaskStatusPagination:
 
     Injects a ScriptTask backed by a real log file into the task_manager,
     then issues check_task_status messages with various skip_newest/limit/
-    filter_text combinations and verifies that both the output window and
+    filter combinations and verifies that both the output window and
     the pagination metadata reflect the full log (not a pre-truncated view).
     """
 
@@ -292,7 +292,7 @@ class TestCheckTaskStatusPagination:
         assert "line 84" not in data["output"]
         assert "line 90" not in data["output"]
 
-    async def test_filter_text_applies_to_full_log(self, bridge_server_with_tasks):
+    async def test_filter_applies_to_full_log(self, bridge_server_with_tasks):
         url, taskManager, tmp_path = bridge_server_with_tasks
         # Interleave error lines throughout a 300-line log — some are past
         # any naive head-truncation window, which is exactly the bug we
@@ -311,7 +311,7 @@ class TestCheckTaskStatusPagination:
                 "type": "check_task_status",
                 "request_id": "p3",
                 "task_id": "filter1",
-                "filter_text": "error",
+                "filter": "error",
                 "limit": 10,
             },
         )

@@ -377,7 +377,7 @@ class BridgeServer:
         if command in ("check_task_status", "interrupt_task"):
             return f"task_id={data.get('task_id', '?')}"
         if command == "list_tasks":
-            return f"offset={data.get('offset', 0)} limit={data.get('limit', 'all')}"
+            return f"skip_newest={data.get('skip_newest', data.get('offset', 0))} limit={data.get('limit', 'default')}"
         return ""
 
     # -- Lifecycle ----------------------------------------------------------
