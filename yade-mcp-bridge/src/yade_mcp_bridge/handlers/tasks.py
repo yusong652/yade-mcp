@@ -45,9 +45,6 @@ def handleCheckTaskStatus(ctx, data):
     skipNewest = data.get("skip_newest", 0)
     limit = data.get("limit", _DEFAULT_LIMIT)
     filterText = data.get("filter")
-    if filterText is None:
-        # The earlier name of the field; older yade-mcp servers send it.
-        filterText = data.get("filter_text")
 
     result = ctx.taskManager.getTaskStatus(
         taskId,
@@ -62,10 +59,7 @@ def handleCheckTaskStatus(ctx, data):
 def handleListTasks(ctx, data):
     """List all tracked tasks, newest first."""
     requestId = data.get("request_id", "unknown")
-    offset = data.get("skip_newest")
-    if offset is None:
-        # The earlier name of the field; older yade-mcp servers send it.
-        offset = data.get("offset", 0)
+    offset = data.get("skip_newest", 0)
     # An explicit null means "use the default" too; clients page through
     # via skip_newest + pagination.total_count when they want the full history.
     limit = data.get("limit")

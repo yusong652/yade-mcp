@@ -90,12 +90,6 @@ class TestHandleCheckTaskStatus:
             filterText="error",
         )
 
-    def test_reads_filter_under_its_earlier_name(self):
-        ctx = _make_ctx()
-        ctx.taskManager.getTaskStatus.return_value = {"ok": True, "data": {"status": "running"}}
-        handleCheckTaskStatus(ctx, {"request_id": "r1", "task_id": "t1", "filter_text": "error"})
-        ctx.taskManager.getTaskStatus.assert_called_once_with("t1", skipNewest=0, limit=64, filterText="error")
-
 
 # =========================================================================
 # List tasks
@@ -123,12 +117,6 @@ class TestHandleListTasks:
         ctx = _make_ctx()
         ctx.taskManager.listAllTasks.return_value = {"ok": True, "data": []}
         handleListTasks(ctx, {"request_id": "r1", "skip_newest": 5, "limit": 10})
-        ctx.taskManager.listAllTasks.assert_called_once_with(offset=5, limit=10)
-
-    def test_reads_skip_newest_under_its_earlier_name(self):
-        ctx = _make_ctx()
-        ctx.taskManager.listAllTasks.return_value = {"ok": True, "data": []}
-        handleListTasks(ctx, {"request_id": "r1", "offset": 5, "limit": 10})
         ctx.taskManager.listAllTasks.assert_called_once_with(offset=5, limit=10)
 
 
