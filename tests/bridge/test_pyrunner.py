@@ -7,6 +7,7 @@ import sys
 import types
 
 import pytest
+from yade_mcp_bridge import start
 from yade_mcp_bridge.runtime import pyrunner
 from yade_mcp_bridge.runtime.pyrunner import (
     _PYRUNNER_COMMAND,
@@ -20,10 +21,11 @@ LEGACY_COMMAND = "_mcpPyrunnerTick()  # mcp bridge: DO NOT MODIFY"
 
 
 class FakeEngine:
-    def __init__(self, command=None, iterPeriod=1, dead=False):
+    def __init__(self, command=None, iterPeriod=1, realPeriod=0, dead=False):
         if command is not None:
             self.command = command
         self.iterPeriod = iterPeriod
+        self.realPeriod = realPeriod
         self.dead = dead
 
 
@@ -134,7 +136,7 @@ class TestInstall:
         installPyrunner(logging.getLogger("test"))
         assert commands(fake_yade) == [_PYRUNNER_COMMAND, "userTick()"]
         assert fake_yade._engines[0] is legacy
-        assert legacy.iterPeriod == 1 and legacy.dead is False
+        assert (legacy.realPeriod, legacy.iterPeriod, legacy.dead) == (0.05, 0, False)
 
     def test_loaded_scene_is_not_duplicated_on_run(self, fake_yade):
         """Regression: with wrapper-per-access engines (O.load), identity
@@ -161,6 +163,51 @@ class TestInstall:
     def test_binds_tick_into_main(self, fake_yade):
         installPyrunner(logging.getLogger("test"))
         assert callable(getattr(sys.modules["__main__"], pyrunner._TICK_NAME))
+
+
+class TestPeriods:
+    def test_default_is_wall_clock_time_only(self, fake_yade):
+        installPyrunner(logging.getLogger("test"))
+        ours = fake_yade._engines[0]
+        assert (ours.realPeriod, ours.iterPeriod) == (0.05, 0)
+
+    def test_engine_gets_both_periods(self, fake_yade):
+        installPyrunner(logging.getLogger("test"), realPeriod=0.2, iterPeriod=10)
+        ours = fake_yade._engines[0]
+        assert (ours.realPeriod, ours.iterPeriod) == (0.2, 10)
+
+    def test_run_hook_reinjects_with_the_periods(self, fake_yade):
+        installPyrunner(logging.getLogger("test"), realPeriod=0.2, iterPeriod=10)
+        fake_yade.engines = []  # as O.reset() leaves it
+        fake_yade.run(10, True)
+        ours = fake_yade._engines[0]
+        assert (ours.realPeriod, ours.iterPeriod) == (0.2, 10)
+
+    def test_run_hook_restores_changed_periods(self, fake_yade):
+        installPyrunner(logging.getLogger("test"), realPeriod=0.2, iterPeriod=10)
+        ours = fake_yade._engines[0]
+        ours.realPeriod, ours.iterPeriod = 0, 1
+        fake_yade.run(10, True)
+        assert (ours.realPeriod, ours.iterPeriod) == (0.2, 10)
+
+    def test_second_install_changes_the_periods_of_the_run_hook(self, fake_yade):
+        # O.run() is hooked once; the hook must not keep the first periods.
+        installPyrunner(logging.getLogger("test"))
+        installPyrunner(logging.getLogger("test"), realPeriod=0.5, iterPeriod=100)
+        fake_yade.engines = []
+        fake_yade.run(10, True)
+        ours = fake_yade._engines[0]
+        assert (ours.realPeriod, ours.iterPeriod) == (0.5, 100)
+
+    @pytest.mark.parametrize("realPeriod", [0, -0.05, 1.5])
+    def test_start_refuses_a_real_period_out_of_range(self, realPeriod):
+        with pytest.raises(ValueError, match="realPeriod"):
+            start(realPeriod=realPeriod)
+
+    @pytest.mark.parametrize("iterPeriod", [-1, 2.5])
+    def test_start_refuses_a_bad_iter_period(self, iterPeriod):
+        with pytest.raises(ValueError, match="iterPeriod"):
+            start(iterPeriod=iterPeriod)
 
 
 class TestHooksKeepTheDocs:

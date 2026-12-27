@@ -112,8 +112,8 @@ _holdMaxS = None  # per-hold limit, set by holdSim from the request timeout
 
 
 def holdIfWanted(maxHoldS=None):
-    """Called by the PyRunner tick each step: if a hold is wanted, hold the
-    task here until the snippet releases (or the hold limit elapses).
+    """Called by the PyRunner tick: if a hold is wanted, hold the task here
+    until the snippet releases (or the hold limit elapses).
 
     The limit is ``maxHoldS`` if given, else the holding snippet's
     (``holdSim(maxHoldS=...)``), else ``_MAX_HOLD_S``."""
