@@ -95,7 +95,7 @@ def getExecThread(execId):
 #
 # While a task drives the cycle, an execute_code snippet must read the scene
 # without spanning steps. The snippet raises a cross-thread signal and the
-# PyRunner tick (registered in O.engines) waits on it, holding the cycle at a
+# PyRunner tick (the scene's first engine) waits on it, holding the cycle at a
 # clean engine boundary until the snippet is done, then resuming.
 #
 # NOT O.pause(): O.running stays True; only the tick blocks, on an Event.

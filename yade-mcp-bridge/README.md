@@ -116,7 +116,9 @@ yade_mcp_bridge.start(
 )
 ```
 
-While a simulation runs, a PyRunner at `O.engines[0]` checks whether the agent asked to interrupt the task or to run `yade_execute_code`. It runs every `realPeriod` seconds or every `iterPeriod` steps, whichever comes first, like any PyRunner with both set. A longer period takes less of the simulation's time; a shorter one answers the agent sooner. `iterPeriod=1` checks in every step.
+While a simulation runs, a PyRunner of the bridge checks whether the agent asked to interrupt the task or to run `yade_execute_code`. It is the first engine of the scene, but `O.engines` does not show it, so your engines keep their positions. It runs every `realPeriod` seconds or every `iterPeriod` steps, whichever comes first, like any PyRunner with both set. A longer period takes less of the simulation's time; a shorter one answers the agent sooner. `iterPeriod=1` checks in every step.
+
+A scene saved with `O.save()` contains this PyRunner. Loaded in a YADE without the bridge it does nothing, and `O.engines` shows it there.
 
 ## Requirements
 
