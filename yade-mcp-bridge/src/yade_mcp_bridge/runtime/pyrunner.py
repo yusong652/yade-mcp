@@ -1,9 +1,9 @@
 # encoding: utf-8
 # 2026 © Yusong Han <yusong.han.652@gmail.com>
-"""The bridge's PyRunner engine: per-step checks while a simulation runs.
+"""The bridge's PyRunner engine: periodic checks while a simulation runs.
 
 Registered in ``O.engines`` so that, while a task runs, YADE calls back
-into Python each step to check:
+into Python periodically to check:
 
 1. whether the running task was asked to interrupt;
 2. whether an execute_code snippet wants to hold the cycle for a consistent
@@ -17,7 +17,11 @@ on that same cycle (``O.reset()``, ``O.load()``, ...).
 
 from .backgroundRun import isBackgroundRun, markBackgroundRun
 
-_INTERRUPT_CHECK_PERIOD = 1  # PyRunner iterPeriod — check every step
+# The bridge PyRunner runs every ``realPeriod`` seconds of wall-clock time or
+# every ``iterPeriod`` steps (0 = off), whichever comes first. Set by start().
+DEFAULT_REAL_PERIOD = 0.05
+MAX_REAL_PERIOD = 1.0  # execute_code and interrupt_task wait 2 s for the next check
+_periods = {"realPeriod": DEFAULT_REAL_PERIOD, "iterPeriod": 0}
 
 # Identify the MCP bridge PyRunner by its command string, not an engine label —
 # auto-injected labels break outside __main__ (e.g. inside %run).
@@ -49,7 +53,7 @@ def isBridgePyrunnerCommand(command):
     return isinstance(command, str) and _TICK_NAME in command
 
 
-def installPyrunner(logger):
+def installPyrunner(logger, realPeriod=DEFAULT_REAL_PERIOD, iterPeriod=0):
     """Install the interrupt/snapshot PyRunner at ``O.engines[0]`` and hook
     ``O.run()`` to re-inject it. Returns True on success."""
     try:
@@ -67,6 +71,10 @@ def installPyrunner(logger):
         isTaskInterruptRequested,
         snippetHoldsSim,
     )
+
+    # Kept in the module: the O.run() hook is installed once and has to see the
+    # periods of the latest start().
+    _periods.update(realPeriod=realPeriod, iterPeriod=iterPeriod)
 
     # Flag checked after O.run() returns
     _interruptTriggered = {"value": False}
@@ -98,11 +106,7 @@ def installPyrunner(logger):
 
     def _makePyrunner():
         """Build the bridge's PyRunner engine."""
-        return PyRunner(
-            command=_PYRUNNER_COMMAND,
-            iterPeriod=_INTERRUPT_CHECK_PERIOD,
-            dead=False,
-        )
+        return PyRunner(command=_PYRUNNER_COMMAND, dead=False, **_periods)
 
     def _isOurs(engine):
         return isBridgePyrunnerCommand(getattr(engine, "command", None))
@@ -130,9 +134,14 @@ def installPyrunner(logger):
         # Restore config in case a user script changed it (e.g. a negative index
         # landing on the engine at O.engines[0]).
         try:
-            if pyrunner.iterPeriod != _INTERRUPT_CHECK_PERIOD or pyrunner.dead:
-                logger.debug("MCP bridge PyRunner iterPeriod/dead changed; restoring")
-                pyrunner.iterPeriod = _INTERRUPT_CHECK_PERIOD
+            if (
+                pyrunner.realPeriod != _periods["realPeriod"]
+                or pyrunner.iterPeriod != _periods["iterPeriod"]
+                or pyrunner.dead
+            ):
+                logger.debug("MCP bridge PyRunner periods/dead changed; restoring")
+                pyrunner.realPeriod = _periods["realPeriod"]
+                pyrunner.iterPeriod = _periods["iterPeriod"]
                 pyrunner.dead = False
             if pyrunner.command != _PYRUNNER_COMMAND:
                 logger.debug("MCP bridge PyRunner command from an older bridge; rewriting")
@@ -212,7 +221,7 @@ def installPyrunner(logger):
         setattr(O, name, _hooked)
 
     # O.reset() waits for the running step with the GIL held, and that step
-    # needs the GIL for its PyRunners (ours runs every step): a deadlock for
+    # needs the GIL for its PyRunners (ours among them): a deadlock for
     # any caller, the console included. O.resetAllScenes() does the same wait
     # with the GIL released and resets nothing O.reset() would keep, so it goes
     # first.
@@ -225,7 +234,9 @@ def installPyrunner(logger):
         # Idempotent inject: add-if-missing (a second installPyrunner won't
         # duplicate the engine), then restore config and move to front.
         _normalizePyrunner()
-        logger.info(f"PyRunner installed at O.engines[0] (iterPeriod={_INTERRUPT_CHECK_PERIOD}) — interrupt check")
+        logger.info(
+            f"PyRunner installed at O.engines[0] (realPeriod={realPeriod}, iterPeriod={iterPeriod}) — interrupt check"
+        )
         return True
     except Exception as e:
         logger.warning(f"Failed to install PyRunner: {e}")

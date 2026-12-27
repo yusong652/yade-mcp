@@ -111,8 +111,12 @@ yade_mcp_bridge.start(
     host="localhost",   # Server host
     port=9002,          # Server port
     mode="auto",        # "auto", "gui", or "console"
+    realPeriod=0.05,    # Period of the bridge PyRunner in seconds of wall-clock time, at most 1.0
+    iterPeriod=0,       # Its period in steps; 0 = off
 )
 ```
+
+While a simulation runs, a PyRunner at `O.engines[0]` checks whether the agent asked to interrupt the task or to run `yade_execute_code`. It runs every `realPeriod` seconds or every `iterPeriod` steps, whichever comes first, like any PyRunner with both set. A longer period takes less of the simulation's time; a shorter one answers the agent sooner. `iterPeriod=1` checks in every step.
 
 ## Requirements
 

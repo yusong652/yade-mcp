@@ -23,6 +23,7 @@ from .console import ConsoleCapture
 from .execution import CodeExecutor, TaskExecutor
 from .paths import DATA_DIR
 from .runtime import installPyrunner, startBackgroundPump, startQtPump
+from .runtime.pyrunner import DEFAULT_REAL_PERIOD, MAX_REAL_PERIOD
 from .transport import createServer
 from .utils.safeLogging import GapFreeFileHandler, GapFreeStreamHandler
 
@@ -126,11 +127,16 @@ def start(
     host="localhost",
     port=9002,
     mode="auto",
+    realPeriod=DEFAULT_REAL_PERIOD,
+    iterPeriod=0,
 ):
     """Start the MCP bridge server.
 
     - check ``host``:``port`` is free (default localhost:9002)
-    - configure logging and install the PyRunner interrupt hook
+    - configure logging and install the bridge PyRunner, which checks for
+      interrupt and execute_code requests while a simulation runs: every
+      ``realPeriod`` seconds of wall-clock time (at most 1.0) or every
+      ``iterPeriod`` steps (0 = off), whichever comes first
     - create the HTTP + SSE server and install console capture (user input)
     - run the server on a background thread, register shutdown hooks
     - start the execute_task worker (queued scripts, one at a time)
@@ -140,13 +146,17 @@ def start(
     """
     if mode not in VALID_RUNTIME_MODES:
         raise ValueError(f"Invalid mode '{mode}'. Expected one of: {', '.join(VALID_RUNTIME_MODES)}")
+    if not 0 < realPeriod <= MAX_REAL_PERIOD:
+        raise ValueError(f"Invalid realPeriod {realPeriod}. Expected seconds, above 0 and at most {MAX_REAL_PERIOD}")
+    if not isinstance(iterPeriod, int) or iterPeriod < 0:
+        raise ValueError(f"Invalid iterPeriod {iterPeriod}. Expected a whole number of steps, 0 = off")
 
     _checkPortFree(host, port)
 
     logger, logFile = _setupLogging()
 
     # installPyrunner logs its own failure warning; ignore the return value.
-    installPyrunner(logger)
+    installPyrunner(logger, realPeriod, iterPeriod)
 
     codeExecutor = CodeExecutor()
     taskExecutor = TaskExecutor()
