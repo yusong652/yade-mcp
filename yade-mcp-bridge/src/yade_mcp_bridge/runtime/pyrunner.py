@@ -2,17 +2,18 @@
 # 2026 © Yusong Han <yusong.han.652@gmail.com>
 """The bridge's PyRunner engine: periodic checks while a simulation runs.
 
-Registered in ``O.engines`` so that, while a task runs, YADE calls back
+The first engine of the scene, so that, while a task runs, YADE calls back
 into Python periodically to check:
 
 1. whether the running task was asked to interrupt;
 2. whether an execute_code snippet wants to hold the cycle for a consistent
    snapshot.
 
-A hook around ``O.run()`` keeps the engine installed, re-injecting it before
-every run so it survives ``O.reset()`` and user scripts that reassign
-``O.engines``. Further hooks keep a snippet that holds the cycle from waiting
-on that same cycle (``O.reset()``, ``O.load()``, ...).
+``O.engines`` and ``O.subStep`` do not show the engine, so the other engines
+keep the positions they have without the bridge. A hook around ``O.run()``
+keeps the engine installed, re-injecting it before every run so it survives
+``O.reset()`` and ``O.load()``. Further hooks keep a snippet that holds the
+cycle from waiting on that same cycle (``O.reset()``, ``O.load()``, ...).
 """
 
 from .backgroundRun import isBackgroundRun, markBackgroundRun
@@ -32,6 +33,9 @@ _PYRUNNER_COMMAND = (
     f'globals().get("{_TICK_NAME}", lambda: None)()'
     "  # yade-mcp bridge tick: a no-op without the bridge; re-added before every O.run()"
 )
+
+# YADE's own properties of the class Omega that installPyrunner() replaces, by name.
+_yadeProperties = {}
 
 # Omega methods that wait for the running simulation to stop before they act.
 # Refused in a snippet that is holding that simulation.
@@ -54,8 +58,9 @@ def isBridgePyrunnerCommand(command):
 
 
 def installPyrunner(logger, realPeriod=DEFAULT_REAL_PERIOD, iterPeriod=0):
-    """Install the interrupt/snapshot PyRunner at ``O.engines[0]`` and hook
-    ``O.run()`` to re-inject it. Returns True on success."""
+    """Install the interrupt/snapshot PyRunner as the first engine, hide it
+    from ``O.engines`` and hook ``O.run()`` to re-inject it. Returns True on
+    success."""
     try:
         from yade import O, PyRunner
     except ImportError:
@@ -111,28 +116,50 @@ def installPyrunner(logger, realPeriod=DEFAULT_REAL_PERIOD, iterPeriod=0):
     def _isOurs(engine):
         return isBridgePyrunnerCommand(getattr(engine, "command", None))
 
+    # O.engines and O.subStep do not show the bridge PyRunner, so O.engines[3]
+    # is the same engine as without the bridge. Both are properties of the
+    # class Omega and can only be replaced there.
+    Omega = type(O)
+    _allEngines = _yadeProperties.setdefault("engines", Omega.engines)
+    _subStep = _yadeProperties.setdefault("subStep", Omega.subStep)
+
+    def _getEngines(self):
+        return [e for e in _allEngines.fget(self) if not _isOurs(e)]
+
+    def _setEngines(self, engines):
+        # An assignment keeps the bridge PyRunner in front of the new engines.
+        ours = [e for e in _allEngines.fget(self) if _isOurs(e)]
+        _allEngines.fset(self, (ours[:1] or [_makePyrunner()]) + [e for e in engines if not _isOurs(e)])
+
+    def _getSubStep(self):
+        n = _subStep.fget(self)  # position of the next engine among all of them
+        return n - sum(map(_isOurs, self._currEngines[:n])) if n > 0 else n
+
+    Omega.engines = property(_getEngines, _setEngines, None, _allEngines.__doc__)
+    Omega.subStep = property(_getSubStep, None, None, _subStep.__doc__)
+
     def _normalizePyrunner():
-        """Ensure exactly one MCP bridge PyRunner is present, live, and at
-        O.engines[0], restoring it if a user script wiped, disabled, moved or
-        duplicated it."""
-        engines = list(O.engines)
+        """Ensure exactly one MCP bridge PyRunner is present, live, and the
+        first engine, restoring it if O.reset() or O.load() replaced the
+        engines or a user script disabled, moved or duplicated it."""
+        engines = _allEngines.fget(O)
         ours = [e for e in engines if _isOurs(e)]
         others = [e for e in engines if not _isOurs(e)]
 
         if not ours:
-            # Wiped (O.reset() or a user reassigned O.engines) — re-add at front.
+            # Wiped (O.reset(), or O.load() of a scene saved without the bridge) — re-add at front.
             try:
                 # O.engines += [LLM()] # Yet another engine!
-                O.engines = [_makePyrunner()] + others
-                logger.debug("PyRunner auto-injected at O.engines[0] before O.run()")
+                _allEngines.fset(O, [_makePyrunner()] + others)
+                logger.debug("PyRunner auto-injected as the first engine before O.run()")
             except Exception as e:
                 logger.warning(f"PyRunner auto-injection failed: {e}")
             return
 
         pyrunner = ours[0]
 
-        # Restore config in case a user script changed it (e.g. a negative index
-        # landing on the engine at O.engines[0]).
+        # Restore config in case a user script changed it, or the engine comes
+        # from a scene saved with other periods.
         try:
             if (
                 pyrunner.realPeriod != _periods["realPeriod"]
@@ -152,7 +179,7 @@ def installPyrunner(logger, realPeriod=DEFAULT_REAL_PERIOD, iterPeriod=0):
         # Move back to index 0 if a user script pushed it out of front; drop extra copies.
         try:
             if len(ours) > 1 or not _isOurs(engines[0]):
-                O.engines = [pyrunner] + others
+                _allEngines.fset(O, [pyrunner] + others)
         except Exception as e:
             logger.warning(f"Failed to move PyRunner to front: {e}")
 
@@ -235,7 +262,8 @@ def installPyrunner(logger, realPeriod=DEFAULT_REAL_PERIOD, iterPeriod=0):
         # duplicate the engine), then restore config and move to front.
         _normalizePyrunner()
         logger.info(
-            f"PyRunner installed at O.engines[0] (realPeriod={realPeriod}, iterPeriod={iterPeriod}) — interrupt check"
+            f"PyRunner installed as the first engine, not shown in O.engines "
+            f"(realPeriod={realPeriod}, iterPeriod={iterPeriod}) — interrupt check"
         )
         return True
     except Exception as e:

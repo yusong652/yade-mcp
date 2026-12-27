@@ -1,6 +1,7 @@
 """Tests for the bridge PyRunner: its command must survive O.save()/O.load()
-in a yade session that never imported the bridge, and the bridge must
-recognise (and heal) the engine written by older bridge versions."""
+in a yade session that never imported the bridge, the bridge must recognise
+(and heal) the engine written by older bridge versions, and O.engines must
+not show it."""
 
 import logging
 import sys
@@ -45,17 +46,28 @@ class _Wrapper:
 
 class FakeOmega:
     def __init__(self):
-        self._engines = []
+        self._engines = []  # what the scene holds
+        self._subStep = -1
         self.runCalls = 0
         self.calls = []
 
     @property
     def engines(self):
+        """engines doc"""
         return [_Wrapper(e) for e in self._engines]
 
     @engines.setter
     def engines(self, value):
         self._engines = [getattr(e, "_target", e) for e in value]
+
+    @property
+    def _currEngines(self):
+        return [_Wrapper(e) for e in self._engines]
+
+    @property
+    def subStep(self):
+        """subStep doc"""
+        return self._subStep
 
     def run(self, *args, **kwargs):
         """run doc"""
@@ -82,6 +94,12 @@ class FakeOmega:
 
 
 def commands(omega):
+    """The engines the scene holds."""
+    return [getattr(e, "command", type(e).__name__) for e in omega._engines]
+
+
+def shown(omega):
+    """The engines O.engines shows."""
     return [getattr(e, "command", type(e._target).__name__) for e in omega.engines]
 
 
@@ -93,6 +111,10 @@ def fake_yade(monkeypatch):
     monkeypatch.setitem(sys.modules, "yade", module)
     # installPyrunner binds the tick into __main__; keep the test's __main__ clean.
     monkeypatch.setitem(sys.modules, "__main__", types.ModuleType("__main__"))
+    # installPyrunner replaces properties of the class; put the fake's own back afterwards.
+    for name in ("engines", "subStep"):
+        monkeypatch.setattr(FakeOmega, name, FakeOmega.__dict__[name])
+    monkeypatch.setattr(pyrunner, "_yadeProperties", {})
     yield module.O
 
 
@@ -142,20 +164,20 @@ class TestInstall:
         """Regression: with wrapper-per-access engines (O.load), identity
         comparison never matched and every O.run() added another PyRunner."""
         installPyrunner(logging.getLogger("test"))
-        fake_yade.engines = [FakeEngine(_PYRUNNER_COMMAND), FakeEngine()]  # as O.load leaves it
+        fake_yade._engines = [FakeEngine(_PYRUNNER_COMMAND), FakeEngine()]  # as O.load leaves it
         for _ in range(3):
             fake_yade.run(10, True)
         assert commands(fake_yade) == [_PYRUNNER_COMMAND, "FakeEngine"]
 
     def test_dedupes_extra_bridge_pyrunners(self, fake_yade):
         installPyrunner(logging.getLogger("test"))
-        fake_yade.engines = [FakeEngine(), FakeEngine(_PYRUNNER_COMMAND), FakeEngine(LEGACY_COMMAND)]
+        fake_yade._engines = [FakeEngine(), FakeEngine(_PYRUNNER_COMMAND), FakeEngine(LEGACY_COMMAND)]
         fake_yade.run(10, True)
         assert commands(fake_yade) == [_PYRUNNER_COMMAND, "FakeEngine"]
 
-    def test_run_hook_reinjects_after_reassignment(self, fake_yade):
+    def test_run_hook_reinjects_after_load(self, fake_yade):
         installPyrunner(logging.getLogger("test"))
-        fake_yade.engines = [FakeEngine("userTick()")]  # as a user script would
+        fake_yade._engines = [FakeEngine("userTick()")]  # as O.load leaves a scene saved without the bridge
         fake_yade.run(100, True)
         assert fake_yade.runCalls == 1
         assert commands(fake_yade) == [_PYRUNNER_COMMAND, "userTick()"]
@@ -163,6 +185,66 @@ class TestInstall:
     def test_binds_tick_into_main(self, fake_yade):
         installPyrunner(logging.getLogger("test"))
         assert callable(getattr(sys.modules["__main__"], pyrunner._TICK_NAME))
+
+
+class TestHiddenFromEngines:
+    """O.engines[3] must be the same engine with the bridge as without it."""
+
+    def test_engines_does_not_show_it(self, fake_yade):
+        fake_yade.engines = [FakeEngine("first()"), FakeEngine("second()")]
+        installPyrunner(logging.getLogger("test"))
+        assert shown(fake_yade) == ["first()", "second()"]
+        assert fake_yade.engines[1].command == "second()"
+        assert commands(fake_yade) == [_PYRUNNER_COMMAND, "first()", "second()"]
+
+    def test_assignment_keeps_it_in_front(self, fake_yade):
+        # Without it, a script that assigns O.engines while it runs could no longer be interrupted.
+        installPyrunner(logging.getLogger("test"))
+        ours = fake_yade._engines[0]
+        fake_yade.engines = [FakeEngine("userTick()")]  # as a user script would
+        assert commands(fake_yade) == [_PYRUNNER_COMMAND, "userTick()"]
+        assert fake_yade._engines[0] is ours
+        fake_yade.engines = fake_yade.engines + [FakeEngine("another()")]
+        assert commands(fake_yade) == [_PYRUNNER_COMMAND, "userTick()", "another()"]
+        assert fake_yade._engines[0] is ours
+
+    def test_assignment_adds_it_after_reset(self, fake_yade):
+        installPyrunner(logging.getLogger("test"))
+        fake_yade._engines = []  # as O.reset() leaves it
+        fake_yade.engines = [FakeEngine("userTick()")]
+        assert commands(fake_yade) == [_PYRUNNER_COMMAND, "userTick()"]
+
+    def test_loaded_scene_hides_it_before_the_next_run(self, fake_yade):
+        installPyrunner(logging.getLogger("test"))
+        fake_yade._engines = [FakeEngine(LEGACY_COMMAND), FakeEngine("userTick()")]  # as O.load leaves it
+        assert shown(fake_yade) == ["userTick()"]
+
+    def test_every_omega_hides_it(self, fake_yade):
+        # A script may make its own Omega(); in YADE all of them show one scene.
+        installPyrunner(logging.getLogger("test"))
+        other = FakeOmega()
+        other._engines = fake_yade._engines + [FakeEngine("userTick()")]
+        assert shown(other) == ["userTick()"]
+
+    @pytest.mark.parametrize("held, seen", [(-1, -1), (0, 0), (1, 0), (2, 1), (3, 2)])
+    def test_sub_step_does_not_count_it(self, fake_yade, held, seen):
+        installPyrunner(logging.getLogger("test"))
+        fake_yade.engines = [FakeEngine("first()"), FakeEngine("second()")]
+        fake_yade._subStep = held
+        assert fake_yade.subStep == seen
+
+    @pytest.mark.parametrize("name", ["engines", "subStep"])
+    def test_doc_of_a_replaced_property_is_yades(self, fake_yade, name):
+        installPyrunner(logging.getLogger("test"))
+        assert getattr(FakeOmega, name).__doc__ == f"{name} doc"
+
+    def test_second_install_keeps_yades_properties(self, fake_yade):
+        own = FakeOmega.__dict__["engines"]
+        installPyrunner(logging.getLogger("test"))
+        installPyrunner(logging.getLogger("test"))
+        assert pyrunner._yadeProperties["engines"] is own
+        fake_yade.engines = [FakeEngine("userTick()")]
+        assert commands(fake_yade) == [_PYRUNNER_COMMAND, "userTick()"]
 
 
 class TestPeriods:
@@ -178,7 +260,7 @@ class TestPeriods:
 
     def test_run_hook_reinjects_with_the_periods(self, fake_yade):
         installPyrunner(logging.getLogger("test"), realPeriod=0.2, iterPeriod=10)
-        fake_yade.engines = []  # as O.reset() leaves it
+        fake_yade._engines = []  # as O.reset() leaves it
         fake_yade.run(10, True)
         ours = fake_yade._engines[0]
         assert (ours.realPeriod, ours.iterPeriod) == (0.2, 10)
@@ -194,7 +276,7 @@ class TestPeriods:
         # O.run() is hooked once; the hook must not keep the first periods.
         installPyrunner(logging.getLogger("test"))
         installPyrunner(logging.getLogger("test"), realPeriod=0.5, iterPeriod=100)
-        fake_yade.engines = []
+        fake_yade._engines = []
         fake_yade.run(10, True)
         ours = fake_yade._engines[0]
         assert (ours.realPeriod, ours.iterPeriod) == (0.5, 100)
