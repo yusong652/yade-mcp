@@ -22,6 +22,7 @@ from ..runtime.signals import (
     requestInterrupt,
     setCurrentTask,
     unregisterExecThread,
+    waitForStepEnd,
 )
 from ..utils import TeeBuffer, errorResponse, okResponse
 from .errors import (
@@ -107,8 +108,11 @@ def _execute(requestId, codeStr, timeoutMs):
             # a task is running, or user ran O.run() in console.
             # Hold the sim so that the code can read a snapshot.
             maxHoldS = timeoutMs / 1000.0 + _CYCLE_INTERRUPT_GRACE_S + _TERMINATION_GRACE_S + 1.0
-            with holdSim(maxHoldS=maxHoldS):
+            with holdSim(maxHoldS=maxHoldS) as held:
                 result = _doExec()
+            if held and not _simRunning():
+                # The code stopped the simulation (O.pause()) in the step it held.
+                waitForStepEnd()
         else:
             result = _doExec()
 
@@ -118,7 +122,7 @@ def _execute(requestId, codeStr, timeoutMs):
             "result": _jsonSafe(result),
         }
     except CycleInterrupt:
-        # Timed out: the PyRunner started by the cycle paused our O.run at a
+        # Timed out: the PyRunner started by the cycle ended our O.run at a
         # cycle boundary and raised here. Marker → status="interrupted".
         return {"status": "interrupted", "output": outputBuffer.getvalue()}
     except AsyncAbort:
@@ -147,11 +151,11 @@ def _execute(requestId, codeStr, timeoutMs):
 def _terminateStuckExecution(requestId, future):
     """Terminate a timed-out ``execute_code`` submission."""
     # Set the interrupt flag first: if the code is inside ``O.run(wait=True)``,
-    # the PyRunner tick sees the flag and pauses the cycle, so O.run returns.
+    # the PyRunner tick sees the flag and ends the run, so O.run returns.
     requestInterrupt(requestId)
 
     # Temporarily set the current task id to this request_id, so the next
-    # PyRunner tick picks up the interrupt flag and O.pause()s the run.
+    # PyRunner tick picks up the interrupt flag and ends the run.
     if getCurrentTask() is None and _simRunning():
         setCurrentTask(requestId)
         try:

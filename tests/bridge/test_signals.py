@@ -1,7 +1,9 @@
 """Tests for bridge interrupt signal mechanism."""
 
+import sys
 import threading
 import time
+import types
 
 import pytest
 from yade_mcp_bridge.runtime.signals import (
@@ -14,6 +16,7 @@ from yade_mcp_bridge.runtime.signals import (
     requestInterrupt,
     setCurrentTask,
     unregisterExecThread,
+    waitForStepEnd,
 )
 
 
@@ -259,3 +262,45 @@ class TestSimHoldRendezvous:
         with signals.holdSim(acquireTimeoutS=0.01, maxHoldS=0.05):
             assert signals._holdMaxS == 0.05
         assert signals._holdMaxS is None
+
+
+class TestWaitForStepEnd:
+    """After O.pause() the current step is still computed; O.subStep is -1 once it is finished."""
+
+    @pytest.fixture
+    def omega(self, monkeypatch):
+        module = types.ModuleType("yade")
+        module.O = types.SimpleNamespace(subStep=-1, subStepping=False)
+        monkeypatch.setitem(sys.modules, "yade", module)
+        return module.O
+
+    def test_returns_at_once_between_steps(self, omega):
+        start = time.monotonic()
+        waitForStepEnd(timeoutS=5.0)
+        assert time.monotonic() - start < 0.5
+
+    def test_waits_for_the_step(self, omega):
+        omega.subStep = 0
+        timer = threading.Timer(0.2, setattr, (omega, "subStep", -1))
+        timer.start()
+        start = time.monotonic()
+        waitForStepEnd(timeoutS=5.0)
+        timer.join()
+        assert 0.15 < time.monotonic() - start < 2.0
+        assert omega.subStep == -1
+
+    def test_gives_up_after_a_step_that_failed(self, omega):
+        omega.subStep = 0  # a step that raised leaves it at 0
+        start = time.monotonic()
+        waitForStepEnd(timeoutS=0.1)
+        assert 0.1 <= time.monotonic() - start < 2.0
+
+    def test_does_not_wait_between_sub_steps(self, omega):
+        omega.subStep, omega.subStepping = 2, True
+        start = time.monotonic()
+        waitForStepEnd(timeoutS=5.0)
+        assert time.monotonic() - start < 0.5
+
+    def test_does_nothing_without_yade(self, monkeypatch):
+        monkeypatch.setitem(sys.modules, "yade", None)
+        waitForStepEnd(timeoutS=5.0)

@@ -14,7 +14,8 @@ import threading
 
 class CycleInterrupt(BaseException):
     """Cooperative interrupt at a cycle boundary: the PyRunner tick sets a flag
-    and ``O.pause()``s, then the ``O.run`` hook raises this once the run returns.
+    and ends the run after the current step, then the ``O.run`` hook raises
+    this once the run returns.
 
     Inherits ``BaseException`` (not ``Exception``) so a user ``except
     Exception:`` around their ``O.run`` cannot swallow it and defeat the

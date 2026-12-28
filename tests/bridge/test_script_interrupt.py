@@ -3,6 +3,7 @@ hatch that handles pure-Python deadloops that the flag/PyRunner path
 cannot reach."""
 
 import sys
+import threading
 import types
 from unittest.mock import MagicMock
 
@@ -20,6 +21,8 @@ def fake_yade(monkeypatch):
     module = types.ModuleType("yade")
     module.O = MagicMock()
     module.O.running = False
+    module.O.subStep = -1
+    module.O.subStepping = False
     monkeypatch.setitem(sys.modules, "yade", module)
     yield module.O
 
@@ -70,16 +73,21 @@ class TestAsyncAbort:
 
     def test_sim_is_paused_and_drained_on_taskinterrupt(self, fake_yade, runner, scratch):
         """If the task was mid-simulation when the async abort fires,
-        _execute must ``O.pause()`` + ``O.wait()`` so the sim doesn't
-        linger and poison the next task's drain check."""
+        _execute must ``O.pause()`` and wait for the step that is still
+        computed, so the next task does not start in the middle of it."""
         fake_yade.running = True
+        fake_yade.subStep = 0
+        timer = threading.Timer(0.2, setattr, (fake_yade, "subStep", -1))
+        timer.start()
         code = "from yade_mcp_bridge.execution.termination import AsyncAbort\nraise AsyncAbort()\n"
         scriptPath, buffer = scratch(code)
         result = runner._execute(scriptPath, code, buffer, taskId="ti-2")
+        subStepAtReturn = fake_yade.subStep
+        timer.join()
 
         assert result["status"] == "interrupted"
         fake_yade.pause.assert_called_once()
-        fake_yade.wait.assert_called_once()
+        assert subStepAtReturn == -1
 
     def test_sim_cleanup_skipped_when_not_running(self, fake_yade, runner, scratch):
         fake_yade.running = False
@@ -89,14 +97,13 @@ class TestAsyncAbort:
 
         assert result["status"] == "interrupted"
         fake_yade.pause.assert_not_called()
-        fake_yade.wait.assert_not_called()
 
     def test_sim_cleanup_exception_is_swallowed(self, fake_yade, runner, scratch):
-        """If O.pause or O.wait themselves raise during cleanup, the
-        task must still report interrupted — never leak the cleanup
-        exception as the task's top-line status."""
+        """If O.pause itself raises during cleanup, the task must still
+        report interrupted — never leak the cleanup exception as the
+        task's top-line status."""
         fake_yade.running = True
-        fake_yade.wait.side_effect = RuntimeError("sim zombie")
+        fake_yade.pause.side_effect = RuntimeError("sim zombie")
         code = "from yade_mcp_bridge.execution.termination import AsyncAbort\nraise AsyncAbort()\n"
         scriptPath, buffer = scratch(code)
         result = runner._execute(scriptPath, code, buffer, taskId="ti-4")

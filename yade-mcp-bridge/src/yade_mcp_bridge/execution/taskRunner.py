@@ -23,6 +23,7 @@ from ..runtime.signals import (
     registerExecThread,
     setCurrentTask,
     unregisterExecThread,
+    waitForStepEnd,
 )
 from ..utils import FileBuffer, TaskDataBuilder, TeeBuffer, errorBody, okBody, pathToLlmFormat
 from .errors import formatExecutionError, logExecuteTaskOverflow, scriptFrameFilter
@@ -120,7 +121,7 @@ class TaskRunner:
 
                 if _O.running:
                     _O.pause()
-                    _O.wait()
+                    waitForStepEnd()
             except ImportError:
                 pass
             except Exception as cleanup_exc:  # noqa: BLE001
