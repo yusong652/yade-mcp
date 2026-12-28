@@ -9,13 +9,21 @@ import types
 
 import pytest
 from yade_mcp_bridge import start
+from yade_mcp_bridge.execution.termination import CycleInterrupt
 from yade_mcp_bridge.runtime import pyrunner
 from yade_mcp_bridge.runtime.pyrunner import (
     _PYRUNNER_COMMAND,
     installPyrunner,
     isBridgePyrunnerCommand,
 )
-from yade_mcp_bridge.runtime.signals import holdSim, snippetHoldsSim
+from yade_mcp_bridge.runtime.signals import (
+    clearCurrentTask,
+    clearInterrupt,
+    holdSim,
+    requestInterrupt,
+    setCurrentTask,
+    snippetHoldsSim,
+)
 
 # Command string written by bridge <= 0.10.0 into saved scenes.
 LEGACY_COMMAND = "_mcpPyrunnerTick()  # mcp bridge: DO NOT MODIFY"
@@ -48,6 +56,9 @@ class FakeOmega:
     def __init__(self):
         self._engines = []  # what the scene holds
         self._subStep = -1
+        self.iter = 0
+        self.stopAtIter = -1
+        self.duringRun = None  # called inside run(), as the engines are
         self.runCalls = 0
         self.calls = []
 
@@ -72,6 +83,8 @@ class FakeOmega:
     def run(self, *args, **kwargs):
         """run doc"""
         self.runCalls += 1
+        if self.duringRun is not None:
+            self.duringRun()
 
     def pause(self):
         self.calls.append("pause")
@@ -290,6 +303,48 @@ class TestPeriods:
     def test_start_refuses_a_bad_iter_period(self, iterPeriod):
         with pytest.raises(ValueError, match="iterPeriod"):
             start(iterPeriod=iterPeriod)
+
+
+class TestInterrupt:
+    """The bridge PyRunner ends the run of a task that was asked to stop."""
+
+    @pytest.fixture
+    def tick(self, fake_yade):
+        installPyrunner(logging.getLogger("test"))
+        setCurrentTask("t1")
+        yield getattr(sys.modules["__main__"], pyrunner._TICK_NAME)
+        clearCurrentTask()
+        clearInterrupt("t1")
+
+    def test_ends_the_run_after_the_current_step(self, fake_yade, tick):
+        # Not O.pause(): after it O.run(wait=True) returns while the step is still computed.
+        fake_yade.iter = 41
+        requestInterrupt("t1")
+        tick()
+        assert fake_yade.stopAtIter == 42
+        assert fake_yade.calls == []
+
+    def test_leaves_the_run_alone_without_a_request(self, fake_yade, tick):
+        fake_yade.iter = 41
+        tick()
+        assert fake_yade.stopAtIter == -1
+
+    def test_run_hook_raises_once_the_run_has_ended(self, fake_yade, tick):
+        requestInterrupt("t1")
+        fake_yade.duringRun = tick
+        with pytest.raises(CycleInterrupt):
+            fake_yade.run(100, True)
+        fake_yade.duringRun = None
+        clearInterrupt("t1")
+        fake_yade.run(100, True)  # the next run is not interrupted
+
+    def test_run_hook_waits_for_a_run_that_does_not_wait(self, fake_yade, tick):
+        # O.run(wait=False) returns while the last step is still computed.
+        requestInterrupt("t1")
+        fake_yade.duringRun = tick
+        with pytest.raises(CycleInterrupt):
+            fake_yade.run(100)
+        assert fake_yade.calls == ["wait"]
 
 
 class TestHooksKeepTheDocs:

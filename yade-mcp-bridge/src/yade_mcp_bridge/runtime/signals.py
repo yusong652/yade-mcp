@@ -14,6 +14,7 @@ Three jobs:
 import contextlib
 import logging
 import threading
+import time
 
 logger = logging.getLogger("MCP-Bridge")
 
@@ -88,6 +89,22 @@ def getExecThread(execId):
     """Return the recorded thread id for ``execId``, or None."""
     with _execThreadLock:
         return _execThreadIds.get(execId)
+
+
+_STEP_END_TIMEOUT_S = 60.0  # a step that failed leaves O.subStep at 0
+
+
+def waitForStepEnd(timeoutS=_STEP_END_TIMEOUT_S):
+    """Wait until the step that was running at ``O.pause()`` is finished.
+    ``O.pause()`` does not wait for it, and ``O.wait()`` after it returns at
+    once."""
+    try:
+        from yade import O
+    except ImportError:
+        return
+    deadline = time.monotonic() + timeoutS
+    while O.subStep >= 0 and not O.subStepping and time.monotonic() < deadline:
+        time.sleep(0.002)
 
 
 # ---------------------------------------------------------------------------

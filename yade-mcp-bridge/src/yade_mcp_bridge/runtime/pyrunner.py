@@ -85,14 +85,15 @@ def installPyrunner(logger, realPeriod=DEFAULT_REAL_PERIOD, iterPeriod=0):
     _interruptTriggered = {"value": False}
 
     def _mcpPyrunnerTick():
-        # Never raise on the sim thread (→ C++ FATAL). Set a flag + O.pause();
-        # the O.run() hook raises CycleInterrupt to interrupt the task once
-        # O.run() returns.
+        # Never raise on the sim thread (→ C++ FATAL). Set a flag and end the
+        # run after this step; the O.run() hook raises CycleInterrupt to
+        # interrupt the task once O.run() returns.
         taskId = getCurrentTask()
         if taskId and isTaskInterruptRequested(taskId):
             _interruptTriggered["value"] = True
             try:
-                O.pause()
+                # Not O.pause(): O.run(wait=True) would return before this step is finished.
+                O.stopAtIter = O.iter + 1
             except Exception:
                 pass
         # Cooperative hold point. If an execute_code snippet has asked for
@@ -208,10 +209,11 @@ def installPyrunner(logger, realPeriod=DEFAULT_REAL_PERIOD, iterPeriod=0):
             # A wait=False run returns before its cycling finishes; flag it so
             # the task waits for it before reporting (wait=True already has).
             markBackgroundRun(isBackgroundRun(args, kwargs))
-            # After O.run() returns (possibly due to O.pause() from interrupt),
+            # After O.run() returns (possibly ended by an interrupt),
             # check if interrupt was the reason and raise at Python level.
             if _interruptTriggered["value"]:
                 _interruptTriggered["value"] = False
+                O.wait()  # a wait=False run is still in its last step
                 raise CycleInterrupt("Interrupted by MCP bridge")
             return result
 

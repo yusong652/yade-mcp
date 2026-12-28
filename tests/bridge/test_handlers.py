@@ -768,6 +768,40 @@ class TestExecuteHoldLimit:
         assert called["hold"] is False
 
 
+class TestExecuteWaitsForTheLastStep:
+    """A snippet that calls O.pause() holds the cycle inside a step; that step
+    is finished before the snippet returns."""
+
+    def _run(self, monkeypatch, held, runningAfter):
+        import contextlib
+
+        from yade_mcp_bridge.execution import codeRunner
+
+        events = []
+
+        @contextlib.contextmanager
+        def fake_hold(maxHoldS=None):
+            yield held
+            events.append("released")
+
+        running = iter([True, runningAfter])
+        monkeypatch.setattr(codeRunner, "holdSim", fake_hold)
+        monkeypatch.setattr(codeRunner, "_simRunning", lambda: next(running))
+        monkeypatch.setattr(codeRunner, "waitForStepEnd", lambda: events.append("waited"))
+
+        assert codeRunner._execute("req-pause", "1 + 1", timeoutMs=5000)["status"] == "success"
+        return events
+
+    def test_waits_after_the_hold_when_the_snippet_stopped_the_run(self, monkeypatch):
+        assert self._run(monkeypatch, held=True, runningAfter=False) == ["released", "waited"]
+
+    def test_does_not_wait_while_the_run_goes_on(self, monkeypatch):
+        assert self._run(monkeypatch, held=True, runningAfter=True) == ["released"]
+
+    def test_does_not_wait_when_the_cycle_was_not_held(self, monkeypatch):
+        assert self._run(monkeypatch, held=False, runningAfter=False) == ["released"]
+
+
 # =========================================================================
 # execute_code result serialization
 # =========================================================================
