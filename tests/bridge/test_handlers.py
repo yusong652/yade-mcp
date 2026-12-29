@@ -3,6 +3,7 @@
 from concurrent.futures import Future
 from unittest.mock import MagicMock, patch
 
+import pytest
 from yade_mcp_bridge.execution.codeRunner import (
     _terminateStuckExecution,
     _timeoutResponse,
@@ -800,6 +801,36 @@ class TestExecuteWaitsForTheLastStep:
 
     def test_does_not_wait_when_the_cycle_was_not_held(self, monkeypatch):
         assert self._run(monkeypatch, held=False, runningAfter=False) == ["released"]
+
+
+class TestExecuteSystemExit:
+    """sys.exit() in a snippet ends the snippet, not the thread that runs it."""
+
+    @pytest.mark.parametrize("code", ["import sys; sys.exit()", "import sys; sys.exit(3)", "raise SystemExit"])
+    def test_is_reported_as_an_error_of_the_snippet(self, monkeypatch, code):
+        from yade_mcp_bridge.execution import codeRunner
+
+        monkeypatch.setattr(codeRunner, "_simRunning", lambda: False)
+
+        result = codeRunner._execute("req-exit", code, timeoutMs=5000)
+
+        assert result["status"] == "error"
+        assert result["exception_type"] == "SystemExit"
+
+    def test_the_next_snippet_still_runs(self, monkeypatch):
+        from yade_mcp_bridge.execution import codeRunner
+        from yade_mcp_bridge.execution.codeExecutor import CodeExecutor
+
+        monkeypatch.setattr(codeRunner, "_simRunning", lambda: False)
+        executor = CodeExecutor()
+        exited = executor.submit(codeRunner._execute, "req-exit", "import sys; sys.exit()", 5000)
+        following = executor.submit(codeRunner._execute, "req-next", "1 + 1", 5000)
+
+        executor.runNext()
+        executor.runNext()
+
+        assert exited.result(timeout=1)["exception_type"] == "SystemExit"
+        assert following.result(timeout=1)["result"] == 2
 
 
 # =========================================================================
