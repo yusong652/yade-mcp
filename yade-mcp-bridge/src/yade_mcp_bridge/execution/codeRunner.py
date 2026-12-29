@@ -128,8 +128,10 @@ def _execute(requestId, codeStr, timeoutMs):
     except AsyncAbort:
         # Timed out: terminated by async exception injection into this thread.
         return {"status": "terminated", "output": outputBuffer.getvalue()}
-    except Exception as e:
+    except (Exception, SystemExit) as e:
         # Returned successfully: the code raised an exception of its own.
+        # sys.exit() counts as one: it would end the thread that runs the
+        # snippets, which in gui mode is the main thread of YADE.
         outputText = outputBuffer.getvalue()
         # Drop the compile(eval)->compile(exec) fallback's chained-SyntaxError
         # preamble — pure plumbing.
