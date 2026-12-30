@@ -129,6 +129,9 @@ def _execute(requestId, codeStr, timeoutMs):
         # Timed out: terminated by async exception injection into this thread.
         return {"status": "terminated", "output": outputBuffer.getvalue()}
     except (Exception, SystemExit) as e:
+        # The code has ended: the time limit must not abort this thread any
+        # more. An AsyncAbort raised below would leave _execute.
+        unregisterExecThread(requestId)
         # Returned successfully: the code raised an exception of its own.
         # sys.exit() counts as one: it would end the thread that runs the
         # snippets, which in gui mode is the main thread of YADE.
