@@ -833,6 +833,69 @@ class TestExecuteSystemExit:
         assert following.result(timeout=1)["result"] == 2
 
 
+class TestNoAbortAfterSnippetError:
+    """Once a snippet has ended with its own error, its time limit does not
+    abort the thread: the AsyncAbort would be raised outside the snippet."""
+
+    def test_thread_record_is_dropped_before_the_error_is_formatted(self, monkeypatch):
+        from yade_mcp_bridge.execution import codeRunner
+        from yade_mcp_bridge.runtime.signals import getExecThread
+
+        monkeypatch.setattr(codeRunner, "_simRunning", lambda: False)
+        recorded = []
+
+        def formatError(exc, outputText, **kwargs):
+            recorded.append(getExecThread("req-err"))
+            return {"status": "error", "message": str(exc), "output": outputText}
+
+        monkeypatch.setattr(codeRunner, "formatExecutionError", formatError)
+
+        result = codeRunner._execute("req-err", "1 / 0", timeoutMs=5000)
+
+        assert result["status"] == "error"
+        assert recorded == [None]
+
+    def test_time_limit_during_error_formatting_leaves_the_thread_alive(self, monkeypatch):
+        import threading
+        import time
+
+        from yade_mcp_bridge.execution import codeRunner
+        from yade_mcp_bridge.execution.codeExecutor import CodeExecutor
+
+        monkeypatch.setattr(codeRunner, "_simRunning", lambda: False)
+
+        def slowFormatError(exc, outputText, **kwargs):
+            time.sleep(0.3)  # the 100 ms limit of the snippet passes here
+            return {"status": "error", "message": str(exc), "output": outputText}
+
+        monkeypatch.setattr(codeRunner, "formatExecutionError", slowFormatError)
+
+        executor = CodeExecutor()
+        stop = threading.Event()
+        escaped = []
+
+        def pump():
+            try:
+                while not stop.is_set():
+                    executor.runNext()
+                    time.sleep(0.005)
+            except BaseException as exc:  # noqa: BLE001 — what would end the real pump thread
+                escaped.append(exc)
+
+        thread = threading.Thread(target=pump, daemon=True)
+        thread.start()
+        try:
+            runner = codeRunner.CodeRunner(executor)
+            runner.run("req-slow", "1 / 0", 100)
+            following = runner.run("req-next", "1 + 1", 2000)
+        finally:
+            stop.set()
+            thread.join(timeout=2)
+
+        assert escaped == []
+        assert following["data"]["result"] == 2
+
+
 # =========================================================================
 # execute_code result serialization
 # =========================================================================
