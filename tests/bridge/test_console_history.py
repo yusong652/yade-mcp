@@ -76,3 +76,29 @@ class TestRestart:
         new = ConsoleHistory(path=historyPath)
 
         assert _inputs(new.consume()) == []
+
+
+class TestDamagedFile:
+    # A line that is not an entry must not stop the start of the bridge.
+    @pytest.mark.parametrize(
+        "damaged",
+        [
+            b'{"id": 2, "input": "O.it',  # cut in ASCII
+            '{"id": 2, "input": "print(\'球\')"'.encode()[:-4],  # cut inside a character
+            b"5",  # valid JSON, not an object
+            b'{"id": "x"}',  # id is not a number
+            b'{"input": "no id"}',
+            b"\x00" * 16,
+        ],
+    )
+    def test_damaged_line_is_skipped(self, historyPath, damaged):
+        old = ConsoleHistory(path=historyPath)
+        old.add("a = 1")
+        with open(historyPath, "ab") as f:
+            f.write(damaged + b"\n")
+
+        new = ConsoleHistory(path=historyPath)
+        entry = new.add("O.iter", result=0)
+
+        assert entry["id"] == 2  # ids go on from the last good line
+        assert _inputs(new.consume()) == ["O.iter"]
