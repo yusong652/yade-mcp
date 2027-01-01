@@ -118,18 +118,17 @@ class ConsoleHistory:
         entries = []
         maxId = 0
         try:
-            with open(self._path, encoding="utf-8") as f:
+            # errors="replace": a line cut inside a character must not stop the read.
+            with open(self._path, encoding="utf-8", errors="replace") as f:
                 for line in f:
                     line = line.strip()
                     if not line:
                         continue
                     try:
                         entry = json.loads(line)
+                        maxId = max(maxId, entry["id"])
                         entries.append(entry)
-                        entryId = entry.get("id", 0)
-                        if entryId > maxId:
-                            maxId = entryId
-                    except json.JSONDecodeError:
+                    except (json.JSONDecodeError, TypeError, KeyError):
                         continue  # skip corrupted lines
         except OSError as e:
             logger.warning("Failed to load console history: %s", e)
