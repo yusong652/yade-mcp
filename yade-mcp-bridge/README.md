@@ -54,9 +54,9 @@ flowchart TD
   not the server or the main thread.
 - **Cycle-gap interrupt.** A `PyRunner` callback fires periodically during
   `O.run()` to honor a pending `interrupt_task` within ~one step.
-- **SSE doorbells.** Two no-payload server→client events
-  (`task_status_changed`, `console_entry`) tell the client when to re-poll;
-  all data travels over the plain `POST`/`GET` calls.
+- **SSE doorbell.** A no-payload server→client event
+  (`task_status_changed`) tells the client when to re-poll; all data
+  travels over the plain `POST`/`GET` calls.
 
 ## HTTP protocol
 
@@ -73,8 +73,8 @@ client of it. A request is `POST /<command>` with a JSON body carrying a
 | `execute_code` | Run a snippet in the shared `__main__` namespace | `code`, `timeout_ms` |
 | `console_history` | Read captured console output | `limit` |
 
-Server→client SSE events on `GET /events`: `task_status_changed`,
-`console_entry`. `GET /health` reports liveness and runtime mode.
+Server→client SSE event on `GET /events`: `task_status_changed`.
+`GET /health` reports liveness and runtime mode.
 
 ## Quick Start
 
