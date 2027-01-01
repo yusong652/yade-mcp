@@ -396,7 +396,7 @@ class TestHandleExecuteTask:
         monkeypatch.chdir(tmp_path)
         os.makedirs(LOGS_DIR)
         script = tmp_path / "s.py"
-        script.write_text("result = 41 + 1\n")
+        script.write_text("print(41 + 1)\n")
         taskManager = TaskManager()
         taskExecutor = TaskExecutor()
         taskExecutor.start()
@@ -406,7 +406,7 @@ class TestHandleExecuteTask:
         taskId = result["data"]["task_id"]
         outcome = taskManager.tasks[taskId].future.result(timeout=5)
         assert outcome["status"] == "success"
-        assert outcome["result"] == 42
+        assert outcome["output"].strip() == "42"
         assert taskManager.tasks[taskId].status == "completed"
 
     def test_run_accepts_script_with_utf8_bom(self, tmp_path, monkeypatch):
@@ -422,7 +422,7 @@ class TestHandleExecuteTask:
         monkeypatch.chdir(tmp_path)
         os.makedirs(LOGS_DIR)
         script = tmp_path / "bom.py"
-        script.write_bytes(b"\xef\xbb\xbf" + "result = 'caf\u00e9'\n".encode())
+        script.write_bytes(b"\xef\xbb\xbf" + "print('caf\u00e9')\n".encode())
         taskManager = TaskManager()
         taskExecutor = TaskExecutor()
         taskExecutor.start()
@@ -432,7 +432,7 @@ class TestHandleExecuteTask:
         taskId = result["data"]["task_id"]
         outcome = taskManager.tasks[taskId].future.result(timeout=5)
         assert outcome["status"] == "success"
-        assert outcome["result"] == "caf\u00e9"
+        assert outcome["output"].strip() == "caf\u00e9"
 
     def test_run_reports_submit_time_and_no_start_time(self, tmp_path, monkeypatch):
         import os
@@ -831,6 +831,98 @@ class TestExecuteSystemExit:
 
         assert exited.result(timeout=1)["exception_type"] == "SystemExit"
         assert following.result(timeout=1)["result"] == 2
+
+
+@pytest.fixture
+def mainNamespace():
+    """``__main__`` as snippets and tasks see it; the names a test adds are removed again."""
+    import __main__
+
+    before = dict(__main__.__dict__)
+    yield __main__.__dict__
+    for name in set(__main__.__dict__) - set(before):
+        del __main__.__dict__[name]
+    __main__.__dict__.update(before)
+
+
+def _runAsTask(tmp_path, content):
+    from unittest.mock import MagicMock
+
+    from yade_mcp_bridge.execution.taskRunner import TaskRunner
+    from yade_mcp_bridge.utils import FileBuffer
+
+    script = tmp_path / "s.py"
+    script.write_text(content, encoding="utf-8")
+    taskManager = MagicMock()
+    taskManager.tasks = {}
+    runner = TaskRunner(taskManager=taskManager, taskExecutor=MagicMock())
+    return runner._execute(str(script), content, FileBuffer(str(tmp_path / "task.log")), taskId="t-1")
+
+
+class TestResultIsTheUsersName:
+    """A global called "result" is the user's: snippets and tasks neither remove nor read it."""
+
+    def test_snippet_leaves_it_alone(self, monkeypatch, mainNamespace):
+        from yade_mcp_bridge.execution import codeRunner
+
+        monkeypatch.setattr(codeRunner, "_simRunning", lambda: False)
+        mainNamespace["result"] = [0.1, 0.2]
+
+        outcome = codeRunner._execute("req-iter", "1 + 1", timeoutMs=5000)
+
+        assert outcome["result"] == 2
+        assert mainNamespace["result"] == [0.1, 0.2]
+
+    def test_snippet_that_assigns_it_returns_no_value(self, monkeypatch, mainNamespace):
+        from yade_mcp_bridge.execution import codeRunner
+
+        monkeypatch.setattr(codeRunner, "_simRunning", lambda: False)
+
+        outcome = codeRunner._execute("req-assign", "result = 5", timeoutMs=5000)
+
+        assert outcome["status"] == "success"
+        assert outcome["result"] is None
+        assert mainNamespace["result"] == 5
+
+    def test_task_leaves_it_alone(self, tmp_path, mainNamespace):
+        mainNamespace["result"] = [0.1, 0.2]
+
+        outcome = _runAsTask(tmp_path, "print('a script that only prints')\n")
+
+        assert outcome["status"] == "success"
+        assert mainNamespace["result"] == [0.1, 0.2]
+
+    def test_task_that_assigns_it_returns_no_value(self, tmp_path, mainNamespace):
+        outcome = _runAsTask(tmp_path, "result = 5\n")
+
+        assert outcome["status"] == "success"
+        assert outcome["result"] is None
+        assert mainNamespace["result"] == 5
+
+
+class TestCodeRunsOnce:
+    """One expression that raises SyntaxError while it runs is not run again as statements."""
+
+    CODE = "(ran.append(1), compile('(', 'broken', 'exec'))"
+
+    def test_snippet(self, monkeypatch, mainNamespace):
+        from yade_mcp_bridge.execution import codeRunner
+
+        monkeypatch.setattr(codeRunner, "_simRunning", lambda: False)
+        mainNamespace["ran"] = []
+
+        outcome = codeRunner._execute("req-once", self.CODE, timeoutMs=5000)
+
+        assert outcome["exception_type"] == "SyntaxError"
+        assert mainNamespace["ran"] == [1]
+
+    def test_task(self, tmp_path, mainNamespace):
+        mainNamespace["ran"] = []
+
+        outcome = _runAsTask(tmp_path, self.CODE + "\n")
+
+        assert outcome["exception_type"] == "SyntaxError"
+        assert mainNamespace["ran"] == [1]
 
 
 class TestNoAbortAfterSnippetError:
