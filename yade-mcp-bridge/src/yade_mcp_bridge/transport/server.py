@@ -250,9 +250,6 @@ class BridgeServer:
 
         taskManager = TaskManager(onTaskTerminal=self._broadcastTaskStatus)
 
-        consoleHistory = ConsoleHistory()
-        consoleHistory.onNewEntry = self._broadcastConsoleEntry
-
         # Single home for handler dependencies; handlers and external callers
         # reach them via ``self.context``, never as server attributes.
         self.context = ServerContext(
@@ -261,7 +258,7 @@ class BridgeServer:
             codeRunner=CodeRunner(codeExecutor),
             codeExecutor=codeExecutor,
             runtimeMode=runtimeMode,
-            consoleHistory=consoleHistory,
+            consoleHistory=ConsoleHistory(),
         )
 
         self.handlers = {
@@ -306,8 +303,7 @@ class BridgeServer:
 
         Snapshot the queue set under the lock, then ``put_nowait`` outside it
         (never hold the lock across a put). Called from several threads: the
-        ``script-<id>`` daemon thread and POST worker threads
-        (``task_status_changed``) and the main thread (``console_entry``).
+        ``script-<id>`` daemon thread and POST worker threads.
         ``queue.Queue`` is thread-safe; on overflow the notification is dropped
         because the client always re-polls status.
         """
@@ -324,9 +320,6 @@ class BridgeServer:
 
     def _broadcastTaskStatus(self, taskId, status):
         self._broadcast({"type": "task_status_changed", "task_id": taskId, "status": status})
-
-    def _broadcastConsoleEntry(self, entry):
-        self._broadcast({"type": "console_entry", "entry_id": entry.get("id")})
 
     # -- Response serialization ---------------------------------------------
 
