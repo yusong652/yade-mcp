@@ -91,7 +91,7 @@ class ConsoleCapture:
 
     def _register(self, ip):
         # The namespace is brought in line first after a cell, so that a client
-        # woken by the new history entry already finds the names of that cell.
+        # that gets the new history entry already finds the names of that cell.
         sync = NamespaceSync(ip)
         ip.events.register("pre_run_cell", sync.beforeCell)
         ip.events.register("post_run_cell", sync.afterCell)
