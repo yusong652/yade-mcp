@@ -43,27 +43,6 @@ _CYCLE_INTERRUPT_GRACE_S = 2.0
 _TERMINATION_GRACE_S = 0.5
 
 
-def _jsonSafe(value):
-    """Snippet results cross the HTTP boundary as JSON: map containers
-    recursively, demote engine scalars (the high-precision ``Real`` flavors)
-    to float and vector-likes (``Vector3``, ...) to lists, anything else to
-    str."""
-    if isinstance(value, (str, int, float, bool, type(None))):
-        return value
-    if isinstance(value, (list, tuple)):
-        return [_jsonSafe(v) for v in value]
-    if isinstance(value, dict):
-        return {str(k): _jsonSafe(v) for k, v in value.items()}
-    try:
-        return float(value)
-    except Exception:
-        pass
-    try:
-        return [_jsonSafe(v) for v in value]
-    except Exception:
-        return str(value)
-
-
 def _simRunning():
     """True if YADE's simulation loop is live (``O.running``)."""
     try:
@@ -92,34 +71,21 @@ def _execute(requestId, codeStr, timeoutMs):
         import __main__
 
         execGlobals = __main__.__dict__
-
-        def _doExec():
-            # A bare expression returns its value; anything else is run as statements.
-            try:
-                codeObj = compile(codeStr, EXECUTE_CODE_TAG, "eval")
-            except SyntaxError:
-                codeObj = compile(codeStr, EXECUTE_CODE_TAG, "exec")
-                exec(codeObj, execGlobals, execGlobals)
-                return None
-            return eval(codeObj, execGlobals, execGlobals)
+        codeObj = compile(codeStr, EXECUTE_CODE_TAG, "exec")
 
         if getCurrentTask() is not None or _simRunning():
             # a task is running, or user ran O.run() in console.
             # Hold the sim so that the code can read a snapshot.
             maxHoldS = timeoutMs / 1000.0 + _CYCLE_INTERRUPT_GRACE_S + _TERMINATION_GRACE_S + 1.0
             with holdSim(maxHoldS=maxHoldS) as held:
-                result = _doExec()
+                exec(codeObj, execGlobals, execGlobals)
             if held and not _simRunning():
                 # The code stopped the simulation (O.pause()) in the step it held.
                 waitForStepEnd()
         else:
-            result = _doExec()
+            exec(codeObj, execGlobals, execGlobals)
 
-        return {
-            "status": "success",
-            "output": outputBuffer.getvalue(),
-            "result": _jsonSafe(result),
-        }
+        return {"status": "success", "output": outputBuffer.getvalue()}
     except CycleInterrupt:
         # Timed out: the PyRunner started by the cycle ended our O.run at a
         # cycle boundary and raised here. Marker → status="interrupted".
@@ -135,9 +101,6 @@ def _execute(requestId, codeStr, timeoutMs):
         # sys.exit() counts as one: it would end the thread that runs the
         # snippets, which in gui mode is the main thread of YADE.
         outputText = outputBuffer.getvalue()
-        # Drop the compile(eval)->compile(exec) fallback's chained-SyntaxError
-        # preamble — pure plumbing.
-        e.__suppress_context__ = True
 
         return formatExecutionError(
             e,
@@ -229,8 +192,8 @@ def _timeoutResponse(requestId, timeoutMs, termination):
         errorCode = "terminated"
         message = (
             f"Execution exceeded the {timeoutMs}ms timeout but finished on "
-            "its own before the abort landed; its result was discarded. Any "
-            "state changes it made are fully in effect."
+            "its own before the abort landed. Any state changes it made are "
+            "fully in effect."
         )
     elif method == "stuck_in_c":
         errorCode = "timeout"
@@ -295,10 +258,7 @@ class CodeRunner:
             return okResponse(
                 "execute_code_result",
                 requestId,
-                data={
-                    "output": result.get("output", ""),
-                    "result": result.get("result"),
-                },
+                data={"output": result.get("output", "")},
             )
 
         except concurrent.futures.TimeoutError:

@@ -72,11 +72,12 @@ class TestExecuteCode:
         assert data["ok"] is True
         assert data["data"]["output"] == "hello\n"
 
-    async def test_success_includes_eval_result(self, bridge):
+    async def test_result_of_an_older_bridge_is_not_passed_on(self, bridge):
+        # Bridges up to 0.12.6 returned the value of one bare expression in "result".
         bridge.execute_code.return_value = {"ok": True, "data": {"output": "", "result": 3}}
         data = await _call("yade_execute_code", code="1 + 2")
         assert data["ok"] is True
-        assert data["data"]["result"] == 3
+        assert "result" not in data["data"]
 
     async def test_error_maps_to_error_envelope(self, bridge):
         bridge.execute_code.return_value = {
@@ -245,6 +246,16 @@ class TestCheckTaskStatus:
         }
         data = await _call("yade_check_task_status", task_id="t1", wait_seconds=0)
         assert data["data"]["elapsed_time"] == 0.71
+
+    async def test_result_of_an_older_bridge_is_not_passed_on(self, bridge):
+        # Bridges up to 0.12.6 returned the value of a script that is one bare expression in "result".
+        bridge.check_task_status.return_value = {
+            "ok": True,
+            "data": {"status": "completed", "output": "", "result": 3},
+        }
+        data = await _call("yade_check_task_status", task_id="t1", wait_seconds=0)
+        assert data["data"]["task_status"] == "completed"
+        assert "result" not in data["data"]
 
     async def test_failed_task_is_ok_envelope_with_error(self, bridge):
         # A failed *task* is a successful *request*: ok:true, task_status:failed,

@@ -68,35 +68,18 @@ class TaskRunner:
             execGlobals["__file__"] = scriptPath
             execGlobals["__name__"] = "__main__"
 
-            # A bare expression returns its value; anything else is run as statements.
-            try:
-                codeObj = compile(scriptContent, scriptPath, "eval")
-            except SyntaxError:
-                codeObj = compile(scriptContent, scriptPath, "exec")
-                exec(codeObj, execGlobals, execGlobals)
-                result = None
-            else:
-                result = eval(codeObj, execGlobals, execGlobals)
+            codeObj = compile(scriptContent, scriptPath, "exec")
+            exec(codeObj, execGlobals, execGlobals)
 
             waitForBackgroundRun()
 
             if isTaskInterruptRequested(taskId):
                 raise CycleInterrupt("Interrupted by MCP bridge")
 
-            outputText = outputBuffer.getvalue()
-            serializedResult = self._serializeResult(result)
-
-            scriptName = os.path.basename(scriptPath)
-            if serializedResult is not None:
-                message = f"Script executed: {scriptName}\nResult: {serializedResult}"
-            else:
-                message = f"Script executed: {scriptName}"
-
             return {
                 "status": "success",
-                "message": message,
-                "result": serializedResult,
-                "output": outputText,
+                "message": f"Script executed: {os.path.basename(scriptPath)}",
+                "output": outputBuffer.getvalue(),
             }
 
         except CycleInterrupt as e:
@@ -105,7 +88,6 @@ class TaskRunner:
             return {
                 "status": "interrupted",
                 "message": f"Script interrupted by user: {str(e)}",
-                "result": None,
                 "output": outputText,
             }
 
@@ -129,7 +111,6 @@ class TaskRunner:
             return {
                 "status": "interrupted",
                 "message": "Task force-interrupted by user (async abort)",
-                "result": None,
                 "output": outputText,
             }
 
@@ -138,10 +119,6 @@ class TaskRunner:
 
         except BaseException as e:
             outputText = outputBuffer.getvalue()
-            # Suppress the compile(eval)->compile(exec) fallback's chained
-            # SyntaxError preamble from the traceback.
-            e.__suppress_context__ = True
-
             taskLogPath = outputBuffer.getPath() if hasattr(outputBuffer, "getPath") else None
 
             payload = formatExecutionError(
@@ -152,7 +129,6 @@ class TaskRunner:
                 overflowWriter=partial(logExecuteTaskOverflow, taskLogPath=taskLogPath, taskId=taskId),
             )
             logger.error(f"Script execution failed:\n{payload['message']}")
-            payload["result"] = None
             return payload
 
         finally:
@@ -226,15 +202,3 @@ class TaskRunner:
         except Exception as e:
             logger.error(f"Script execution failed: {e}")
             return errorBody("submit_failed", f"Script execution failed: {str(e)}")
-
-    def _serializeResult(self, result):
-        if result is None:
-            return None
-        elif isinstance(result, (str, int, float, bool)):
-            return result
-        elif isinstance(result, (list, tuple)):
-            return [self._serializeResult(item) for item in result]
-        elif isinstance(result, dict):
-            return {k: self._serializeResult(v) for k, v in result.items()}
-        else:
-            return str(result)

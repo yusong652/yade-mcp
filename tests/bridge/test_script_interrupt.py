@@ -69,7 +69,6 @@ class TestAsyncAbort:
 
         assert result["status"] == "interrupted"
         assert "force-interrupted" in result["message"].lower()
-        assert result["result"] is None
 
     def test_sim_is_paused_and_drained_on_taskinterrupt(self, fake_yade, runner, scratch):
         """If the task was mid-simulation when the async abort fires,

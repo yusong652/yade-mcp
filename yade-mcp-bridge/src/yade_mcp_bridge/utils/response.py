@@ -40,11 +40,6 @@ class TaskDataBuilder:
             self._data["pagination"] = pagination
         return self
 
-    def withResult(self, result):
-        if result is not None:
-            self._data["result"] = result
-        return self
-
     def withError(self, error):
         if error is not None:
             self._data["error"] = error
