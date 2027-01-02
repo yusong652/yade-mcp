@@ -824,13 +824,13 @@ class TestExecuteSystemExit:
         monkeypatch.setattr(codeRunner, "_simRunning", lambda: False)
         executor = CodeExecutor()
         exited = executor.submit(codeRunner._execute, "req-exit", "import sys; sys.exit()", 5000)
-        following = executor.submit(codeRunner._execute, "req-next", "1 + 1", 5000)
+        following = executor.submit(codeRunner._execute, "req-next", "print(1 + 1)", 5000)
 
         executor.runNext()
         executor.runNext()
 
         assert exited.result(timeout=1)["exception_type"] == "SystemExit"
-        assert following.result(timeout=1)["result"] == 2
+        assert following.result(timeout=1)["output"] == "2\n"
 
 
 @pytest.fixture
@@ -868,9 +868,9 @@ class TestResultIsTheUsersName:
         monkeypatch.setattr(codeRunner, "_simRunning", lambda: False)
         mainNamespace["result"] = [0.1, 0.2]
 
-        outcome = codeRunner._execute("req-iter", "1 + 1", timeoutMs=5000)
+        outcome = codeRunner._execute("req-iter", "print(len(result))", timeoutMs=5000)
 
-        assert outcome["result"] == 2
+        assert outcome["output"] == "2\n"
         assert mainNamespace["result"] == [0.1, 0.2]
 
     def test_snippet_that_assigns_it_returns_no_value(self, monkeypatch, mainNamespace):
@@ -880,8 +880,7 @@ class TestResultIsTheUsersName:
 
         outcome = codeRunner._execute("req-assign", "result = 5", timeoutMs=5000)
 
-        assert outcome["status"] == "success"
-        assert outcome["result"] is None
+        assert outcome == {"status": "success", "output": ""}
         assert mainNamespace["result"] == 5
 
     def test_task_leaves_it_alone(self, tmp_path, mainNamespace):
@@ -896,8 +895,50 @@ class TestResultIsTheUsersName:
         outcome = _runAsTask(tmp_path, "result = 5\n")
 
         assert outcome["status"] == "success"
-        assert outcome["result"] is None
+        assert "result" not in outcome
         assert mainNamespace["result"] == 5
+
+
+class TestOnlyPrintedOutputComesBack:
+    """The value of an expression is not returned: a snippet or a task gives back what it printed."""
+
+    def test_snippet(self, monkeypatch, mainNamespace):
+        from yade_mcp_bridge.execution import codeRunner
+
+        monkeypatch.setattr(codeRunner, "_simRunning", lambda: False)
+
+        assert codeRunner._execute("req-expr", "1 + 1", timeoutMs=5000) == {"status": "success", "output": ""}
+        assert codeRunner._execute("req-print", "print(1 + 1)", timeoutMs=5000)["output"] == "2\n"
+
+    def test_task(self, tmp_path, mainNamespace):
+        outcome = _runAsTask(tmp_path, "1 + 1\n")
+
+        assert outcome["status"] == "success"
+        assert outcome["output"] == ""
+        assert "result" not in outcome
+        assert outcome["message"] == "Script executed: s.py"
+
+
+class TestErrorKeepsTheOneBeforeIt:
+    """An exception raised while another one is handled is reported with the first one in its traceback."""
+
+    CODE = "try:\n    {}['missing']\nexcept KeyError:\n    raise ValueError('second')\n"
+
+    def test_snippet(self, monkeypatch, mainNamespace):
+        from yade_mcp_bridge.execution import codeRunner
+
+        monkeypatch.setattr(codeRunner, "_simRunning", lambda: False)
+
+        outcome = codeRunner._execute("req-chain", self.CODE, timeoutMs=5000)
+
+        assert outcome["exception_type"] == "ValueError"
+        assert "KeyError: 'missing'" in outcome["traceback"]
+
+    def test_task(self, tmp_path, mainNamespace):
+        outcome = _runAsTask(tmp_path, self.CODE)
+
+        assert outcome["exception_type"] == "ValueError"
+        assert "KeyError: 'missing'" in outcome["traceback"]
 
 
 class TestCodeRunsOnce:
@@ -979,80 +1020,10 @@ class TestNoAbortAfterSnippetError:
         try:
             runner = codeRunner.CodeRunner(executor)
             runner.run("req-slow", "1 / 0", 100)
-            following = runner.run("req-next", "1 + 1", 2000)
+            following = runner.run("req-next", "print(1 + 1)", 2000)
         finally:
             stop.set()
             thread.join(timeout=2)
 
         assert escaped == []
-        assert following["data"]["result"] == 2
-
-
-# =========================================================================
-# execute_code result serialization
-# =========================================================================
-
-
-class _FakeReal:
-    """Stands in for a high-precision Real: not a float, but float() works."""
-
-    def __init__(self, x):
-        self._x = x
-
-    def __float__(self):
-        return float(self._x)
-
-
-class _FakeVector3:
-    """Stands in for Vector3: not a list, not float()-able, but iterable."""
-
-    def __init__(self, *xs):
-        self._xs = xs
-
-    def __iter__(self):
-        return iter(self._xs)
-
-
-class _Opaque:
-    def __repr__(self):
-        return "<opaque object>"
-
-
-class TestJsonSafeResult:
-    def test_plain_json_values_pass_through(self):
-        from yade_mcp_bridge.execution.codeRunner import _jsonSafe
-
-        for value in ("s", 1, 1.5, True, None):
-            assert _jsonSafe(value) == value
-
-    def test_engine_types_inside_containers_are_demoted(self):
-        """On HP builds even a particle position is a Real, not a float: a
-        container of engine types must still come out as plain JSON."""
-        import json
-
-        from yade_mcp_bridge.execution.codeRunner import _jsonSafe
-
-        value = {
-            "pos": _FakeVector3(_FakeReal(1), _FakeReal(2), _FakeReal(3)),
-            "dt": _FakeReal(0.5),
-            "pair": (_FakeReal(1), "x"),
-            7: [_Opaque()],
-        }
-        safe = _jsonSafe(value)
-
-        assert safe == {"pos": [1.0, 2.0, 3.0], "dt": 0.5, "pair": [1.0, "x"], "7": ["<opaque object>"]}
-        json.dumps(safe)
-
-    def test_execute_returns_json_safe_result(self, monkeypatch):
-        from yade_mcp_bridge.execution import codeRunner
-
-        import __main__
-
-        monkeypatch.setattr(codeRunner, "_simRunning", lambda: False)
-        monkeypatch.setattr(__main__, "_FakeReal", _FakeReal, raising=False)
-        monkeypatch.setattr(__main__, "_Opaque", _Opaque, raising=False)
-
-        result = codeRunner._execute("req-json", "[_FakeReal(2), _Opaque()]", timeoutMs=5000)
-
-        assert result["status"] == "success"
-        assert result["result"] == [2.0, "<opaque object>"]
+        assert following["data"]["output"] == "2\n"

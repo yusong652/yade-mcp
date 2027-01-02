@@ -97,12 +97,7 @@ def register(mcp: FastMCP) -> None:
             ok = response.get("status") == "success"
 
         if ok:
-            result: dict[str, Any] = {
-                "output": bridge_data.get("output") or "(no output)",
-            }
-            if bridge_data.get("result") is not None:
-                result["result"] = bridge_data["result"]
-            return build_ok(result)
+            return build_ok({"output": bridge_data.get("output") or "(no output)"})
 
         # Failure: branch on the machine-readable ``error.code``; fall back to
         # a legacy top-level ``message`` for responses without a structured error.

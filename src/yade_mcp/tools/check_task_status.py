@@ -118,8 +118,6 @@ def register(mcp: FastMCP) -> None:
                 "Use yade_list_tasks to see what is running ahead of it."
             )
 
-        if data.get("result") is not None:
-            result["result"] = data["result"]
         if data.get("error"):
             result["error"] = data["error"]
         # Failed-task diagnostics ride under their own key (the tool call

@@ -33,7 +33,7 @@ class TestScriptTask:
     def test_status_completed_on_success(self):
         f = Future()
         task = ScriptTask("t1", f, "test.py", "/tmp/test.py")
-        f.set_result({"status": "success", "result": 42})
+        f.set_result({"status": "success"})
         assert task.status == "completed"
         assert task.endTime is not None
 
@@ -210,16 +210,6 @@ class TestScriptTask:
         assert info["status"] == "failed"
         assert info["error"] == "oops"
 
-    def test_serialize_result(self):
-        assert ScriptTask._serializeResult(None) is None
-        assert ScriptTask._serializeResult(42) == 42
-        assert ScriptTask._serializeResult("hello") == "hello"
-        assert ScriptTask._serializeResult(True) is True
-        assert ScriptTask._serializeResult([1, 2]) == [1, 2]
-        assert ScriptTask._serializeResult({"a": 1}) == {"a": 1}
-        # Non-serializable types become strings
-        assert isinstance(ScriptTask._serializeResult(object()), str)
-
     def test_from_persisted(self):
         # Uses the legacy ``entry_script`` key to exercise the back-compat
         # read in fromPersisted (``script_path or entry_script``), so already
@@ -260,11 +250,11 @@ class TestScriptTask:
     def test_get_status_response_completed(self):
         f = Future()
         task = ScriptTask("t1", f, "test.py", "/tmp/test.py", description="done task")
-        f.set_result({"status": "success", "result": 99})
+        f.set_result({"status": "success"})
         resp = task.getStatusResponse()
         assert resp["ok"] is True
         assert resp["data"]["status"] == "completed"
-        assert resp["data"]["result"] == 99
+        assert "result" not in resp["data"]
 
     def test_get_status_response_failed(self):
         f = Future()

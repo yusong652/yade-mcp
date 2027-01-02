@@ -145,12 +145,13 @@ class TestExecuteCodeProtocol:
         assert resp["error"]["details"]["field"] == "code"
         assert "code required" in resp["error"]["message"]
 
-    async def test_eval_result_returned(self, bridgeServer):
+    async def test_expression_returns_no_value(self, bridgeServer):
         url, _ = bridgeServer
         resp = await _send_recv(url, {"type": "execute_code", "request_id": "e4", "code": "1 + 2"})
 
         assert resp["ok"] is True
-        assert resp["data"]["result"] == 3
+        assert resp["data"]["output"] == ""
+        assert "result" not in resp["data"]
 
 
 # =========================================================================
@@ -457,14 +458,14 @@ class TestExecuteCodeTimeoutTermination:
             {
                 "type": "execute_code",
                 "request_id": "post",
-                "code": "1 + 1",
+                "code": "print(1 + 1)",
                 "timeout_ms": 1000,
             },
         )
         elapsed = time.time() - t0
 
         assert second["ok"] is True, f"pump didn't recover: {second}"
-        assert second["data"]["result"] == 2
+        assert second["data"]["output"] == "2\n"
         assert elapsed < 2.0, f"pump was slow after recovery: {elapsed:.2f}s"
 
     async def test_base_exception_swallow_reports_timeout(self, bridge_server_with_pump):

@@ -71,14 +71,6 @@ class TestTaskDataBuilder:
         data = TaskDataBuilder("t1", "script", "/s", "d").withPagination(None).build()
         assert "pagination" not in data
 
-    def test_with_result(self):
-        data = TaskDataBuilder("t1", "script", "/s", "d").withResult(42).build()
-        assert data["result"] == 42
-
-    def test_with_result_none_skipped(self):
-        data = TaskDataBuilder("t1", "script", "/s", "d").withResult(None).build()
-        assert "result" not in data
-
     def test_with_error(self):
         data = TaskDataBuilder("t1", "script", "/s", "d").withError("boom").build()
         assert data["error"] == "boom"
@@ -88,12 +80,9 @@ class TestTaskDataBuilder:
         assert "error" not in data
 
     def test_chaining(self):
-        data = (
-            TaskDataBuilder("t1", "script", "/s", "d").withTiming(1.0, 1.0).withOutput("out").withResult("res").build()
-        )
+        data = TaskDataBuilder("t1", "script", "/s", "d").withTiming(1.0, 1.0).withOutput("out").build()
         assert data["start_time"] == 1.0
         assert data["output"] == "out"
-        assert data["result"] == "res"
 
     def test_build_returns_copy(self):
         builder = TaskDataBuilder("t1", "script", "/s", "d")

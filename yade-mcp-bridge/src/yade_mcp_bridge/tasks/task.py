@@ -218,19 +218,7 @@ class ScriptTask:
         builder.withOutput(outputText)
         builder.withPagination(pagination)
 
-        if currentStatus == "completed":
-            resultData = None
-            if self.future:
-                try:
-                    result = self.future.result(timeout=0)
-                    if isinstance(result, dict):
-                        resultData = result.get("result")
-                except Exception:
-                    pass
-            builder.withResult(self._serializeResult(resultData))
-            return okBody(data=builder.build())
-
-        if currentStatus in ("interrupted", "canceled"):
+        if currentStatus in ("completed", "interrupted", "canceled"):
             return okBody(data=builder.build())
 
         # failed — the task failed, but the *request* succeeded (ok: True).
@@ -259,16 +247,3 @@ class ScriptTask:
         if self.status == "failed" and self.error:
             info["error"] = self.error
         return info
-
-    @staticmethod
-    def _serializeResult(result):
-        if result is None:
-            return None
-        elif isinstance(result, (str, int, float, bool)):
-            return result
-        elif isinstance(result, (list, tuple)):
-            return [ScriptTask._serializeResult(item) for item in result]
-        elif isinstance(result, dict):
-            return {k: ScriptTask._serializeResult(v) for k, v in result.items()}
-        else:
-            return str(result)
