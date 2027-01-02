@@ -144,6 +144,19 @@ def register(mcp: FastMCP) -> None:
             # Abort failed — pump may still be blocked. Tailor guidance to
             # which abort path stalled (carried in details.method).
             method = bridge_details.get("method")
+            if method == "not_started":
+                # The limit passed while the code waited in the bridge's queue.
+                return build_operation_error(
+                    "timeout",
+                    "Execution did not start within the timeout; the code was not executed",
+                    reason=message,
+                    action=(
+                        "YADE was busy with earlier code or with a command the "
+                        "user typed at its prompt. Nothing was run: send the "
+                        "code again when YADE is free."
+                    ),
+                    method=method,
+                )
             if method == "cycle_stuck":
                 action = (
                     "A simulation cycle did not yield to the pause within the "
