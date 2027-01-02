@@ -517,14 +517,23 @@ class TestTerminateStuckExecution:
         # requestInterrupt still fires, even on the finished path
         assert _interruptRequested.get("req-1") is True
 
-    def test_no_thread_registered_pending_future(self):
-        """Registry empty + future pending → 'unsettled'.
+    def test_no_thread_registered_running_future(self):
+        """Registry empty + future running → 'unsettled'.
         Defensive: the ultra-narrow window where the registry is cleared but
         the CodeExecutor hasn't set the future's result yet."""
         future = Future()
+        future.set_running_or_notify_cancel()
         result = _terminateStuckExecution("req-1", future)
         assert result["result"] is None
         assert result["method"] == "unsettled"
+
+    def test_queued_future_is_cancelled(self):
+        """Still in the queue → 'not_started': cancelled, and nothing else is touched."""
+        future = Future()
+        result = _terminateStuckExecution("req-1", future)
+        assert result == {"method": "not_started", "result": None}
+        assert future.cancelled()
+        assert "req-1" not in _interruptRequested
 
     def test_async_exc_resolves_future_in_grace_period(self):
         """SetAsyncExc succeeds → future resolves → method=async_exc."""
@@ -547,6 +556,7 @@ class TestTerminateStuckExecution:
     def test_stuck_in_c_when_future_never_resolves(self):
         """SetAsyncExc called but future never resolves → stuck_in_c."""
         future = Future()  # never resolved
+        future.set_running_or_notify_cancel()
 
         registerExecThread("req-4", 88888)
 
@@ -591,6 +601,7 @@ class TestTerminateStuckExecution:
         """Sim running, no task, but O.pause doesn't free O.run within
         grace → method='cycle_stuck', unresolved; state still cleaned."""
         future = Future()  # never resolved
+        future.set_running_or_notify_cancel()
 
         with (
             patch(
@@ -696,6 +707,13 @@ class TestTimeoutResponse:
         assert resp["error"]["code"] == "timeout"
         assert "O.run" in resp["error"]["message"]
         assert resp["error"]["details"]["method"] == "cycle_stuck"
+
+    def test_not_started_returns_timeout(self):
+        resp = _timeoutResponse("req-8", 3000, {"method": "not_started", "result": None})
+        assert resp["ok"] is False
+        assert resp["error"]["code"] == "timeout"
+        assert resp["error"]["details"]["method"] == "not_started"
+        assert "not executed" in resp["error"]["message"]
 
     def test_unsettled_returns_timeout(self):
         # Defensive method: registry cleared but the future wasn't retrievable.
@@ -964,6 +982,66 @@ class TestCodeRunsOnce:
 
         assert outcome["exception_type"] == "SyntaxError"
         assert mainNamespace["ran"] == [1]
+
+
+class TestSnippetTimedOutInTheQueue:
+    """A snippet whose time limit passes before it starts is taken out of the queue, not run later."""
+
+    def test_is_not_run_later(self, monkeypatch, mainNamespace):
+        from yade_mcp_bridge.execution import codeRunner
+        from yade_mcp_bridge.execution.codeExecutor import CodeExecutor
+
+        monkeypatch.setattr(codeRunner, "_simRunning", lambda: False)
+        mainNamespace["ran"] = []
+        executor = CodeExecutor()  # nothing takes from the queue: the thread that would is busy
+
+        response = codeRunner.CodeRunner(executor).run("req-queued", "ran.append(1)", 50)
+
+        assert response["error"]["code"] == "timeout"
+        assert response["error"]["details"]["method"] == "not_started"
+        assert executor.runNext() is True  # the entry is taken and skipped
+        assert executor.runNext() is False
+        assert mainNamespace["ran"] == []
+
+    def test_waiting_behind_a_slow_snippet(self, monkeypatch, mainNamespace):
+        import threading
+        import time
+
+        from yade_mcp_bridge.execution import codeRunner
+        from yade_mcp_bridge.execution.codeExecutor import CodeExecutor
+
+        monkeypatch.setattr(codeRunner, "_simRunning", lambda: False)
+        mainNamespace["ran"] = []
+        executor = CodeExecutor()
+        stop = threading.Event()
+
+        def pump():
+            while not stop.is_set():
+                executor.runNext()
+                time.sleep(0.005)
+
+        thread = threading.Thread(target=pump, daemon=True)
+        thread.start()
+        try:
+            runner = codeRunner.CodeRunner(executor)
+            slow = {}
+            first = threading.Thread(
+                target=lambda: slow.update(
+                    runner.run("req-slow", "import time; time.sleep(0.4); ran.append('slow')", 5000)
+                )
+            )
+            first.start()
+            time.sleep(0.1)  # the slow snippet is running now
+            queued = runner.run("req-queued", "ran.append('queued')", 100)
+            first.join(timeout=5)
+            following = runner.run("req-next", "print(ran)", 2000)
+        finally:
+            stop.set()
+            thread.join(timeout=2)
+
+        assert slow["ok"] is True
+        assert queued["error"]["details"]["method"] == "not_started"
+        assert following["data"]["output"] == "['slow']\n"
 
 
 class TestNoAbortAfterSnippetError:

@@ -117,6 +117,10 @@ def _execute(requestId, codeStr, timeoutMs):
 
 def _terminateStuckExecution(requestId, future):
     """Terminate a timed-out ``execute_code`` submission."""
+    # Still waiting in the queue: take it out, so that it is not run later.
+    if future.cancel():
+        return {"method": "not_started", "result": None}
+
     # Set the interrupt flag first: if the code is inside ``O.run(wait=True)``,
     # the PyRunner tick sees the flag and ends the run, so O.run returns.
     requestInterrupt(requestId)
@@ -194,6 +198,11 @@ def _timeoutResponse(requestId, timeoutMs, termination):
             f"Execution exceeded the {timeoutMs}ms timeout but finished on "
             "its own before the abort landed. Any state changes it made are "
             "fully in effect."
+        )
+    elif method == "not_started":
+        errorCode = "timeout"
+        message = (
+            f"The {timeoutMs}ms timeout passed before the code could start: YADE was busy. The code was not executed."
         )
     elif method == "stuck_in_c":
         errorCode = "timeout"

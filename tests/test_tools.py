@@ -117,6 +117,20 @@ class TestExecuteCode:
         assert data["error"]["code"] == "timeout"
         assert "yade_execute_task" in data["error"]["details"]["action"]
 
+    async def test_timeout_before_the_code_started_says_not_executed(self, bridge):
+        bridge.execute_code.return_value = {
+            "ok": False,
+            "error": {
+                "code": "timeout",
+                "message": "The 10000ms timeout passed before the code could start: YADE was busy.",
+                "details": {"method": "not_started"},
+            },
+        }
+        data = await _call("yade_execute_code", code="O.iter")
+        assert data["ok"] is False
+        assert data["error"]["code"] == "timeout"
+        assert "not executed" in data["error"]["message"]
+
     async def test_timeout_action_defaults_to_stuck_in_c(self, bridge):
         bridge.execute_code.return_value = {
             "ok": False,
