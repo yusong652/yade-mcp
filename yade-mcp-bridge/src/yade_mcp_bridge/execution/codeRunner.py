@@ -92,17 +92,16 @@ def _execute(requestId, codeStr, timeoutMs):
         import __main__
 
         execGlobals = __main__.__dict__
-        execGlobals.pop("result", None)
 
         def _doExec():
-            # eval first (bare expression returns a value); fall back to exec.
+            # A bare expression returns its value; anything else is run as statements.
             try:
                 codeObj = compile(codeStr, EXECUTE_CODE_TAG, "eval")
-                return eval(codeObj, execGlobals, execGlobals)
             except SyntaxError:
                 codeObj = compile(codeStr, EXECUTE_CODE_TAG, "exec")
                 exec(codeObj, execGlobals, execGlobals)
-                return execGlobals.get("result", None)
+                return None
+            return eval(codeObj, execGlobals, execGlobals)
 
         if getCurrentTask() is not None or _simRunning():
             # a task is running, or user ran O.run() in console.

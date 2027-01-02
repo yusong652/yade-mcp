@@ -67,16 +67,16 @@ class TaskRunner:
 
             execGlobals["__file__"] = scriptPath
             execGlobals["__name__"] = "__main__"
-            execGlobals.pop("result", None)
 
-            # Try eval first (single expression), fall back to exec
+            # A bare expression returns its value; anything else is run as statements.
             try:
                 codeObj = compile(scriptContent, scriptPath, "eval")
-                result = eval(codeObj, execGlobals, execGlobals)
             except SyntaxError:
                 codeObj = compile(scriptContent, scriptPath, "exec")
                 exec(codeObj, execGlobals, execGlobals)
-                result = execGlobals.get("result", None)
+                result = None
+            else:
+                result = eval(codeObj, execGlobals, execGlobals)
 
             waitForBackgroundRun()
 

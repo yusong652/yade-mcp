@@ -42,6 +42,15 @@ class TestConsoleToMain:
 
         assert console.main["a"] == 123
 
+    def test_result_is_carried_like_any_other_name(self, console):
+        # Bridges up to 0.12.5 removed "result" from __main__ before every snippet and task.
+        console.run("result = [1, 2]")
+        console.snippet("result.append(3)")
+        console.run("seen = result")
+
+        assert console.main["result"] == [1, 2, 3]
+        assert console.user_ns["seen"] == [1, 2, 3]
+
     def test_reassignment_replaces_the_value_a_snippet_set(self, console):
         console.snippet("shared = 1")
         console.run("shared = 2")
@@ -95,23 +104,6 @@ class TestConsoleToMain:
 
 
 class TestNamesThatStayInTheConsole:
-    def test_result_of_the_user_survives_a_snippet(self, console):
-        # execute_code removes "result" from __main__ before every run.
-        console.run("result = 'of the user'")
-        console.main.pop("result", None)
-        console.snippet("print('an unrelated call')")
-        console.run("seen = result")
-
-        assert console.user_ns["seen"] == "of the user"
-
-    def test_result_of_a_snippet_does_not_replace_the_users(self, console):
-        console.run("result = 'of the user'")
-        console.snippet("result = 'of the snippet'")
-        console.run("seen = result")
-
-        assert console.user_ns["seen"] == "of the user"
-        assert console.main["result"] == "of the snippet"
-
     def test_module_attributes_left_by_run_magic_are_not_carried(self, console):
         # %run copies the namespace of its temporary module into the console.
         console.main["__doc__"] = None

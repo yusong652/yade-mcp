@@ -20,15 +20,11 @@ logger = logging.getLogger("MCP-Bridge")
 
 _MISSING = object()
 
-# execute_code and tasks hand their return value back in this name and remove
-# it from __main__ before every run, so it is not one name with the console's.
-_RETURN_NAME = "result"
-
 
 def _staysInConsole(name):
-    """True for a name that is not carried over: ``result``, and module
-    attributes such as ``__doc__`` that ``%run`` leaves in the console."""
-    return name == _RETURN_NAME or (name.startswith("__") and name.endswith("__"))
+    """True for a name that is not carried over: module attributes such as
+    ``__doc__`` that ``%run`` leaves in the console."""
+    return name.startswith("__") and name.endswith("__")
 
 
 class NamespaceSync:

@@ -119,15 +119,13 @@ class TestRegistryLifecycle:
         code = (
             "import threading\n"
             "from yade_mcp_bridge.runtime.signals import getExecThread\n"
-            "result = (getExecThread('ti-reg'), threading.get_ident())\n"
+            "print(getExecThread('ti-reg') == threading.get_ident())\n"
         )
         scriptPath, buffer = scratch(code)
         result = runner._execute(scriptPath, code, buffer, taskId="ti-reg")
 
         assert result["status"] == "success"
-        # The script captured (registered_tid, actual_tid) — they must match.
-        registered, actual = result["result"]
-        assert registered is not None
-        assert registered == actual
+        # The script printed whether its registered thread id is its own.
+        assert result["output"].strip() == "True"
         # Post-return the registry must be clean.
         assert getExecThread("ti-reg") is None
